@@ -57,6 +57,10 @@ async function ingestCore(S, a) {
   if (!a || !a.id || !(a.amount > 0)) return "skipped";
   const ts = a.ts || Date.now(), date = a.date || drDay(ts), cur = FX[a.cur] ? a.cur : "DOP", rdAmt = r2(a.amount * FX[cur]), bad = /Declinada|Rechazada|Reversada/i.test(a.status || "");
   if (await alreadyLogged(S, a.id)) return "already logged";
+  if (bad && a.kind === "card") {   // a declined/reversed charge: an Apple Pay tap or receipt that logged it first is not a purchase, so it is marked and no longer counts
+    const pre = await findPre(S, date, rdAmt, cur !== "DOP");
+    if (pre) { await S.put("spend", pre.row.id, { status: /Reversada/i.test(a.status) ? "Reversada" : "Declinada", excluded: false, bhdIds: [...(pre.row.bhdIds || []), a.id], preOpen: pre.rest }); return "declined: marked " + pre.row.source + " row " + pre.row.id; }
+  }
 
   // ---------- Popular (checking) -> spend ----------
   if (a.bank === "Popular") {
