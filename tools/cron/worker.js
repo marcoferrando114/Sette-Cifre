@@ -405,6 +405,7 @@ export default {
       let b = {}, raw = "";
       if (req.method === "POST") { raw = await req.text(); try { b = JSON.parse(raw); } catch (e) { try { b = Object.fromEntries(new URLSearchParams(raw)); } catch (e2) {} } }
       for (const [k, v] of u.searchParams) if (k !== "t" && b[k] === undefined) b[k] = v;
+      if (b && typeof b === "object") b = Object.fromEntries(Object.entries(b).map(([k, v]) => [String(k).trim().toLowerCase(), v]));   // Nov 28: Marco's Shortcut sent "amount " (trailing space)
       const amount = b.amount ?? b.Amount ?? b.total, merchant = String(b.merchant ?? b.Merchant ?? b.name ?? b.store ?? "").trim() || "Apple Pay";   // some terminals send no merchant: still log it
       if (amount === undefined || amount === null || String(amount).trim() === "") { await trace({ result: "missing amount", body: raw.slice(0, 300) }); return new Response("missing amount", { status: 400 }); }
       const dk = "cron:pay:" + String(amount) + "|" + merchant.slice(0, 30);
@@ -416,6 +417,14 @@ export default {
         if (r.result === "spend row" || /^combined/.test(r.result)) await push(env, "Logged " + rd(r.rdAmt) + " · " + r.merchant, CATL[r.cat] || "Other", APP + "#spend", "applepay-" + Date.now()).catch(() => 0);
         return new Response(JSON.stringify(r), { status: 200, headers: { "content-type": "application/json" } });
       } catch (e) { await env.LIMITS.delete(dk).catch(() => 0); console.log("pay failed", String(e).slice(0, 200)); await trace({ result: "error", err: String(e).slice(0, 200), body: raw.slice(0, 300) }); await push(env, "Couldn't log your Apple Pay tap", merchant + " · " + String(amount), APP + "#spend", "applepay-err").catch(() => 0); return new Response("error", { status: 503 }); }
+    }
+    if (req.method === "POST" && u.pathname === "/watchlog") {   // Nov 28: pato-mail reports each watcher run here; kept in spendMeta/mailwatch (last 20 runs that did something)
+      const key = await env.LIMITS.get("gm:notifykey");
+      if (!key || req.headers.get("x-notify-key") !== key) return new Response("no", { status: 403 });
+      const b = await req.json().catch(() => ({})), cur = (await getDoc(env, "spendMeta", "mailwatch").catch(() => null)) || {};
+      const runs = [{ at: new Date().toISOString(), result: String(b.result || "").slice(0, 200), steps: (b.steps || []).slice(0, 12).map(x => String(x).slice(0, 160)) }].concat(Array.isArray(cur.runs) ? cur.runs : []).slice(0, 20);
+      await patchDoc(env, "spendMeta", "mailwatch", { runs, at: runs[0].at }).catch(e => console.log("watchlog", String(e).slice(0, 80)));
+      return new Response("ok", { status: 200 });
     }
     if (req.method === "POST" && u.pathname === "/notify") {   // instant bank alert from pato-mail (shared key in KV, so only our own workers can use it)
       const key = await env.LIMITS.get("gm:notifykey");
