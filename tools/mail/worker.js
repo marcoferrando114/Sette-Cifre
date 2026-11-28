@@ -215,7 +215,12 @@ async function notify(env, title, body, tag, alert) {
   const r = await env.CRON.fetch("https://pato-cron/notify", { method: "POST", headers: { "content-type": "application/json", "x-notify-key": await notifyKey(env) }, body: JSON.stringify({ title, body, tag, alert }) });
   if (!r.ok) throw new Error("notify " + r.status + " " + (await r.text()).slice(0, 80));
 }
+let DIAG = [];   // Nov 28: what each watcher run did, saved to Firestore (spendMeta/mailwatch) through pato-cron so a missed email can be traced
+async function watchLog(env, result) {
+  try { if (!env.CRON) return; await env.CRON.fetch("https://pato-cron/watchlog", { method: "POST", headers: { "content-type": "application/json", "x-notify-key": await notifyKey(env) }, body: JSON.stringify({ result: String(result).slice(0, 200), steps: DIAG.slice(0, 12) }) }); } catch (e) { console.log("watchlog", String(e).slice(0, 80)); }
+}
 async function watch(env) {
+  DIAG = [];
   const uid = OWNER_UID, t = await getTok(env, uid); if (!t) {   // Nov 19: never fail silently: one nudge a day until Marco taps Connect
     if (!(await env.LIMITS.get("gm:nowarn"))) { await env.LIMITS.put("gm:nowarn", "1", { expirationTtl: 86400 }); try { await notify(env, "Pato can't read bank emails", "Open Pato > Settings > Spend and tap Connect", "bank-noconnect"); } catch (x) {} }
     return "gmail not connected"; }
@@ -239,11 +244,11 @@ async function watch(env) {
   if (!fresh.length) return "nothing new";
   const log = JSON.parse((await env.LIMITS.get("gm:alerts:" + uid)) || "[]"); let sent = 0;
   for (const id of fresh.reverse()) {   // oldest first
-    const m = await google(G + "/" + id + "?format=full", at).catch(() => null); if (!m) continue;
+    const m = await google(G + "/" + id + "?format=full", at).catch(e => { DIAG.push(id + " get " + (e.status || String(e.message || e).slice(0, 40))); return null; }); if (!m) continue;
     const txt = bodyText(m.payload), a = parseAlert(head(m, "from"), head(m, "subject"), txt) || parseReceipt(head(m, "from"), head(m, "subject"), txt, Number(m.internalDate) || Date.now());
     if (a) { const [title, body] = alertText(a);
-      try { await notify(env, title, body, "bank-" + id, { ...a, id, ts: Number(m.internalDate) || Date.now() }); } catch (e) { console.log("notify failed", String(e)); break; }   // not marked seen: tried again on the next run (for 3 hours)
-      log.push({ id, ts: Number(m.internalDate) || Date.now(), ...a }); sent++; }
+      try { await notify(env, title, body, "bank-" + id, { ...a, id, ts: Number(m.internalDate) || Date.now() }); DIAG.push(id + " ok " + a.bank + " " + a.amount); } catch (e) { console.log("notify failed", String(e)); DIAG.push(id + " notify " + String(e.message || e).slice(0, 80)); break; }   // not marked seen: tried again on the next run (for 3 hours)
+      log.push({ id, ts: Number(m.internalDate) || Date.now(), ...a }); sent++; } else DIAG.push(id + " not an alert: " + head(m, "from").slice(0, 40) + " | " + head(m, "subject").slice(0, 40));
     st.seen.push(id);
     st.seen = st.seen.slice(-200); await env.LIMITS.put(wk, JSON.stringify(st));   // Nov 27: save after each email, so a run that gets cut off never redoes or loses one
     if (sent) await env.LIMITS.put("gm:alerts:" + uid, JSON.stringify(log.slice(-60)));
@@ -280,7 +285,7 @@ export default {
       return page("Gmail connected", "Pato is reading your bank emails now.", true);
     }
     if (req.method === "POST" && url.pathname === "/watch" && req.headers.get("x-watch") === "1" && env.GOOGLE_ID && env.GOOGLE_SECRET && env.LIMITS)   // called by pato-ai's 5-minute timer (service binding)
-      return new Response(await watch(env).catch(e => "error " + String(e.message || e).slice(0, 100)), { status: 200 });
+      { const r = await watch(env).catch(e => "error " + String(e.message || e).slice(0, 100)); if (!/^(too soon|nothing new)$/.test(r) || DIAG.length) await watchLog(env, r); return new Response(r, { status: 200 }); }
     if (req.method !== "POST" || !ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, origin);
     if (!env.GOOGLE_ID || !env.GOOGLE_SECRET || !env.LIMITS) return json({ error: "not_set_up" }, 503, origin);
     const uid = await verify((req.headers.get("authorization") || "").replace(/^Bearer /, "")).catch(() => null);
@@ -301,7 +306,7 @@ export default {
       if (url.pathname === "/refresh") {   // Nov 25: Marco's Refresh button reads his bank emails right now (plain code, no Claude)
         if (uid !== OWNER_UID) return json({ error: "forbidden" }, 403, origin);
         let r = "";
-        for (let i = 0; i < 3; i++) { await env.LIMITS.delete("gm:watch:last"); r = await watch(env).catch(e => "error " + String(e.message || e).slice(0, 80)); if (!/^[1-9]\d* alert/.test(r)) break; }
+        for (let i = 0; i < 3; i++) { await env.LIMITS.delete("gm:watch:last"); r = await watch(env).catch(e => "error " + String(e.message || e).slice(0, 80)); await watchLog(env, "refresh: " + r); if (!/^[1-9]\d* alert/.test(r)) break; }
         return json({ result: r, watchAt: Number(await env.LIMITS.get("gm:watch:ok")) || 0 }, 200, origin);
       }
       if (url.pathname === "/status") { const t = await getTok(env, uid); return json(t ? { connected: true, email: t.email, months: t.months, lastRunAt: t.lastRunAt || 0, watchAt: Number(await env.LIMITS.get("gm:watch:ok")) || 0 } : { connected: false }, 200, origin); }
