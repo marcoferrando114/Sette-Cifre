@@ -4270,12 +4270,15 @@ html.tabh-st #pkScr{bottom:auto;height:100vh;height:100lvh}
         overdue++; pts.push({s:Math.max(0,100-2*daysBetween(dueNow, today())), w:l.monto});
       } else active++;
     });
+    // Nov 29 (Marco): loans moved to debt because they stopped paying (badDebt) count like a default: 0 points, weighed by what's owed
+    let defaulted = 0;
+    (config.deudas||[]).filter(d => d.badDebt && norm(d.nombre)===norm(name)).forEach(d => { defaulted++; pts.push({s:0, w:Math.max(1, Number(d.total)||0)}); });
     // each loan weighs by its size; the neutral start is 2 loans of the median loan size, so a tiny loan barely moves it
     const sizes = loans.map(l=>l.monto).filter(m=>m>0).sort((a,b)=>a-b);
     const W = sizes.length ? (sizes.length%2 ? sizes[(sizes.length-1)/2] : (sizes[sizes.length/2-1]+sizes[sizes.length/2])/2) : 1;
     const score = Math.round((2*W*50 + pts.reduce((a,p)=>a+p.s*p.w,0))/(2*W + pts.reduce((a,p)=>a+p.w,0)));
     const label = !pts.length ? ["New","none"] : score>=80 ? ["Reliable","good"] : score>=50 ? ["Fair","mid"] : ["Risky","bad"];
-    return {score, label:label[0], cls:label[1], total:ls.length, scored:pts.length, onTime, late, overdue, active, paused};
+    return {score, label:label[0], cls:label[1], total:ls.length + defaulted, scored:pts.length, onTime, late, overdue, active, paused, defaulted};
   }
   function recordText(t){
     if(!t.total) return "";
@@ -4284,6 +4287,7 @@ html.tabh-st #pkScr{bottom:auto;height:100vh;height:100lvh}
     if(t.late) parts.push(`${t.late} late`);
     if(t.overdue) parts.push(`${t.overdue} overdue and unpaid`);
     if(t.paused) parts.push(`${t.paused} paused`);
+    if(t.defaulted) parts.push(`${t.defaulted} unpaid, moved to debt`);
     if(t.active) parts.push(`${t.active} active`);
     return parts.join(" · ");
   }
@@ -5089,7 +5093,7 @@ html.tabh-st #pkScr{bottom:auto;height:100vh;height:100lvh}
         const nt = dpa ? "On hold" : p.deudas.some(d=>d.liga) ? "Paid weekly" : dv ? "Due " + fmtDate(dv,false) : "";
         if(nt){ const sm=document.createElement("small"); sm.className="pnote"; sm.textContent=nt; nm.parentNode.appendChild(sm); } }
       const onHold = p.loans.some(l=>!l.pagado && l.pausado);
-      if(p.loans.length){ const bd=document.createElement("span"); bd.className="badge "+tr.cls; bd.textContent = `${tr.label} · ${tr.score}`; nm.after(bd); }
+      if(p.loans.length || tr.defaulted){ const bd=document.createElement("span"); bd.className="badge "+tr.cls; bd.textContent = `${tr.label} · ${tr.score}`; nm.after(bd); }
       if(onHold){ queueMicrotask(()=>{ const pw=det.querySelector(".powed"); if(pw && !pw.querySelector(".phold")) pw.insertAdjacentHTML("beforeend", ' <span class="phold">· On hold</span>'); }); }   // on the amount line, so the name row never runs into the buttons (Marco, Nov 10)
       const actN = p.loans.filter(l=>!l.pagado).length;
       det.querySelector(".powed").innerHTML = isD ? (p.owe>0 ? fmt(p.owe) : `<span class="profit">Paid</span>`) : p.owe>0 ? fmt(p.owe) : `<span class="profit">All paid</span>`;
