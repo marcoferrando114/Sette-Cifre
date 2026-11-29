@@ -241,6 +241,7 @@ async function watch(env) {
   catch (e) { if (e.status === 401) await env.LIMITS.delete("gm:at:" + uid); throw e; }
   await env.LIMITS.put("gm:watch:ok", String(Date.now()));   // Nov 25: the app shows this as "Last updated"
   const fresh = (l.messages || []).map(m => m.id).filter(id => !st.seen.includes(id)).slice(0, 4);   // a few per run keeps each run light; the rest comes next run
+  DIAG.push("acct " + String(t.email || "?").replace(/^(.{3}).*@/, "$1…@") + " since " + new Date(st.since * 1000).toISOString().slice(0, 16) + " listed " + (l.messages || []).length + " fresh " + fresh.length + " seen " + st.seen.length);
   if (!fresh.length) return "nothing new";
   const log = JSON.parse((await env.LIMITS.get("gm:alerts:" + uid)) || "[]"); let sent = 0;
   for (const id of fresh.reverse()) {   // oldest first
