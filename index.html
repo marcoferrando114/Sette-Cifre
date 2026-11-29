@@ -2194,7 +2194,7 @@ html:not(.mp-guest) #s-gst{display:none!important}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V="20261127200000";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V="20261129065410";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -7186,10 +7186,12 @@ TRACKER DATA:
   function toast(t, s, w){ if(window.mpToast) return window.mpToast(t, s, w); var el = $("toastT"); if(el){ $("toastT").textContent = t; $("toastS").textContent = s || ""; var x = $("toast"); x.classList.toggle("warn", !!w); x.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function(){ x.classList.remove("on"); }, 3200); } }
   function open(html){ $("snapBody").innerHTML = html; $("snapDlg").hidden = false; }
   function close(){ $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; }
-  $("snapDlg").addEventListener("click", function(e){ if(e.target === $("snapDlg")) close(); });
+  $("snapDlg").addEventListener("click", function(e){ if(e.target === $("snapDlg")){ queue = []; close(); } });
   function rows(list){ return list.filter(function(r){ return r[1] !== null && r[1] !== undefined && r[1] !== ""; }).map(function(r){ return '<div class="r"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'; }).join(""); }
   function buttons(list){ return '<div class="bt">' + list.map(function(b, i){ return '<button type="button" class="'+(i===0?"primary":"secondary")+'" data-b="'+i+'">'+esc(b[0])+'</button>'; }).join("") + '<button type="button" class="secondary" data-b="x">Cancel</button></div>'; }
-  function wire(list){ $("snapBody").querySelectorAll("[data-b]").forEach(function(b){ b.onclick = async function(){ if(b.dataset.b === "x"){ close(); return; } b.disabled = true; try{ await list[+b.dataset.b][1](); }catch(e){ console.error(e); toast("Couldn’t save", "Try again", true); } close(); }; }); }
+  var queue = [];   // a note with several actions opens one sheet after another
+  function nextSheet(){ var n = queue.shift(); if(n) show(n, curTab()); }
+  function wire(list){ $("snapBody").querySelectorAll("[data-b]").forEach(function(b){ b.onclick = async function(){ if(b.dataset.b === "x"){ queue = []; close(); return; } b.disabled = true; try{ await list[+b.dataset.b][1](); }catch(e){ console.error(e); toast("Couldn’t save", "Try again", true); } close(); if(queue.length) setTimeout(nextSheet, 250); }; }); }
 
   function keySheet(then){
     open('<h3>Add your Claude key</h3><p class="sub">The camera reads photos with Claude. Make a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> and paste it here. It stays only on this phone.</p><input type="password" id="snapKey" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="bt"><button type="button" class="primary" id="snapKeySave">Save key</button><button type="button" class="secondary" id="snapKeyNo">Not now</button></div>');
@@ -7225,9 +7227,11 @@ TRACKER DATA:
       '{"kind":"transfer","direction":"out"|"in","amount":number (the amount sent, WITHOUT bank charges),"fee":number (bank charges, commission or taxes on top; 0 if none),"date":"YYYY-MM-DD","person":string (the other person, no account numbers),"bank":string,"note":string,"cat":one of ' + JSON.stringify(Object.keys(CATS)) + ',"own":true if it went to their own account}\n' +
       (typed ? '{"kind":"casino","result":"loss"|"win","amount":number,"date":"YYYY-MM-DD","game":"arcade"|"poker_casino"|"poker_amigos","from":"bhd"|"popular"|"cash"|null (where the money came from or went, only if said)}  (use for money lost or won at a casino, slots, online casino or "arcade"; "casino" and "arcade" mean game "arcade"; poker at a casino is "poker_casino"; poker at home or with friends is "poker_amigos")\n' +
       '{"kind":"income","amount":number,"from":string|null (who paid, no account numbers),"to":"bhd"|"popular"|"cash"|null (only if said),"date":"YYYY-MM-DD","note":string|null}  (use for money the person received or earned: "received 5000 from Isaac", "Isaac paid me 2000", "got paid 15000"; instead of transfer)\n' +
+      '{"kind":"multi","items":[the objects below, in the order said, max 3]}  (only when the note holds more than one action, e.g. a deposit and a loan)\n' +
+      '"checking" or "checking account" means popular. Cash deposited into the checking account is a move from cash to popular.\n' +
       '{"kind":"move","from":"cash"|"popular"|"bhd","to":"cash"|"popular"|"bhd","amount":number|null,"date":"YYYY-MM-DD","cash_left":number|null}  (money moved between the person\'s own accounts, e.g. "deposited 5000 cash at Popular", "the rest was my cash"; never income or spending; cash_left = cash still in hand if said)\n' +
       '{"kind":"cash_set","amount":number}  (how much cash the person has in hand now, e.g. "I have 300 in my wallet")\n' +
-      '{"kind":"owed","person":string,"amount":number,"as":"loan"|"debt"|null (only if the word loan/lent or debt is clear),"due":"YYYY-MM-DD"|null,"note":string|null}  (use when someone owes the person money, or the person lent money: "Miguelito owes me 3000 more", "lent Isaac 5000")\n' : '') +
+      '{"kind":"owed","person":string,"amount":number (what was lent),"back":number|null (what they will return, if said),"as":"loan"|"debt"|null (only if the word loan/lent or debt is clear),"due":"YYYY-MM-DD"|null,"note":string|null}  (use when someone owes the person money, or the person lent money: "Miguelito owes me 3000 more", "lent Isaac 5000")\n' : '') +
       '{"kind":"other","summary":string}\n' +
       'Numbers may use a comma for decimals (RD$2.000,00 means 2000). Use null for anything you cannot see. Food includes groceries, restaurants and delivery; car is gas, tolls, parking, car wash; rides is Uber; wants is clothes, electronics and personal purchases; essentials is paperwork, repairs, utilities, insurance.';
     var d;
@@ -7424,10 +7428,11 @@ TRACKER DATA:
       if(as === "loan" && !loans.length && exD) as = "debt";
       var dues = loans.map(function(l){ return l.fecha; }).filter(Boolean).sort(), t = new Date(); t.setDate(t.getDate() + 30);
       var due = /^\d{4}-\d{2}-\d{2}$/.test(String(d.due||"")) ? d.due : dues[0] || t.toISOString().slice(0, 10), own = isOwner();
+      var back = Math.round(Number(d.back)||0), pct = back > am ? (back - am) / am * 100 : 0;
       var loanFn = function(sav){ return async function(){
         var dv = ($("snapDue") && $("snapDue").value) || due, rid = null;
         if(sav){ var e = await db.collection("entries").add({amount:am, type:"out", source:"Préstamo", date:today(), note:"Loan to " + name, createdAt:Date.now()}); rid = e.id; }
-        await db.collection("prestamos").add({nombre:name, monto:am, interes:0, fecha:dv, pagado:false, retiroId:rid, cuotas:1, frecuencia:"mensual", cuotasPagadas:[], createdAt:Date.now()});
+        await db.collection("prestamos").add({nombre:name, monto:am, interes:pct, fecha:dv, pagado:false, retiroId:rid, cuotas:1, frecuencia:"mensual", cuotasPagadas:[], createdAt:Date.now()});
         toast(name + " owes you " + rd(am) + " more", "Owed to me"); }; };
       var addFn = async function(){ var l0 = loans.slice().sort(function(a, b){ return String(a.fecha||"9").localeCompare(String(b.fecha||"9")); })[0];
         await db.collection("prestamos").doc(l0.id).update({monto:(Number(l0.monto)||0) + am});
@@ -7438,7 +7443,7 @@ TRACKER DATA:
         await db.doc("config/main").update({deudas:nl});
         toast(name + " owes you " + rd(am) + (x ? " more" : ""), "Other owed to me"); };
       var acts = as === "loan" ? (loans.length ? [["Add to the current loan", addFn], ["Add as a new loan", loanFn(false)]] : [["Add loan", loanFn(false)]]).concat([ [own ? "Add loan, from BHD savings" : "Add loan, from savings", loanFn(true)], ["Add as other debt", debtFn]]) : [["Add to other debts", debtFn], ["Add as a loan", loanFn(false)]];
-      open('<h3>' + esc(name) + ' owes you more</h3><p class="sub">' + (loans.length ? "Already has an open loan." : exD ? "Already in other debts." : "New person.") + '</p>' + rows([["Amount", rd(am)], ["Type", as === "loan" ? "Loan · Owed to me" : "Debt · Other owed to me"]]) + (as === "loan" ? '<div class="r"><span>Due</span><input type="date" id="snapDue" value="' + due + '"></div>' : "") + buttons(acts)); wire(acts);
+      open('<h3>' + esc(name) + ' owes you more</h3><p class="sub">' + (loans.length ? "Already has an open loan." : exD ? "Already in other debts." : "New person.") + '</p>' + rows([["Amount", rd(am)], ["Gets back", pct > 0 && as === "loan" ? rd(back) : null], ["Type", as === "loan" ? "Loan · Owed to me" : "Debt · Other owed to me"]]) + (as === "loan" ? '<div class="r"><span>Due</span><input type="date" id="snapDue" value="' + due + '"></div>' : "") + buttons(acts)); wire(acts);
     }).catch(function(e){ console.error(e); toast("Couldn’t read your loans", "Try again", true); });
   }
 
@@ -7509,6 +7514,7 @@ TRACKER DATA:
       if(fee > 0) acts4 = acts4.map(function(x){ if(x[0] === "Cancel") return x; var f = x[1]; return [x[0], async function(){ var r = await f.apply(this, arguments); try{ await logFee(); }catch(e){ console.error(e); toast("Fee not logged", rd(fee), true); } return r; }]; });
       open(html4 + buttons(acts4)); wire(acts4); return;
     }
+    if(k === "multi" && Array.isArray(d.items) && d.items.length){ queue = d.items.slice(1, 3); show(d.items[0], tab); return; }
     if(k === "casino"){ casino(d); return; }
     if(k === "owed"){ owed(d); return; }
     if(k === "income"){ income(d); return; }
