@@ -2202,7 +2202,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261130145217";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261130145443";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -6894,6 +6894,8 @@ TRACKER DATA:
   }
   /* ---- First-run setup (Nov 14): goal, profile, Gmail, stocks photo, topics, alerts, colors ---- */
   var PUB = "BAg0woHIxVYnMieYNkLUB-H_aID7XGPWxXMsWw0EhkhdcJvqnX36l4LsXkt-KZf7-fVb50HkP5ee3GsIOzB-wis";
+  /* Nov 30 (Marco): the topic picker lists the real Pato Daily tabs; Breaking and Pato's take always come, everything else (Sports too) can be turned off */
+  var PDT = window.PD_TABS = [["stocks","Markets","📈"],["last","Founders","👤"],["cotd","Company of the day","⭐"],["deal","Deal of the day","💰"],["mistake","Costly bets","📉"],["playbook","Investor playbook","🧠"],["model","How they make money","🏗️"],["game","Sports","🏆"]];
   var TOPICS = [["business","Business","💼"],["tech","Tech","💡"],["politics","Politics","🏛️"],["crypto","Crypto","🪙"],["ent","Entertainment","🎬"],["gaming","Gaming","🎮"],["health","Health","🩺"],["cars","Cars","🏎️"],["fashion","Luxury","💎"]];
   var PROF = [["save","💰 Save"],["invest","📈 Invest"],["lend","🤝 Lend"],["biz","🏢 Run a business"]];
   var GAMES = [["poker","♠️ Poker"],["casino","🎰 Casino"],["bets","⚽ Sports bets"]];
@@ -6926,6 +6928,7 @@ TRACKER DATA:
       if(cfgHas){ var d = c.data(); W.cfg = d; if(d.meta) W.goal = String(d.meta); if(d.limiteMensual) W.limit = String(d.limiteMensual); }
       if(u && u.exists){ var ud = u.data(); var tb = Array.isArray(ud.tabs) ? ud.tabs : []; if(cfgHas){ W.prof = ["save"]; if(tb.indexOf("stocks") >= 0) W.prof.push("invest"); if(tb.indexOf("loans") >= 0) W.prof.push("lend"); if(Array.isArray(ud.prof)) W.prof = ud.prof.slice(); W.games = (Array.isArray(ud.track) ? ud.track : []).filter(function(k){ return ["poker","casino","bets"].indexOf(k) >= 0; }); } }
       if(n && n.exists && Array.isArray(n.data().on)){ var on = n.data().on.filter(function(k){ return TOPICS.some(function(t){ return t[0] === k; }); }); if(on.length) W.topics = on.slice(0, 5); }
+      W.pdOn = PDT.map(function(t){ return t[0]; }); if(n && n.exists && Array.isArray(n.data().off)){ var of0 = n.data().off; W.pdOn = W.pdOn.filter(function(k){ return of0.indexOf(k) < 0; }); }
       if(a && a.exists){ var ad = a.data(); ["drop","late","hl"].forEach(function(k){ if(ad[k] === false) W.al[k] = false; }); }
       if(s && s.exists && Array.isArray(s.data().skipped)) skipped = s.data().skipped.slice();
     }catch(e){ console.warn("setup load", e); }
@@ -6995,8 +6998,9 @@ TRACKER DATA:
       };
     },
     topics: function(b){
-      b.innerHTML = '<h2>Pato Daily</h2><p>Pick up to 5 topics. Sports is always in.</p><div class="sg-chips"><span class="on fixed">🏆 Sports</span></div><div style="height:8px"></div>' + chips(TOPICS, W.topics, "t");
-      toggle(b, "t", W.topics, 5, function(){ msg("Max 5. Turn one off first."); });
+      if(!W.pdOn) W.pdOn = PDT.map(function(t){ return t[0]; });
+      b.innerHTML = '<h2>Pato Daily</h2><p>Pick your tabs. Breaking and Pato’s take always come.</p>' + chips(PDT, W.pdOn, "t");
+      toggle(b, "t", W.pdOn, 0);
     },
     alerts: function(b){
       var L = [["drop","Pato drops"], ["late","Expected income is late"]]; if(W.prof.indexOf("invest") >= 0) L.push(["hl","A stock hits a new high or drops 10%"]);
@@ -7060,7 +7064,8 @@ TRACKER DATA:
       }
       apply(tabs); applyTrack(track);
     } else if(step === "topics"){
-      await mset(db.doc("prefs/news"), {on: W.topics.concat(["game"]), picked: true, at: Date.now()});
+      var pdOn = W.pdOn || PDT.map(function(t){ return t[0]; });
+      await mset(db.doc("prefs/news"), {off: PDT.map(function(t){ return t[0]; }).filter(function(k){ return pdOn.indexOf(k) < 0; }), picked: true, at: Date.now()});
     } else if(step === "alerts"){
       await mset(db.doc("prefs/alerts"), Object.assign({}, W.al, {at: Date.now()}));
     } else if(step === "look"){
@@ -8140,10 +8145,11 @@ TRACKER DATA:
       x.nav = x.nav ? x.nav : x.call ? "⚔️ Duel" : k === "game" ? "⚽ Sports" : k === "big" ? "🚨 Breaking" : k === "rd" ? "🇩🇴 DR" : c ? c[2] + " " + c[1] : "🦆 Pato"; });
     // Marco Nov 25: Predictions and Sports live only in the Games section now ("Board"), not in Pato Daily
     if(MG()){ window.__pdBoard = L.filter(function(x){ return x.fk === "preds" || x.fk === "game"; }); L = L.filter(function(x){ return x.fk !== "preds" && x.fk !== "game"; }); }
+    if(MG()){ var OFF = pdOff(); if(OFF.length) L = L.filter(function(x){ return !(x.fk && OFF.indexOf(x.fk) >= 0); }); }   // Nov 30 (Marco): tabs you turned off
     return L;
   }
   window.__pdBoardData = function(){   // Marco Nov 25: short, simple sports and predictions on the main page
-    try{ if(!(ND() && MG())) return null; var E = edOf(); if(!E) return null;
+    try{ if(!(ND() && MG())) return null; var E = edOf(); if(!E) return null; if(pdOff().indexOf("game") >= 0) E = Object.assign({}, E, {games: [], pick: null});   // Nov 30 (Marco): Sports can be turned off
       var G = (E.games || []).filter(function(g){ return g && g.name; }).slice(0, 3).map(function(g){ var o = g.odds || {}, ml = (o.ml || []).filter(Boolean).join(" / ");
         return {lg: g.league, nm: String(g.name).replace(" at ", " vs "), tm: g.live ? "LIVE" : g.t ? hr(g.t) : "", od: ml || o.line || "", u: ""}; });
       var BADP = /\b(tweets?|posts? on X|how many|followers|views|box office|esports?|League of Legends|Counter-Strike|Valorant|Dota)\b/i; var P = (E.preds || []).filter(function(m){ return !BADP.test(m.t + " " + m.q); }).slice(0, 2).map(function(m){ return {q: m.multi ? m.t : m.q, p: m.p, u: m.u || ""}; });
@@ -8438,12 +8444,15 @@ TRACKER DATA:
     if(!w){ w = document.createElement("div"); w.id = "pdTopics"; var t = $("sgTabs"); if(t) sh.insertBefore(w, t); else sh.appendChild(w);
       w.addEventListener("click", function(e){ e.stopPropagation(); var b = e.target.closest && e.target.closest("button[data-mv]"); if(!b) return; e.preventDefault();   // stopPropagation: the list redraws under the tap, and the sheet's outside-tap handler then thought the tap was outside and closed the screen (Marco Nov 14)
         var pr = b.dataset.mv.split(":"), o = on().slice(), i = o.indexOf(pr[0]), j = i + Number(pr[1]); if(i < 0 || j < 0 || j >= o.length) return; var t = o[i]; o[i] = o[j]; o[j] = t; save(o); ls("pd-daily8", null); topicsRow(); $("pdTopM").textContent = "Order saved."; });
-      w.addEventListener("change", function(e){ var c = e.target; if(!c.dataset || !c.dataset.k) return; var o = on().slice(), k = c.dataset.k, i = o.indexOf(k);
+      w.addEventListener("change", function(e){ var c = e.target; if(c.dataset && c.dataset.pt){ var OF = pdOff().filter(function(k){ return k !== c.dataset.pt; }); if(!c.checked) OF.push(c.dataset.pt); prefs = Object.assign({}, prefs || {}, {off: OF}); try{ db.doc("prefs/news").set(Object.assign({}, prefs, {at: Date.now()})); }catch(_){} ls("pd-daily8", null); $("pdTopM").textContent = "Saved."; return; }
+        if(!c.dataset || !c.dataset.k) return; var o = on().slice(), k = c.dataset.k, i = o.indexOf(k);
         if(c.checked && o.length >= TOP){ c.checked = false; $("pdTopM").textContent = "Max " + TOP + ". Turn one off first."; return; }
         if(c.checked && i < 0) o.push(k); if(!c.checked && i >= 0) o.splice(i, 1); save(o); ls("pd-daily8", null); $("pdTopM").textContent = "Saved. Your next stories use these."; }); }
+    if(MG()){ var OF = pdOff(); w.innerHTML = '<span>Pato Daily tabs</span>' + (window.PD_TABS || []).map(function(c){ return '<label class="tg"><span>' + c[2] + ' ' + c[1] + '</span><input type="checkbox" data-pt="' + c[0] + '"' + (OF.indexOf(c[0]) < 0 ? ' checked' : '') + '></label>'; }).join("") + '<div class="pd-tm" id="pdTopM">Breaking and Pato’s take always come.</div>'; return; }
     var o = on(), all = CATS.filter(function(c){ return FIX.indexOf(c[0]) < 0; }), nm = function(k){ return all.filter(function(c){ return c[0] === k; })[0]; };   // Marco Nov 12: you set the order of your topics
     w.innerHTML = '<span>Pato Daily topics</span>' + o.map(function(k, i){ var c = nm(k); return c ? '<label class="tg"><span>' + c[2] + ' ' + c[1] + '</span><span class="pd-ord"><button type="button" aria-label="Move up" data-mv="' + k + ':-1"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" aria-label="Move down" data-mv="' + k + ':1"' + (i === o.length - 1 ? ' disabled' : '') + '>↓</button><input type="checkbox" data-k="' + k + '" checked></span></label>' : ''; }).join("") + all.filter(function(c){ return o.indexOf(c[0]) < 0; }).map(function(c){ return '<label class="tg"><span>' + c[2] + ' ' + c[1] + '</span><input type="checkbox" data-k="' + c[0] + '"></label>'; }).join("") + '<div class="pd-tm" id="pdTopM">' + (ND() ? (MG() ? 'Pick up to ' + TOP + ' topics: 4 show each drop, top of your list most. Breaking, Predictions, Sports and Founders always come.' : 'Pick up to ' + TOP + ' topics. If you pick fewer, Pato fills in. Breaking, Predictions and the Company of the day always come.') : 'Up to ' + TOP + '. Top story and DR come every day.') + '</div>'; }
-  function save(o, au){ var fb = (prefs && prefs.fb) || {}, co = (prefs && prefs.co) || {}, lw = (prefs && prefs.lw) || {}, nv = ND(); au = au || ((prefs && prefs.auto) || []).filter(function(k){ return o.indexOf(k) >= 0; }); prefs = nv ? {on: o, picked: true, v2: true, auto: au, fb: fb, co: co, lw: lw} : {on: o, picked: true, fb: fb, co: co, lw: lw}; try{ db.doc("prefs/news").set(Object.assign({}, prefs, {at: Date.now()})); }catch(_){} }
+  function pdOff(){ return prefs && Array.isArray(prefs.off) ? prefs.off : []; }
+  function save(o, au){ var fb = (prefs && prefs.fb) || {}, co = (prefs && prefs.co) || {}, lw = (prefs && prefs.lw) || {}, nv = ND(); au = au || ((prefs && prefs.auto) || []).filter(function(k){ return o.indexOf(k) >= 0; }); prefs = nv ? {on: o, picked: true, v2: true, auto: au, fb: fb, co: co, lw: lw, off: pdOff()} : {on: o, picked: true, fb: fb, co: co, lw: lw, off: pdOff()}; try{ db.doc("prefs/news").set(Object.assign({}, prefs, {at: Date.now()})); }catch(_){} }
   function lwq(){ var lw = (prefs && prefs.lw) || {}, ks = Object.keys(lw).filter(function(k){ return /^[a-z0-9]{3,20}$/.test(k); }), up = ks.filter(function(k){ return lw[k] > 0; }).sort(function(a, b){ return lw[b] - lw[a]; }).slice(0, 8), dn = ks.filter(function(k){ return lw[k] < 0; }).sort(function(a, b){ return lw[a] - lw[b]; }).slice(0, 6); return (up.length ? "&lk=" + up.join(",") : "") + (dn.length ? "&dk=" + dn.join(",") : ""); }   // what you liked or disliked, sent with the request (not part of the cache key)
   var peeked = 0, pk = 0, pc = 0, pt = null;
   function fitTake(){ var bd = $("pdBd"); if(!bd) return; ["tk1", "tk2", "tk3", "tk4"].forEach(function(c){ bd.classList.remove(c); }); ["tk1", "tk2", "tk3", "tk4"].some(function(c){ if(bd.scrollHeight <= bd.clientHeight + 1) return true; bd.classList.add(c); return false; }); }
