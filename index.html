@@ -2202,7 +2202,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V="20261129065410";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261130143507";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -7884,9 +7884,9 @@ TRACKER DATA:
   var CATS_OLD = CATS.slice(), FIX_OLD = FIX.slice(), DROPS_OLD = DROPS.slice(), NDm = null, CATS_NEW = [["big","Breaking","🚨"],["rd","DR","🇩🇴"],["stocks","Stocks","📈"],["crypto","Crypto","🪙"],["tech","AI & tech","🤖"],["business","Business & CEOs","💼"],["startups","Startups","🚀"],["politics","Politics","🏛️"],["game","Sports","🏆"]], CATS_M = [["big","Breaking","🚨"],["rd","DR","🇩🇴"],["stocks","Markets","📈"],["tech","AI & tech","🤖"],["startups","Startups","🚀"],["politics","Politics","🏛️"],["game","Sports","🏆"]], MERGE_AT = Date.UTC(2026, 10, 14, 22, 50, 0);   // Nov 14 (Marco): Company of the day -> Startups lead, Business+founder -> fixed Founders slot, Crypto -> Markets. Starts with tomorrow's 7am drop (Nov 15, 11:00 UTC), not the 7pm one.
   function MG(){ return NDm === true && !window.__mgOff && Date.now() >= MERGE_AT; }
   function setArr(a, b){ a.length = 0; b.forEach(function(x){ a.push(x); }); }
-  var OWNER_NEW = true;   // Marco approved the 7-1-7 / 9-slide edition for his own account (Nov 14). Rollback = set false (old Pato Daily code is untouched).
+  var OWNER_NEW = true;   // Nov 30: every account (friends and new sign-ups) gets the new format. Marco approved the 7-1-7 / 9-slide edition for his own account (Nov 14). Rollback = set false (old Pato Daily code is untouched).
   function NDD(){ var m = window.MP_ME; return !!(m && /^pato-?demo/i.test(m.email || "")); }   // demo account only: replays the whole drop on every open
-  function ND(){ var m = window.MP_ME, n = !!(m && (NDD() || (OWNER_NEW && m.owner))) && !DEMO; if(n !== NDm){ NDm = n; setArr(CATS, n ? (Date.now() >= MERGE_AT ? CATS_M : CATS_NEW) : CATS_OLD); setArr(FIX, n ? ["big", "game"] : FIX_OLD); setArr(DROPS, n ? [7, 13, 19] : DROPS_OLD); TOP = 5; if(n){ drop = ls("pd-drop5") || null; if(!NDD() && !ls("pd-new9")){ ls("pd-new9", 1); ls("pd-seen2", {day: day(), ids: {}}); ls("pd-drop5", null); drop = null; } } } return n; }
+  function ND(){ var m = window.MP_ME, n = !!(m && (NDD() || OWNER_NEW)) && !DEMO; if(n !== NDm){ NDm = n; setArr(CATS, n ? (Date.now() >= MERGE_AT ? CATS_M : CATS_NEW) : CATS_OLD); setArr(FIX, n ? ["big", "game"] : FIX_OLD); setArr(DROPS, n ? [7, 13, 19] : DROPS_OLD); TOP = 5; if(n){ drop = ls("pd-drop5") || null; if(!NDD() && !ls("pd-new9")){ ls("pd-new9", 1); ls("pd-seen2", {day: day(), ids: {}}); ls("pd-drop5", null); drop = null; } } } return n; }
   function slot(){ if(DEMO) return 0; ND(); var dd = drd(), h = dd.getUTCHours() + dd.getUTCMinutes() / 60; if(h < 7) return ND() ? DROPS.length - 1 : 4; for(var i = DROPS.length - 1; i >= 0; i--) if(h >= DROPS[i]) return i; return 0; }
   function hh(h){ var f = Math.floor(h), m = Math.round((h - f) * 60); return (f % 12 || 12) + ":" + (m < 10 ? "0" : "") + m + " " + (f < 12 ? "AM" : "PM"); }
   function clock(){ var sl = slot(); return "Updated " + hh(DROPS[sl]) + " · next " + hh(DROPS[(sl + 1) % DROPS.length]); }
@@ -8380,7 +8380,7 @@ TRACKER DATA:
   // Story photos: the outlet's own preview image via the worker (/img), cached for the day; no photo = text page.
   var IM = ls("pd-img3"); if(!IM || IM.day !== day()) IM = {day: day(), m: {}};   // v3: never keep "no photo" answers, so a bad moment doesn't hide photos all day
   function DEMO(){ var m = window.MP_ME; return !!(m && /^pato-?demo/i.test(m.email || "")); }
-  function PICS(){ var m = window.MP_ME; return !!(m && (m.owner || /^pato-?demo/i.test(m.email || ""))); }   // trial: demo account only until Marco approves
+  function PICS(){ var m = window.MP_ME; return !!m; }   // Nov 30: everyone; was trial: demo account only until Marco approves
   function PHOTOS(){ return !!window.MP_ME; }   // Marco Nov 12: photos for everyone
   var PRE = {}, pend = 0;   // Nov 13 Marco: photos must be 100% loaded before a story is opened, so the duck waits for them
   var WARM = {};   // photos already downloaded and decoded in the background, so a tap shows the picture at once (Marco Nov 17)

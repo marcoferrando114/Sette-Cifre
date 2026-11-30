@@ -1,7 +1,7 @@
 // Screen-render check (Marco Nov 14): loads the LIVE edition into the real app in a browser, opens every slide and fails if an image box is empty, a fallback visual is missing or tiny, or section labels use different styles.
 // Usage: EDITION_FILE=edition.json ACCT=owner|demo node tools/render-check.js   (needs playwright and the app served on http://localhost:8765)
 const { chromium } = require('playwright'); const fs = require('fs');
-const ACCT = process.env.ACCT || 'owner', OWNER = ACCT === 'owner', EMAIL = OWNER ? 'owner@example.test' : 'pato-demo-0000@example.com';
+const ACCT = process.env.ACCT || 'owner', OWNER = ACCT === 'owner', EMAIL = OWNER ? 'owner@example.test' : ACCT === 'friend' ? 'friend@example.test' : 'pato-demo-0000@example.com';
 const stub = `
 (function(){ const PREFS = null;
  const data = {
