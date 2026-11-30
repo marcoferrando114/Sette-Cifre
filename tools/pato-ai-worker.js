@@ -1179,7 +1179,7 @@ async function getEdition(env, force, dbg, ctx) {   // what a phone gets: this d
   let L = null; try { const pt = kv && await kv.get("edpub", "json"); if (pt) L = await kv.get(pt.key, "json"); } catch (e) { L = null; }
   if (!L && kv) { for (const k8 of ["ed8:" + idx, "ed8:" + (idx - 1)]) { const v = await kv.get(k8, "json").catch(() => null); if (v && v.b && v.st === "ready") { L = v; break; } } }   // first deploy: the previous generation's finished edition keeps showing while the new one is built
   const failed = E && E.pub === false;
-  if (ctx && kv && !failed) { const lk = await kv.get("edl:" + idx).catch(() => null); if (!lk) { await kv.put("edl:" + idx, "1", { expirationTtl: 40 }).catch(() => 0); ctx.waitUntil(advance(env, idx).catch(() => 0)); } }
+  if (ctx && kv && !failed) { const lk = await kv.get("edl:" + idx).catch(() => null); if (!lk) { await kv.put("edl:" + idx, "1", { expirationTtl: 40 }).catch(() => 0); ctx.waitUntil(advance(env, idx).catch(e => env.LIMITS.put("ederr:" + idx, JSON.stringify({ at: new Date().toISOString(), e: String(e && (e.stack || e.message) || e).slice(0, 400) }), { expirationTtl: 172800 }).catch(() => 0))); } }
   if (L && L.b) { const o = finalize(L.b); o.stale = 1; o.fin = failed ? 1 : 0; if (dbg) { o._dbg = L.b._dbg; o._why = failed ? E.q : "building"; } return o; }
   if (E && E.b) { const o = finalize(E.b); o.fin = failed ? 1 : 0; if (dbg) { o._dbg = E.b._dbg; o._q = E.q; } return o; }
   const E2 = await advance(env, idx).catch(() => null); if (E2 && E2.b) { const o = finalize(E2.b); o.fin = 0; return o; }
@@ -1275,7 +1275,7 @@ export default {
       if ([10, 16, 22].includes(h) && mm >= 35 && mm < 45) {   // Marco Nov 14: always up to date. Final feed refresh at :35 and :40 (about 20 minutes before the drop); the build then starts over on these feeds
         const L = SHARED(), half = Math.ceil(L.length / 2), part = mm < 40 ? L.slice(0, half) : L.slice(half);
         ctx.waitUntil((async () => { for (const u of part) await refreshFeed(env, u).catch(() => 0); if (mm >= 40) await env.LIMITS.put("lf:" + idx, String(Date.now()), { expirationTtl: 10800 }).catch(() => 0); await saveHL(env); })()); return; }
-      ctx.waitUntil(advance(env, idx).catch(() => 0)); return;
+      ctx.waitUntil(advance(env, idx).catch(e => env.LIMITS.put("ederr:" + idx, JSON.stringify({ at: new Date().toISOString(), e: String(e && (e.stack || e.message) || e).slice(0, 400) }), { expirationTtl: 172800 }).catch(() => 0))); return;
     }
     if (mm % 15 !== 0) return;   // the rest of the day keeps the old every-15-minutes rhythm
     const pre = [13, 19, 1].includes(h) && m >= 30;   // the other drops of the current edition (10am, 4pm, 10pm DR)
@@ -1329,6 +1329,9 @@ export default {
     }
     if (req.method === "GET" && url.pathname === "/edition") {   // the prebuilt edition (demo account first): one fast read, same for everyone
       if (!ORIGINS.includes(origin)) return json({ error: { type: "forbidden" } }, 403, origin);
+      if (url.searchParams.get("st") === "1") { const i0 = dropIdx(Date.now()), out = {}; for (let i = i0; i > i0 - 6; i--) { const E = await env.LIMITS.get("ed9y:" + i, "json").catch(() => null), h = await env.LIMITS.get("edh:" + i, "json").catch(() => null), lf = await env.LIMITS.get("lf:" + i).catch(() => null), er = await env.LIMITS.get("ederr:" + i, "json").catch(() => null);
+        out[i] = { at: new Date(i * 6 * 3600e3 + 11 * 3600e3).toISOString(), has: !!E, st: E && E.st, pub: E && E.pub, x: E && E.x, tries: E && E.tries, bat: E && E.bat && new Date(E.bat).toISOString(), log: E && E.log, q: E && E.q, cats: E && E.b && Object.keys(E.b.cats || {}), err: er, h, lf: !!lf }; }
+        out.edpub = await env.LIMITS.get("edpub", "json").catch(() => null); return json(out, 200, origin); }   /* Nov 30: status of the last drops (why one was not built) */
       try { return json(await getEdition(env, false, url.searchParams.get("dbg") === "1", ctx), 200, origin); } catch (e) { return json({ error: { type: "news_failed" } }, 502, origin); }
     }
     if (req.method === "GET" && url.pathname === "/quotes") {   // stock prices for the Stocks tab when the app opens (Nov 24): latest trade incl. pre/after hours, previous close, today's open; cached 60s
