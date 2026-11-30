@@ -385,7 +385,7 @@ async function editionHealth(env) {
     if (top) { await env.LIMITS.put(dk, "1", { expirationTtl: 2 * 86400 }); await push(env, "New Pato drop", String(top).slice(0, 140), "./", "pato-drop"); } } }
   if (!body) return "edition ok";
   await env.LIMITS.put(sent, "1", { expirationTtl: 2 * 86400 });
-  const n = await push(env, "Pato Daily", body, "./", "pato-daily-health"); return "alert sent to " + n + " device(s): " + body;
+  return "not clean (no push; Nov 30: users never get a push about a failed drop): " + body;
 }
 export { flexSync, flexParse, stocks, loans, daily, lateIncome, stockAlerts, dueOf, dueDates, editionHealth };
 export default {
