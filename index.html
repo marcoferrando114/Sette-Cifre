@@ -7343,6 +7343,10 @@ TRACKER DATA:
   async function queue(d, note){ await db.collection("snaps").add({status:"pending", kind:d.kind, data:d, tab:curTab(), at:today(), ts:Date.now(), note:note||""}); }
 
 
+  // the app's db wrapper has no get() or where(): read once through onSnapshot, like the rest of the page
+  function once(ref){ return new Promise(function(res){ var un = null, dn = false, f = function(sn){ if(dn) return; dn = true; try{ if(typeof un === "function") un(); }catch(_){} res(sn); }; un = ref.onSnapshot(f, function(){ if(!dn){ dn = true; res(null); } }); if(dn && typeof un === "function"){ try{ un(); }catch(_){} } }); }
+  async function getC(name, pred){ var sn = await once(db.collection(name)), docs = sn && sn.docs ? sn.docs.filter(function(x){ return !pred || pred(x.data()); }) : []; return {docs:docs, forEach:function(cb){ docs.forEach(cb); }}; }
+  async function getD(path){ var sn = await once(db.doc(path)); return {data:function(){ return sn && sn.exists ? sn.data() : {}; }}; }
   // typed: "lost 3000 at the casino" asks where the money came from, then logs it like the Log form does
   var nrm = function(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim(); };
   var isOwner = function(){ return !(window.MP_ME && !window.MP_ME.owner); };
@@ -7358,12 +7362,12 @@ TRACKER DATA:
     var save = function(acct){ return async function(){
       var sign = win ? 1 : -1, hit = null;
       if(acct === "bhd"){
-        var q = await db.collection("entries").where("date", "==", cd).get();
+        var q = await getC("entries", function(e){ return e.date === cd; });
         q.forEach(function(x){ var e = x.data(); if(!hit && e.type === (win ? "in" : "out") && e.source === g[2] && (win || e.motivo === g[1]) && !e.repone && !e.traslado) hit = {id:x.id, a:Number(e.amount)||0}; });
         if(hit) await db.collection("entries").doc(hit.id).update({amount: hit.a + ca});
         else await db.collection("entries").add(Object.assign({amount:ca, type: win ? "in" : "out", source:g[2], date:cd, note: g[0] + (win ? " win" : " loss"), createdAt:Date.now()}, win ? {} : {motivo:g[1]}));
       } else {
-        var q2 = await db.collection("pokerOtra").where("fecha", "==", cd).get();
+        var q2 = await getC("pokerOtra", function(e){ return e.fecha === cd; });
         q2.forEach(function(x){ var e = x.data(); if(!hit && e.source === g[2] && (Number(e.monto) < 0) === !win && (win || e.motivo === g[1])) hit = {id:x.id, m:Number(e.monto)||0, t:Number(e.total)||0}; });
         if(hit) await db.collection("pokerOtra").doc(hit.id).update({monto: hit.m + sign*ca, total: hit.t + sign*ca});
         else await db.collection("pokerOtra").add(Object.assign({source:g[2], monto:sign*ca, fecha:cd, total:sign*ca, cuenta:acct, createdAt:Date.now()}, win ? {} : {motivo:g[1]}));
@@ -7413,7 +7417,7 @@ TRACKER DATA:
   function income(d){
     var am = Math.round(Number(d.amount)||0), who = String(d.from||"").trim().slice(0, 80), dt = okDate(d.date), own = isOwner();
     if(!(am > 0)){ nope("Add the amount, like “received 5000 from Isaac”."); return; }
-    Promise.all([db.collection("prestamos").get(), db.doc("config/main").get()]).then(function(r){
+    Promise.all([getC("prestamos"), getD("config/main")]).then(function(r){
       var same = function(n){ var a = nrm(n), b = nrm(who); return a && b && (a === b || a.indexOf(b + " ") === 0 || b.indexOf(a + " ") === 0); };
       var owes = who && (r[0].docs.some(function(x){ var l = x.data(); return !l.pagado && same(l.nombre); }) || ((r[1].data() || {}).deudas || []).some(function(x){ return same(x.nombre); }));
       var dep = who || own ? spend.filter(function(t){ return t.kind === "ingreso" && t.status === "Aprobada" && !t.excluded && Number(t.rd) >= am - 0.5 && days(t.date, dt) <= 2; }).sort(function(a, b){ return (Number(a.rd) - am) - (Number(b.rd) - am) || days(a.date, dt) - days(b.date, dt); })[0] : null;
@@ -7422,7 +7426,7 @@ TRACKER DATA:
       var said = d.to === "popular" && !own ? "cash" : d.to;
       A.sort(function(x, y){ return (y[1] === said) - (x[1] === said); });
       var save = function(acct){ return async function(){
-        var all = await db.collection("entries").where("type", "==", "in").get(), src = "", now = Date.now();
+        var all = await getC("entries", function(e){ return e.type === "in"; }), src = "", now = Date.now();
         all.forEach(function(x){ var s = x.data().source; if(!src && who && nrm(s) === nrm(who)) src = s; });
         src = src || (who ? who.replace(/(^|\s)(\S)/g, function(m, a, c){ return a + c.toUpperCase(); }) : "Otro");
         var note = d.note ? String(d.note).slice(0, 80) : "", hit = null;
@@ -7434,7 +7438,7 @@ TRACKER DATA:
           await db.collection("entries").add({amount:am, type:"in", source:src, date:dt, note:note, createdAt:now});
           await db.collection("entries").add({amount:am, type:"out", source:"Retiro", motivo:"efectivo", date:dt, note:"Kept as cash", createdAt:now + 1});
         } else {
-          var cs = await db.collection("corriente").get(), last = null;
+          var cs = await getC("corriente"), last = null;
           cs.forEach(function(x){ var c = x.data(); if(!last || String(c.date||"") > String(last.date||"") || (c.date === last.date && (c.createdAt||0) > (last.createdAt||0))) last = c; });
           var b = db.batch(), eIn = db.collection("entries").doc(), eOut = db.collection("entries").doc(), cRef = db.collection("corriente").doc();
           b.set(eIn, {amount:am, type:"in", source:src, date:dt, note:note, createdAt:now});
@@ -7455,7 +7459,7 @@ TRACKER DATA:
   function owed(d){
     var who = String(d.person||"").trim().slice(0, 80), am = Math.round(Number(d.amount)||0);
     if(!who || !(am > 0)){ nope("Add a name and an amount, like “Miguelito owes me 3000 more”."); return; }
-    Promise.all([db.collection("prestamos").get(), db.doc("config/main").get()]).then(function(r){
+    Promise.all([getC("prestamos"), getD("config/main")]).then(function(r){
       var same = function(n){ var a = nrm(n), b = nrm(who); return a && b && (a === b || a.indexOf(b + " ") === 0 || b.indexOf(a + " ") === 0); };
       var loans = r[0].docs.map(function(x){ return Object.assign({id:x.id}, x.data()); }).filter(function(l){ return !l.pagado && same(l.nombre); });
       var list = (r[1].data() || {}).deudas || [], exD = list.filter(function(x){ return same(x.nombre); })[0];
@@ -7474,7 +7478,7 @@ TRACKER DATA:
         await db.collection("prestamos").doc(l0.id).update({monto:(Number(l0.monto)||0) + am});
         toast(name + " owes you " + rd(am) + " more", "Added to the loan"); };
       var debtFn = async function(){
-        var s2 = await db.doc("config/main").get(), L = (s2.data() || {}).deudas || [], x = L.filter(function(y){ return same(y.nombre); })[0], note = d.note ? String(d.note).slice(0, 80) : "";
+        var s2 = await getD("config/main"), L = (s2.data() || {}).deudas || [], x = L.filter(function(y){ return same(y.nombre); })[0], note = d.note ? String(d.note).slice(0, 80) : "";
         var nl = x ? L.map(function(y){ return y === x ? Object.assign({}, y, {total:(Number(y.total)||0) + am}, note ? {nota:[y.nota, note].filter(Boolean).join(" · ")} : {}) : y; }) : L.concat([Object.assign({nombre:name, total:am, creada:today()}, note ? {nota:note} : {})]);
         await db.doc("config/main").update({deudas:nl});
         toast(name + " owes you " + rd(am) + (x ? " more" : ""), "Other owed to me"); };
