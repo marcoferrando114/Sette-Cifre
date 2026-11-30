@@ -6632,7 +6632,7 @@ TRACKER DATA:
   async function ask(){
     const q = $("aIn").value.trim();
     if(!sample || !q || aBusy) return;
-    if(window.__patoTypedLog && /\d/.test(q) && !/\?\s*$/.test(q) && /lost|lose|won\b|win\b|owe|lent|lend|loan|debt|casino|arcade|slots|receiv|cash|wallet|the rest|moved|efectivo|cartera|resto|paid me|pays me|sent me|got paid|deposit|salary|income|cobr|recib|me pag|me mand|me envi|perd|gan[eéó]|debe|prest|deuda|apost|bet\b/i.test(q)){
+    if(window.__patoTypedLog && /\d/.test(q) && !/\?\s*$/.test(q) && q.length <= 240 && !/^\s*(how|what|why|when|where|who|which|can|could|should|would|is|are|do|does|did|will|cu[aá]nto|qu[eé]|c[oó]mo|por qu[eé]|puedo)\b/i.test(q)){
       aBusy = true; $("aSend").disabled = true; let done = false;
       try{ done = await window.__patoTypedLog(q); }catch(e){ console.error(e); }
       aBusy = false; setBusy(false);
