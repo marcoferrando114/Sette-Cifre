@@ -220,9 +220,16 @@ async function loans(env, dry) {
   const items = [];
   for (const l of await listCol(env, "prestamos")) { const it = dueOf(l, today); if (it) items.push(it); }
   const cfg = (await getDoc(env, "config", "main")) || {};
+  // Nov 30 (Marco: "Isaac pays today 7,985" came after he had paid): a debt's amount is its total MINUS what came in, same as the app's paidTo(); settled ones never remind
+  const hasDeuda = (cfg.deudas || []).some(x => !x.liga && !x.pausado && x.vence);
+  const entries = hasDeuda ? await listCol(env, "entries") : [], pagos = hasDeuda ? await listCol(env, "pagos") : [];
+  const paidTo = name => { const k = String(name || "").trim().toLowerCase();
+    return entries.filter(e => e.source === name && e.type !== "out").reduce((t, e) => t + (Number(e.raw ?? e.amount) || 0), 0)
+      + pagos.filter(x => String(x.nombre || "").trim().toLowerCase() === k).reduce((t, x) => t + (Number(x.monto) || 0), 0); };
   for (const x of cfg.deudas || []) {
     if (x.liga || x.pausado || !x.vence) continue;
-    const d = daysBetween(today, x.vence); items.push({ name: String(x.nombre || "").trim(), date: x.vence, d, amt: x.total || 0, kind: d < 0 ? "late" : "pre", avisos: [] });
+    const left = Math.max(0, (Number(x.total) || 0) - paidTo(x.nombre)); if (left < 0.5) continue;
+    const d = daysBetween(today, x.vence); items.push({ name: String(x.nombre || "").trim(), date: x.vence, d, amt: left, kind: d < 0 ? "late" : "pre", avisos: [] });
   }
   const pick = items.filter(it => (it.d === 7 || it.d === 2 || it.d === 0) && !it.avisos.includes(it.kind + ":" + it.date)).sort((a, b) => a.date.localeCompare(b.date));
   const lines = pick.map(it => `${cap(it.name)} · ${rd(it.amt)} · ${it.d === 0 ? "due today" : "in " + it.d + " days"}`);
@@ -414,7 +421,7 @@ export default {
       try {
         const r = await ingestPay(fsStore(env), { amount, currency: b.currency, merchant, card: b.card || b.pass || b.Card || "" });
         await trace({ result: r.result, body: raw.slice(0, 300) });
-        if (r.result === "spend row" || /^combined/.test(r.result)) await push(env, "Logged " + rd(r.rdAmt) + " · " + r.merchant, CATL[r.cat] || "Other", APP + "#spend", "applepay-" + Date.now()).catch(() => 0);
+        // Nov 30: no "Logged" push for his own Apple Pay taps (he knows he paid); errors below still push
         return new Response(JSON.stringify(r), { status: 200, headers: { "content-type": "application/json" } });
       } catch (e) { await env.LIMITS.delete(dk).catch(() => 0); console.log("pay failed", String(e).slice(0, 200)); await trace({ result: "error", err: String(e).slice(0, 200), body: raw.slice(0, 300) }); await push(env, "Couldn't log your Apple Pay tap", merchant + " · " + String(amount), APP + "#spend", "applepay-err").catch(() => 0); return new Response("error", { status: 503 }); }
     }
@@ -440,6 +447,9 @@ export default {
       const lm = /LOAN\|([^|]+)\|(\d+)\|(\d+)/.exec(logged);   // Nov 23: a loan payment was matched and marked received
       if (lm) await push(env, "Loan payment received", `${cap(lm[1])} · ${rd(Number(lm[2]))}` + (Number(lm[3]) > 0 ? ` · ${rd(Number(lm[3]))} left` : " · paid off"), APP + "#loans", "loan-paid-" + lm[1].slice(0, 20)).catch(() => 0);
       if (b.alert && b.alert.kind === "receipt") return new Response("ok quiet | " + logged, { status: 200 });   // receipts never push (Nov 24): the bank alert or the Apple Pay tap already told Marco; the receipt only adds details or a row
+      // Nov 30 (Marco): no push for payments he makes himself (card charges, transfers out, cash withdrawals); they are still logged. Declined, reversed, deposits and money in still push.
+      const al = b.alert || {};
+      if (["card", "transfer", "cash"].includes(al.kind) && !/Declinada|Rechazada|Reversada/i.test(String(al.status || ""))) return new Response("ok quiet own payment" + (logged ? " | " + logged : ""), { status: 200 });
       try { return new Response("ok " + await push(env, String(b.title).slice(0, 80), body.slice(0, 160), "./", String(b.tag || "bank").slice(0, 60)) + (logged ? " | " + logged : ""), { status: 200 }); }
       catch (e) { return new Response("error " + String(e).slice(0, 120), { status: 500 }); }
     }
