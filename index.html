@@ -1935,7 +1935,7 @@ html.has-ak #s-sptr,html.has-ak #s-spcash>h3,html.has-ak #s-spcash>.grid,html.ha
 .pato-pill b{font-weight:800;font-variant-numeric:tabular-nums}
 .pato-pill span.z1{color:#D9534A}.pato-pill span.z2{color:#E07B2E}.pato-pill span.z3{color:#C9A227}.pato-pill span.z4{color:#5FAE47}.pato-pill span.z5{color:#2E9E68}
 .tabp>.pp-row{display:flow-root;margin:0 0 -2px}
-#p-savings>.pp-row{display:none}
+/* Nov 30: the score pill now shows on every tab, Savings included */
 /* camera: a round button in the middle of the tab bar instead of floating over the page (Marco, Nov 9) */
 .tabs{display:flex!important;align-items:flex-end}
 .tabs>button[role=tab]{flex:1 1 0;min-width:0}
@@ -2202,7 +2202,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261130145443";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261130153837";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2333,6 +2333,8 @@ html.tabh-st,html.tabh-st body,html.tabh-sc,html.tabh-sc body{height:100%;overfl
    so bottom:0 left a gap under the bar; pin the bar and the scroll box to the full screen height (100lvh) instead */
 html.tabh-st .tabs{top:calc(100lvh - var(--tabh,65px))!important;bottom:auto!important}
 html.tabh-st #pkScr{bottom:auto;height:100vh;height:100lvh}
+/* Nov 30 (Marco: top and Pato score missing on all tabs): the content scrolls inside #pkScr, which starts at the very top of the screen, so the first 28px of every tab (the score pill row) sat under the status bar; add the safe area to the top padding */
+html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 /* Nov 27 (Marco: refresh message too big): toasts are a small pill at the top of the screen */
 .toast{top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;min-width:0!important;max-width:calc(100% - 48px)!important;
  padding:5px 14px 5px 5px!important;gap:8px!important;border-radius:999px!important;font-size:.82rem!important;line-height:1.2;
@@ -2629,7 +2631,7 @@ html.tabh-st #pkScr{bottom:auto;height:100vh;height:100lvh}
     </details>
     <div class="rset rset-end"><label for="rDays" style="margin:0;font-size:inherit">WhatsApp reminder</label>
       <select id="rDays"><option value="0">Off</option><option value="1">1 day before</option><option value="2">2 days before</option><option value="3">3 days before</option><option value="5">5 days before</option><option value="7">7 days before</option></select>
-      <span>each payment</span></div>
+      </div>
   </section>
   <section id="s-debts">
     <div class="shead"><h2>Debts</h2><span class="num" id="debtHead"></span></div>
