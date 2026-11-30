@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const ACCT = process.env.ACCT || 'owner', OWNER = ACCT === 'owner', EMAIL = OWNER ? 'owner@example.test' : ACCT === 'friend' ? 'friend@example.test' : 'pato-demo-0000@example.com';
 const stub = `
-(function(){ const PREFS = null;
+(function(){ const PREFS = ${process.env.PREFS || 'null'};
  const data = {
   'invest/ibkr': {posiciones:[{t:'MSFT',sh:2,precio:420,prev:395,costo:310},{t:'AAPL',sh:3,precio:184,prev:186.5,costo:150},{t:'NVDA',sh:4,precio:182,prev:179,costo:170}],eventos:[{t:'NVDA',fecha:'2026-11-17',txt:'Earnings'}]},
   'prefs/news': PREFS };
@@ -32,7 +32,7 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
   await p.evaluate(() => { const c = document.getElementById('pdCover'); c && c.querySelector('.go') && c.querySelector('.go').click(); }); await p.waitForTimeout(600);
   await p.evaluate(() => { const f = document.getElementById('pdFab'); f.hidden = false; f.click(); }); await p.waitForTimeout(800);
   const n = await p.evaluate(() => document.querySelectorAll('#pdNav button').length);
-  if (n < 8) problems.push('only ' + n + ' slides');
+  if (n < Number(process.env.MIN_SLIDES || 8)) problems.push('only ' + n + ' slides');
   const labelStyles = new Set();
   for (let i = 0; i < n; i++) {
     await p.evaluate(i => document.querySelectorAll('#pdNav button')[i].click(), i); await p.waitForTimeout(7500);   // photos get time to load; the page itself swaps a stuck photo for the visual after 6 s
