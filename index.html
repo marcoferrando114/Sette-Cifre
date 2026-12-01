@@ -221,6 +221,7 @@ section{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 60px)}
 h3{font-size:.95rem;margin:16px 0 4px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .owed{font-size:.95rem;color:var(--muted)}
 .owsplit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#s-cobrar .owsplit{margin-top:0}
 .owsplit a{display:block;text-decoration:none;color:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .owsplit a:hover{border-color:var(--ink)}
 .owsplit a span{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
@@ -2152,7 +2153,7 @@ html:not(.mp-guest) #s-gst{display:none!important}
 #s-debts .shead h2::before{background:#D9564C}
 #s-topay{margin-top:34px;padding-top:22px;border-top:3px solid #E9A23B}
 #s-topay .shead h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:#E9A23B}
-#s-cobrar h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:#4A7FD6}
+#s-cobrar-x h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:#4A7FD6}
 #owedSplit a[href="#s-loans"] i{background:#4A7FD6!important}
 #owedSplit a[href="#s-debts"] i{background:#D9564C!important}
 </style>
@@ -2585,10 +2586,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
   <div class="tabp" role="tabpanel" id="p-loans" aria-labelledby="tab-loans" hidden>
   <section id="s-cobrar">
-    <h2>Money owed to you</h2>
-    <div class="owed num" id="owedTotal"></div>
-    <div class="cas-only" id="seatsBox"><div class="seats" id="seats"></div><div class="seat-key"><span><i style="background:#2B5FB3"></i>Loan</span><span><i style="background:#B3261E"></i>Debt</span></div></div>
-    <div class="sbar" id="owedBar"></div>
     <div class="owsplit num" id="owedSplit"></div>
   </section>
   <section id="s-loans">
@@ -3450,7 +3447,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     ps.addEventListener("click", e => { if(e.target.closest("[data-pal]")) setTimeout(close, 150); });
   }
   // big numbers count up when a tab opens
-  const CU = {savings:"#pctBase,#pctFill", spending:"#spTotal", poker:"#pkAll", loans:"#owedTotal b", stocks:"#stVal", trends:".srate-top b"};
+  const CU = {savings:"#pctBase,#pctFill", spending:"#spTotal", poker:"#pkAll", loans:"#owedSplit a b", stocks:"#stVal", trends:".srate-top b"};
   function countUp(el){
     if(reduceMotion()) return;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n;
@@ -4890,11 +4887,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const owedAll = owedDebts+owedLoans;
     const loanPeople = new Set(act.map(l=>norm(l.nombre))).size;
     const openDebts = config.deudas.filter(d=>Math.max(0,d.total-paidTo(d.nombre))>0).length;
-    $("owedTotal").innerHTML = `<b>${fmt(owedAll)}</b>outstanding across loans and debts`;
-    $("owedBar").innerHTML = owedAll>0 ? `<i style="width:${owedLoans/owedAll*100}%;background:var(--green)"></i><i style="width:${owedDebts/owedAll*100}%;background:var(--muted)"></i>` : "";
-    $("owedSplit").innerHTML = `<a href="#s-loans"><span><i style="background:var(--green)"></i>Loans</span><b>${fmt(owedLoans)}</b><small>${act.length} active · ${loanPeople} ${loanPeople===1?"person":"people"}</small></a>`
-      + `<a href="#s-debts"><span><i style="background:var(--muted)"></i>Debts</span><b>${fmt(owedDebts)}</b><small>${openDebts} open</small></a>`;
-    try{ renderSeats(owedAll); }catch(e){ console.error(e); }
+    $("owedSplit").innerHTML = `<a href="#s-loans"><span><i style="background:var(--green)"></i>Loans · with interest</span><b>${fmt(owedLoans)}</b><small>${act.length} active · ${loanPeople} ${loanPeople===1?"person":"people"}</small></a>`
+      + `<a href="#s-debts"><span><i style="background:var(--muted)"></i>Debts · no interest</span><b>${fmt(owedDebts)}</b><small>${openDebts} open</small></a>`;
     $("loanHead").textContent = ""; $("debtHead").textContent = "";
     const capAll = loans.reduce((t,l)=>t+l.monto,0);
     const avgRate = capAll ? loans.reduce((t,l)=>t+l.monto*(l.interes||0),0)/capAll : 0;
@@ -7654,7 +7648,7 @@ TRACKER DATA:
   };
   function texts(){
     var t = function(sel, s){ var e = document.querySelector(sel); if(e && e.textContent !== s) e.textContent = s; };
-    t("#s-cobrar h2", "Owed to me"); t("#s-debts .shead h2", "Other owed to me"); t(".pk-head h2", "Games"); t('#pkSeg [data-v="ar"]', "Casino"); t('#pkSeg [data-v="ot"]', "Poker"); t("#tab-poker span", "Games");
+    t("#s-loans .shead h2", "Loans · with interest"); t("#s-debts .shead h2", "Debts · no interest"); t(".pk-head h2", "Games"); t('#pkSeg [data-v="ar"]', "Casino"); t('#pkSeg [data-v="ot"]', "Poker"); t("#tab-poker span", "Games");
   }
   function render(){
     var L = $("tpList"); if(!L) return;
