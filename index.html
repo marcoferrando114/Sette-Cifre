@@ -6388,14 +6388,9 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
     const sgn = n => (n>=0?"+":"−") + fmt(Math.abs(n));
     const days = Math.max(1, (tms(last.d)-tms(first.d))/DAY);
     if(isA){
-      const months = {};
-      entries.filter(e=>e.source!=="Saldo inicial").forEach(e => { const k=(e.date||"").slice(0,7); if(!k) return; months[k]=(months[k]||0)+(e.type==="out"?-e.amount:e.amount); });
-      const best = Object.entries(months).sort((a,b)=>b[1]-a[1])[0];
-      const bestName = best ? new Date(best[0]+"-15T12:00").toLocaleDateString("en-US",{month:"long"}) : "—";
       $("cStats").innerHTML = `
         <div class="stat"><b class="${chg>=0?"profit":"late"}">${sgn(chg)}</b><span>Change in period</span></div>
-        <div class="stat"><b>${fmt(Math.max(0,chg)/days*7)}</b><span>Average per week</span></div>
-        <div class="stat"><b>${best ? fmt(best[1]) : "—"}</b><span>Best month${best ? " ("+bestName+")" : ""}</span></div>`;
+        <div class="stat"><b>${fmt(Math.max(0,chg)/days*7)}</b><span>Average per week</span></div>`;
     } else {
       const vs = pts.map(p=>p.v);
       $("cStats").innerHTML = `
