@@ -788,6 +788,7 @@ html[data-palette^="goyard"] .sp-lim{font-family:var(--sans)}
 .sp-places .r{color:var(--muted);font-size:.85rem}
 .sp-places .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-places .c{font-size:.82rem;color:var(--muted);margin-left:6px}
+.sp-pan{margin:0 0 14px}
 .sp-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .sp-ledger{list-style:none;margin:0;padding:0}
 .sp-ledger li{display:grid;grid-template-columns:3.4rem minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -2472,10 +2473,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="owed num" id="netTotal"></div>
     <div class="sbar" id="netBar"></div>
     <div class="owsplit num" id="netSplit"></div>
-  </section>
-
-  <section id="s-cc">
-    <h2>Checking account</h2>
+  <details class="past" id="s-cc"><summary>Checking account</summary>
     <div class="cc num" id="ccBox" style="grid-template-columns:1fr 1fr;cursor:pointer" title="Tap for past updates">
       <div><b id="ccBal">—</b><span id="ccWhen">No balance logged yet.</span></div>
       <div><b id="ccCover">—</b><span>of expenses covered</span></div>
@@ -2499,13 +2497,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div id="mvList" hidden style="margin-top:14px"><div class="hint" id="mvHead" style="margin-bottom:4px"></div><ul class="hist" id="mvHist"></ul></div>
     <ul class="hist" id="ccHist" style="margin-top:8px" hidden></ul>
     <script>document.getElementById("ccBox").addEventListener("click",()=>{const h=document.getElementById("ccHist");h.hidden=!h.hidden;});</script>
+  </details>
   </section>
 
-  <section id="s-hist">
-    <h2>History</h2>
-    <ul class="hist" id="hist"><li class="empty">Loading…</li></ul>
-    <div class="hist-more" id="histMore"></div>
-  </section>
   </div>
 
   <div class="tabp" role="tabpanel" id="p-spending" aria-labelledby="tab-spending" hidden>
@@ -2529,6 +2523,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   <section id="s-spcats">
     <h2>Where it went</h2>
     <div class="sp-cats num" id="spCats"><div class="empty">Loading your purchases…</div></div>
+    <div id="s-spwatch" hidden><ul class="sp-watch" id="spWatch"></ul></div>
+    <details class="past" id="s-spplaces" hidden><summary>Top places</summary><ol class="sp-places num" id="spPlaces"></ol></details>
   </section>
 
   <section id="s-spsubs" hidden>
@@ -2536,8 +2532,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div id="spSubs"></div>
   </section>
 
-  <section id="s-spcash">
-    <h2>Cash in hand</h2>
+  <section id="s-spledger">
+    <h2>Transactions</h2>
+    <div class="sp-filters" id="spFilters"></div>
+  <div class="sp-pan" id="s-spcash" hidden>
+    <div class="hint" style="margin:0 0 4px">Cash in hand</div>
     <div class="sp-big num" id="spWallet" style="font-size:clamp(2.2rem,9vw,3.2rem);margin:0 0 4px">—</div>
     <div class="hint" id="spWalletWhen" style="margin-top:0" hidden></div>
     <div class="row" style="margin-top:12px">
@@ -2557,10 +2556,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     </div>
     <div class="hint" id="spForWd" hidden></div>
     <button class="primary" id="spSave" disabled>Log cash expense</button>
-  </section>
-
-  <section id="s-sptr">
-    <h2>Transfers</h2>
+  </div>
+  <div class="sp-pan" id="s-sptr" hidden>
     <div id="spTrPhotoBox" hidden>
       <label class="secondary" for="spTrPhoto" style="display:block;text-align:center;margin:0;cursor:pointer">Upload receipt</label>
       <input id="spTrPhoto" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Transfer receipt photo">
@@ -2576,21 +2573,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <label class="check"><input type="checkbox" id="spTrOwn"> It went to another account of mine (not spending)</label>
     <div class="hint" id="spTrPrev"></div>
     <button class="primary" id="spTrSave" disabled>Log transfer</button>
-  </section>
-
-  <section id="s-spwatch">
-    <h2>Worth a look</h2>
-    <ul class="sp-watch" id="spWatch"></ul>
-  </section>
-
-  <section id="s-spplaces">
-    <h2>Where you spend most</h2>
-    <ol class="sp-places num" id="spPlaces"></ol>
-  </section>
-
-  <section id="s-spledger">
-    <h2>Transactions</h2>
-    <div class="sp-filters" id="spFilters"></div>
+  </div>
+  <div class="sp-pan" id="s-hist" hidden>
+    <ul class="hist" id="hist"><li class="empty">Loading…</li></ul>
+    <div class="hist-more" id="histMore"></div>
+  </div>
     <ul class="sp-ledger num" id="spLedger"><li class="empty">Loading…</li></ul>
     <div class="hint" id="spNote" style="display:none"></div>
   </section>
@@ -2755,7 +2742,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     </details>
   </section>
   <section id="s-stocks">
-    <h2>IBKR</h2>
+    <h2>Stocks</h2>
     <div class="st-big num" id="stVal">—</div>
     <div class="st-rd num" id="stRd"></div>
     <div id="stStale" hidden></div>
@@ -2783,13 +2770,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="legend" id="cLegend"></div>
     <div class="stats num cstats" id="cStats" hidden></div>
     <div class="mblock">
-      <h3 class="mt">Income by month</h3>
+      <div class="mhead"><h3 class="mt">Income by month</h3><div class="mnav"><button class="mini" type="button" id="rptOpen">Monthly report</button></div></div>
       <div class="bwrap" id="bWrap"><div class="ctip" id="bTip"></div><div id="bSvg"></div></div>
       <div class="blegend" id="bLegend"></div>
     </div>
-    <div class="mblock" id="s-month">
+    <div class="mblock" id="s-month" hidden style="display:none">
     <div class="mhead"><h3 id="mTitle" class="mt">Monthly summary</h3>
-      <div class="mnav"><button class="mini" type="button" id="rptOpen">Monthly report</button><button class="mini" type="button" id="mPrev" aria-label="Previous month">‹</button><button class="mini" type="button" id="mNext" aria-label="Next month">›</button></div></div>
+      <div class="mnav"><button class="mini" type="button" id="mPrev" aria-label="Previous month">‹</button><button class="mini" type="button" id="mNext" aria-label="Next month">›</button></div></div>
     <div id="mLedger" hidden></div>
     <div id="mBody">
     <div class="stats num mstats" id="mStats"></div>
@@ -5925,16 +5912,19 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("spPlaces").innerHTML = top.map(([m,p],i)=>`<li><span class="r">${i+1}</span><span class="t">${spEsc(m)}<span class="c">${p.n}×</span></span><b>${fmt(p.v)}</b></li>`).join("");
 
     // ledger
-    const F = [["all","All"],["card","Card"],["cash","Cash"],["flag","Flagged"]];
+    const F = [["all","All"],["card","Card"],["cash",ask.length?"Cash •":"Cash"],["tr","Transfers"],["sav","Savings"],["flag","Flagged"]];
     $("spFilters").innerHTML = F.map(([k,l])=>`<button type="button" class="mini${spFilter===k?" on":""}" data-spf="${k}">${l}</button>`).join("");
     $("spFilters").querySelectorAll("[data-spf]").forEach(b=>b.onclick=()=>{ spFilter=b.dataset.spf; renderSpend(); });
     let list = S.inM.slice();
     if(spFilter==="card") list = list.filter(spIsCard);
     if(spFilter==="cash") list = list.filter(t=>spIsCashOut(t)||spIsManual(t)||spIsCashIn(t)||spIsDep(t));
+    if(spFilter==="tr") list = list.filter(spIsTransfer);
     if(spFilter==="flag") list = list.filter(t=>t.dupe||t.status!=="Aprobada"||t.excluded);
+    $("s-spcash").hidden = spFilter!=="cash"; $("s-sptr").hidden = spFilter!=="tr"; $("s-hist").hidden = spFilter!=="sav";
+    $("spLedger").hidden = spFilter==="sav";
     list.sort((a,b)=> b.date.localeCompare(a.date) || (b.ts||0)-(a.ts||0));
     const canEdit = !!db;
-    const spAll = list.length, spN = window.__spShow || 8; list = list.slice(0, spN);
+    const spAll = spFilter==="sav" ? 0 : list.length, spN = window.__spShow || 8; list = list.slice(0, spN);
     { let m = $("spMore"); if(!m){ m = document.createElement("div"); m.id = "spMore"; m.className = "hist-more"; $("spLedger").after(m); }
       m.innerHTML = ""; if(spAll > spN){ const b = document.createElement("button"); b.type = "button"; b.textContent = `View more (${spAll-spN})`; b.onclick = () => { window.__spShow = spN + 8; renderSpend(); }; m.appendChild(b); }
       if(spN > 8){ const b = document.createElement("button"); b.type = "button"; b.textContent = "Show less"; b.onclick = () => { window.__spShow = 8; renderSpend(); $("s-spledger").scrollIntoView({block:"start"}); }; m.appendChild(b); } }
