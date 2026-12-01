@@ -134,6 +134,7 @@
     db = await window.claude.use("db"); if (!db) return;
     var me = window.MP_ME || {};
     if (me.owner) { payRow(); }   // Nov 24: Apple Pay link for the iPhone Shortcut
+    if (me.owner) { var sh = $("palSheet"); if (sh) { sh.appendChild(row); sh.appendChild($("apRow")); [row, $("apRow")].forEach(function(e){ e.style.marginTop = "12px"; }); } }   // dec 1: Marco moved the alerts and Apple Pay cards from Spend into Settings
     if (me.owner) { OWNER = true; $("gmInfo").firstChild.textContent = "Instant bank alerts"; $("gmT").textContent = "…"; row.hidden = false; paint(); status(); return; }   // Marco keeps his own sync; this row only connects Gmail for the alerts
     row.hidden = false; paint();
     db.collection("spend").onSnapshot(function(s){ var first = !have; have = new Set(s.docs.map(function(d){ return d.id; })); if (first) status(); }, function(){});

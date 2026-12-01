@@ -2129,7 +2129,7 @@ html:not(.mp-guest) #s-gst{display:none!important}
 #palSheet.full[data-sec="look"] > [data-sk="look"],#palSheet.full[data-sec="faceid"] > [data-sk="faceid"],#palSheet.full[data-sec="alerts"] > [data-sk="alerts"],
 #palSheet.full[data-sec="camera"] > [data-sk="camera"],#palSheet.full[data-sec="daily"] > [data-sk="daily"],#palSheet.full[data-sec="tabs"] > [data-sk="tabs"],
 #palSheet.full[data-sec="currency"] > [data-sk="currency"]{display:revert!important}
-#palSheet.full[data-sec="more"] > [data-sk="more"],#palSheet.full[data-sec="acct"] > [data-sk="acct"]{display:revert!important}
+#palSheet.full[data-sec="banks"] > [data-sk="banks"],#palSheet.full[data-sec="more"] > [data-sk="more"],#palSheet.full[data-sec="acct"] > [data-sk="acct"]{display:revert!important}
 #sgOwnOut{display:block;text-align:left;color:var(--muted);font-size:.9rem;line-height:1.45}#sgOwnOut button{display:block;margin-top:14px;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:#FF9C8F;font:inherit;font-weight:600}
 #palSheet.full[data-sec="look"] > span[data-sk="look"]{display:none!important}
 #palSheet .sp-hd{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 18px;min-height:36px}
@@ -2322,7 +2322,7 @@ html .hito:not(.hit){opacity:.78}
 </script>
 <script src="faceid.js?v=2" defer></script>
 <script src="sync.js?v=7" defer></script>
-<script src="gmail.js?v=4" defer></script>
+<script src="gmail.js?v=5" defer></script>
 <div id="sdProbe" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;visibility:hidden"></div>
 <style id="stakd-dock2">
 /* Nov 26 (Marco: tab bar still not stable): in the home-screen app the bar is pinned from the TOP of the screen (100lvh minus its own height).
@@ -8557,13 +8557,13 @@ TRACKER DATA:
 })();
 </script>
 <script id="stakd-setpage-js">(function(){
-  var NAMES = {look:["🎨","Look"], faceid:["🔒","Face ID"], alerts:["🔔","Alerts"], daily:["🦆","Pato Daily"], camera:["📷","Camera"], tabs:["🗂️","Tabs & account"], currency:["💱","Currency"], more:["⋯","More"], acct:["👤","Account"]};
-  var ORDER = ["look","faceid","alerts","daily","camera","tabs","currency","more","acct"];
+  var NAMES = {look:["🎨","Look"], faceid:["🔒","Face ID"], alerts:["🔔","Alerts"], banks:["🏦","Bank alerts & Apple Pay"], daily:["🦆","Pato Daily"], camera:["📷","Camera"], tabs:["🗂️","Tabs & account"], currency:["💱","Currency"], more:["⋯","More"], acct:["👤","Account"]};
+  var ORDER = ["look","faceid","alerts","banks","daily","camera","tabs","currency","more","acct"];
   var $ = function(id){ return document.getElementById(id); };
   function key(c){
     if(c.classList.contains("sp-hd") || c.classList.contains("sp-list")) return null;
     if(c.id === "sfToggle") return "faceid"; if(c.id === "alWrap") return "alerts"; if(c.id === "snapKeyRow") return "camera";
-    if(c.id === "curRow") return "currency"; if(c.id === "sgOwnOut") return "acct"; if(c.id === "pdTopics") return "daily"; if(c.id === "sgTabs") return "tabs";
+    if(c.id === "curRow") return "currency"; if(c.id === "gmRow" || c.id === "apRow") return "banks"; if(c.id === "sgOwnOut") return "acct"; if(c.id === "pdTopics") return "daily"; if(c.id === "sgTabs") return "tabs";
     if(c.classList.contains("seg") || (c.tagName === "SPAN" && /look/i.test(c.textContent))) return "look";
     return "more";
   }
