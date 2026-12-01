@@ -4586,7 +4586,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
           const day = d==="fin" ? lastDay(y,m) : Math.min(Number(d), lastDay(y,m));
           const ds = `${y}-${pad(m+1)}-${pad(day)}`;
           // omitir: dates the payer said they will skip (what they owe stays the same)
-          if(ds <= f.hasta && !(f.omitir||[]).includes(ds)) all.push({date:ds, fuente:f.fuente, monto:(f.montos && f.montos[ds] != null) ? f.montos[ds] : f.monto, ahorro:!!f.ahorro, tope:f.tope||null, aprox:!!f.aprox});
+          if(ds <= f.hasta && !(f.omitir||[]).includes(ds)) all.push({date:ds, fuente:f.fuente, monto:(f.montos && f.montos[ds] != null) ? f.montos[ds] : f.usd ? Math.round(Number(f.usd) * (fxToday() || (window.PCUR && PCUR.rate > 20 ? PCUR.rate : 60))) : f.monto, ahorro:!!f.ahorro, tope:f.tope||null, aprox:!!f.aprox});
         });
         m++; if(m>11){m=0;y++;}
       }
