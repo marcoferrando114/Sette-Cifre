@@ -1179,9 +1179,12 @@ async function getEdition(env, force, dbg, ctx) {   // what a phone gets: this d
     const o = finalize(E.b); o.fin = 1; if (dbg) { o._dbg = E.b._dbg; o._q = E.q; o._log = E.log; } return o; }
   let L = null; try { const pt = kv && await kv.get("edpub", "json"); if (pt) L = await kv.get(pt.key, "json"); } catch (e) { L = null; }
   if (!L && kv) { for (const k8 of ["ed8:" + idx, "ed8:" + (idx - 1)]) { const v = await kv.get(k8, "json").catch(() => null); if (v && v.b && v.st === "ready") { L = v; break; } } }   // first deploy: the previous generation's finished edition keeps showing while the new one is built
-  const failed = E && E.pub === false;
+  let failed = E && E.pub === false;
+  if (failed && kv) { try { const rr = Number(await kv.get("edrr:" + idx)) || 0;   /* Dec 3: when a build fails (e.g. the AI credit ran out), try a fresh build again, at most twice, 20+ minutes apart */
+    if (rr < 2 && Date.now() - (E.at || 0) > 20 * 6e4 && !(await kv.get("edrl:" + idx))) { await kv.put("edrr:" + idx, String(rr + 1), { expirationTtl: 43200 }); await kv.put("edrl:" + idx, "1", { expirationTtl: 1200 }); await kv.delete(key); await kv.delete("edh:" + idx).catch(() => 0); E = null; failed = false; } } catch (e) {} }
   if (ctx && kv && !failed) { const lk = await kv.get("edl:" + idx).catch(() => null); if (!lk) { await kv.put("edl:" + idx, "1", { expirationTtl: 40 }).catch(() => 0); ctx.waitUntil(advance(env, idx).catch(e => env.LIMITS.put("ederr:" + idx, JSON.stringify({ at: new Date().toISOString(), e: String(e && (e.stack || e.message) || e).slice(0, 400) }), { expirationTtl: 172800 }).catch(() => 0))); } }
-  if (L && L.b) { const o = finalize(L.b); o.stale = 1; o.fin = failed ? 1 : 0; if (dbg) { o._dbg = L.b._dbg; o._why = failed ? E.q : "building"; } return o; }
+  if (L && L.b) { const o = finalize(L.b); o.stale = 1; if (L.b.day && L.b.day !== edDay()) { o.big = null; o.cats = {}; o.old = 1; }   /* Dec 3 (Marco: "today's drop is old news"): an edition from an earlier day never shows its news as today's; only the timeless tabs stay until today's is built */
+    o.fin = failed ? 1 : 0; if (dbg) { o._dbg = L.b._dbg; o._why = failed ? E.q : "building"; } return o; }
   if (E && E.b) { const o = finalize(E.b); o.fin = failed ? 1 : 0; if (dbg) { o._dbg = E.b._dbg; o._q = E.q; } return o; }
   const E2 = await advance(env, idx).catch(() => null); if (E2 && E2.b) { const o = finalize(E2.b); o.fin = 0; return o; }
   throw new Error("no edition");
