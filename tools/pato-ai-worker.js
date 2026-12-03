@@ -1024,7 +1024,7 @@ let FN = 0; const cf = (...a) => { FN++; return fetch(...a); };
 async function buildEdition(env, idx) {   // stage 1 (6:30, 12:30, 6:30pm DR): pick everything from the prepared feeds
   const b = await bundleEd(new URLSearchParams("k=rd,business,tech,crypto,stocks,startups,politics,deals&busy=1"), env);
   DBG = {}; b.cotd = await cotdPick(env, b._cand).catch(() => null); if (!b.cotd && !DBG.cotd) DBG.cotd = "none " + (b._cand || []).length; b._dbg = DBG; b.ceo = await founderOf(env, Date.now()).catch(() => b.ceo); b.preds = await pickPreds3(env, await kvFresh(env, "mk2", 90, markets).catch(() => []), (b.tickers || []), idx, edItems(b).map(i => i.h)).catch(() => b.preds);   // the CEO slot is now one personal founder story a day
-  b.pick = await patoPick(env, b.games).catch(() => null); b.idx = idx; return b;
+  b.pick = null; b.idx = idx; return b;
 }
 async function finishEdition(env, b, cap) {   // stage 2 (6:45, 12:45, 6:45pm DR): photos and the outlets' own words first, then the plain-language briefs written from them
   await imagesFor(env, b, cap).catch(() => 0);
@@ -1039,7 +1039,7 @@ async function imagesFor(env, b, cap) {   // each story's own full-size photo an
 async function finishSteps(env, E, key) {
   const x = E.x || (E.x = {}), save = () => env.LIMITS.put(key, JSON.stringify(E), { expirationTtl: 172800 }).catch(() => 0);
   if (!x.img) { FN = 0; await imagesFor(env, E.b, 12); x.img = imgList(E.b).length ? 0 : 1; await save(); if (!x.img) return; }
-  if (!x.pk) { x.pk = 1; await save(); try { const pk2 = await patoPick(env, E.b.games, true); if (pk2) { E.b.pick = pk2; await save(); } } catch (e) {} }   // Pato's own researched pick, in its own step
+  if (!x.pk) { x.pk = 1; E.b.pick = null; await save(); }   // Marco Dec 3: no more sports picks (the web research was the biggest AI cost)
   if (!x.st) { x.st = 1; for (const kd of ["mistake", "playbook", "model"]) { if (!E.b[kd]) { try { E.b[kd] = await storyOf(env, kd, Date.now()); } catch (e) {} } } await save(); }   // the three story tabs
   if (!x.logo) { x.logo = 1; if (E.b.cotd && !E.b.cotd.logo) E.b.cotd.logo = await logoFor(E.b.cotd).catch(() => ""); await save(); }   // the logo travels inside the edition, so it is never half-loaded
   if (!x.wk) { for (const it of [E.b.cotd, E.b.ceo]) { if (it && !it.img) { const w = await wikiImg(env, it.name || "").catch(() => ""); if (w) it.img = w; } } x.wk = 1; await save(); }   // Company of the day and the founder always get a real photo from Wikipedia/Commons (Marco Nov 17)
@@ -1316,7 +1316,7 @@ export default {
     }
     if (req.method === "GET" && url.pathname === "/news") {
       if (!ORIGINS.includes(origin)) return json({ error: { type: "forbidden" } }, 403, origin);
-      try { await loadHL(env); const b = await bundle(url.searchParams, env); if (b.big) b.big.brief = await brief(env, b.big).catch(() => null); await plainAll(env, b).catch(() => null); b.pick = await patoPick(env, b.games).catch(() => null); return json(b, 200, origin); } catch (e) { return json({ error: { type: "news_failed" } }, 502, origin); }
+      try { await loadHL(env); const b = await bundle(url.searchParams, env); if (b.big) b.big.brief = await brief(env, b.big).catch(() => null); await plainAll(env, b).catch(() => null); b.pick = null; return json(b, 200, origin); } catch (e) { return json({ error: { type: "news_failed" } }, 502, origin); }
     }
     if (req.method === "GET" && url.pathname === "/img") {   // story photos re-hosted through our own address (Marco Nov 14: outlets that block hotlinking must never leave a blank picture); cached at the edge
       try { const u = new URL(url.searchParams.get("u") || ""); if (u.protocol !== "https:" || /^(localhost|\d+\.\d+\.\d+\.\d+|\[)/i.test(u.hostname) || !u.hostname.includes(".")) throw new Error("bad");
@@ -1406,7 +1406,7 @@ export default {
       catch (e) { return json({ error: { type: "news_failed" } }, 502, origin); }
     }
     if (url.pathname === "/daily") {
-      try { await loadHL(env); const b = await bundle(url.searchParams, env); if (b.big) b.big.brief = await brief(env, b.big).catch(() => null); await plainAll(env, b).catch(() => null); b.pick = await patoPick(env, b.games).catch(() => null); return json({ ...b, take: await take(env, uid, body, b).catch(() => null) }, 200, origin); }
+      try { await loadHL(env); const b = await bundle(url.searchParams, env); if (b.big) b.big.brief = await brief(env, b.big).catch(() => null); await plainAll(env, b).catch(() => null); b.pick = null; return json({ ...b, take: await take(env, uid, body, b).catch(() => null) }, 200, origin); }
       catch (e) { return json({ error: { type: "news_failed" } }, 502, origin); }
     }
     if (!MODELS.includes(body.model) || !Array.isArray(body.messages)) return json({ error: { type: "invalid_request_error", message: "model" } }, 400, origin);
