@@ -2205,7 +2205,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261203180057";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261203181558";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -8370,7 +8370,28 @@ TRACKER DATA:
       g.font = "500 38px " + F; g.fillStyle = "#DCE7E0"; x.sh.kn.forEach(function(t){ wrap(g, "• " + t, W - 160).slice(0, 2).forEach(function(l){ if(y > 1150) return; y += 52; g.fillText(l, 80, y); }); y += 12; }); }
     g.fillStyle = "#E9C46A"; g.fillRect(80, H - 150, 70, 6); g.fillStyle = "#fff"; g.font = "700 36px " + F; g.fillText("Your money news, daily, on Pato", 80, H - 90);
     return c; }
-  function share(x){ if(!x || !x.sh) return; var u = x.sh.u && !/wikipedia\.org/i.test(x.sh.u) ? x.sh.u : (location.origin + location.pathname), text = x.sh.h + "\n\nvia Pato Daily 🦆", f = null;
+  // Dec 3 (Marco): share exactly the slide on screen, as one image of the whole slide (headline, photo, Pato's reasoning, risks...), no link, no text
+  function h2c(){ return window.html2canvas ? Promise.resolve(window.html2canvas) : new Promise(function(ok, no){ var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; sc.onload = function(){ ok(window.html2canvas); }; sc.onerror = no; document.head.appendChild(sc); }); }
+  function snapSlide(){ var S0 = $("pdS"), bd = $("pdBd"); if(!S0 || !bd) return Promise.reject(new Error("no slide"));
+    var bg = getComputedStyle(S0).backgroundColor; if(!bg || /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) bg = "#0E2219"; var full = bd.scrollHeight + 260;
+    return h2c().then(function(H2){ return H2(S0, {backgroundColor: bg, scale: Math.min(3, Math.max(2, window.devicePixelRatio || 2)), useCORS: true, logging: false, windowHeight: Math.max(innerHeight, full), height: undefined,
+      ignoreElements: function(el){ return el.id === "pdNav" || el.id === "pdBars" || el.id === "pdX" || el.id === "pdFt" || (el.classList && (el.classList.contains("pd-act") || el.classList.contains("pd-hd") || el.classList.contains("pd-more") || el.classList.contains("pd-ft"))); },
+      onclone: function(doc){ var s2 = doc.getElementById("pdS"), b2 = doc.getElementById("pdBd"), v2 = doc.getElementById("pdV"); if(v2){ v2.style.position = "absolute"; v2.style.alignItems = "flex-start"; v2.style.background = "none"; v2.style.animation = "none"; }
+        if(s2){ s2.style.height = "auto"; s2.style.maxHeight = "none"; s2.style.overflow = "visible"; s2.style.transform = "none"; s2.style.animation = "none"; s2.style.borderRadius = "0"; }
+        if(b2){ b2.style.height = "auto"; b2.style.maxHeight = "none"; b2.style.overflow = "visible"; b2.style.flex = "none"; b2.style.paddingBottom = "28px"; b2.scrollTop = 0; var cr = doc.createElement("div"); cr.textContent = "Pato Daily"; cr.style.cssText = "margin-top:22px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);color:#E9C46A;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.08em;text-transform:uppercase"; b2.appendChild(cr); } } }); }); }
+  function shareSlide(x){ var V = $("pdV"); V.classList.add("paused"); var done = function(){ V.classList.remove("paused"); if(!V.hidden) show(cur); };
+    return snapSlide().then(function(c){ return new Promise(function(ok){ c.toBlob(function(b){ ok(b); }, "image/png"); }); }).then(function(b){ if(!b) throw new Error("no image");
+      var f = new File([b], "pato-daily.png", {type: "image/png"});
+      var send = function(){ return navigator.share({files: [f]}); };
+      if(!(navigator.canShare && navigator.canShare({files: [f]}))){ var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "pato-daily.png"; a.click(); done(); return; }
+      return send().then(done, function(e){ if(e && e.name === "AbortError") return done();
+        var w = document.createElement("div"); w.id = "pdSendImg"; w.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px";
+        w.innerHTML = '<img alt="" style="max-width:100%;max-height:70vh;border-radius:14px"><button type="button" style="all:unset;cursor:pointer;background:#E9C46A;color:#1A1405;font-weight:700;padding:12px 28px;border-radius:999px">Share</button>';
+        w.querySelector("img").src = URL.createObjectURL(b); document.body.appendChild(w);
+        w.onclick = function(ev){ var go = ev.target.tagName === "BUTTON"; w.remove(); if(go) send().then(done, done); else done(); }; });   // iOS can drop the tap while the picture is being made: one more tap shares it
+    }).catch(function(){ done(); shareCard(x); }); }
+  function share(x){ if(!x || !x.sh) return; if(!x.call) return shareSlide(x); return shareCard(x); }
+  function shareCard(x){ if(!x || !x.sh) return; var u = x.sh.u && !/wikipedia\.org/i.test(x.sh.u) ? x.sh.u : (location.origin + location.pathname), text = x.sh.h + "\n\nvia Pato Daily 🦆", f = null;
     try{ var d = card(x).toDataURL("image/png"), bin = atob(d.split(",")[1]), a = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); f = new File([a], "pato-daily.png", {type: "image/png"}); }catch(_){}
     var V = $("pdV"); V.classList.add("paused"); var done = function(){ V.classList.remove("paused"); if(!V.hidden) show(cur); };
     if(f && navigator.canShare && navigator.canShare({files: [f]})) return navigator.share({files: [f], text: text + "\n" + u}).then(done, done);
