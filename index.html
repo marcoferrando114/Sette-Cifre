@@ -2205,7 +2205,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261203185546";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261203190734";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -7294,8 +7294,9 @@ TRACKER DATA:
     spend.filter(function(p){ return p.pend && p.kind === "consumo" && !p.excluded && !joining[p.id]; }).forEach(function(p){
       var pa = Number(p.rd)||0, pw = wd(p.merchant); if(!(pa > 0)) return;
       var m = spend.filter(function(x){
-        if(x.id === p.id || x.pend || x.kind !== "consumo" || x.excluded || x.receipt || x.status !== "Aprobada" || !x.date || joining["c" + x.id]) return false;
-        var a = Number(x.rd)||0; if(!(a > 0) || days(x.date, p.date) > 3) return false;
+        var xb = x.source === "bhd" || x.bank === "bhd" || x.fromSav; if(p.bank && (p.bank === "bhd") !== !!xb) return false;   /* Dec 3: a receipt marked BHD joins the BHD alert (and Popular the Popular one) */
+        if(x.id === p.id || x.pend || !(x.kind === "consumo" || (x.source === "bhd" && x.fromSav)) || x.excluded || x.receipt || x.status !== "Aprobada" || !x.date || joining["c" + x.id]) return false;
+        var a = Number(x.rd)||0; if(!(a > 0) || days(x.date, p.date) > 3 || x.date < p.date) return false;   /* a bank charge never comes before the purchase (Dec 3: yesterday's same-amount Vili's charge is a different purchase) */
         if(Math.abs(a - pa) <= Math.max(1, pa*0.01)) return true;
         var xw = wd(x.merchant); return a > pa && a <= pa*1.25 && pw.some(function(w){ return xw.indexOf(w) >= 0; });
       }).sort(function(x, y){ return Math.abs((Number(x.rd)||0) - pa) - Math.abs((Number(y.rd)||0) - pa) || days(x.date, p.date) - days(y.date, p.date); })[0];
