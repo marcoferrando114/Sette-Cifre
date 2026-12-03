@@ -2205,7 +2205,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261203181558";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261203185546";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -7495,7 +7495,10 @@ TRACKER DATA:
       else {
         var cash = async function(){ await db.collection("spend").add({date:dt, merchant:String(d.merchant||CATS[cat]).slice(0,80), amount:amt, currency:"DOP", rd:amt, kind:"manual", status:"Aprobada", cat:cat, source:"manual", excluded:false, ts:Date.now(), receipt:true}); toast(rd(amt) + " cash expense logged", CATS[cat]); };
         var card = (window.MP_ME&&!window.MP_ME.owner) ? async function(){ await db.collection("spend").add({date:dt, merchant:String(d.merchant||CATS[cat]).slice(0,80), amount:amt, currency:"DOP", rd:amt, kind:"manual", status:"Aprobada", cat:cat, source:"manual", excluded:false, ts:Date.now(), receipt:true, card:true}); toast(rd(amt) + " expense logged", CATS[cat]); } : async function(){ await db.collection("spend").add({date:dt, merchant:String(d.merchant||CATS[cat]).slice(0,80), amount:amt, currency:"DOP", rd:amt, kind:"consumo", status:"Aprobada", cat:cat, source:"manual", excluded:false, ts:Date.now(), receipt:true, pend:true, note:"Receipt logged before the bank charge came in"}); toast(rd(amt) + " logged", "Joins the card charge when it comes in"); };
-        if(d.paid === "cash") acts.push(["Paid cash, save", cash], ["I paid by card", card]); else acts.push(["Paid by card, save", card], ["I paid cash", cash]);
+        if(window.MP_ME && window.MP_ME.owner){   // Dec 3 (Marco): a card payment asks which card, so it comes out of the right bank
+          var cardOf = function(bk){ return async function(){ await db.collection("spend").add({date:dt, merchant:String(d.merchant||CATS[cat]).slice(0,80), amount:amt, currency:"DOP", rd:amt, kind:"consumo", status:"Aprobada", cat:cat, source:"manual", bank:bk, excluded:false, ts:Date.now(), receipt:true, pend:true, note:"Receipt logged before the bank charge came in"}); toast(rd(amt) + " logged · " + (bk === "bhd" ? "BHD" : "Popular"), "Joins the card charge when it comes in"); }; };
+          if(d.paid === "cash") acts.push(["Paid cash, save", cash], ["Popular card", cardOf("popular")], ["BHD card", cardOf("bhd")]); else acts.push(["Popular card", cardOf("popular")], ["BHD card", cardOf("bhd")], ["I paid cash", cash]);
+        } else if(d.paid === "cash") acts.push(["Paid cash, save", cash], ["I paid by card", card]); else acts.push(["Paid by card, save", card], ["I paid cash", cash]);
       }
       open(html + buttons(acts)); wire(acts); return;
     }
