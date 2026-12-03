@@ -2205,7 +2205,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261130153837";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261203180057";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -8110,7 +8110,7 @@ TRACKER DATA:
     // 5. Company of the day (+ the startups rising today), anywhere in the world (Marco Nov 14)
     var CD = E.cotd, CD1 = function(t){ t = String(t || "").trim(); var m = t.match(/^[^.!?]+[.!?]/); return m && m[0].length >= 30 ? m[0].trim() : t; };   // Marco Nov 25: Company of the day was too many lines; one sentence per box
     if(CD && CD.name){ var lg = CD.logo ? CD.logo : CD.logo === "" ? "" : CD.tk ? "https://assets.parqet.com/logos/symbol/" + encodeURIComponent(CD.tk) + "?format=png" : CD.dom ? "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(CD.dom) + "&sz=128" : "", RIS = (E.rising || []).slice(0, 2);
-      L.push({id: ed + ":cotd:" + CD.name, cls: "cotd", news: 1, t: MG() ? "Startups" : "Company of the day", w: "today", nav: MG() ? "Company" : "⭐ Company of the day", ord: MG() ? 4 : 0, fk: "cotd", u: CD.u, pic: CD.u, ph: CD.h, ps: CD.s, logo: lg, sh: {k: "Company of the day", h: CD.name + ": " + CD.does, s: CD.s || "Pato", u: CD.u || ""},
+      L.push({id: ed + ":cotd:" + CD.name, cls: "cotd", news: 1, t: MG() ? "Startups" : "Company of the day", w: "today", nav: MG() ? "Company" : "⭐ Company of the day", ord: MG() ? 4 : 0, fk: "cotd", u: CD.u, pic: CD.u, ph: CD.h, ps: CD.s, logo: lg, sh: {k: "Company of the day", h: CD.name + ": " + CD.does, s: CD.s || "Pato", u: CD.u || "", kn: (CD.num || []).slice(0, 2)},
         body: '<div class="pd-k">⭐ COMPANY OF THE DAY</div><div class="pd-co">' + (lg ? '<span class="pd-colg"><img src="' + esc(lg) + '" alt="" onerror="this.parentNode.innerHTML=\'<b>' + esc(CD.name.slice(0, 2).toUpperCase()) + '</b>\'"></span>' : '<span class="pd-colg"><b>'  + esc(CD.name.slice(0, 2).toUpperCase()) + '</b></span>') + '<div><div class="pd-h1" style="margin:0">' + esc(CD.name) + '</div><div class="pd-m" style="margin-top:4px">' + esc([CD.tk, CD.country, CD.kind === "private" ? "Private company" : "Public company"].filter(Boolean).join(" · ")) + '</div></div></div>' +
           '<div class="pd-rule"></div><div class="pd-ctx">' + esc(CD.does) + '</div>' + (CD.num && CD.num.length ? '<div class="pd-know"><i>BY THE NUMBERS</i><ul>' + CD.num.slice(0, 3).map(function(t){ return '<li>' + bold(t) + '</li>'; }).join("") + '</ul></div>' : '') +
           '<div class="pd-know"><i>WHY BULLISH</i><ul>' + CD.bull.slice(0, 2).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join("") + '</ul></div>' +
@@ -8141,7 +8141,7 @@ TRACKER DATA:
           (mine ? '<div class="pd-note"><i>YOUR BET</i><p>' + bold("You have RD$" + (Number(mine.stake)||0).toLocaleString("en-US") + " on this game.") + '</p></div>' : "")}); } }
     // 8. A CEO / founder story or a deep read, alternating (Marco Nov 14)
     var LS = E.last; if(LS && LS.h){ var ceo = LS.kind === "ceo";
-      L.push({id: ed + ":last:" + LS.h, cls: "", news: 1, t: ceo ? "CEOs & founders" : "Deep read", w: ago(LS.t) + " ago", u: LS.u, pic: LS.u, ph: LS.h, ps: NW(LS.s), fk: "last", fd: LS.founder ? 1 : 0, nr: LS.founder ? 1 : 0, nav: ceo ? (MG() ? "👤 Founders" : "👤 CEOs") : "🧭 Deep read", sh: {k: ceo ? "CEOs & founders" : "Deep read", h: LS.h, s: NW(LS.s), u: LS.u},
+      L.push({id: ed + ":last:" + LS.h, cls: "", news: 1, t: ceo ? "CEOs & founders" : "Deep read", w: ago(LS.t) + " ago", u: LS.u, pic: LS.u, ph: LS.h, ps: NW(LS.s), fk: "last", fd: LS.founder ? 1 : 0, nr: LS.founder ? 1 : 0, nav: ceo ? (MG() ? "👤 Founders" : "👤 CEOs") : "🧭 Deep read", sh: {k: ceo ? "CEOs & founders" : "Deep read", h: LS.h, s: NW(LS.s), u: LS.u, pl: LS.pl, kn: S1(LS.sec)},
         body: '<div class="pd-k">' + (ceo ? (LS.founder ? "👤 FOUNDER STORY" : "👤 HOW LEADERS GET THERE") : "🧭 DEEP READ") + '</div><div class="pd-h1">' + esc(LS.h) + '</div>' + (LS.founder ? (LS.pl ? '<div class="pd-ctx">' + esc(LS.pl) + '</div>' : '') + '<div class="pd-m">' + esc([LS.bio, "Source: " + NW(LS.s)].filter(Boolean).join(" · ")) + '</div>' : (LS.bio ? '<div class="pd-bio">' + esc(LS.bio) + '</div>' : '') + '<div class="pd-m">' + by(LS) + ' · <a class="pd-r2" data-u="' + esc(LS.u) + '">Read ›</a></div>') +
           kfBox(LS) + (LS.sec ? (LS.founder ? "" : (LS.pl ? kp(LS.pl) : "")) + LS.sec.map(function(x){ return '<div class="pd-know"><i>' + esc(x[0]) + '</i>' + kp(x[1]) + '</div>'; }).join("") : (LS.pl ? '<div class="pd-know"><i>' + (ceo ? "WHAT THIS SHOWS" : "WHAT IT IS ABOUT") + '</i>' + kp(LS.pl) + '</div>' : '')) + jgBox(LS) + fyBox(ownT(LS) + (LS.fy || ""))}); }
     // Marco Nov 25: Deal of the day and three story tabs (Big mistake, Investor playbook, How they make money), after the Company of the day
@@ -8151,7 +8151,7 @@ TRACKER DATA:
         body: '<div class="pd-k">💰 DEAL OF THE DAY</div><div class="pd-h1">' + esc(DL.h) + '</div><div class="pd-m">' + by(DL) + '</div>' + (kfBox(DL) || plain(DL)) + jgBox(DL) + fyBox(ownT(DL) + (DL.fy || ""))}); }
       [["mistake", "COSTLY BETS", "Costly bets", "Costly bets", 4.4], ["playbook", "🧠 INVESTOR PLAYBOOK", "Investor playbook", "🧠 Playbook", 4.6], ["model", "🏗️ HOW THEY MAKE MONEY", "How they make money", "🏗️ Models", 4.8]].forEach(function(d3){
         var SI = E[d3[0]]; if(!SI || !SI.h) return;
-        L.push({id: ed + ":" + d3[0] + ":" + SI.name, ord: d3[4], cls: "", news: 1, t: d3[2], w: "today", u: SI.u, pic: SI.u, ph: SI.h, ps: NW(SI.s), fk: d3[0], nr: 1, nav: d3[3], sh: {k: d3[2], h: SI.h, s: NW(SI.s), u: SI.u},
+        L.push({id: ed + ":" + d3[0] + ":" + SI.name, ord: d3[4], cls: "", news: 1, t: d3[2], w: "today", u: SI.u, pic: SI.u, ph: SI.h, ps: NW(SI.s), fk: d3[0], nr: 1, nav: d3[3], sh: {k: d3[2], h: SI.h, s: NW(SI.s), u: SI.u, pl: SI.pl, kn: S1(SI.sec)},
           body: '<div class="pd-k">' + d3[1] + '</div><div class="pd-h1">' + esc(SI.h) + '</div>' + (SI.pl ? '<div class="pd-ctx">' + esc(SI.pl) + '</div>' : '') + '<div class="pd-m">Source: ' + esc(NW(SI.s)) + '</div>' + (SI.cost ? '<div class="pd-know"><i>HOW BIG</i>' + kp(SI.cost) + '</div>' : '') + (SI.sec || []).map(function(x){ return '<div class="pd-know"><i>' + esc(x[0]) + '</i>' + kp(x[1]) + '</div>'; }).join("") + fyBox(SI.fy || "")}); });
     }
     // no Daily Duel (Marco Nov 14)
@@ -8347,6 +8347,7 @@ TRACKER DATA:
   function plain(x){ return x && x.pl ? '<div class="pd-know"><i>CONTEXT</i><p style="margin:6px 0 0;font-size:1rem;line-height:1.4;color:#fff">' + esc(x.pl) + '</p></div>' : ""; }   // Nov 12: one short line saying what the story means, from the worker
   function hnm(h){ var m = String(h).match(/^([A-Z][a-z]+(?: [A-Z][a-z]+)+): (.{20,})$/); return m ? {n: m[1], t: m[2]} : null; }
   function note(t){ return t ? '<div class="pd-note"><i>PATO</i><p>' + bold(t) + '</p></div>' : ""; }
+  function S1(sec){ return (sec || []).slice(0, 2).map(function(x){ var t = String(x[1] || "").trim(), m = t.match(/^[^.!?]+[.!?]/); return m ? m[0] : t; }).filter(Boolean); }   // Dec 3: share card shows the first line of each story section
   function knowArr(k){ if(FR[k]) return []; var K = daily && daily.take && daily.take.know && daily.take.know[k]; return Array.isArray(K) ? K.filter(Boolean).slice(0, 2) : []; }
   function know(k){ var K = knowArr(k); return K.length ? '<div class="pd-know"><i>WHAT TO KNOW</i><ul>' + K.map(function(t){ return '<li>' + bold(t) + '</li>'; }).join("") + '</ul></div>' : ""; }
   var SHARE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
@@ -8364,11 +8365,12 @@ TRACKER DATA:
     var y = 330; g.fillStyle = "#E9C46A"; g.font = "800 34px " + F; g.fillText(String(x.sh.k).replace(/🇩🇴\s*/, "").toUpperCase(), 80, y);
     g.fillStyle = "#fff"; g.font = "800 74px " + F; var hl = wrap(g, x.sh.h, W - 160).slice(0, 7); y += 40; hl.forEach(function(l){ y += 90; g.fillText(l, 80, y); });
     if(x.sh.s){ y += 60; g.fillStyle = "#9FB3A7"; g.font = "500 34px " + F; g.fillText(x.sh.s, 80, y); }
-    if(x.sh.kn && x.sh.kn.length && y < 980){ y += 70; g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(80, y, W - 160, 2); y += 30;
+    if(x.sh.pl && y < 900){ y += 70; g.fillStyle = "#F1DDA8"; g.font = "600 42px " + F; wrap(g, x.sh.pl, W - 160).slice(0, 4).forEach(function(l){ y += 56; g.fillText(l, 80, y); }); }   // Dec 3 (Marco): no big empty middle
+    if(x.sh.kn && x.sh.kn.length && y < 1040){ y += 70; g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(80, y, W - 160, 2); y += 30;
       g.font = "500 38px " + F; g.fillStyle = "#DCE7E0"; x.sh.kn.forEach(function(t){ wrap(g, "• " + t, W - 160).slice(0, 2).forEach(function(l){ if(y > 1150) return; y += 52; g.fillText(l, 80, y); }); y += 12; }); }
     g.fillStyle = "#E9C46A"; g.fillRect(80, H - 150, 70, 6); g.fillStyle = "#fff"; g.font = "700 36px " + F; g.fillText("Your money news, daily, on Pato", 80, H - 90);
     return c; }
-  function share(x){ if(!x || !x.sh) return; var u = x.sh.u || (location.origin + location.pathname), text = x.sh.h + "\n\nvia Pato Daily 🦆", f = null;
+  function share(x){ if(!x || !x.sh) return; var u = x.sh.u && !/wikipedia\.org/i.test(x.sh.u) ? x.sh.u : (location.origin + location.pathname), text = x.sh.h + "\n\nvia Pato Daily 🦆", f = null;
     try{ var d = card(x).toDataURL("image/png"), bin = atob(d.split(",")[1]), a = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); f = new File([a], "pato-daily.png", {type: "image/png"}); }catch(_){}
     var V = $("pdV"); V.classList.add("paused"); var done = function(){ V.classList.remove("paused"); if(!V.hidden) show(cur); };
     if(f && navigator.canShare && navigator.canShare({files: [f]})) return navigator.share({files: [f], text: text + "\n" + u}).then(done, done);
