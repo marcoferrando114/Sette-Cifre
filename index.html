@@ -2205,7 +2205,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261203180449";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261203181558";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -8375,10 +8375,10 @@ TRACKER DATA:
   function snapSlide(){ var S0 = $("pdS"), bd = $("pdBd"); if(!S0 || !bd) return Promise.reject(new Error("no slide"));
     var bg = getComputedStyle(S0).backgroundColor; if(!bg || /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) bg = "#0E2219"; var full = bd.scrollHeight + 260;
     return h2c().then(function(H2){ return H2(S0, {backgroundColor: bg, scale: Math.min(3, Math.max(2, window.devicePixelRatio || 2)), useCORS: true, logging: false, windowHeight: Math.max(innerHeight, full), height: undefined,
-      ignoreElements: function(el){ return el.id === "pdNav" || el.id === "pdBars" || el.id === "pdX" || el.id === "pdFt" || (el.classList && (el.classList.contains("pd-act") || el.classList.contains("pd-more") || el.classList.contains("pd-ft"))); },
+      ignoreElements: function(el){ return el.id === "pdNav" || el.id === "pdBars" || el.id === "pdX" || el.id === "pdFt" || (el.classList && (el.classList.contains("pd-act") || el.classList.contains("pd-hd") || el.classList.contains("pd-more") || el.classList.contains("pd-ft"))); },
       onclone: function(doc){ var s2 = doc.getElementById("pdS"), b2 = doc.getElementById("pdBd"), v2 = doc.getElementById("pdV"); if(v2){ v2.style.position = "absolute"; v2.style.alignItems = "flex-start"; v2.style.background = "none"; v2.style.animation = "none"; }
         if(s2){ s2.style.height = "auto"; s2.style.maxHeight = "none"; s2.style.overflow = "visible"; s2.style.transform = "none"; s2.style.animation = "none"; s2.style.borderRadius = "0"; }
-        if(b2){ b2.style.height = "auto"; b2.style.maxHeight = "none"; b2.style.overflow = "visible"; b2.style.flex = "none"; b2.style.paddingBottom = "28px"; b2.scrollTop = 0; } } }); }); }
+        if(b2){ b2.style.height = "auto"; b2.style.maxHeight = "none"; b2.style.overflow = "visible"; b2.style.flex = "none"; b2.style.paddingBottom = "28px"; b2.scrollTop = 0; var cr = doc.createElement("div"); cr.textContent = "Pato Daily"; cr.style.cssText = "margin-top:22px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);color:#E9C46A;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.08em;text-transform:uppercase"; b2.appendChild(cr); } } }); }); }
   function shareSlide(x){ var V = $("pdV"); V.classList.add("paused"); var done = function(){ V.classList.remove("paused"); if(!V.hidden) show(cur); };
     return snapSlide().then(function(c){ return new Promise(function(ok){ c.toBlob(function(b){ ok(b); }, "image/png"); }); }).then(function(b){ if(!b) throw new Error("no image");
       var f = new File([b], "pato-daily.png", {type: "image/png"});
