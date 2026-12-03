@@ -1281,6 +1281,7 @@ export default {
         ctx.waitUntil((async () => { for (const u of part) await refreshFeed(env, u).catch(() => 0); if (mm >= 40) await env.LIMITS.put("lf:" + idx, String(Date.now()), { expirationTtl: 10800 }).catch(() => 0); await saveHL(env); })()); return; }
       ctx.waitUntil(advance(env, idx).catch(e => env.LIMITS.put("ederr:" + idx, JSON.stringify({ at: new Date().toISOString(), e: String(e && (e.stack || e.message) || e).slice(0, 400) }), { expirationTtl: 172800 }).catch(() => 0))); return;
     }
+    { const i1 = dropIdx(d.getTime()), E1 = await env.LIMITS.get("ed9y:" + i1, "json").catch(() => null); if (E1 && E1.b && E1.pub === undefined) { ctx.waitUntil(advance(env, i1).catch(() => 0)); return; } }   /* Dec 3: a rebuild outside the drop window (after a failed build) keeps going on the cron, which has time for the AI steps; a phone request alone could not finish them */
     if (mm % 15 !== 0) return;   // the rest of the day keeps the old every-15-minutes rhythm
     const pre = [13, 19, 1].includes(h) && m >= 30;   // the other drops of the current edition (10am, 4pm, 10pm DR)
     if (pre) { const L = SHARED(), half = Math.ceil(L.length / 2), part = m === 30 ? L.slice(0, half) : L.slice(half);
