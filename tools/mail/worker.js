@@ -126,7 +126,8 @@ async function sync(env, uid, body) {
 // ---- Instant bank alerts for Marco (Nov 17): pato-ai's 5-minute timer calls /watch; new bank emails become a push within minutes ----
 // Reads only the alert emails from BHD and Popular, with plain text rules (no AI, no cost). The push itself is sent by pato-cron (service binding CRON).
 const OWNER_UID = "e16AkFccPaRJjc5uosBXY5AGXyx1";
-const BANK_Q = "from:(Alertas@bhd.com.do OR notificaciones@bhd.com.do OR notificaciones@popularenlinea.com)";
+// Dec 3: BHD started sending transfer alerts from info@bhd.com.do, so match any bhd.com.do sender
+const BANK_Q = "from:(bhd.com.do OR notificaciones@popularenlinea.com)";
 // Nov 24: receipts and subscription notices from stores Marco uses (plain text rules, no AI). Anything that is not a receipt is ignored by parseReceipt.
 const RCPT_Q = "from:(noreply@uber.com OR pedidosya OR amazon.com OR amazon.it OR amazon.es OR email.apple.com OR netflix.com OR spotify.com OR openai.com OR anthropic.com OR disneyplus.com OR youtube.com OR google.com) subject:(order OR pedido OR receipt OR recibo OR trip OR viaje OR charged OR renew OR renews OR invoice OR factura OR ordered OR payment OR pago)";
 // Nov 29: Gmail reads "A OR B C" as "(A OR B) AND C", so the old query made bank alerts need a receipt subject too and most were never listed. Braces = OR of two groups.
