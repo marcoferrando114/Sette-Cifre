@@ -1,0 +1,24 @@
+name: diag-ed
+on:
+  push:
+    branches: [diag-ed]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          npm i playwright@1.49.0 && npx playwright install --with-deps chromium
+      - run: |
+          curl -s -H "Origin: https://marcoferrando114.github.io" "https://pato-ai.marcoferrando.workers.dev/edition" -o edition.json
+      - run: |
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+      - run: |
+          mkdir -p out && EDITION_FILE=edition.json node diag-earlier.js
+      - run: |
+          git config user.name ci && git config user.email ci@example.com
+          git checkout -b diag-out && git add -f out/*.png && git commit -qm out && git push -qf origin diag-out
