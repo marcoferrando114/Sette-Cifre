@@ -1479,6 +1479,7 @@ html.mp-guest #p-stocks > #pnTick:not([hidden]){display:flex!important}
 .pd-fb.on{background:rgba(227,188,106,.3);box-shadow:inset 0 0 0 1.5px #E3BC6A}
 .pd-fb:active,.pd-share:active{transform:scale(.9)}
 .pd-opts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.pd-earl{padding-top:28vh}.pd-earl .pd-h1{margin-bottom:18px}
 .pd-opt{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-radius:14px;background:rgba(255,255,255,.1);font-weight:700;font-size:1.02rem;transition:transform .12s,background .2s}
 .pd-opt:active{transform:scale(.98)}
 .pd-opt.ok{background:rgba(76,175,110,.32);box-shadow:inset 0 0 0 1.5px #5FD08A}
@@ -2206,7 +2207,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261204182936";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261204183448";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -8455,7 +8456,7 @@ TRACKER DATA:
     if(im) return '<div class="pd-img' + (x.fd ? ' pd-fd' : '') + '"' + (x.news || ND() ? ' data-vis="' + esc(visHtml(x)) + '"' : '') + '><div class="pd-bk"' + (x.fd ? ' style="background:url(\'' + esc(im) + '\') center/cover;filter:blur(22px) brightness(.7);transform:scale(1.2)"' : '') + '></div><img src="' + esc(im) + '" alt="" decoding="async"' + (WARM[im] && WARM[im].complete && WARM[im].naturalWidth ? ' style="opacity:1"' : ' style="opacity:0;transition:opacity .3s"') + ' referrerpolicy="no-referrer" onerror="__pdSwap(this)" onload="if(this.naturalWidth<300||this.naturalHeight<170)__pdSwap(this);else this.style.opacity=1">' + (x.ps ? '<span>' + esc(x.ps) + '</span>' : '') + '</div>';
     if(x.pic && PHOTOS() && !(x.pic in IM.m)) return '<div class="pd-img pd-ph' + (x.fd ? ' pd-fd' : '') + '"></div>';   // Marco Nov 25: a soft placeholder holds the photo's place while it loads (no jump when it arrives)
     return x.news && (!x.pic || !PHOTOS() || raw === "" || dup) ? visHtml(x) : ''; }
-  var lastBase = null, NEW = {};   // what was unread when you opened: those chips get a dot, the slide gets a NEW tag
+  var lastBase = null, NEW = {}, EARLY = [];   // what was unread when you opened: those chips get a dot, the slide gets a NEW tag
   function show(i){
     clearTimeout(timer); cur = Math.max(0, Math.min(i, S.length - 1)); var x = S[cur], s = seen(); warmAhead();
     if(!x.pick){ s.ids[x.id] = 1; if(x.id2) s.ids[x.id2] = 1; ls("pd-seen2", s); }
@@ -8481,6 +8482,8 @@ TRACKER DATA:
     lastBase = null; liveScores(); S = stories(); var want = at >= 0 && S[at] ? S[at].id : ""; S.forEach(function(x){ pic(x.pic, null, x.ph); }); hidePeek(); var u = unseen(); NEW = {}; u.forEach(function(x){ NEW[x.id] = 1; });
     var tkx = S.filter(function(x){ return /:take$/.test(x.id); }); S = tkx.concat(S.filter(function(x){ return NEW[x.id] && tkx.indexOf(x) < 0; }), S.filter(function(x){ return !NEW[x.id] && tkx.indexOf(x) < 0; }));   // Pato's take always first (Marco), then new, then seen
     if(want) at = S.map(function(x){ return x.id; }).indexOf(want);   // organized: everything new first, then what you already saw (Marco Nov 11)
+    EARLY = []; var nNew = S.filter(function(x){ return NEW[x.id] && !/:take$/.test(x.id) && !x.call; }).length, old = S.filter(function(x){ return !NEW[x.id] && !/:take$/.test(x.id) && !x.call; });
+    if(nNew && old.length){ EARLY = old; S = S.filter(function(x){ return old.indexOf(x) < 0; }); S.push({id: "pd-earlier", cls: "earlier", t: "Earlier today", nav: "Earlier today", body: '<div class="pd-earl"><p class="pd-h1">' + old.length + ' stor' + (old.length === 1 ? 'y' : 'ies') + ' you already saw today</p><button type="button" class="pd-opt pd-earb"><span>Show them</span><span>›</span></button></div>'}); }   // Marco Dec 4: a new drop shows only what is new; what you saw earlier waits behind one card at the end
     var dq = S.filter(function(x){ return x.call; }); S = S.filter(function(x){ return !x.call; }).concat(dq);   // the Duel is always last, once
     var i = at >= 0 && at < S.length ? at : u.length ? S.indexOf(u[0]) : 0; if(!(prefs && prefs.picked) && !u.length) i = S.length - 1;
     $("pdV").hidden = false; document.documentElement.style.overflow = "hidden"; show(i); }
@@ -8545,7 +8548,7 @@ TRACKER DATA:
     // viewer: tap right = next, tap left = back, hold = pause, swipe down = close
     var V = $("pdV"), S0 = $("pdS"), ty, tx, t0, held, sy = 0, drag = false, onRow = false;
     $("pdX").onclick = function(e){ e.stopPropagation(); close(); };
-    S0.addEventListener("click", function(e){ var b = e.target.closest(".pd-share, .pd-fb, .pd-opt"); if(!b) return; e.stopPropagation(); if(b.classList.contains("pd-next")){ ls("pd-dq", (Number(ls("pd-dq")) || 0) + 1); S[cur].call = callQ(); show(cur); return; } if(b.classList.contains("pd-opt")) return callPick(S[cur], Number(b.dataset.i)); if(b.classList.contains("pd-share")) share(S[cur]); else vote(S[cur], Number(b.dataset.fb)); });
+    S0.addEventListener("click", function(e){ var b = e.target.closest(".pd-share, .pd-fb, .pd-opt"); if(!b) return; e.stopPropagation(); if(b.classList.contains("pd-earb")){ var k = S.indexOf(S.filter(function(y){ return y.id === "pd-earlier"; })[0]); if(k >= 0){ S.splice.apply(S, [k, 1].concat(EARLY)); EARLY = []; show(k); } return; } if(b.classList.contains("pd-next")){ ls("pd-dq", (Number(ls("pd-dq")) || 0) + 1); S[cur].call = callQ(); show(cur); return; } if(b.classList.contains("pd-opt")) return callPick(S[cur], Number(b.dataset.i)); if(b.classList.contains("pd-share")) share(S[cur]); else vote(S[cur], Number(b.dataset.fb)); });
     V.addEventListener("click", function(e){ if(e.target === V) close(); });
     var NV = $("pdNav"); if(NV) NV.addEventListener("click", function(e){ var b = e.target.closest("button[data-j]"); if(!b) return; e.stopPropagation(); show(Number(b.dataset.j)); });
     S0.addEventListener("pointerdown", function(e){ if(e.target.closest("button, #pdNav, input, .pd-ft")) return; onRow = !!e.target.closest("a, .pd-r2"); ty = e.clientY; tx = e.clientX; t0 = Date.now(); sy = $("pdBd").scrollTop; drag = false; held = setTimeout(function(){ V.classList.add("paused"); }, 250); });
