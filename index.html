@@ -2205,7 +2205,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261203201635";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261204155539";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -8416,9 +8416,9 @@ TRACKER DATA:
       all0.forEach(function(x){ if(x && x.img && x.u && !IM.m[x.u]) IM.m[x.u] = x.img; }); } }   // photos come with the edition, found on the server before the drop
     if(daily){ var all = [daily.big].concat(Object.keys(daily.cats || {}).reduce(function(m, k){ return m.concat(daily.cats[k]); }, []), Object.keys(daily.stocks || {}).map(function(k){ return daily.stocks[k]; }));
       all.forEach(function(x){ if(x && x.img && x.u && !IM.m[x.u]) IM.m[x.u] = x.img; }); }   // Bing stories come with their photo
-    // ticker (Stocks tab)
+    // ticker (Stocks tab): off since Dec 4 (Marco: "the breaking thing at the top is not needed")
     var T = (tick && tick.ticker) || (daily && daily.ticker) || [];
-    if(T.length){ var mine = pos.map(function(p){ return p.t; });
+    if(false && T.length){ var mine = pos.map(function(p){ return p.t; });
       var one = T.map(function(i){ var tk = mine.filter(function(x){ return new RegExp("\\b"+x+"\\b").test(i.h); })[0];
         return '<a data-u="' + esc(i.u) + '">' + (tk ? "<b>" + esc(tk) + "</b>" : "") + esc(i.h) + "</a>"; }).join("");
       $("pnTrack").innerHTML = one + one; $("pnAt").textContent = " · Updated " + hr((tick && tick.at) || daily.at).replace(/:\d\d/, ""); $("pnTick").hidden = false;
