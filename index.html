@@ -2207,7 +2207,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261204194238";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261204195026";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2387,7 +2387,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <button type="button" role="tab" data-tab="savings" id="tab-savings" aria-controls="p-savings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.6 5 3.3 5 1.5 5 3.6-2.2 3.1-5 3.1-5-1.2-5-3.1"/></svg><span>Savings</span></button>
     <button type="button" role="tab" data-tab="spending" id="tab-spending" aria-controls="p-spending"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Spend</span></button>
     <button type="button" role="tab" data-tab="stocks" id="tab-stocks" aria-controls="p-stocks"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v4M7 15v6M17 3v2M17 13v8"/><rect x="5" y="7" width="4" height="8" rx="1"/><rect x="15" y="5" width="4" height="8" rx="1"/></svg><span>Stocks</span></button>
-    <button type="button" role="tab" data-tab="poker" id="tab-poker" aria-controls="p-poker"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Poker</span></button>
+    <button type="button" role="tab" data-tab="poker" id="tab-poker" aria-controls="p-poker"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Play</span></button>
     <button type="button" role="tab" data-tab="loans" id="tab-loans" aria-controls="p-loans"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span>Loans</span></button>
     <button type="button" role="tab" data-tab="trends" id="tab-trends" aria-controls="p-trends"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/></svg><span>Trends</span></button>
   </nav>
@@ -5429,6 +5429,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const ev = [];
       entries.forEach(e => { const k = SUB[e.source]; if(k) ev.push({d:e.date, v:(e.type==="out"?-e.amount:e.amount), k}); });
       pokerOtra.forEach(x => { const k = SUB[x.source]; if(k) ev.push({d:x.fecha, v:x.monto, k}); });
+      { const inv0 = Number(config.inversionPoker) || 0, lgd = ev.filter(x=>x.k==="lg").map(x=>x.d).sort()[0]; if(inv0 > 0 && lgd) ev.push({d:lgd, v:-inv0, k:"lg"}); }   // the league investment is a cost: it comes off the league total
       const HT = document.documentElement, own = !window.MP_ME || window.MP_ME.owner;
       const has = {poker: own || HT.classList.contains("tr-poker"), casino: own || HT.classList.contains("tr-casino"), sports: own || HT.classList.contains("tr-bets")};
       const bd = bets.filter(b => b.result==="won"||b.result==="lost"||b.result==="push");
@@ -5439,7 +5440,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const draw = () => {
         const f = has[window.playF] || window.playF==="all" ? (window.playF||"all") : "all";
         const sel = ev.filter(x => f==="all" ? has[CAT[x.k]] : CAT[x.k]===f), tot = sum(sel), mo = sum(sel.filter(x=>String(x.d||"").slice(0,7)===ym));
-        const pills = ["all","poker","casino","sports"].filter(k => k==="all" || has[k]).map(k => `<button type="button" data-f="${k}" class="${k===f?"on":""}">${k==="all"?"All":NAME[k]}</button>`).join("");
         // cumulative line
         const dd = days(sel); let c = 0; const pts = dd.map(x => ({t:new Date(x.d+"T12:00").getTime(), y:(c += x.v)}));
         let svg = "";
@@ -5447,19 +5447,17 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
           const X = t => (t1===t0 ? W : (t-t0)/(t1-t0)*W), Y = y => 6 + (hi-y)/sp*(Hh-12);
           const path = pts.map((q,i) => (i?"L":"M") + X(q.t).toFixed(1) + " " + Y(q.y).toFixed(1)).join("");
           svg = `<svg class="pl-line ${tot>=0?"profit":"late"}" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true">` + (lo<0 && hi>0 ? `<line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="z"/>` : "") + `<path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`; }
-        const tiles = [[MON(), Sg(mo)]];
+        const tiles = Math.abs(mo) > 0.5 ? [[MON(), Sg(mo)]] : [];
         let rows = "";
         const sess = k => days(ev.filter(x=>x.k===k));
-        if(f==="all") rows = ["poker","casino","sports"].filter(k=>has[k]).map(k => `<button type="button" class="pl-row" data-f="${k}"><span>${NAME[k]}</span>${Sg(sum(ev.filter(x=>CAT[x.k]===k)))}<i>›</i></button>`).join("");
-        if(f==="poker"){
-          const tb = [...sess("ot"), ...sess("hg")]; if(tb.length) tiles.push(["Per session", Sg(sum(tb)/tb.length)]);
-          rows = ["ot","hg","lg"].filter(k=>ev.some(x=>x.k===k)).map(k => { const sx = sess(k), w = sx.filter(x=>x.v>0.5).length; return `<div class="pl-row"><span>${SUBN[k]}${k!=="lg"?`<small>${w} of ${sx.length} sessions won</small>`:""}</span>${Sg(sum(ev.filter(x=>x.k===k)))}</div>`; }).join("");
-        }
+        const subs = f==="poker" ? `<div class="pl-sub">` + ["ot","hg","lg"].filter(k=>ev.some(x=>x.k===k)).map(k => { const sx = sess(k), w = sx.filter(x=>x.v>0.5).length; return `<div class="pl-row2"><span>${SUBN[k]}${k!=="lg"?`<small>${w} of ${sx.length} sessions won</small>`:""}</span>${Sg(sum(ev.filter(x=>x.k===k)))}</div>`; }).join("") + `</div>` : "";
+        if(f==="poker"){ const tb = [...sess("ot"), ...sess("hg")]; if(tb.length) tiles.push(["Per session", Sg(sum(tb)/tb.length)]); }
+        rows = ["poker","casino","sports"].filter(k=>has[k]).map(k => `<button type="button" class="pl-row ${k===f?"on":""}" data-f="${k===f?"all":k}"><span>${NAME[k]}</span>${Sg(sum(ev.filter(x=>CAT[x.k]===k)))}<i>›</i></button>` + (k==="poker" ? subs : "")).join("");
         if(f==="casino"){ const dx = days(sel); if(dx.length) tiles.push(["Days won", `<b>${dx.filter(x=>x.v>0.5).length} of ${dx.length}</b>`]); }
         if(f==="sports" && bd.length){ tiles.push(["Won – lost", `<b>${bW}–${bL}</b>`]); if(bSt) tiles.push(["Return", `<b class="${bNet>0?"profit":bNet<0?"late":""}">${bNet<0?"−":""}${Math.abs(bNet/bSt*100).toFixed(0)}%</b>`]); }
         const rec = []; { const m = {}; sel.forEach(x => { const key = x.d + "|" + CAT[x.k]; m[key] = (m[key]||0) + x.v; }); Object.entries(m).forEach(([k,v]) => { const [d,cat] = k.split("|"); rec.push({d,cat,v}); }); }
-        rec.sort((a,b)=>b.d.localeCompare(a.d)); const rl = rec.slice(0,6).map(x => `<li><span>${fmtDate(x.d,false)}${f==="all"?`<small>${NAME[x.cat]}</small>`:""}</span>${Sg(x.v)}</li>`).join("");
-        $("playV").innerHTML = `<div class="pl-head"><span>${f==="all"?"All time":NAME[f]}</span><b class="num">${tot<-0.5?"−":""}${fmt(Math.abs(Math.round(tot)))}</b></div><div class="pl-pills">${pills}</div>${svg}<div class="pl-tiles num">${tiles.map(t=>`<div><span>${t[0]}</span>${t[1]}</div>`).join("")}</div>${rows?`<div class="pl-rows num">${rows}</div>`:""}${rl?`<div class="pl-h">Recent</div><ul class="pl-rec num">${rl}</ul>`:""}`;
+        rec.sort((a,b)=>b.d.localeCompare(a.d)); const rl = rec.slice(0,3).map(x => `<li><span>${fmtDate(x.d,false)}${f==="all"?` · ${NAME[x.cat]}`:""}</span>${Sg(x.v)}</li>`).join("");
+        $("playV").innerHTML = `<div class="pl-head"><span>${f==="all"?"All time":NAME[f]}</span><b class="num">${tot<-0.5?"−":""}${fmt(Math.abs(Math.round(tot)))}</b></div>${svg}${tiles.length?`<div class="pl-tiles num">${tiles.map(t=>`<div><span>${t[0]}</span>${t[1]}</div>`).join("")}</div>`:""}${rows?`<div class="pl-rows num">${rows}</div>`:""}${rl?`<div class="pl-h">Latest</div><ul class="pl-rec num">${rl}</ul>`:""}`;
         $("playV").querySelector(".pl-head b").className = "num " + (tot>0.5?"profit":tot<-0.5?"late":"");
         $("playV").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { window.playF = b.dataset.f; draw(); });
       };
@@ -8871,10 +8869,14 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
 #playV .pl-tiles b{font-size:1.15rem;font-weight:800}
 #playV .pl-row{display:flex;align-items:center;gap:8px;width:100%;padding:13px 14px;margin-bottom:8px;border-radius:14px;background:var(--green-soft);border:0;font:inherit;color:inherit;text-align:left;font-weight:700}
 #playV .pl-row>span{flex:1}#playV .pl-row small,#playV .pl-rec small{display:block;font-size:.72rem;font-weight:600;opacity:.55;margin-top:2px}
+#playV .pl-row.on{box-shadow:inset 0 0 0 1.5px var(--green)}
+#playV .pl-sub{margin:-2px 0 10px 12px}
+#playV .pl-row2{display:flex;align-items:center;gap:8px;padding:9px 14px;font-weight:600;font-size:.95rem}
+#playV .pl-row2>span{flex:1}#playV .pl-row2 small{display:block;font-size:.72rem;opacity:.55;margin-top:2px}
 #playV .pl-row i{font-style:normal;opacity:.4}
 #playV .pl-h{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:14px 2px 6px}
 #playV .pl-rec{list-style:none;margin:0;padding:0}
-#playV .pl-rec li{display:flex;align-items:center;gap:8px;padding:10px 2px;border-top:1px solid rgba(128,128,128,.15);font-weight:600}
+#playV .pl-rec li{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid rgba(128,128,128,.15);font-weight:600}
 #playV .pl-rec li span{flex:1}
 /* Dec 4 (Marco): Poker tab became "Play", an optional feature: a card on Home opens one clean page */
 #p-poker .pk-hero,#pkSeg,#pkEnded,#p-poker .pk-stats,#p-poker .pk-math,#pkInvNote,#p-poker .pk-suits{display:none!important}
