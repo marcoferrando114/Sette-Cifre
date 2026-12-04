@@ -108,6 +108,10 @@ async function ingestCore(S, a) {
       if (a.kind === "card" && !(await S.eq("spend", "savEntry", cand[0].id)).length && cand[0].motivo !== "favor") await spendFor(S, a, cand[0].id, name, date, ts, rdAmt, cur);
       return "matched your hand-logged entry";
     }
+    if (a.kind === "transfer") {   // Dec 4: BHD often sends 2 emails for one transfer ("en proceso" + done): same amount, same day, minutes apart = one entry
+      const twin = (await S.eq("entries", "date", date)).find(e => e.type === "out" && e.bhd && e.bhd !== a.id && Math.abs((Number(e.amount) || 0) - a.amount) < 0.01 && Math.abs((Number(e.createdAt) || 0) - ts) < 20 * 60 * 1000);
+      if (twin) { await S.put("entries", twin.id, { bhdIds: [...(twin.bhdIds || [twin.bhd]), a.id] }); return "same transfer as " + twin.id; }
+    }
     if (a.kind === "card") {
       if (/modyloft|betcris/i.test(name)) {   // sports bets: savings entry only, never a spend row, never combined
         await S.put("entries", "bhd-" + a.id, { type: "out", source: "Apuestas", motivo: "apuesta", amount: a.amount, date, createdAt: ts, note: "Betcris", bhdInfo: "BHD card · Betcris (Modyloft) · " + rd(a.amount) + " · " + mon(date), bhd: a.id, auto: true });
