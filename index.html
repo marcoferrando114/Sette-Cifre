@@ -4729,7 +4729,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     // no-touch streak: days since the last withdrawal from savings (loans don't count), and the longest run so far
     (()=>{
       const ini = config.inicio || config.creada || "2026-09-01", t = today();
-      const ds = [...new Set(entries.filter(e=>isSpend(e) && e.date).map(e=>e.date))].sort();
+      const ds = [...new Set(entries.filter(e=>isSpend(e) && e.motivo!=="ajuste" && e.date).map(e=>e.date))].sort();
       let rec = 0, prev = ini;
       ds.forEach(d => { rec = Math.max(rec, daysBetween(prev, d)); prev = d; });
       const cur = Math.max(0, daysBetween(prev, t)); rec = Math.max(rec, cur);
