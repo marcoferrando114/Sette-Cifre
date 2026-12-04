@@ -2435,7 +2435,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="hitos num" id="hitos"></div>
   </div>
 
-  <button type="button" class="play-card" id="playCard" hidden><span>Play</span><b class="num" id="playNet"></b><i>›</i></button>
   <section id="s-anotar">
     <h2>Log a transaction<button type="button" id="anClose" onclick="this.closest('section').classList.remove('open')">Close</button></h2>
     <div class="seg" role="group" aria-label="Transaction type">
@@ -2662,7 +2661,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
   <div class="tabp" role="tabpanel" id="p-poker" aria-labelledby="tab-poker" hidden>
   <section id="s-liga">
-    <div class="pk-head"><button type="button" class="play-back" id="playBack" aria-label="Back">‹</button><h2>Play</h2>
+    <div class="pk-head"><h2>Poker</h2>
       <svg class="pk-chip" viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="30" fill="var(--green)"/>
         <circle cx="32" cy="32" r="26" fill="none" stroke="var(--ink)" stroke-width="8" stroke-dasharray="10.21 10.21" stroke-dashoffset="5"/>
@@ -5193,10 +5192,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const now = new Date(), mk = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0");
       const SRC = ["Rakeback de la liga","Póker jugando","Rakeback como jugador","Póker casino","Póker con amigos","Apuestas","Premio casino"];
       const mo = entries.filter(e=>SRC.includes(e.source) && String(e.date||"").slice(0,7)===mk).reduce((t,e)=>t+(e.type==="out"?-e.amount:e.amount),0) + pokerOtra.filter(x=>SRC.includes(x.source) && String(x.fecha||"").slice(0,7)===mk).reduce((t,x)=>t+x.monto,0);
-      const S = v => `<b class="${v>0?"profit":v<0?"late":""}">${(v<0?"−":"") + fmt(Math.abs(Math.round(v)))}</b>`;
+      const S = v => `<b class="${v>0?"profit":v<0?"late":""}">${(v<0?"−":v>0?"+":"") + fmt(Math.abs(Math.round(v)))}</b>`;
       $("pkSum").innerHTML = `<div class="pk-sm-mo"><span>${MON()}</span>${S(mo)}</div>` + [["ot","Tables",cas+home],["ar","Arcade",arT],["sb","Sports",sbT]].map(([v,l,x]) => `<button type="button" data-v="${v}"><span>${l}</span>${S(x)}<i>›</i></button>`).join("");
-      $("pkSum").querySelectorAll("button").forEach(b => b.onclick = () => { const same = window.pkOpen && window.pkView === b.dataset.v; window.pkView = b.dataset.v; window.pkOpen = !same; render(); if(!same) setTimeout(() => $("pkNew").scrollIntoView({behavior:"smooth", block:"start"}), 60); });
-      { const pc = $("playCard"), ow = !window.MP_ME || window.MP_ME.owner; pc.hidden = false; pc.dataset.own = ow ? "1" : ""; $("playNet").innerHTML = S(mo); pc.onclick = () => { showTab("poker"); window.scrollTo({top:0}); }; $("playBack").onclick = () => { showTab("savings"); window.scrollTo({top:0}); }; }
+      $("pkSum").querySelectorAll("button").forEach(b => b.onclick = () => { window.pkView = b.dataset.v; render(); setTimeout(() => $("pkSeg").scrollIntoView({behavior:"smooth", block:"start"}), 60); });
       const lg = ligaNet + play; $("pkEndTot").textContent = (lg<0?"−":"+") + fmt(Math.abs(Math.round(lg))); $("pkEndTot").className = "num " + (lg>0?"profit":lg<0?"late":"");
     }
     // ---- poker stats: League (rakeback) and League Action (own play), both per league week ----
@@ -5309,7 +5307,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     // ---- layout: switch League / Outside Tables / Home games ----
     { const sw = $("pkSeg");
       sw.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.v===pkV); b.onclick = () => { window.pkView = b.dataset.v; render(); }; });
-      $("pkVLeague").hidden = false; $("pkVOther").hidden = !window.pkOpen || pkV!=="ot"; $("pkVSports").hidden = !window.pkOpen || pkV!=="sb"; $("pkVArcade").hidden = !window.pkOpen || pkV!=="ar";
+      $("pkVLeague").hidden = false; $("pkVOther").hidden = pkV!=="ot"; $("pkVSports").hidden = pkV!=="sb"; $("pkVArcade").hidden = pkV!=="ar";
       const owRk = ligaWeeks(ligaDebt()).reduce((t,w)=>t+Number(w.monto||0),0), owAc = ligaWeeks(ligaDebt()).reduce((t,w)=>t+Number(w.accion||0),0);
       $("pkThree").innerHTML = `<div><span>Rake per week</span><b>${fmt(Math.round(pkAvgV))}</b></div><div><span>Action per week</span><b class="${cls(actAvgV)}">${sgn(actAvgV)}</b></div>`+(owRk+owAc>0 ? `<div class="pk-owed"><span>League owes you</span><b>${fmt(owRk+owAc)}</b></div>` : "");
       const ks = [...new Set([...avgKeys, ...actKeys])].sort().slice(-8);
@@ -6884,7 +6882,7 @@ TRACKER DATA:
     track = Array.isArray(t) ? t : [];
     var bets = track.indexOf("bets") >= 0, pk = track.indexOf("poker") >= 0, cas = track.indexOf("casino") >= 0;
     H.classList.toggle("tr-bets", bets); H.classList.toggle("tr-poker", pk); H.classList.toggle("tr-casino", cas);
-    var lab = document.querySelector("#tab-poker span"); if(lab) lab.textContent = "Play"; if(window.__mpGuestTrack) window.__mpGuestTrack(track);
+    var lab = document.querySelector("#tab-poker span"); if(lab) lab.textContent = "Games"; if(window.__mpGuestTrack) window.__mpGuestTrack(track);
     var seg = document.getElementById("pkSeg");
     if(seg){ var vis = [].slice.call(seg.querySelectorAll("button")).filter(function(b){ return getComputedStyle(b).display !== "none"; }); var on = seg.querySelector("button.on"); if(vis.length && (!on || vis.indexOf(on) < 0)) vis[0].click(); }
   }
@@ -6892,7 +6890,7 @@ TRACKER DATA:
     cur = tabs;
     TABS.forEach(function(t){ H.classList.toggle("on-"+t, tabs.indexOf(t) >= 0); });
     var sel = document.querySelector('.tabs [aria-selected="true"]');
-    if(sel && sel.id !== "tab-poker" && getComputedStyle(sel).display === "none") document.getElementById("tab-savings").click();
+    if(sel && getComputedStyle(sel).display === "none") document.getElementById("tab-savings").click();
     if(window.__mpBuildSources) window.__mpBuildSources();
     syncSettings();
   }
@@ -7657,7 +7655,7 @@ TRACKER DATA:
   };
   function texts(){
     var t = function(sel, s){ var e = document.querySelector(sel); if(e && e.textContent !== s) e.textContent = s; };
-    t("#s-loans .shead h2", "Loans · with interest"); t("#s-debts .shead h2", "Debts · no interest"); t(".pk-head h2", "Play"); t('#pkSeg [data-v="ar"]', "Casino"); t('#pkSeg [data-v="ot"]', "Poker"); t("#tab-poker span", "Play");
+    t("#s-loans .shead h2", "Loans · with interest"); t("#s-debts .shead h2", "Debts · no interest"); t(".pk-head h2", "Games"); t('#pkSeg [data-v="ar"]', "Casino"); t('#pkSeg [data-v="ot"]', "Poker"); t("#tab-poker span", "Games");
   }
   function render(){
     var L = $("tpList"); if(!L) return;
@@ -8810,18 +8808,6 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
 #pkPull img{width:30px;height:30px;border-radius:8px}
 #pkPull.go{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s}#pkPull.spin img{animation:pkDuckBob .6s ease-in-out infinite}
 @keyframes pkDuckBob{50%{transform:translateY(-4px) rotate(-12deg)}}
-</style>
-<style id="play-css">
-/* Dec 4 (Marco): Poker tab became "Play", an optional feature: a card on Home opens one clean page */
-#tab-poker,#p-poker .pk-hero,#pkSeg,#pkEnded,#p-poker .pk-stats,#p-poker .pk-math,#pkInvNote,#p-poker .pk-suits,#pkWeeksSum,#pkWeeksHSum,#pkASum,#pkSSum{display:none!important}
-html.mp-guest:not(.on-poker) #playCard{display:none!important}
-.play-card{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0;padding:14px 16px;border-radius:16px;background:var(--green-soft);border:0;font:inherit;font-weight:700;color:inherit;text-align:left;cursor:pointer}
-.play-card span{flex:1}.play-card b{font-weight:800}.play-card i{font-style:normal;opacity:.4;font-size:1.1em}
-.play-back{border:0;background:transparent;color:inherit;font-size:1.8rem;line-height:1;padding:0 8px 0 0;cursor:pointer;opacity:.6}
-#p-poker .pk-head{justify-content:flex-start;gap:6px}
-#p-poker .pk-sum .pk-sm-mo{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 2px 12px}
-#p-poker .pk-sum .pk-sm-mo span{flex:none;font-size:.8rem;font-weight:600;opacity:.6}
-#p-poker .pk-sum .pk-sm-mo b{font-size:2.6rem;letter-spacing:-.02em}
 </style>
 <script id="pk-motion-js">
 (function(){
