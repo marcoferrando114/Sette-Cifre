@@ -2206,7 +2206,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261204155539";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261204182936";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -8536,8 +8536,8 @@ TRACKER DATA:
     var fab = $("pdFab"), pw = document.createElement("div"), bub = document.createElement("div"); pw.id = "pdPeek"; bub.id = "pdBub";
     fab.parentNode.insertBefore(pw, fab); pw.appendChild(fab); document.body.appendChild(bub); var fi = fab.querySelector("img"); if(fi) fi.outerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><defs><linearGradient id="pdH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E9A6C"/><stop offset="1" stop-color="#1F6A45"/></linearGradient></defs><path d="M40 140 C30 118 34 98 48 88 L96 88 C114 98 120 118 120 140 Z" fill="#A9714C"/><path d="M50 70 C46 80 46 86 48 90 L92 90 C94 84 92 74 88 68 Z" fill="url(#pdH)"/><rect x="46" y="86" width="48" height="6" rx="3" fill="#F3EFE6"/><path d="M50 37 Q26 39 9 48 Q27 55 50 53 Z" fill="#F2A94B"/><circle cx="70" cy="44" r="32" fill="url(#pdH)" stroke="#F3EFE6" stroke-opacity=".55" stroke-width="1.5"/><circle cx="56" cy="36" r="5.2" fill="#111"/><circle cx="54.6" cy="34.4" r="1.6" fill="#fff"/></svg>';
     window.addEventListener("resize", placePeek);
-    fab.addEventListener("click", function(){ fab.blur(); pw.scrollTop = 0; openV(bub.classList.contains("on") ? Number(bub.dataset.i) : -1); });
-    bub.addEventListener("click", function(){ openV(Number(bub.dataset.i)); });
+    fab.addEventListener("click", function(){ fab.blur(); pw.scrollTop = 0; openV(-1); });   // Marco Dec 4: always open at the start of the new stories, in order (the bubble no longer jumps to the story it was showing)
+    bub.addEventListener("click", function(){ openV(-1); });
     document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest(".tabs [data-tab]")) setTimeout(peek, 700); }, true);
     setInterval(peek, 45000);
     var sc = null, dive = function(){ var w = $("pdPeek"); if(!w) return; if(!w.classList.contains("dive")){ hidePeek(); w.classList.add("dive"); } clearTimeout(sc); sc = setTimeout(function(){ w.classList.remove("dive"); }, 2500); };   // Marco: wait 4s after you stop scrolling before the duck comes back
