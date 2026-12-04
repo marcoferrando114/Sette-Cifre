@@ -5567,7 +5567,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   // Cash in hand starts from what the user enters (spendMeta/wallet) and moves with cash withdrawals and cash spending logged after it.
   const SP_START = "2026-10";
   const SP_CATS = {food:"Food", gas:"Car", sport:"Tennis & club", out:"Going out",
-    subs:"Subscriptions", rides:"Rides", health:"Pharmacy & health", family:"Family", needs:"Essentials", shopping:"Wants", errands:"Errands", fees:"Fees", other:"Other"};
+    subs:"Subscriptions", rides:"Rides", health:"Pharmacy & health", family:"Family", needs:"Essentials", shopping:"Wants", gifts:"Gifts", errands:"Errands", fees:"Fees", other:"Other"};
   window.__SP = SP_CATS;
   const spCat = k => k==="cash" ? "Cash" : (k==="groceries"||k==="delivery") ? SP_CATS.food : k==="gaming" ? SP_CATS.shopping : (SP_CATS[k] || "Other");
   const spKey = k => (k==="groceries"||k==="delivery") ? "food" : k==="gaming" ? "shopping" : k; // old keys share one category
@@ -6019,7 +6019,8 @@ Keys:
 - health: pharmacies (Carol, Los Hidalgos, GBC), doctors, labs, clinics
 - family: money sent to relatives
 - needs: essentials that simply had to be paid: government paperwork and fees (passport, ID, licence, DGII, notary), ID/passport photos and photo studios, repairs, insurance, utilities
-- shopping: personal purchases for himself: clothes, shoes, watches, accessories, electronics, gifts, video games, mall and department stores
+- shopping: personal purchases for himself: clothes, shoes, watches, accessories, electronics, video games, mall and department stores
+- gifts: presents for other people
 - fees: bank commissions, transfer/wire fees, bank charges and taxes on transfers
 - other: anything else, or if you can't tell
 Answer with JSON only: an object that maps each id to one key.
@@ -7189,7 +7190,7 @@ TRACKER DATA:
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var db = null, spend = [], bets = [], file = null;
-  var CATS = {food:"Food", gas:"Car", sport:"Tennis & club", out:"Going out", subs:"Subscriptions", rides:"Rides", health:"Pharmacy & health", family:"Family", needs:"Essentials", shopping:"Wants", fees:"Fees", other:"Other"};
+  var CATS = {food:"Food", gas:"Car", sport:"Tennis & club", out:"Going out", subs:"Subscriptions", rides:"Rides", health:"Pharmacy & health", family:"Family", needs:"Essentials", shopping:"Wants", gifts:"Gifts", fees:"Fees", other:"Other"};
   window.__SNAPC = CATS;
   window.__snapShow = function(d, tab){ return show(d, tab); };
   var HINT = {"tab-savings":"a deposit or transfer receipt", "tab-spending":"a store receipt or bank transfer receipt", "tab-stocks":"an Interactive Brokers screen (orders, trades or positions)", "tab-poker":"a sports bet slip", "tab-loans":"a bank transfer for a loan (money lent or paid back)", "tab-trends":"a receipt"};
