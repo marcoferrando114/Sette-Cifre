@@ -2322,7 +2322,7 @@ html .hito:not(.hit){opacity:.78}
 })();
 </script>
 <script src="faceid.js?v=2" defer></script>
-<script src="sync.js?v=7" defer></script>
+<script src="sync.js?v=8" defer></script>
 <script src="gmail.js?v=5" defer></script>
 <div id="sdProbe" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;visibility:hidden"></div>
 <style id="stakd-dock2">
@@ -9004,7 +9004,7 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
   window.addEventListener("touchend", function(){ if(y0 == null) return; y0 = null; P.classList.add("go");
     if(d < H){ P.style.transform = "translateY(-70px)"; P.style.opacity = 0; return; }
     busy = true; P.style.transform = "translateY(20px)"; P.style.opacity = 1; P.classList.add("spin");
-    try{ ["saGm", "saSt"].forEach(function(id){ var b = document.getElementById(id); if(b && !b.disabled) b.click(); }); }catch(e){}
+    try{ /* Dec 4: one refresh per tab so the message matches (Stocks = prices, everywhere else = bank activity) */ [(function(){ var t = document.querySelector("[role=tab][aria-selected=true]"); return t ? t.dataset.tab === "stocks" : !!(document.getElementById("p-stocks") || {}).offsetParent; })() ? "saSt" : "saGm"].forEach(function(id){ var b = document.getElementById(id); if(b && !b.disabled) b.click(); }); }catch(e){}
     try{ document.dispatchEvent(new Event("visibilitychange")); }catch(e){}
     setTimeout(function(){ P.classList.remove("spin"); P.style.transform = "translateY(-70px)"; P.style.opacity = 0; busy = false; }, 1600); }, {passive: true, capture: true});
 })();</script>
