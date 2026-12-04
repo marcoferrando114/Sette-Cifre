@@ -91,7 +91,7 @@
   $("saGm").onclick = async function(){
     if (working) return; working = true; paint();
     try { var j = await mail("/refresh"); working = false; stamp(j.watchAt || Date.now());
-      toast(/^[1-9]\d* alert/.test(j.result || "") ? "New bank activity logged" : j.result === "gmail not connected" ? "Gmail isn’t connected" : "Up to date", "", /not connected/.test(j.result || "")); }
+      toast(/^[1-9]\d* alert/.test(j.result || "") ? "New bank activity logged" : j.result === "gmail not connected" ? "Gmail isn’t connected" : "Bank activity up to date", "", /not connected/.test(j.result || "")); }
     catch (e) { working = false; paint(); toast("Couldn’t refresh", "Try again in a minute", true); }
   };
   setTimeout(function(){ mail("/status").then(function(j){ if (j && j.watchAt) stamp(j.watchAt); }).catch(function(){}); }, 2500);
