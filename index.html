@@ -1913,6 +1913,18 @@ html.sg-on #snapBtn,#mpGate:not([hidden])~#snapUi #snapBtn{display:none}
 #snapDlg a{color:var(--mango)}
 #snapDlg .snap-type{display:flex;gap:8px;margin-top:12px}#snapDlg .snap-type input{flex:1;margin:0}#snapDlg .snap-type button{flex:none;width:auto;padding:0 18px}
 #snapDlg .snap-x{all:unset;display:block;margin:14px auto 0;color:var(--muted);font-size:.88rem;cursor:pointer}
+#whyCard{margin:0 0 12px;display:grid;gap:8px}#whyCard[hidden]{display:none}
+#whyCard button.wc{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.12);font:inherit}
+#whyCard .wc b{font-weight:700}#whyCard .wc small{opacity:.7;white-space:nowrap}
+#whySheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#whySheet .ws{width:100%;max-width:520px;max-height:85vh;overflow:auto;background:var(--paper,#10231b);color:var(--ink,#fff);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+#whySheet h3{margin:0 0 4px;font-size:20px}#whySheet p{margin:0 0 14px;opacity:.7}
+#whySheet .wg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#whySheet .wg button{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.4);font:inherit;font-size:15px}
+#whySheet .wg button.k{font-weight:700}
+#whySheet .wl{display:none;gap:8px;margin:0 0 14px}#whySheet .wl.on{display:grid}
+#whySheet .wl input{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}
+#whySheet .wx{all:unset;cursor:pointer;display:block;text-align:center;width:100%;padding:10px 0;opacity:.7}
 #saGmRow{display:none!important} /* Marco Dec 4: pull-to-refresh does this (it still clicks #saGm) */
 html.has-ak #s-sptr,html.has-ak #s-spcash>h3,html.has-ak #s-spcash>.grid,html.has-ak #spForWd,html.has-ak #spSave{display:none!important}
 #snapKeyRow{flex-basis:100%;max-width:340px;margin:10px auto 0;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--ink)}
@@ -2506,6 +2518,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   </div>
 
   <div class="tabp" role="tabpanel" id="p-spending" aria-labelledby="tab-spending" hidden>
+  <div id="whyCard" hidden></div>
   <div class="hero" id="s-sptop">
     <div class="sp-top">
       <div><h1 id="spLbl">Spent in October</h1><div class="src" id="spSrc">Checking account · Popular Visa Débito ••5935</div></div>
@@ -3853,7 +3866,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   // tap on a "payment due" push: open the ready-to-send WhatsApp message (Nov 23)
   window.__remindAsk = function(){ window.__remindGo = true; setTimeout(()=>{ window.__remindGo = false; }, 20000); try{ renderRemind(); }catch(e){} };
   if(/remind/.test(location.hash)) window.__remindAsk();
-  try{ navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", ev => { if(ev.data && ev.data.go === "remind") window.__remindAsk(); }); }catch(e){}
+  try{ navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", ev => { if(ev.data && ev.data.go === "remind") window.__remindAsk(); if(ev.data && ev.data.why && window.__whyAsk) window.__whyAsk(ev.data.why); }); }catch(e){}
   function renderRemind(){
     const box = $("remind");
     $("rDays").value = String(remindDays());
@@ -4714,8 +4727,73 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   }
   const HIST_STEP = 6; let histShown = HIST_STEP;
   window.__mpRerender = () => { try{ render(); }catch(e){} };
+
+  // Dec 5 (Marco): a BHD transfer to a person has no reason until he says what it was, so it never reached Spending.
+  // Pato now asks (push "what was it?" + a card on Spend): Spending (pick a category), Gift, Loan or Repayment.
+  const whyPending = () => entries.filter(e => e.type==="out" && e.auto && e.source==="Retiro" && !e.motivo && /^Transfer to /.test(e.note||"")).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const whyWho = e => String(e.note||"").replace(/^Transfer to /,"").trim() || "someone";
+  let whyOpened = "";
+  function whyCard(){
+    const box = $("whyCard"); if(!box) return;
+    const own = !(window.MP_ME && !window.MP_ME.owner), list = own ? whyPending() : [];
+    box.hidden = !list.length; box.innerHTML = "";
+    list.slice(0,5).forEach(e => { const b = document.createElement("button"); b.type = "button"; b.className = "wc";
+      b.innerHTML = `<span><b>${fmt(e.amount)} to ${spEsc(whyWho(e).split(" ").slice(0,2).join(" "))}</b><br><small>${fmtDate(e.date,false)} · What was it?</small></span><small>Pick ›</small>`;
+      b.onclick = () => whyAsk(e.id); box.appendChild(b); });
+    const m = /#why=([\w-]+)/.exec(location.hash||"");
+    if(m && m[1] !== whyOpened && entries.some(e=>e.id===m[1])){ whyOpened = m[1]; try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){} whyAsk(m[1]); }
+  }
+  window.addEventListener("hashchange", () => { try{ whyCard(); }catch(_){} });
+  window.__whyAsk = id => { try{ showTab("spending"); }catch(_){} whyAsk(id); };
+  function whyAsk(id){
+    const e = entries.find(x=>x.id===id); if(!e || !db) return;
+    if(e.motivo){ toast("Already sorted", whyLbl(e.motivo)); return; }
+    const old = $("whySheet"); if(old) old.remove();
+    const who = whyWho(e), first = who.split(" ")[0];
+    const C = Object.assign({}, window.__SP || {}); if(!C.errands) C.errands = "Errands"; delete C.gifts; delete C.other; delete C.fees;
+    const d = new Date(e.date+"T12:00"); d.setDate(d.getDate()+30); const due = d.toISOString().slice(0,10);
+    const w = document.createElement("div"); w.id = "whySheet";
+    w.innerHTML = `<div class="ws" role="dialog" aria-label="What was this transfer?"><h3>${fmt(e.amount)} to ${spEsc(who)}</h3><p>${fmtDate(e.date,false)} · BHD. What was it?</p>
+      <div class="wg"><button class="k" data-k="gift">Gift</button><button class="k" data-k="loan">Loan</button><button class="k" data-k="repago">Repayment</button></div>
+      <div class="wl"><input id="whyBack" inputmode="decimal" placeholder="Pays back (RD$)" value="${Math.round(e.amount)}"><input id="whyDue" type="date" value="${due}"><div class="wg"><button class="k" data-k="loanok">Save loan</button></div></div>
+      <p style="margin:4px 0 8px">Spending</p><div class="wg">${Object.keys(C).map(k=>`<button data-c="${k}">${spEsc(C[k])}</button>`).join("")}</div>
+      <button class="wx" data-k="x">Later</button></div>`;
+    document.body.appendChild(w);
+    const close = () => w.remove();
+    w.onclick = async ev => {
+      if(ev.target === w){ close(); return; }
+      const b = ev.target.closest("button"); if(!b) return;
+      const k = b.dataset.k, c = b.dataset.c;
+      if(k === "x"){ close(); return; }
+      if(k === "loan"){ w.querySelector(".wl").classList.add("on"); return; }
+      try{
+        if(c || k === "gift"){
+          const cat = c || "gifts", name = cat==="gifts" ? "Gift for " + first : (C[cat]||"Spending") + " (" + first + ")";
+          const u = db.batch();
+          u.update(db.collection("entries").doc(e.id), {motivo:"gasto", note:name + " · " + e.note});
+          u.set(db.collection("spend").doc(e.id), {date:e.date, merchant:name, amount:Number(e.amount), rd:Number(e.amount), currency:"DOP", kind:"manual", status:"Aprobada", cat, userCat:true, source:"bhd", bank:"bhd", fromSav:true, savEntry:e.id, bhdIds:e.bhd?[e.bhd]:[], excluded:false, ts:Number(e.createdAt)||Date.now()});
+          await u.commit(); close(); toast("Saved", name); return;
+        }
+        if(k === "loanok"){
+          const back = parseAmt($("whyBack").value) || Number(e.amount), dv = $("whyDue").value || due, pct = back > e.amount ? (back - e.amount) / e.amount * 100 : 0;
+          await db.collection("entries").doc(e.id).update({source:"Préstamo", motivo:null, note:"Loan to " + who});
+          await db.collection("prestamos").add({nombre:(()=>{ const ws = norm(who).split(/\s+/), known = [...loans.map(l=>l.nombre), ...(config.deudas||[]).map(d=>d.nombre)].find(n => n && ws.includes(norm(n).split(/\s+/)[0])); return known || first.charAt(0).toUpperCase()+first.slice(1).toLowerCase(); })(), monto:Number(e.amount), interes:pct, fecha:dv, pagado:false, retiroId:e.id, cuotas:1, frecuencia:"mensual", cuotasPagadas:[], createdAt:Date.now()});
+          close(); toast("Loan saved", fmt(back) + " back by " + fmtDate(dv,false)); return;
+        }
+        if(k === "repago"){
+          await db.collection("entries").doc(e.id).update({motivo:"repago", source:whySrc("repago")});
+          const nk = x => norm(x), wh = nk(who), left = x => Math.max(0,(Number(x.total)||0)-(Number(x.pagado)||0));
+          const ts = await db.collection("topay").get(), same = x => { const bb = nk(x); return wh && bb && (wh===bb || wh.indexOf(bb+" ")===0 || bb.indexOf(wh+" ")===0 || wh.split(" ")[0]===bb.split(" ")[0]); };
+          const hit = ts.docs.map(x=>({id:x.id, ...x.data()})).filter(x=>left(x)>0.5 && same(x.nombre)).sort((p,q)=>String(p.vence||"9").localeCompare(String(q.vence||"9")))[0];
+          if(hit){ const pay = Math.min(Number(e.amount)||0, left(hit)); await db.collection("topay").doc(hit.id).update({pagado:(Number(hit.pagado)||0)+pay, pagos:(hit.pagos||[]).concat([{fecha:e.date||today(), monto:pay}])}); }
+          close(); toast("Repayment saved", hit ? hit.nombre : who); return;
+        }
+      }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); }
+    };
+  }
   function render(){
     try{ renderSpend(); }catch(e){ console.error(e); }
+    try{ whyCard(); }catch(e){ console.error(e); }
     try{ syncRep(); }catch(e){ console.error(e); }
     const meta = Number(config.meta)||1000000;
     const total = entries.reduce((s,e)=> s + (e.type==="out" ? -e.amount : e.amount), 0) + mktGain();

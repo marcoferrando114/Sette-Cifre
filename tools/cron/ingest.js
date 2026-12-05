@@ -142,7 +142,7 @@ async function ingestCore(S, a) {
       }
       // anyone else: no motivo, Marco picks the reason in the app (one-off per transfer, as before)
       await S.put("entries", "bhd-" + a.id, { type: "out", source: "Retiro", amount: a.amount, date, createdAt: ts, note: "Transfer to " + name, bhdInfo: info, bhd: a.id, auto: true });
-      return "savings entry (reason to pick)";
+      return "savings entry (reason to pick) WHY|bhd-" + a.id + "|" + a.amount + "|" + name;
     }
   }
   return "not logged";
