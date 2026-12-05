@@ -806,6 +806,7 @@ html[data-palette^="goyard"] .sp-lim{font-family:var(--sans)}
 .sp-ledger .a small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
 .sp-ledger li.off .m,.sp-ledger li.off .a{opacity:.45;text-decoration:line-through}
 .sp-ledger li.wallet .a{color:var(--muted)}
+.sp-ledger .sp-use{border:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:.72rem;border-radius:999px;padding:1px 8px;cursor:pointer}
 .sp-ledger .x{border:0;background:none;color:var(--muted);font:inherit;font-size:.78rem;cursor:pointer;padding:2px 4px;text-decoration:underline}
 @media (max-width:520px){.sp-split{grid-template-columns:1fr 1fr}.sp-split > div:last-child{grid-column:1/-1}.sp-cash{grid-template-columns:1fr 1fr}.sp-cash > div:last-child{grid-column:1/-1}}
 .sp-split.four{grid-template-columns:repeat(4,1fr)}
@@ -6053,11 +6054,15 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const sel = (spIsCard(t)||spIsManual(t)||spIsTransfer(t)) ? `<span class="tag sp-cattag">${spEsc(spCat(t.cat))}</span>` : "";
       const fx = t.currency && t.currency!=="DOP" ? `<small>${t.currency} ${Number(t.amount).toFixed(2)} · approx.</small>` : "";
       const act = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? `<button type="button" class="x" data-spdel="${spEsc(t.id)}">Delete</button>` : "") : "";
+      const pre = t.uses && Number.isFinite(+t.uses.left) ? (+t.uses.left>0 ? (canEdit ? `<button type="button" class="sp-use" data-spuse="${spEsc(t.id)}">Use 1 · ${+t.uses.left} left</button>` : `<span class="tag">${+t.uses.left} left</span>`) : `<span class="tag">All used</span>`) : "";
       const swL = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? "Delete" : t.excluded ? "Count again" : "Remove") : "";
       const swR = canEdit && t.status==="Aprobada" && (spIsManual(t)||spIsCard(t)||spIsTransfer(t)) ? "Edit" : "";
-      return `<li class="${off?"off":""}${wallet?" wallet":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in"><span class="d">${spDay(t.date)}</span><div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span></div></li>`;
+      return `<li class="${off?"off":""}${wallet?" wallet":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in"><span class="d">${spDay(t.date)}</span><div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span></div></li>`;
     }).join("") : `<li class="empty">${spend.length ? "No transactions here." : db ? "No purchases loaded yet." : "No connection to data."}</li>`;
     $("spLedger").querySelectorAll("[data-spcat]").forEach(s=>s.onchange=()=>spSetCat(s.dataset.spcat, s.value));
+    $("spLedger").querySelectorAll("[data-spuse]").forEach(b=>b.onclick=async()=>{ const t=spend.find(x=>x.id===b.dataset.spuse); if(!t||!t.uses) return; const n=Math.max(0,(+t.uses.left||0)-1), was=+t.uses.left||0, tot=t.uses.total;
+      await spWrite(t.id,{uses:{total:tot,left:n}}, n>0 ? `${n} left` : "All used", t.merchant);
+      $("toastUndo").hidden=false; $("toastUndo").onclick=async()=>{ $("toastUndo").hidden=true; await spWrite(t.id,{uses:{total:tot,left:was}},"Undone",t.merchant); }; });
     $("spLedger").querySelectorAll("[data-spex]").forEach(b=>b.onclick=()=>{ const t=spend.find(x=>x.id===b.dataset.spex); if(t) spWrite(t.id,{excluded:!t.excluded}, t.excluded?"Counted again":"Removed from the totals", t.merchant); });
     $("spLedger").querySelectorAll("[data-spdel]").forEach(b=>b.onclick=async()=>{ if(b.dataset.arm!=="1"){ b.dataset.arm="1"; b.textContent="Tap again to delete"; setTimeout(()=>{ b.dataset.arm=""; b.textContent="Delete"; }, 4000); return; } try{ await db.collection("spend").doc(b.dataset.spdel).delete(); toast("Cash entry deleted",""); }catch(e){ toast("Couldn’t delete","Try again",true); } });
     $("spLedger").querySelectorAll("li[data-sw]").forEach(li => spSwipe(li));
@@ -6212,13 +6217,18 @@ Purchases (id | merchant | amount RD$):
         <div><label for="spEdWhat">What was it</label><input id="spEdWhat" value="${spEsc(t.merchant||"")}"></div>
         <div><label for="spEdDate">Date</label><input id="spEdDate" type="date" value="${spEsc(t.date||today())}"></div>`
       : `<div class="full"><b>${spEsc(t.merchant||"")}</b> · ${fmt(spAmt(t))}</div>`)
-      + `<div><label for="spEdCat">Category</label><select id="spEdCat">${opts}</select></div>`;
+      + `<div><label for="spEdCat">Category</label><select id="spEdCat">${opts}</select></div>`
+      + `<div><label for="spEdUses">Prepaid uses left (optional)</label><input id="spEdUses" inputmode="numeric" placeholder="e.g. 5" value="${t.uses && Number.isFinite(+t.uses.left) ? +t.uses.left : ""}"></div>`;
     $("spEdDlg").classList.add("on");
   }
   $("spEdCancel").onclick = () => { $("spEdDlg").classList.remove("on"); spEdId = null; };
   $("spEdSave").onclick = async () => {
     const t = spend.find(x=>x.id===spEdId); $("spEdDlg").classList.remove("on"); if(!t || !db) return;
     const cat = $("spEdCat").value;
+    { const raw = $("spEdUses").value.trim(), had = t.uses && Number.isFinite(+t.uses.left) ? +t.uses.left : null;
+      const nu = raw==="" ? null : Math.max(0, Math.floor(parseAmt(raw)||0));
+      if(raw!=="" && nu!==had){ const tot = t.uses && Number.isFinite(+t.uses.total) ? Math.max(+t.uses.total, nu) : nu; await spWrite(t.id, {uses:{total:tot, left:nu}}, `${nu} left`, t.merchant); }
+      else if(raw==="" && had!==null){ await spWrite(t.id, {uses:null}, "Uses removed", t.merchant); } }
     if(spIsManual(t)){
       const amt = parseAmt($("spEdAmt").value), what = $("spEdWhat").value.trim(), date = $("spEdDate").value || t.date;
       if(!(amt>0)){ toast("Enter an amount", "", true); return; }
