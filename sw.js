@@ -1,4 +1,4 @@
-// Pato service worker: Smart alerts (push notifications) and a fast open.
+// Pato service worker (Dec 5: "what was it?" pushes open the picker): Smart alerts (push notifications) and a fast open.
 // Marco Nov 25: "the app can open faster". The app shell (page + scripts + icons) is served from the phone's cache instantly and refreshed in the background, so the next open is current. A new version is picked up by the version check in the page (it reloads with ?v=...), which always goes to the network. Data, fonts and workers are never cached here.
 const SHELL = "pato-shell-1";
 self.addEventListener("install", () => self.skipWaiting());
@@ -28,7 +28,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const u = (e.notification.data && e.notification.data.url) || "./";
-    for (const c of all) { if ("focus" in c) { if (/remind/.test(u)) c.postMessage({ go: "remind" }); return c.focus(); } }
+    for (const c of all) { if ("focus" in c) { if (/remind/.test(u)) c.postMessage({ go: "remind" }); const w = /#why=([\w-]+)/.exec(u); if (w) c.postMessage({ why: w[1] }); return c.focus(); } }
     return self.clients.openWindow((e.notification.data && e.notification.data.url) || "./");
   })());
 });

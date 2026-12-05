@@ -446,6 +446,8 @@ export default {
           return new Response("ingest error", { status: 503 }); } }
       const lm = /LOAN\|([^|]+)\|(\d+)\|(\d+)/.exec(logged);   // Nov 23: a loan payment was matched and marked received
       if (lm) await push(env, "Loan payment received", `${cap(lm[1])} · ${rd(Number(lm[2]))}` + (Number(lm[3]) > 0 ? ` · ${rd(Number(lm[3]))} left` : " · paid off"), APP + "#loans", "loan-paid-" + lm[1].slice(0, 20)).catch(() => 0);
+      const wm = /WHY\|([\w-]+)\|([\d.]+)\|(.*)$/.exec(logged);   // Dec 5 (Marco): a transfer to a person asks what it was (Spending / Gift / Loan / Repayment)
+      if (wm) await push(env, `${rd(Number(wm[2]))} to ${String(wm[3]).split(" ").slice(0, 2).join(" ")}`, "What was it? Tap to pick", APP + "#why=" + wm[1], "why-" + wm[1].slice(0, 40)).catch(() => 0);
       if (b.alert && b.alert.kind === "receipt") return new Response("ok quiet | " + logged, { status: 200 });   // receipts never push (Nov 24): the bank alert or the Apple Pay tap already told Marco; the receipt only adds details or a row
       // Nov 30 (Marco): no push for payments he makes himself (card charges, transfers out, cash withdrawals); they are still logged. Declined, reversed, deposits and money in still push.
       const al = b.alert || {};
