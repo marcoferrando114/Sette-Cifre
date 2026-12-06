@@ -1,3 +1,4 @@
+// Dec 6 (Marco): card charges are never combined any more, each bank charge / tap is its own row (he splits bills with friends).
 // Pato auto-logging of bank alert emails (Nov 17, 2026). Pure logic over a small store, so it can be tested without Firestore.
 // Port of the rules of the old "Medio palo sync" Claude prompt (Parts A and B): same ids, same fields, same combine rule, no AI.
 // S = { get(col,id), put(col,id,data) (merge), eq(col,field,value), arrayHas(col,field,value), range(col,field,lo,hi), list(col) }
@@ -68,7 +69,7 @@ async function ingestCore(S, a) {
       const merchant = a.detail || "Bank charge", cat = catOf(merchant, await learnedCats(S));
       if (!bad) { const pre = await findPre(S, date, rdAmt, cur !== "DOP");   // Apple Pay tap or email receipt already logged this one: attach the bank id, no second row
         if (pre) { await S.put("spend", pre.row.id, { bhdIds: [...(pre.row.bhdIds || []), a.id], preOpen: pre.rest }); return "matched " + pre.row.source + " row " + pre.row.id; } }
-      if (!bad) { const same = (await S.eq("spend", "date", date)).find(t => t.kind === "consumo" && t.source === "email" && t.status === "Aprobada" && !t.excluded && spMerch(t.merchant) === spMerch(merchant));
+      if (!bad) { const same = false && (await S.eq("spend", "date", date)).find(t => t.kind === "consumo" && t.source === "email" && t.status === "Aprobada" && !t.excluded && spMerch(t.merchant) === spMerch(merchant));
         if (same) {   // COMBINE RULE: same day, same place = one row
           const parts = same.note && /\+/.test(same.note) ? same.note + " + " + rd(a.amount) : rd(Number(same.amount) || 0) + " + " + rd(a.amount);
           await S.put("spend", same.id, { amount: r2((Number(same.amount) || 0) + a.amount), rd: r2((Number(same.rd) || 0) + rdAmt), bhdIds: [...(same.bhdIds || [same.id]), a.id], note: parts });
@@ -122,7 +123,7 @@ async function ingestCore(S, a) {
         await S.put("entries", "bhd-" + a.id, { type: "out", source: "Retiro", motivo: "gasto", amount: a.amount, date, createdAt: ts, note: name, bhdInfo: info, bhd: a.id, auto: true });
         await linkPreSav(S, pre1, a.id, "bhd-" + a.id); return "savings entry + matched " + pre1.row.source + " row";
       }
-      const same = (await S.eq("entries", "date", date)).find(e => e.bhd && e.type === "out" && e.source === "Retiro" && e.motivo === "gasto" && e.auto && spMerch(e.note) === spMerch(name));
+      const same = false && (await S.eq("entries", "date", date)).find(e => e.bhd && e.type === "out" && e.source === "Retiro" && e.motivo === "gasto" && e.auto && spMerch(e.note) === spMerch(name));
       if (same) {   // COMBINE RULE
         const ids = same.bhdIds || [same.bhd], total = r2((Number(same.amount) || 0) + a.amount);
         await S.put("entries", same.id, { amount: total, bhdIds: [...ids, a.id], bhdInfo: (same.bhdInfo || "BHD card · " + name).replace(/( · [A-Z][a-z]{2} \d+)$/, " + " + rd(a.amount) + "$1") });
@@ -224,7 +225,7 @@ async function ingestPay(S, p) {   // p = {amount (number or text), currency?, m
   const post = await findPost(S, date, rdAmt, m.cur !== "DOP");
   if (post) { await S.put("spend", post.id, { apLinked: true }); return { result: "already logged by the bank", merchant, rdAmt, cat: post.cat }; }
   const cat = catOf(merchant, await learnedCats(S)), bank = bankOfCard(p.card);
-  const same = (await S.eq("spend", "date", date)).find(t => t.source === "applepay" && t.status === "Aprobada" && !t.excluded && spMerch(t.merchant) === spMerch(merchant) && t.currency === m.cur);
+  const same = false && (await S.eq("spend", "date", date)).find(t => t.source === "applepay" && t.status === "Aprobada" && !t.excluded && spMerch(t.merchant) === spMerch(merchant) && t.currency === m.cur);
   if (same) {   // COMBINE RULE: same day, same place = one row
     const parts = same.note && /\+/.test(same.note) ? same.note + " + " + rd(m.amount) : rd(Number(same.amount) || 0) + " + " + rd(m.amount);
     await S.put("spend", same.id, { amount: r2((Number(same.amount) || 0) + m.amount), rd: r2((Number(same.rd) || 0) + rdAmt), preOpen: [...(same.preOpen || []), rdAmt], note: parts });
