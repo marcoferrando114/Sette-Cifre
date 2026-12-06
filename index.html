@@ -4734,6 +4734,45 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const whyPending = () => entries.filter(e => e.type==="out" && e.auto && e.source==="Retiro" && !e.motivo && /^Transfer to /.test(e.note||"")).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const whyWho = e => String(e.note||"").replace(/^Transfer to /,"").trim() || "someone";
   let whyOpened = "";
+
+  // Dec 6 (Marco): when a bank email and something he typed look like the same money (1 day apart, amounts within 5%), ask on open instead of keeping both.
+  const dupPairs = () => {
+    const bank = entries.filter(e => e.type==="out" && e.auto && e.bhd), mine = entries.filter(e => e.type==="out" && !e.auto && !e.bhd && !e.popular && e.motivo!=="ajuste" && !/^fee-|^ajuste-/.test(e.id) && (Number(e.createdAt)||0) > Date.now() - 14*864e5);
+    const out = [];
+    mine.forEach(m => { const b = bank.find(b => !(m.notDup||[]).includes(b.id) && Math.abs(daysBetween(b.date, m.date)) <= 1 && Math.abs(b.amount - m.amount) <= Math.max(50, 0.05*m.amount) && !out.some(p=>p.b.id===b.id)); if(b) out.push({m, b}); });
+    return out;
+  };
+  let dupAsked = false;
+  function dupAsk(pr){
+    const old = $("whySheet"); if(old) old.remove();
+    const {m, b} = pr, w = document.createElement("div"); w.id = "whySheet";
+    const bl = b.traslado ? "BHD → Popular" : (b.note||"Bank");
+    w.innerHTML = `<div class="ws" role="dialog" aria-label="Same money?"><h3>Same money?</h3><p>You logged <b>${fmt(m.amount)}</b> ${spEsc(m.note||whyLbl(m.motivo)||lbl(m.source))} (${fmtDate(m.date,false)}). BHD emailed <b>${fmt(b.amount)}</b> ${spEsc(bl)} (${fmtDate(b.date,false)}).</p>
+      <div class="wg"><button class="k" data-k="same">Same, count once</button><button class="k" data-k="diff">Different</button></div><button class="wx" data-k="x">Later</button></div>`;
+    document.body.appendChild(w);
+    w.onclick = async ev => {
+      if(ev.target === w){ w.remove(); return; }
+      const k = (ev.target.closest("button")||{}).dataset?.k; if(!k) return;
+      if(k === "x"){ w.remove(); return; }
+      try{
+        if(k === "diff"){ await db.collection("entries").doc(m.id).update({notDup:[...(m.notDup||[]), b.id]}); w.remove(); toast("Kept both"); return; }
+        // same: the bank row stays (it is the real amount); the typed one goes. A loan typed "from BHD" keeps its loan, linked to the bank row,
+        // unless the bank row was a move to Popular: then the loan came out of Popular.
+        const ls = loans.filter(l => l.retiroId === m.id), u = db.batch();
+        u.delete(db.collection("entries").doc(m.id));
+        if(b.traslado){
+          ls.forEach(l => u.update(db.collection("prestamos").doc(l.id), {retiroId:null, nota:"From Popular checking"}));
+          if(m.source === "Préstamo"){ const last = [...corriente].sort((a,c)=>(c.date||"").localeCompare(a.date||"") || (c.createdAt||0)-(a.createdAt||0))[0];
+            u.set(db.collection("corriente").doc(), {saldo:(last?Number(last.saldo)||0:0) - m.amount, date:today(), createdAt:Date.now(), move:-m.amount, note:m.note||"Loan from Popular"}); }
+        } else {
+          ls.forEach(l => u.update(db.collection("prestamos").doc(l.id), {retiroId:b.id}));
+          if(m.source === "Préstamo") u.update(db.collection("entries").doc(b.id), {source:"Préstamo", note:m.note||b.note});
+          else if(m.motivo) u.update(db.collection("entries").doc(b.id), {motivo:m.motivo, note:m.note||b.note});
+        }
+        await u.commit(); w.remove(); toast("Counted once", fmt(b.amount));
+      }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); }
+    };
+  }
   function whyCard(){
     const box = $("whyCard"); if(!box) return;
     const own = !(window.MP_ME && !window.MP_ME.owner), list = own ? whyPending() : [];
@@ -4741,6 +4780,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     list.slice(0,5).forEach(e => { const b = document.createElement("button"); b.type = "button"; b.className = "wc";
       b.innerHTML = `<span><b>${fmt(e.amount)} to ${spEsc(whyWho(e).split(" ").slice(0,2).join(" "))}</b><br><small>${fmtDate(e.date,false)} · What was it?</small></span><small>Pick ›</small>`;
       b.onclick = () => whyAsk(e.id); box.appendChild(b); });
+    const dp = own && db ? dupPairs() : [];
+    dp.slice(0,3).forEach(pr => { const b = document.createElement("button"); b.type = "button"; b.className = "wc";
+      b.innerHTML = `<span><b>${fmt(pr.b.amount)} · same as your ${fmt(pr.m.amount)}?</b><br><small>${fmtDate(pr.b.date,false)} · Bank email and your entry</small></span><small>Check ›</small>`;
+      b.onclick = () => dupAsk(pr); box.appendChild(b); });
+    if(dp.length) box.hidden = false;
+    if(dp.length && !dupAsked && !$("whySheet")){ dupAsked = true; setTimeout(() => { if(!$("whySheet")) dupAsk(dp[0]); }, 1200); }
     const m = /#why=([\w-]+)/.exec(location.hash||"");
     if(m && m[1] !== whyOpened && entries.some(e=>e.id===m[1])){ whyOpened = m[1]; try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){} whyAsk(m[1]); }
   }
