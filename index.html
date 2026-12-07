@@ -2370,7 +2370,7 @@ html.tabh-st,html.tabh-st body,html.tabh-sc,html.tabh-sc body{height:100%;overfl
 #pkScr{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none}
 /* Nov 27 (Marco: bar should be closer to the bottom): iOS can make the layout viewport shorter than the screen (by about the status bar),
    so bottom:0 left a gap under the bar; pin the bar and the scroll box to the full screen height (100lvh) instead */
-html.tabh-st .tabs{top:calc(100lvh - var(--tabh,65px))!important;bottom:auto!important}
+html.tabh-st .tabs{top:calc(100lvh - var(--tabh,calc(65px + env(safe-area-inset-bottom,0px))))!important;bottom:auto!important}   /* Dec 7: first frame already uses the real height, so the bar doesn't jump on open */
 html.tabh-st #pkScr{bottom:auto;height:100vh;height:100lvh}
 /* Nov 30 (Marco: top and Pato score missing on all tabs): the content scrolls inside #pkScr, which starts at the very top of the screen, so the first 28px of every tab (the score pill row) sat under the status bar; add the safe area to the top padding */
 html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
@@ -2405,15 +2405,29 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   function start(){ wrap(); var bar = document.querySelector(".tabs"); if (!bar) return; size(); if (window.ResizeObserver) new ResizeObserver(size).observe(bar); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   // keyboard: hide the bar while typing; when the keyboard closes iOS can leave the page shifted, so nudge it back
-  function kb(){ var bar = document.querySelector(".tabs"); if (!bar || !window.visualViewport) return;
-    var open = visualViewport.height < innerHeight - 120 || !!(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== "button");
-    bar.style.visibility = open ? "hidden" : ""; }
+  // keyboard: hide the bar only while a VISIBLE text field has focus (Dec 7 fix).
+  // Before, any focused <input> hid it (the haptic switch's checkbox counted, and on iPhone a field inside a closed sheet keeps focus),
+  // and a short visualViewport on app resume hid it too, so the bar vanished at random on open.
+  function textField(a){ return !!a && (a.tagName === "TEXTAREA" || a.tagName === "SELECT" || (a.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|file|image|color|hidden)$/i.test(a.type || ""))); }
+  function shown(a){ if (!a.isConnected || (a.closest && a.closest("[hidden]"))) return false; var r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+  function kb(){ var bar = document.querySelector(".tabs"); if (!bar) return; var a = document.activeElement, open = false;
+    if (textField(a)){ if (shown(a)) open = true; else { try{ a.blur(); }catch(e){} } }
+    else if (a && a.tagName === "INPUT"){ try{ a.blur(); }catch(e){} }   // a focused checkbox/switch never needs focus
+    if (!open && H.classList.contains("kb-open") && !(textField(document.activeElement) && shown(document.activeElement))) H.classList.remove("kb-open");
+    var v = open ? "hidden" : ""; if (bar.style.visibility !== v) bar.style.visibility = v; }
   document.addEventListener("focusin", function(){ setTimeout(kb, 50); });
   document.addEventListener("focusout", function(){
-    setTimeout(function(){ if (!(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) { window.scrollTo(window.scrollX, window.scrollY); kb(); } }, 60);
+    setTimeout(function(){ if (!textField(document.activeElement)) { window.scrollTo(window.scrollX, window.scrollY); } kb(); }, 60);
     setTimeout(kb, 400);
   });
-  if (window.visualViewport) visualViewport.addEventListener("resize", kb);
+  if (window.visualViewport) visualViewport.addEventListener("resize", function(){ kb(); size(); });
+  // coming back to the app (or a sheet closing) re-checks at once, and a slow safety check catches anything else
+  function resume(){ kb(); size(); }
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden){ resume(); setTimeout(resume, 300); } });
+  window.addEventListener("pageshow", resume); window.addEventListener("focus", resume);
+  document.addEventListener("pointerdown", function(){ setTimeout(kb, 0); }, {passive: true, capture: true});
+  if (window.MutationObserver) document.addEventListener("DOMContentLoaded", function(){ new MutationObserver(function(){ setTimeout(kb, 0); }).observe(document.body, {attributes: true, subtree: true, attributeFilter: ["hidden"]}); });
+  setInterval(kb, 1000);
 })();</script>
 <main>
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -7631,7 +7645,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   var WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
   // iPhone haptic tick: tapping an iOS 18 switch's label buzzes (no API for it in a web app)
   var hap = $("calcHap");
-  function tick(){ try{ hap.click(); }catch(e){} try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }
+  function tick(){ var was = document.activeElement; try{ hap.click(); }catch(e){} try{ var a = document.activeElement; if(a && hap.contains(a)){ a.blur(); if(was && was !== document.body && was.focus) was.focus({preventScroll: true}); } }catch(e){} try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }
   window.__patoTick = tick;
   document.addEventListener("click", function(e){ var t = e.target.closest && e.target.closest(".tabs [data-tab], #snapBtn, .seg button, .chips button"); if(t && !dlg.contains(t)) tick(); }, true);
   // count up/down to a number, for the big figures
