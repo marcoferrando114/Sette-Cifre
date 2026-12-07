@@ -4996,6 +4996,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const daysLeft = plazo ? Math.max(1, daysBetween(today(), plazo)) : 1;
     const needRate = Math.max(0, (meta - total) / daysLeft); // what you need per day from today on
     projCtx = {rate, start: total, meta};
+    window.__goalProj = {rate, total, meta, date: (rate>0 && total<meta) ? addDays(today(), (meta-total)/rate) : null};
     const projHit = {};
     [...(config.hitos||[]), meta].forEach(h => { if(h>total && rate>0) projHit[h] = addDays(today(), (h-total)/rate); });
     // Dec 7 (Marco, #6): the next finish line, close enough to push for
@@ -9900,6 +9901,69 @@ html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);co
   // a splash when the total goes up (and when you tap the number)
   function surge(){ pct.classList.add("pp-surge"); try{ if(window.__patoTick) window.__patoTick(); }catch(e){} clearTimeout(surge.t); surge.t = setTimeout(function(){ pct.classList.remove("pp-surge"); }, 1400); }
   var base = $("pctBase"); if(base) new MutationObserver(function(){ if(base.classList.contains("pk-up")) surge(); }).observe(base, {attributes: true, attributeFilter: ["class"]});
+})();
+</script>
+<style id="pato-gd-css">
+.pk-gd{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 11px;border-radius:99px;font-size:.78rem;font-weight:600;letter-spacing:.01em;background:rgba(120,200,140,.14);color:#8fd6a0;border:1px solid rgba(120,200,140,.28);animation:pkGdIn .7s cubic-bezier(.2,1.4,.4,1)}
+.pk-gd.late{background:rgba(200,170,110,.12);color:#cdb98a;border-color:rgba(200,170,110,.25)}
+.pk-gd i{font-style:normal;display:inline-block;animation:pkGdNudge 1.1s ease-out .3s 1}
+@keyframes pkGdIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes pkGdNudge{0%{transform:translateX(0)}40%{transform:translateX(-5px)}100%{transform:none}}
+.pk-react{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:60;transform:translate(-50%,-12px) scale(.92);opacity:0;pointer-events:none;padding:11px 18px;border-radius:16px;background:rgba(18,26,22,.94);color:#f3efe3;border:1px solid rgba(255,255,255,.14);font-size:.95rem;font-weight:600;text-align:center;max-width:86vw;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .3s}
+.pk-react small{display:block;font-weight:500;font-size:.76rem;opacity:.7;margin-top:2px}
+.pk-react.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.pk-react.big{border-color:#d9b867;box-shadow:0 0 0 1px rgba(217,184,103,.5),0 10px 36px rgba(217,184,103,.35)}
+.pk-react.rare{background:linear-gradient(135deg,#2a2412,#171a14);border-color:#e8c872;color:#f7dd9a;box-shadow:0 0 0 1px rgba(232,200,114,.7),0 0 44px rgba(232,200,114,.45)}
+@media (prefers-reduced-motion:reduce){.pk-gd,.pk-gd i{animation:none}.pk-react{transition:opacity .2s}}
+</style>
+<script id="pato-gd-js">
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var proj = $("proj"), pane = $("p-savings"); if(!proj) return;
+  var KK = function(){ return "pato-gd-" + (((window.MP_ME||{}).uid) || "x"); };
+  var last = null, ld = function(){ try{ return JSON.parse(localStorage.getItem(KK())||"null"); }catch(e){ return null; } };
+  var sv = function(o){ try{ localStorage.setItem(KK(), JSON.stringify(o)); }catch(e){} };
+  var dd = function(a,b){ return Math.round((new Date(b+"T12:00") - new Date(a+"T12:00"))/864e5); };
+  var fm = function(n){ try{ return "RD$" + Math.round(n).toLocaleString("en-US"); }catch(e){ return "RD$" + Math.round(n); } };
+  var pick = function(a){ return a[Math.floor(Math.random()*a.length)]; };
+  var el = document.createElement("div"); el.className = "pk-react"; el.setAttribute("aria-hidden","true"); document.body.appendChild(el);
+  function react(gain, days, rate){
+    var r = Math.random(), per = rate > 0 ? gain/rate : 0, tier = per >= 3 || gain >= 25000 ? "big" : per >= 0.7 ? "mid" : "small", cls = "", t = "";
+    if(r < 0.1){ cls = "rare"; t = pick(["Golden deposit","That one counts double in spirit","Pato is doing a victory lap"]); }
+    else if(tier === "big"){ cls = "big"; t = pick(["Big one. The goal just moved.","That's a real chunk","Now we're talking"]); }
+    else if(tier === "mid"){ t = pick(["Solid","That adds up","Right on track"]); }
+    else { t = pick(["Every peso counts","Small and steady","Noted"]); }
+    var sub = days > 0 ? days + " day" + (days>1?"s":"") + " sooner" : fm(gain) + " in";
+    el.className = "pk-react " + cls; el.innerHTML = t + "<small>" + sub + "</small>"; void el.offsetWidth; el.classList.add("on");
+    try{ if(window.__patoTick) window.__patoTick(); }catch(e){}
+    clearTimeout(react.t); react.t = setTimeout(function(){ el.classList.remove("on"); }, rare(cls) ? 3600 : 2600);
+  }
+  function rare(c){ return c.indexOf("rare") >= 0 || c.indexOf("big") >= 0; }
+  function chip(c){
+    var g = $("pkGd"); if(!c || !c.delta){ if(g) g.remove(); return; }
+    if(!g){ g = document.createElement("div"); g.id = "pkGd"; proj.parentNode.insertBefore(g, proj.nextSibling); }
+    var n = Math.abs(c.delta), sooner = c.delta < 0;
+    var key = c.delta + ":" + c.d; if(g.dataset.k === key) return; g.dataset.k = key;
+    g.className = "pk-gd num" + (sooner ? "" : " late");
+    g.innerHTML = "<i>" + (sooner ? "&larr;" : "&rarr;") + "</i>" + n + " day" + (n>1?"s":"") + (sooner ? " sooner" : " later");
+  }
+  function tick(){
+    var gp = window.__goalProj; if(!gp || !(window.MP_ME||{}).uid) return;
+    var st = ld() || {}, d = gp.date;
+    if(d){
+      if(st.d && st.d !== d){ var delta = dd(st.d, d); if(delta !== 0){ st = {d: d, delta: delta, ts: Date.now()}; sv(st); } else { st.d = d; sv(st); } }
+      else if(!st.d){ st = {d: d}; sv(st); }
+    }
+    if(st.delta && Date.now() - (st.ts||0) > 36e5*30){ st = {d: st.d}; sv(st); }
+    chip(st.delta ? {delta: st.delta, d: st.d} : null);
+    if(last != null && gp.total > last + 0.5 && window.__patoLive && pane && !pane.hidden){
+      var days = st.delta < 0 && st.ts && Date.now() - st.ts < 5000 ? -st.delta : 0;
+      react(gp.total - last, days, gp.rate);
+    }
+    last = gp.total;
+  }
+  new MutationObserver(tick).observe(proj, {childList: true, characterData: true, subtree: true});
+  tick();
 })();
 </script>
 </body>
