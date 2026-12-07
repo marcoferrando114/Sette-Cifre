@@ -9966,7 +9966,6 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
 .pk-dl.on{opacity:1;transform:none}
 .pk-dl.good{background:rgba(127,209,168,.16);color:#7FD1A8;border:1px solid rgba(127,209,168,.35)}
 .pk-dl.bad{background:rgba(255,184,170,.14);color:#FFB8AA;border:1px solid rgba(255,184,170,.32)}
-#sgSound{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 </style>
 <style id="pato-gd-css">
 .pk-gd{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 11px;border-radius:99px;font-size:.78rem;font-weight:600;letter-spacing:.01em;background:rgba(120,200,140,.14);color:#8fd6a0;border:1px solid rgba(120,200,140,.28);animation:pkGdIn .7s cubic-bezier(.2,1.4,.4,1)}
@@ -10076,7 +10075,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   var $ = function(i){ return document.getElementById(i); };
   var uid = function(){ return ((window.MP_ME || {}).uid) || ""; };
   // ---------- sounds: tiny synthesized tones, no files; can be muted in Settings ----------
-  var ctx = null, muted = function(){ try{ return localStorage.getItem("pato-mute") === "1"; }catch(e){ return false; } };
+  var ctx = null, muted = function(){ return false; };   // Marco removed the sound toggle earlier: sounds are always on
   function ac(){ if(ctx) return ctx; try{ var C = window.AudioContext || window.webkitAudioContext; if(C) ctx = new C(); }catch(e){} return ctx; }
   function wake(){ var c = ac(); if(c && c.state === "suspended") c.resume().catch(function(){}); }
   ["pointerdown", "touchend", "click"].forEach(function(ev){ document.addEventListener(ev, wake, {passive: true}); });
@@ -10089,14 +10088,6 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     warn: function(){ tone(300, 0, .22, .05, "triangle"); tone(240, .12, .28, .045, "triangle"); }
   };
   window.__patoSound = function(n){ try{ if(muted()) return; wake(); if(SOUNDS[n]) SOUNDS[n](); }catch(e){} };
-  // toasts: a soft tone when something is saved, a lower one for warnings
-  var tt = $("toast"); if(tt){ var was = tt.classList.contains("on"); new MutationObserver(function(){ var now = tt.classList.contains("on"); if(now && !was) window.__patoSound(tt.classList.contains("warn") ? "warn" : "save"); was = now; }).observe(tt, {attributes: true, attributeFilter: ["class"]}); }
-  var cel = document.querySelector(".celebrate"); if(cel){ var wc = cel.classList.contains("on"); new MutationObserver(function(){ var n = cel.classList.contains("on"); if(n && !wc) window.__patoSound("land"); wc = n; }).observe(cel, {attributes: true, attributeFilter: ["class"]}); }
-  // Settings switch
-  function addSwitch(){ var sh = $("palSheet"); if(!sh || $("sgSound")) return; var w = document.createElement("label"); w.id = "sgSound"; w.className = "tg";
-    w.innerHTML = '<span>Sounds</span><input type="checkbox" id="sgSoundCb"' + (muted() ? "" : " checked") + '>'; var anchor = $("sgTabs"); if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(w, anchor.nextSibling); else sh.appendChild(w);
-    $("sgSoundCb").onchange = function(){ try{ localStorage.setItem("pato-mute", this.checked ? "0" : "1"); }catch(e){} if(this.checked) window.__patoSound("save"); }; }
-  addSwitch(); new MutationObserver(function(){ if(!$("sgSound")) addSwitch(); }).observe(document.body, {childList: true, subtree: true});
   // ---------- changed since you last looked: a small chip on the big number when it moved since your last visit ----------
   var T = [{id: "saved", tab: "savings", good: 1, cur: "RD$", host: "s-goal", top: 14, right: 56}, {id: "spTotal", tab: "spending", good: -1, cur: "RD$"}, {id: "stVal", tab: "stocks", good: 1, cur: "US$"}];
   var numOf = function(s){ s = String(s || ""); if(/\d\s*[kKmMbB]\b/.test(s)) return null; var m = s.replace(/[−–]/g, "-").match(/-?\d[\d,]*(\.\d+)?/); return m ? parseFloat(m[0].replace(/,/g, "")) : null; };
