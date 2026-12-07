@@ -7384,7 +7384,7 @@ TRACKER DATA:
   function toast(t, s, w){ if(window.mpToast) return window.mpToast(t, s, w); var el = $("toastT"); if(el){ $("toastT").textContent = t; $("toastS").textContent = s || ""; var x = $("toast"); x.classList.toggle("warn", !!w); x.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function(){ x.classList.remove("on"); }, 3200); } }
   var usdNote = "";
   function open(html){ $("snapBody").innerHTML = html; $("snapDlg").hidden = false; if(usdNote){ var h = $("snapBody").querySelector("h3"); if(h) h.insertAdjacentHTML("afterend", '<p class="sub">' + esc(usdNote) + '</p>'); } }
-  function close(){ $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; }
+  function close(){ $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; if(!queue.length) usdNote = ""; }
   $("snapDlg").addEventListener("click", function(e){ if(e.target === $("snapDlg")){ queue = []; close(); } });
   function rows(list){ return list.filter(function(r){ return r[1] !== null && r[1] !== undefined && r[1] !== ""; }).map(function(r){ return '<div class="r"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'; }).join(""); }
   function buttons(list){ return '<div class="bt">' + list.map(function(b, i){ return '<button type="button" class="'+(i===0?"primary":"secondary")+'" data-b="'+i+'">'+esc(b[0])+'</button>'; }).join("") + '<button type="button" class="secondary" data-b="x">Cancel</button></div>'; }
@@ -7404,6 +7404,7 @@ TRACKER DATA:
 
   // tap: a small sheet with "Take a photo" and a line to type it (Marco, Nov 9: "500 valet tip")
   function chooser(){
+    usdNote = ""; queue = [];
     open('<h3>Add to Pato</h3><p class="sub">Snap a receipt, transfer, investment or bet.</p><div class="bt"><button type="button" class="primary" id="snapPhoto">Take a photo</button></div>' +
       '<div class="snap-type"><input id="snapText" placeholder="Or type anything to log" autocomplete="off" enterkeyhint="send"><button type="button" class="secondary" id="snapSend" aria-label="Log it">Log</button></div>' +
       '<button type="button" class="snap-x" id="snapCancel">Cancel</button>');
