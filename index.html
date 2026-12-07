@@ -7003,6 +7003,7 @@ TRACKER DATA:
     db.collection("entries").onSnapshot(snap => {
       entriesRaw = snap.docs.map(d => ({id:d.id, ...d.data(), amount:Number(d.data().amount)||0})); deriveEntries();
       loaded.entries = true;
+      try{ window.__patoArr && window.__patoArr("entries", entriesRaw); }catch(e){}
       renderSoon();
     }, () => { $("hist").innerHTML = '<li class="empty">Couldn’t load transactions.</li>'; });
     db.collection("pokerOtra").onSnapshot(snap => {
@@ -7024,11 +7025,12 @@ TRACKER DATA:
     }, ()=>{});
     db.collection("spend").onSnapshot(snap => {
       spend = snap.docs.map(d => ({id:d.id, ...d.data()})).filter(t => t.date);
+      try{ window.__patoArr && window.__patoArr("spend", spend); }catch(e){}
       renderSpendSoon();
     }, () => { $("spLedger").innerHTML = '<li class="empty">Couldn’t load your spending.</li>'; });
     db.collection("receipts").onSnapshot(snap => { receipts = snap.docs.map(d => ({id:d.id, ...d.data()})); try{ renderReceipts(); }catch(e){} }, ()=>{});
     db.doc("spendMeta/sync").onSnapshot(s => { spMeta = s.exists ? s.data() : null; renderSpendSoon(); }, ()=>{});
-    db.doc("spendMeta/usdAccount").onSnapshot(s => { usdAcc = s.exists ? s.data() : null; renderSpendSoon(); try{ render(); }catch(e){} }, ()=>{});
+    db.doc("spendMeta/usdAccount").onSnapshot(s => { const pUsd = usdAcc; usdAcc = s.exists ? s.data() : null; try{ window.__patoArr && window.__patoArr("usd", usdAcc, pUsd); }catch(e){} renderSpendSoon(); try{ render(); }catch(e){} }, ()=>{});
     db.doc("spendMeta/wallet").onSnapshot(s => { spWalletDoc = s.exists ? s.data() : null; renderSpendSoon(); }, ()=>{});
     db.doc("invest/ibkr").onSnapshot(s => { ibkr = s.exists ? s.data() : null; renderSoon(); }, ()=>{});
     // gold and silver stay live: on open, every 5 min while open, and on coming back (the price worker only updates them with stocks)
@@ -9939,6 +9941,26 @@ html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);co
 #sgSetup .sg-days{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}
 #sgSetup .sg-days select{width:auto;min-width:84px}
 </style>
+<style id="pato-arr-css">
+.pk-arr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:70;display:flex;align-items:center;gap:10px;max-width:90vw;padding:10px 18px 10px 12px;border-radius:20px;background:rgba(18,28,22,.96);color:#f3efe3;border:1px solid rgba(233,198,122,.45);font-size:.9rem;font-weight:600;transform:translate(-50%,-70px);opacity:0;pointer-events:none;box-shadow:0 8px 26px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+.pk-arr.on{transform:translate(-50%,0);opacity:1}
+.pk-arr i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--mango,#E9C67A);color:#10261b;font-style:normal;font-size:.8rem;font-weight:800}
+.pk-arr small{display:block;font-weight:500;opacity:.7;margin-top:1px;font-size:.75rem}
+li.pk-newrow{animation:pkNewRow 1.8s ease-out}
+@keyframes pkNewRow{0%{background:rgba(233,198,122,.35);transform:translateX(-18px);opacity:0}20%{transform:none;opacity:1}100%{background:transparent}}
+.pk-land{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(6,16,11,.72);opacity:0;pointer-events:none;transition:opacity .35s}
+.pk-land.on{opacity:1;pointer-events:auto}
+.pk-land .lc{position:relative;text-align:center;color:#f3efe3;transform:scale(.7);opacity:0;transition:transform .6s cubic-bezier(.2,1.5,.4,1),opacity .35s}
+.pk-land.on .lc{transform:none;opacity:1}
+.pk-land .lc small{display:block;letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:var(--mango,#E9C67A);font-weight:700}
+.pk-land .lc b{display:block;font-size:clamp(2.4rem,13vw,3.6rem);font-weight:800;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.pk-land .lc span{opacity:.75;font-size:.95rem}
+.pk-land .ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid var(--mango,#E9C67A);opacity:0}
+.pk-land.on .ring{animation:pkRing 1.4s ease-out}
+.pk-land.on .ring.r2{animation-delay:.25s}
+@keyframes pkRing{0%{transform:scale(.4);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pk-arr,.pk-land .lc{transition:opacity .2s}li.pk-newrow,.pk-land.on .ring{animation:none}}
+</style>
 <style id="pato-gd-css">
 .pk-gd{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 11px;border-radius:99px;font-size:.78rem;font-weight:600;letter-spacing:.01em;background:rgba(120,200,140,.14);color:#8fd6a0;border:1px solid rgba(120,200,140,.28);animation:pkGdIn .7s cubic-bezier(.2,1.4,.4,1)}
 .pk-gd.late{background:rgba(200,170,110,.12);color:#cdb98a;border-color:rgba(200,170,110,.25)}
@@ -10000,6 +10022,46 @@ html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);co
   }
   new MutationObserver(tick).observe(proj, {childList: true, characterData: true, subtree: true});
   tick();
+})();
+</script>
+<script id="pato-arr-js">
+(function(){
+  var seen = {}, base = {}, T0 = Date.now(), newIds = {}, q = [], busy = false;
+  var fm = function(n, cur, whole){ return (cur === "USD" ? "US$" : "RD$") + Number(n).toLocaleString("en-US", {maximumFractionDigits: whole ? 0 : 2}); };
+  var el = document.createElement("div"); el.className = "pk-arr"; el.setAttribute("aria-hidden", "true"); document.body.appendChild(el);
+  var L = document.createElement("div"); L.className = "pk-land"; L.innerHTML = '<div class="ring"></div><div class="ring r2"></div><div class="lc"><small>Landed</small><b></b><span></span></div>'; document.body.appendChild(L);
+  L.addEventListener("click", function(){ closeL(); });
+  var lt = 0; function closeL(){ clearTimeout(lt); L.classList.remove("on"); }
+  function pop(txt, sub){ el.innerHTML = '<i>✓</i><span>' + txt + (sub ? '<small>' + sub + '</small>' : '') + '</span>'; el.classList.add("on"); clearTimeout(pop.t); pop.t = setTimeout(function(){ el.classList.remove("on"); }, 3200); }
+  function land(amount, cur, who){
+    var b = L.querySelector("b"), sp = L.querySelector("span"); sp.textContent = who || ""; L.classList.remove("on"); void L.offsetWidth; L.classList.add("on");
+    var t0 = performance.now(), D = 900; (function f(now){ var k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); b.textContent = "+" + fm(amount * e, cur, true); if(k < 1) requestAnimationFrame(f); else b.textContent = "+" + fm(amount, cur); })(t0);
+    try{ if(window.__patoTick) window.__patoTick(); }catch(e){} try{ if(window.__patoSound) window.__patoSound("land"); }catch(e){}
+    clearTimeout(lt); lt = setTimeout(closeL, 2600);
+  }
+  var AUTO = /^(email|applepay|receipt|bhd)$/;
+  function fresh(ts){ return ts && Date.now() - Number(ts) < 3 * 60e3; }
+  function handle(kind, docs){
+    if(!base[kind]){ base[kind] = true; (docs || []).forEach(function(d){ seen[kind + d.id] = 1; }); return; }
+    (docs || []).forEach(function(d){
+      var k = kind + d.id; if(seen[k]) return; seen[k] = 1;
+      if(!window.__patoLive) return;
+      if(kind === "spend" && AUTO.test(String(d.source || "")) && d.status !== "Declinada" && d.status !== "Reversada" && fresh(d.ts)){
+        var amt = Number(d.rd) || Number(d.amount) || 0;
+        if(d.kind === "ingreso" && amt > 0){ land(amt, "DOP", "Popular · " + (d.merchant || "Transfer received")); return; }
+        if(d.kind === "consumo" && amt > 0){ newIds[d.id] = Date.now(); pop((d.merchant || "Purchase") + " · " + fm(amt), "Pato logged this"); }
+      } else if(kind === "entries" && d.auto && d.type === "in" && fresh(d.createdAt) && Number(d.amount) > 0){ land(Number(d.amount), "DOP", d.note || d.source || "BHD savings"); }
+    });
+  }
+  window.__patoArr = function(kind, a, prev){
+    try{
+      if(kind === "usd"){ if(!base.usd){ base.usd = true; return; } if(Date.now() - T0 < 6000 || !window.__patoLive) return; var n = Number(a && a.amount) || 0, o = Number(prev && prev.amount) || 0; if(n > o + 0.5 && prev) land(n - o, "USD", "Popular USD account"); return; }
+      handle(kind, a);
+    }catch(e){ console.warn(e); }
+  };
+  // a freshly logged row slides in with a shimmer wherever the list is drawn
+  var led = document.getElementById("spLedger");
+  if(led) new MutationObserver(function(){ var now = Date.now(); Object.keys(newIds).forEach(function(id){ if(now - newIds[id] > 6000){ delete newIds[id]; return; } var li = led.querySelector('li[data-sw="' + id.replace(/"/g, "") + '"]'); if(li && !li.dataset.pkn){ li.dataset.pkn = "1"; li.classList.add("pk-newrow"); } }); }).observe(led, {childList: true});
 })();
 </script>
 </body>
