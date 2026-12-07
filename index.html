@@ -5736,7 +5736,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     if(rest>0){ const b=document.createElement("button"); b.type="button"; b.textContent=`View more (${rest})`; b.onclick=()=>{ histShown += HIST_STEP; render(); }; hm.appendChild(b); }
     if(histShown>HIST_STEP){ const b=document.createElement("button"); b.type="button"; b.textContent="Show less"; b.onclick=()=>{ histShown = HIST_STEP; render(); $("s-hist").scrollIntoView({block:"start"}); }; hm.appendChild(b); }
     shown.forEach(e=>{
-      const li=document.createElement("li");
+      const li=document.createElement("li"); li.dataset.eid = e.id;
       li.innerHTML = `<div><div class="src"></div><div class="meta"></div></div><div class="amt num"></div><button class="del" aria-label="Delete entry" title="Delete">×</button>`;
       const why = e.type==="out" && e.motivo ? whyLbl(e.motivo) : e.type==="out" && e.source!=="Préstamo" ? "Withdrawal" : lbl(e.source);
       // a short note (like "Car wash") reads better than the reason; long notes stay in the details
@@ -10057,6 +10057,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
         if(d.kind === "ingreso" && amt > 0){ land(amt, "DOP", "Popular · " + (d.merchant || "Transfer received")); return; }
         if(d.kind === "consumo" && amt > 0){ newIds[d.id] = Date.now(); pop((d.merchant || "Purchase") + " · " + fm(amt), "Pato logged this"); }
       } else if(kind === "entries" && d.auto && d.type === "in" && fresh(d.createdAt) && Number(d.amount) > 0){ land(Number(d.amount), "DOP", d.note || d.source || "BHD savings"); }
+      if(kind === "entries" && d.createdAt && Date.now() - Number(d.createdAt) < 20000) newIds[d.id] = Date.now();   // anything just logged glides into the history list
     });
   }
   window.__patoArr = function(kind, a, prev){
@@ -10066,8 +10067,8 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     }catch(e){ console.warn(e); }
   };
   // a freshly logged row slides in with a shimmer wherever the list is drawn
-  var led = document.getElementById("spLedger");
-  if(led) new MutationObserver(function(){ var now = Date.now(); Object.keys(newIds).forEach(function(id){ if(now - newIds[id] > 6000){ delete newIds[id]; return; } var li = led.querySelector('li[data-sw="' + id.replace(/"/g, "") + '"]'); if(li && !li.dataset.pkn){ li.dataset.pkn = "1"; li.classList.add("pk-newrow"); } }); }).observe(led, {childList: true});
+  [["spLedger", "data-sw"], ["hist", "data-eid"]].forEach(function(x){ var led = document.getElementById(x[0]); if(!led) return;
+    new MutationObserver(function(){ var now = Date.now(); Object.keys(newIds).forEach(function(id){ if(now - newIds[id] > 6000){ delete newIds[id]; return; } var li = led.querySelector('li[' + x[1] + '="' + id.replace(/"/g, "") + '"]'); if(li && !li.dataset.pkn){ li.dataset.pkn = "1"; li.classList.add("pk-newrow"); } }); }).observe(led, {childList: true}); });
 })();
 </script>
 <script id="pato-feel-js">
