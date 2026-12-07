@@ -6442,7 +6442,10 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
     // follows what savings really did and today ends on the savings card total
     try{
       const t = today(), fx = fxToday() || 60, cfg = (config.inversiones||[]).find(x=>/ibkr/i.test(x.nombre||"")), costRd = cfg ? Number(cfg.rd)||0 : 0;
-      const usdD = usdAcc && usdAcc.date ? usdAcc.date : null, usdV = usdAccRd();
+      // Dec 6: the dollar account's balance by day (hist = [{date, amount}]), so a deposit today doesn't lift every past day
+      const usdH = usdAcc ? ((usdAcc.hist && usdAcc.hist.length) ? usdAcc.hist.slice() : (usdAcc.date ? [{date:usdAcc.date, amount:usdAcc.amount}] : [])).sort((a,b)=>String(a.date).localeCompare(String(b.date))) : [];
+      const usdD = usdH.length ? usdH[0].date : null, usdPer = (Number(usdAcc && usdAcc.amount) > 0) ? usdAccRd() / Number(usdAcc.amount) : 0;
+      const usdAt = d => { let a = 0; for(const h of usdH){ if(h.date <= d) a = Number(h.amount) || 0; else break; } return d >= today() ? usdAccRd() : Math.round(a * usdPer); };
       const ibD = {}; ((ibkr && ibkr.hist) || []).forEach(h => { const v = Number(h.v); if(!(v>0) || !h.t) return; ibD[new Date(h.t*1000).toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"})] = v; });
       const ibStart = cfg && cfg.fecha ? cfg.fecha : Object.keys(ibD).sort()[0];
       const starts = [usdD, ibStart].filter(Boolean).sort();
@@ -6450,7 +6453,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
         const days = new Set(pts.map(p=>p.d)); for(let d = starts[0]; d <= t; d = addDays(d, 1)) days.add(d);
         const ibKeys = Object.keys(ibD).sort(); let live = 0; try{ const c = ibkrCalc(); live = c ? c.gainRd : 0; }catch(e){}
         const off = d => {
-          let o = (usdD && d >= usdD) ? usdV : 0;
+          let o = usdD ? usdAt(d) : 0;
           if(ibStart && d >= ibStart){ if(d >= t) o += live; else { let v = null; for(const k of ibKeys){ if(k <= d) v = ibD[k]; else break; } if(v !== null && costRd) o += Math.round(v*fx) - costRd; } }
           return o;
         };
@@ -7434,7 +7437,7 @@ TRACKER DATA:
     once(db.doc("spendMeta/usdAccount")).then(function(sn){
       var cur = sn && sn.exists ? sn.data() : null, c0 = cur ? Number(cur.amount) || 0 : 0;
       var nv = d.action === "set" ? n : d.action === "sub" ? Math.max(0, c0 - n) : c0 + n, us = function(v){ return "US$" + Math.round(v * 100) / 100; };
-      var acts = [["Save", async function(){ var body = {amount:Math.round(nv * 100) / 100, date:today()}; if(cur) await db.doc("spendMeta/usdAccount").update(body); else await db.doc("spendMeta/usdAccount").set(Object.assign({label:"Popular USD"}, body)); toast("USD account: " + us(nv), d.action === "set" ? "Balance set" : us(n) + (d.action === "sub" ? " out" : " in")); }]];
+      var acts = [["Save", async function(){ var amt = Math.round(nv * 100) / 100, h0 = cur ? ((cur.hist && cur.hist.length) ? cur.hist : (cur.date ? [{date:cur.date, amount:c0}] : [])) : []; var body = {amount:amt, hist:h0.filter(function(x){ return x.date !== today(); }).concat([{date:today(), amount:amt}])}; if(!cur || !cur.date) body.date = today(); if(cur) await db.doc("spendMeta/usdAccount").update(body); else await db.doc("spendMeta/usdAccount").set(Object.assign({label:"Popular USD"}, body)); toast("USD account: " + us(nv), d.action === "set" ? "Balance set" : us(n) + (d.action === "sub" ? " out" : " in")); }]];
       open('<h3>' + esc((cur && cur.label) || "USD account") + '</h3>' + rows([["Now", cur ? us(c0) : null], [d.action === "set" ? "Set to" : d.action === "sub" ? "Out" : "In", us(n)], ["New balance", us(nv)]]) + buttons(acts)); wire(acts);
     });
   }
