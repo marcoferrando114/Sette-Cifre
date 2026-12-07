@@ -4984,7 +4984,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const projHit = {};
     [...(config.hitos||[]), meta].forEach(h => { if(h>total && rate>0) projHit[h] = addDays(today(), (h-total)/rate); });
     // Dec 7 (Marco, #6): the next finish line, close enough to push for
-    try{ const nx = [...(config.hitos||[]), meta].filter(h => h > total).sort((a,b)=>a-b)[0];
+    try{ const nx = [...(config.hitos||[]), meta, (Math.floor(total/50000)+1)*50000].filter(h => h > total).sort((a,b)=>a-b)[0]; // Dec 7: or the next RD$50k mark, whichever is nearer
       if(nx && total < meta){ const dd = rate > 0 ? Math.max(1, Math.ceil((nx-total)/rate)) : 0;
         $("left").innerHTML = `<b style="color:var(--ink)">${fmt(nx-total)}</b> to ${kfmt(nx)}` + (dd ? ` · ~${dd} day${dd>1?"s":""}` : "");
         window.__nearGoal = {left: nx-total, h: nx, days: dd}; } }catch(e){}
