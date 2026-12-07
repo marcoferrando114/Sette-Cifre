@@ -7404,6 +7404,7 @@ TRACKER DATA:
 
   // tap: a small sheet with "Take a photo" and a line to type it (Marco, Nov 9: "500 valet tip")
   function chooser(){
+    usdNote = "";   // Dec 6: a dollar note from the last thing logged must not stick to a fresh sheet
     open('<h3>Add to Pato</h3><p class="sub">Snap a receipt, transfer, investment or bet.</p><div class="bt"><button type="button" class="primary" id="snapPhoto">Take a photo</button></div>' +
       '<div class="snap-type"><input id="snapText" placeholder="Or type anything to log" autocomplete="off" enterkeyhint="send"><button type="button" class="secondary" id="snapSend" aria-label="Log it">Log</button></div>' +
       '<button type="button" class="snap-x" id="snapCancel">Cancel</button>');
