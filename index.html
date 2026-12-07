@@ -7436,7 +7436,8 @@ TRACKER DATA:
 #calcDlg .cpane{flex:1;min-height:0;display:flex;flex-direction:column}
 /* ---- Calc */
 #calcDlg .cdisp{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 24px 6px;text-align:right;overflow:hidden}
-#calcDlg .ctape{display:flex;flex-direction:column;gap:6px;margin-bottom:auto;padding-top:6px;-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%)}
+#calcDlg .cdisp > *{flex-shrink:0}
+#calcDlg .ctape{flex-shrink:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;margin-bottom:auto;padding-top:6px;-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%)}
 #calcDlg .ctape button{border:0;background:none;padding:0;text-align:right;color:var(--muted);font:inherit;font-size:.95rem;cursor:pointer;opacity:.75}
 #calcDlg .ctape button b{color:var(--ink);font-weight:700;margin-left:6px}
 #calcDlg .cexpr{min-height:1.6em;font-size:1.3rem;color:var(--muted);word-break:break-all;line-height:1.3}
@@ -7611,7 +7612,10 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     dlg.querySelectorAll(".cseg button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.m === m ? "true" : "false"); }); render(); }
   dlg.querySelectorAll(".cseg button").forEach(function(b){ b.onclick = function(){ if(b.dataset.m === mode) return; tick(); carry(b.dataset.m); setMode(b.dataset.m); }; });
   $("calcX").onclick = function(){ dlg.hidden = true; };
-  function curVal(){ var e = calc(st.expr, rate()); return e && e.v > 0 ? Math.round(e.v * 100) / 100 : 0; }
+  // Dec 7 (Marco): like converter apps, what you type stays the big number in the currency you type in; the other currency shows below
+  function ev(x){ return calc(x, st.cur === "US" ? 1 / rate() : rate()); }
+  function rdOf(v){ return st.cur === "US" ? v * rate() : v; }
+  function curVal(){ var e = ev(st.expr); return e && e.v > 0 ? Math.round(rdOf(e.v) * 100) / 100 : 0; }
   function carry(to){ if(mode !== "calc") return; var v = curVal(); if(!v) return; if(to === "split" && !pnum(st.total)) st.total = String(v); if(to === "loan" && !pnum(st.lAmt)) st.lAmt = String(v); }
   function render(){ saving = false; if(mode === "calc") rCalc(); else if(mode === "split") rSplit(); else rLoan(); }
 
@@ -7619,7 +7623,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   function pretty(x){
     return String(x).replace(/(\d+\.?\d*)(u?)|([+\-*\/%])/g, function(m, n, u, o){
       if(o) return o === "%" ? '<span class="o">%</span>' : '<span class="o">' + ({"+":"+","-":"−","*":"×","/":"÷"})[o] + '</span>';
-      var parts = n.split("."), int = Number(parts[0]).toLocaleString("en-US"); return (u ? '<span class="u">US$</span>' : "") + int + (parts.length > 1 ? "." + parts[1] : ""); });
+      var parts = n.split("."), int = Number(parts[0]).toLocaleString("en-US"); return (u ? '<span class="u">' + (st.cur === "US" ? "RD$" : "US$") + '</span>' : "") + int + (parts.length > 1 ? "." + parts[1] : ""); });
   }
   function insight(v){
     var c = C(), bits = []; if(!c || !(v > 0)) return "";
@@ -7653,39 +7657,39 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     if(k === "%"){ st.done = false; if(/[\du]/.test(last)){ st.expr = e + "%"; return upd(false); } return shake(); }
     if(/[+\-*\/]/.test(k)){ st.done = false; if(!e){ if(k === "-"){ st.expr = "-"; return upd(false); } return shake(); }
       e = e.replace(/\.$/, ""); if(/[+\-*\/]$/.test(e)) e = e.slice(0, -1); if(!e) return upd(false); st.expr = e + k; return upd(false); }
-    if(k === "="){ var r = calc(st.expr, rate()); if(!r || /^-?\d+\.?\d*$/.test(st.expr)) return r ? null : shake();
-      var v = Math.round(r.v * 100) / 100; tape.unshift({e: st.expr, v: v}); tape = tape.slice(0, 6); try{ localStorage.setItem("pato-calc-tape", JSON.stringify(tape)); }catch(x){}
+    if(k === "="){ var r = ev(st.expr); if(!r || /^-?\d+\.?\d*$/.test(st.expr)) return r ? null : shake();
+      var v = Math.round(r.v * 100) / 100; tape.unshift({e: st.expr, v: v, c: st.cur}); tape = tape.slice(0, 6); try{ localStorage.setItem("pato-calc-tape", JSON.stringify(tape)); }catch(x){}
       st.expr = String(v); st.done = true; upd(true); }
   }
   function shake(){ var b = $("cBig"); if(!b) return; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
   function upd(final){
     var X = $("cExpr"), V = $("cVal"), B = $("cBig"); if(!V) return;
-    var r = calc(st.expr.replace(/[+\-*\/.]$/, ""), rate()), plain = /^-?\d+\.?\d*$/.test(st.expr);
+    var r = ev(st.expr.replace(/[+\-*\/.]$/, "")), plain = /^-?\d+\.?\d*$/.test(st.expr);
     X.innerHTML = st.done || plain || !st.expr ? (st.done && tape[0] ? pretty(tape[0].e) + ' <span class="o">=</span>' : "&nbsp;") : pretty(st.expr);
     var v = r ? r.v : (st.expr ? null : 0), us$ = st.cur === "US";
     if(v === null){ B.classList.add("live"); }
-    else { var shown = us$ ? v / rate() : v, txt = num(shown, 2); V.textContent = plain && !st.done ? (us$ ? txt : prettyPlain(st.expr)) : txt; V.dataset.v = shown; B.classList.toggle("live", !plain && !st.done && !!st.expr); }
+    else { var shown = v, txt = num(shown, 2); V.textContent = plain && !st.done ? prettyPlain(st.expr) : txt; V.dataset.v = shown; B.classList.toggle("live", !plain && !st.done && !!st.expr); }
     $("cCur").textContent = us$ ? "US$" : "RD$";
     var len = V.textContent.length; V.style.fontSize = len <= 7 ? "4.1rem" : len <= 9 ? "3.4rem" : len <= 11 ? "2.8rem" : "2.3rem";
     if(final){ B.classList.remove("pop"); void B.offsetWidth; B.classList.add("pop"); }
     var ok = v > 0, fx = $("cFx");
-    fx.hidden = !ok; if(ok) fx.innerHTML = (us$ ? "≈ " + rd0(v) : "≈ " + us(v / rate())) + ' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
-    fx.onclick = function(){ tick(); st.cur = us$ ? "RD" : "US"; upd(true); };
-    $("cIns").innerHTML = ok ? insight(v) : "";
+    fx.hidden = !ok; if(ok) fx.innerHTML = (us$ ? "≈ " + rd0(v * rate()) : "≈ " + us(v / rate())) + ' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
+    fx.onclick = function(){ tick(); var cv = us$ ? v * rate() : v / rate(); st.cur = us$ ? "RD" : "US"; st.expr = String(Math.round(cv * 100) / 100); st.done = true; upd(true); };
+    $("cIns").innerHTML = ok ? insight(rdOf(v)) : "";
     var A = $("cActs"), sig = ok ? "y" : "n"; if(A.dataset.s !== sig){ A.dataset.s = sig;
       A.innerHTML = ok ? '<button type="button" class="hot" data-a="log">Log it</button><button type="button" data-a="split">Split it</button><button type="button" data-a="loan">Lend it</button>' : "";
       A.querySelectorAll("[data-a]").forEach(function(b){ b.onclick = function(){ tick(); var val = curVal(); if(!val) return;
-        if(b.dataset.a === "log"){ var txt = st.cur === "US" ? num(val / rate(), 2).replace(/,/g, "") + " usd " : String(val) + " "; dlg.hidden = true; if(window.__snapOpen) window.__snapOpen(txt); }
+        if(b.dataset.a === "log"){ var txt = st.cur === "US" ? String(Math.round(val / rate() * 100) / 100) + " usd " : String(val) + " "; dlg.hidden = true; if(window.__snapOpen) window.__snapOpen(txt); }
         else { carry(b.dataset.a); if(b.dataset.a === "split") st.total = String(val); else st.lAmt = String(val); setMode(b.dataset.a); } }; }); }
     keysState(); tapeRender();
   }
   function prettyPlain(x){ var neg = x[0] === "-", s = neg ? x.slice(1) : x, parts = s.split("."); return (neg ? "-" : "") + (parts[0] ? Number(parts[0]).toLocaleString("en-US") : "0") + (parts.length > 1 ? "." + parts[1] : ""); }
   function keysState(){ var K = $("cKeys"); if(!K) return; var last = st.expr.slice(-1);
     K.querySelectorAll(".op").forEach(function(b){ b.classList.toggle("on", !st.done && b.dataset.k === last && b.dataset.k !== "%"); });
-    K.querySelector(".usd").classList.toggle("on", last === "u");
+    K.querySelector(".usd").classList.toggle("on", last === "u"); K.querySelector(".usd").textContent = st.cur === "US" ? "RD$" : "US$";
     K.querySelector(".ac").textContent = st.expr ? "C" : "AC"; }
   function tapeRender(){ var T = $("cTape"); if(!T) return; var list = tape.slice(st.done ? 1 : 0, (st.done ? 1 : 0) + 3).reverse();
-    T.innerHTML = list.map(function(t){ return '<button type="button" data-v="' + t.v + '">' + pretty(t.e) + ' =<b>' + num(t.v, 2) + '</b></button>'; }).join("");
+    T.innerHTML = list.map(function(t){ return '<button type="button" data-v="' + t.v + '">' + pretty(t.e) + ' =<b>' + (t.c === "US" ? "US$" : "") + num(t.v, 2) + '</b></button>'; }).join("");
     T.querySelectorAll("[data-v]").forEach(function(b){ b.onclick = function(){ tick(); var e = st.expr, last = e.slice(-1); if(!e || st.done) st.expr = b.dataset.v; else if(/[+\-*\/]/.test(last)) st.expr = e + b.dataset.v; else st.expr = b.dataset.v; st.done = false; upd(true); }; }); }
 
   // ================= Split =================
