@@ -9815,7 +9815,7 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
 <style id="pato-polish-css">
 /* Pato polish (Dec 7): same design, finer finish. Duck logo cues: head sheen, white collar, gold beak. */
 /* 1. hero number: slow light sweep across the gold, like the sheen on the duck's head */
-html:root[data-palette="goyards"] #pctBase{background:linear-gradient(105deg,#C8973F 0%,#E2B65F 38%,#FFF1C9 48%,#E2B65F 58%,#C8973F 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ppSheen 7s ease-in-out 1.2s infinite}
+html:root[data-palette="goyards"] #pctBase{background:linear-gradient(105deg,#C8973F 0%,#E2B65F 38%,#FFF1C9 48%,#E2B65F 58%,#C8973F 100%);background-size:260% 100%;background-position:60% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 @keyframes ppSheen{0%,62%{background-position:100% 0}88%,100%{background-position:0 0}}
 /* 2. progress bar: white collar at the tip, like the duck's neck ring; fill grows in on open */
 html:root[data-palette="goyards"] .bar i{box-shadow:0 0 14px rgba(226,182,95,.38),inset -3px 0 0 #F6F1E4}
@@ -9854,7 +9854,6 @@ html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);co
  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'><path d='M0 6Q15 0 30 6T60 6T90 6T120 6V12H0Z'/></svg>") 0 0/120px 12px repeat-x,linear-gradient(#000,#000) 0 11px/100% 100% no-repeat}
 .pct.pp-surge .fill{-webkit-mask-size:80px 20px,100% 100%;mask-size:80px 20px,100% 100%;-webkit-mask-position:var(--pp-w,0) 0,0 19px;mask-position:var(--pp-w,0) 0,0 19px;top:calc(100% - var(--p,0%) - 10px)}
 .pct{cursor:pointer;-webkit-tap-highlight-color:transparent}
-html.pp-tilt:root[data-palette="goyards"] #pctBase{animation:none;background-position:var(--pp-gx,60%) 0;transition:background-position .25s linear}
 /* the duck on the progress bar */
 #bar{overflow:visible}
 .pp-duck{position:absolute;left:var(--pp-x,0%);bottom:2px;width:46px;height:32px;transform:translateX(-78%);transition:left 1.1s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
@@ -9887,18 +9886,18 @@ html.pp-tilt:root[data-palette="goyards"] #pctBase{animation:none;background-pos
   // living water: the wave on top of the fill keeps moving; tilt pushes it and moves the gold shine
   var phase = 0, gx = 0, lt = 0;
   function frame(t){ var dt = Math.min(50, t - (lt || t)); lt = t;
-    if(!document.hidden && !pane.hidden){ phase = (phase + dt * (0.03 + Math.abs(gx) * 0.004) * (gx < -2 ? -1 : 1)) % 120;
+    if(!document.hidden && !pane.hidden && pct.classList.contains("pp-surge")){ phase = (phase + dt * 0.06) % 120;
       var p = phase.toFixed(1) + "px"; fill.style.webkitMaskPosition = p + " 0,0 11px"; fill.style.maskPosition = p + " 0,0 11px"; pct.style.setProperty("--pp-w", p); }
     requestAnimationFrame(frame); }
   if(!reduce) requestAnimationFrame(frame);
   function onTilt(e){ if(e.gamma == null) return; gx = Math.max(-30, Math.min(30, e.gamma)); document.documentElement.classList.add("pp-tilt"); document.documentElement.style.setProperty("--pp-gx", (50 - gx * 1.6).toFixed(1) + "%"); }
   function tiltOn(){ window.addEventListener("deviceorientation", onTilt); }
   var asked = false;
-  if(typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") tiltOn();
+  
   // iPhone asks for motion once: tap the big % to turn tilt on
   pct.addEventListener("click", function(){
     surge();
-    if(asked || typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") return; asked = true;
+    if(true || asked || typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") return; asked = true;
     DeviceOrientationEvent.requestPermission().then(function(s){ if(s === "granted"){ tiltOn(); try{ localStorage.setItem("pp-tilt", "1"); }catch(e){} } }).catch(function(){});
   });
   // a splash when the total goes up (and when you tap the number)
