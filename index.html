@@ -7382,7 +7382,8 @@ TRACKER DATA:
   var odds = function(o){ o = Number(o); return o ? (o > 0 ? "+" + o : String(o)) : "—"; };
   var curTab = function(){ var t = document.querySelector('.tabs [aria-selected="true"]'); return t ? t.id : "tab-savings"; };
   function toast(t, s, w){ if(window.mpToast) return window.mpToast(t, s, w); var el = $("toastT"); if(el){ $("toastT").textContent = t; $("toastS").textContent = s || ""; var x = $("toast"); x.classList.toggle("warn", !!w); x.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function(){ x.classList.remove("on"); }, 3200); } }
-  function open(html){ $("snapBody").innerHTML = html; $("snapDlg").hidden = false; }
+  var usdNote = "";
+  function open(html){ $("snapBody").innerHTML = html; $("snapDlg").hidden = false; if(usdNote){ var h = $("snapBody").querySelector("h3"); if(h) h.insertAdjacentHTML("afterend", '<p class="sub">' + esc(usdNote) + '</p>'); } }
   function close(){ $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; }
   $("snapDlg").addEventListener("click", function(e){ if(e.target === $("snapDlg")){ queue = []; close(); } });
   function rows(list){ return list.filter(function(r){ return r[1] !== null && r[1] !== undefined && r[1] !== ""; }).map(function(r){ return '<div class="r"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'; }).join(""); }
@@ -7430,9 +7431,17 @@ TRACKER DATA:
     return {kind:"income", amount:n, from:rest || null, to:to, date:dt};
   }
   async function read(src){
-    var tab = curTab(), btn = $("snapBtn"), typed = !!src.text; lastTyped = typed;
-    var qi = typed ? quickIncome(src.text) : null; if(qi){ show(qi, tab); return true; } btn.classList.add("busy"); if(!src.chat) toast(typed ? "Got it…" : "Reading the photo…", "");
-    var P = (typed ? 'You read a short note the person typed into a personal money app in the Dominican Republic, e.g. "500 valet tip" or "sent 2000 to mom". If no payment method is said, use "cash" for tips, colmados, parking and small cash things, otherwise null. Use today unless a day is said.' : 'You read a photo for a personal money app in the Dominican Republic.') + ' Amounts are RD$ (Dominican pesos) unless shown as US$/USD. ' + (typed ? 'Decide from the note.' + (pend && Date.now() - pend.t < 36e5 ? ' Context: the person just logged ' + rd(pend.am) + ' from ' + pend.who + ' inside a ' + rd(pend.total) + ' bank deposit on ' + pend.date + ', leaving ' + rd(pend.rest) + ' unexplained; "the rest" means that ' + rd(pend.rest) + '.' : '') : 'The person is on the "' + tab.replace("tab-","") + '" tab, so it is probably ' + (HINT[tab] || "a receipt") + ', but decide from the image itself.') + ' Today is ' + today() + '.\n' +
+    var tab = curTab(), btn = $("snapBtn"), typed = !!src.text; lastTyped = typed; usdNote = "";
+    // dollars typed as "1,200 USD", "US$1,200" or "1.2k dollars": read as US$, shown in pesos at the day's rate
+    var USDX = /\bus\s?\$|\busd\b|\bdollars?\b|\bd[oó]lares?\b|\bbucks\b/ig, isUsd = typed && USDX.test(src.text), clean = typed ? src.text.replace(USDX, " ").replace(/\s+/g, " ").trim() : "";
+    var rate = function(){ var P = window.PCUR, r = P && Number(P.rate); return r > 20 && r < 200 ? r : 60; };
+    var toRd = function(d){ if(!d || typeof d !== "object") return d; var r = rate(), k = ["amount", "back", "stake", "cash_left"], usd = Number(d.amount);
+      if(d.kind === "multi" && Array.isArray(d.items)){ d.items.forEach(toRd); return d; }
+      if(d.kind === "stocks" || d.kind === "other" || d.kind === "cash_set" && false) return d;
+      k.forEach(function(f){ if(d[f] != null && isFinite(Number(d[f]))) d[f] = Math.round(Number(d[f]) * r); });
+      if(usd > 0) usdNote = usdNote || "US$" + usd.toLocaleString("en-US") + " at RD$" + r.toLocaleString("en-US", {maximumFractionDigits: 2}) + (window.PCUR && Number(window.PCUR.rate) > 20 ? "" : " (estimate)"); return d; };
+    var qi = typed ? quickIncome(isUsd ? clean : src.text) : null; if(qi){ if(isUsd) toRd(qi); show(qi, tab); return true; } btn.classList.add("busy"); if(!src.chat) toast(typed ? "Got it…" : "Reading the photo…", "");
+    var P = (typed ? 'You read a short note the person typed into a personal money app in the Dominican Republic, e.g. "500 valet tip" or "sent 2000 to mom". If no payment method is said, use "cash" for tips, colmados, parking and small cash things, otherwise null. Use today unless a day is said.' : 'You read a photo for a personal money app in the Dominican Republic.') + ' Amounts are RD$ (Dominican pesos) unless shown as US$/USD. ' + (typed ? 'Decide from the note. Give amounts in the currency written; if the note says USD, US$, dollars or dólares, add "cur":"USD" to the object (amounts stay in dollars).' + (pend && Date.now() - pend.t < 36e5 ? ' Context: the person just logged ' + rd(pend.am) + ' from ' + pend.who + ' inside a ' + rd(pend.total) + ' bank deposit on ' + pend.date + ', leaving ' + rd(pend.rest) + ' unexplained; "the rest" means that ' + rd(pend.rest) + '.' : '') : 'The person is on the "' + tab.replace("tab-","") + '" tab, so it is probably ' + (HINT[tab] || "a receipt") + ', but decide from the image itself.') + ' Today is ' + today() + '.\n' +
       'Answer with JSON only, exactly one of these shapes:\n' +
       '{"kind":"receipt","merchant":string,"amount":number,"date":"YYYY-MM-DD","cat":one of ' + JSON.stringify(Object.keys(CATS)) + ',"paid":"card"|"cash"|null}\n' +
       '{"kind":"bet","casa":string (sportsbook),"tipo":"single"|"parlay","stake":number,"odds":American odds integer for the whole ticket,"toWin":number,"payout":number (0 if lost or pending),"result":"won"|"lost"|"pending"|"void","fecha":"YYYY-MM-DD","hora":"HH:MM","legs":[{"sport":string,"game":string,"pick":string,"odds":integer,"result":"won"|"lost"|"pending"|"void","fecha":"YYYY-MM-DD HH:MM"}]}\n' +
@@ -7459,6 +7468,7 @@ TRACKER DATA:
     }
     btn.classList.remove("busy");
     if(src.chat && (!d || !d.kind || d.kind === "other")) return false;
+    if(typed && d && d.kind !== "other" && (isUsd || d.cur === "USD")) toRd(d);
     try{ show(d || {}, tab); }catch(e){ console.error(e); toast(typed ? "Couldn’t understand that" : "Couldn’t read the photo", "Try again", true); return false; }
     return true;
   }
