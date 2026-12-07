@@ -2613,7 +2613,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       <summary id="pastSum"></summary>
       <div id="pastPeople"></div>
     </details>
-    <details class="newloan">
+    <details class="newloan" id="lNewLoan">
       <summary>+ New loan</summary>
     <div class="grid">
       <div><label for="lName">To whom</label><input id="lName" placeholder="Name" autocomplete="off"></div>
@@ -3211,6 +3211,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     b.textContent = `Suggested ${s.back.toLocaleString("en-US")} · ${s.n ? "your usual" : "about"} ${Math.round(s.mo)}%/mo${s.late ? ", paid late before" : ""} · tap to use`;
     b.onclick = () => { $("lInt").value = s.back.toLocaleString("en-US"); b.hidden = true; syncLoan(); };
   }
+  // Dec 7 (Marco): one loan form. "+ New loan" opens the Lend screen; the old form stays in the page, hidden, as a fallback
+  (()=>{ const d = $("lNewLoan"); if(!d) return; d.querySelector("summary").addEventListener("click", e => { if(!window.mpCalc) return; e.preventDefault(); d.open = false; window.mpCalc.open({mode:"loan"}); }); })();
   function syncLoan(){
     try{ loanHint(); }catch(e){}
     const m=parseAmt($("lAmt").value), i=pctFrom(parseAmt($("lAmt").value), parseAmt($("lInt").value)), n=Math.max(1, Math.round(parseAmt($("lN").value))||1);
@@ -3781,6 +3783,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     owed: n => owedBy(n), tel: n => telOf(n), saveTel: (n,t) => saveTel(n,t), wa: (t,m) => waLink(t,m),
     sent: (n,m) => warmSent(n,m),
     goal: () => Number(config.meta)||0,
+    popOut: async (monto, nombre) => { const last = [...corriente].sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0))[0], cc0 = last ? Number(last.saldo)||0 : 0;
+      await db.collection("corriente").add({saldo: Math.max(0, cc0 - monto), date: today() > (last&&last.date||"") ? today() : (last.date||today()), createdAt: Date.now(), move: -monto, note: "Loan to " + nombre}); },
     hourly: () => { const f = (config.fijos||[]).find(x => !x.pausado && Number(x.monto) > 0 && /newlink|sueldo|salari|salary|n[oó]mina|payroll|quincena/i.test(x.fuente||"")); if(!f) return 0; const mo = Number(f.monto) * (f.semanal ? 4.33 : Math.max(1, (f.dias||[]).length)); return mo / 173.3; },
     msg: (name, what, total, share, prev) => { const nm = cap(String(name).trim()), w = warmBits(nm), R = x => "RD$" + Math.round(x).toLocaleString("en-US");
       const lo = /^la cuenta$/i.test(what) ? "la cuenta" : "lo de " + what;
@@ -7593,7 +7597,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   window.__calcEval = calc;
 
   var dlg = $("calcDlg"), body = $("calcBody"), mode = "calc", saving = false;
-  var st = {expr:"", done:false, cur:"RD", total:"", what:"", tip:false, ppl:[{name:"", share:""}], due:7, lAmt:"", lBack:"", lN:1, lFreq:"mensual", lName:"", lDue:30, lSav:false};
+  var st = {expr:"", done:false, cur:"RD", total:"", what:"", tip:false, ppl:[{name:"", share:""}], due:7, lAmt:"", lBack:"", lN:1, lFreq:"mensual", lName:"", lDue:30, lSrc:"bhd", lTel:""};
   var tape = []; try{ tape = JSON.parse(localStorage.getItem("pato-calc-tape") || "[]").slice(0, 6); }catch(e){}
 
   function setMode(m){ mode = m; var i = ["calc", "split", "loan"].indexOf(m);
@@ -7778,11 +7782,12 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
       '<div class="chips"><button type="button" id="lSugB" hidden style="background:var(--ink);color:var(--paper);border-color:var(--ink)"></button>' + [10, 15, 20, 30].map(function(p){ return '<button type="button" data-p="' + p + '">+' + p + '%</button>'; }).join("") + '</div>' +
       '<div class="ccard"><div class="ctitle"><span>Payments</span><span id="lPer"></span></div><div class="chips" style="justify-content:flex-start;margin:0">' + [1, 2, 3, 4, 6].map(function(n){ return '<button type="button" data-n="' + n + '" aria-pressed="' + (st.lN === n) + '">' + n + '</button>'; }).join("") +
       '</div><div class="chips" style="margin-top:8px">' + [["semanal", "Weekly"], ["quincenal", "2 wks"], ["mensual", "Monthly"]].map(function(f){ return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (st.lFreq === f[0]) + '">' + f[1] + '</button>'; }).join("") + '</div>' +
-      '<div class="ctitle" style="margin:14px 0 8px"><span>First payment in</span></div><div class="chips" style="justify-content:flex-start;margin:0">' + [[7, "1 week"], [15, "2 weeks"], [30, "1 month"], [60, "2 months"]].map(function(d){ return '<button type="button" data-l="' + d[0] + '" aria-pressed="' + (st.lDue === d[0]) + '">' + d[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="ctitle" style="margin:14px 0 8px"><span>First payment in</span></div><div class="chips" style="justify-content:flex-start;margin:0">' + [[7, "1 week"], [15, "2 weeks"], [30, "1 month"], [60, "2 months"]].concat([7, 15, 30, 60].indexOf(st.lDue) < 0 ? [[st.lDue, new Date(Date.now() + st.lDue * 864e5).toLocaleDateString("en-US", {month: "short", day: "numeric"})]] : []).map(function(d){ return '<button type="button" data-l="' + d[0] + '" aria-pressed="' + (st.lDue === d[0]) + '">' + d[1] + '</button>'; }).join("") + '</div>' +
       '<div class="tl" id="lTl" style="margin-top:12px"></div></div>' +
       '<div class="ccard"><div class="ctitle"><span>Who</span></div><div class="pp"><div class="av" id="lAv" style="--g:' + grad(st.lName) + '">' + esc(ini(st.lName)) + '</div><input id="lNm" list="lNames" autocomplete="off" placeholder="Name" value="' + esc(st.lName) + '"></div>' +
       '<datalist id="lNames">' + names.map(function(n){ return '<option value="' + esc(n) + '">'; }).join("") + '</datalist>' +
-      (ctx && ctx.owner() ? '<label class="tog"><span>Take it from BHD savings</span><input type="checkbox" switch id="lSav"' + (st.lSav ? " checked" : "") + '></label>' : "") + '</div>' +
+      '<input class="wtel" id="lTelC" inputmode="tel" placeholder="WhatsApp number (optional)" value="' + esc(st.lTel) + '"></div>' +
+      '<div class="ccard"><div class="ctitle"><span>Money came from</span></div><div class="chips" style="justify-content:flex-start;margin:0">' + (ctx && ctx.owner() ? [["bhd", "BHD savings"], ["pop", "Popular"], ["otra", "Other"]] : [["bhd", "Savings"], ["pop", "Checking"], ["otra", "Other"]]).map(function(x){ return '<button type="button" data-src="' + x[0] + '" aria-pressed="' + (st.lSrc === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="cerr" id="lE"></div></div><div class="cfoot"><button type="button" class="cgo" id="lGo">Add to Loans</button></div>';
     function upd(){ var c = lcalc();
       var sg = window.__loanSuggest && pnum(st.lAmt) > 0 ? window.__loanSuggest(pnum(st.lAmt), st.lDue, st.lN, st.lFreq, st.lName.trim()) : null, SB = $("lSugB");
@@ -7800,10 +7805,11 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     money($("lA"), function(v){ st.lAmt = v; upd(); });
     money($("lB"), function(v){ st.lBack = v; upd(); });
     $("lNm").oninput = function(){ st.lName = $("lNm").value; $("lAv").textContent = ini(st.lName); $("lAv").style.setProperty("--g", grad(st.lName.trim())); upd(); };
-    if($("lSav")) $("lSav").onchange = function(){ st.lSav = $("lSav").checked; };
+    $("lTelC").oninput = function(){ st.lTel = $("lTelC").value; };
+    $("lNm").addEventListener("change", function(){ if(!st.lTel && ctx){ var t = ctx.tel(ctx.canon(st.lName.trim())); if(t){ st.lTel = t; $("lTelC").value = t; } } });
     body.querySelectorAll("[data-p]").forEach(function(b){ b.onclick = function(){ tick(); var m = pnum(st.lAmt); if(!(m > 0)) return; st.lBack = Math.round(m * (1 + b.dataset.p / 100)).toLocaleString("en-US"); $("lB").value = st.lBack; upd(); }; });
     var grp = function(attr, set){ body.querySelectorAll("[" + attr + "]").forEach(function(b){ b.onclick = function(){ tick(); set(b.getAttribute(attr)); body.querySelectorAll("[" + attr + "]").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); upd(); }; }); };
-    grp("data-n", function(v){ st.lN = +v; }); grp("data-f", function(v){ st.lFreq = v; }); grp("data-l", function(v){ st.lDue = +v; });
+    grp("data-src", function(v){ st.lSrc = v; }); grp("data-n", function(v){ st.lN = +v; }); grp("data-f", function(v){ st.lFreq = v; }); grp("data-l", function(v){ st.lDue = +v; });
     $("lGo").onclick = goLoan;
     upd();
     if(!pnum(st.lAmt)) setTimeout(function(){ var t = $("lA"); if(t) t.focus(); }, 350);
@@ -7811,18 +7817,22 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   async function goLoan(){
     var ctx = C(), c = lcalc(); if(!ctx || !ctx.db() || !c || saving) return;
     saving = true; $("lGo").disabled = true; tick();
-    var name = ctx.canon(st.lName.trim()), sav = !!(st.lSav && ctx.owner());
+    var name = ctx.canon(st.lName.trim()), sav = st.lSrc === "bhd";
     try{
       var rid = null;
       if(sav){ var e = await ctx.db().collection("entries").add({amount: c.m, type: "out", source: "Préstamo", date: todayStr(), note: "Loan to " + name, createdAt: Date.now()}); rid = e.id; }
+      else if(st.lSrc === "pop") await ctx.popOut(c.m, name);
       await ctx.db().collection("prestamos").add({nombre: name, monto: c.m, interes: c.pct, fecha: plusDays(st.lDue), pagado: false, retiroId: rid, cuotas: c.n, frecuencia: st.lFreq, cuotasPagadas: [], createdAt: Date.now()});
+      if(String(st.lTel).trim()) await ctx.saveTel(name, st.lTel);
       ctx.toast(name + " owes you " + rd0(c.back), c.profit > 0 ? "You earn " + rd0(c.profit) : "Added to Loans");
-      st.lAmt = st.lBack = st.lName = ""; st.lN = 1; st.lDue = 30; st.lSav = false; dlg.hidden = true;
+      st.lAmt = st.lBack = st.lName = st.lTel = ""; st.lN = 1; st.lDue = 30; st.lSrc = "bhd"; dlg.hidden = true;
     }catch(e){ console.error(e); saving = false; $("lE").textContent = "Couldn’t save. Try again."; $("lGo").disabled = false; }
   }
 
   window.mpCalc = { open: function(o){
     o = o || {}; dlg.hidden = false;
+    if(o.mode === "loan" && o.fill){ var f = o.fill; st.lAmt = f.amount ? Number(f.amount).toLocaleString("en-US") : ""; st.lBack = f.back > f.amount ? Number(f.back).toLocaleString("en-US") : ""; st.lName = f.name || ""; st.lTel = f.name && C() ? C().tel(f.name) : ""; st.lN = 1;
+      if(f.due){ var dd = Math.round((new Date(f.due + "T12:00") - new Date(todayStr() + "T12:00")) / 864e5); if(dd > 0) st.lDue = dd; } setMode("loan"); return; }
     if(o.mode === "split"){ if(o.total) st.total = String(o.total); if(o.what) st.what = String(o.what); st.ppl = [{name: "", share: ""}]; setMode("split"); }
     else setMode(o.mode || mode); } };
 })();
@@ -8143,6 +8153,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
       var dues = loans.map(function(l){ return l.fecha; }).filter(Boolean).sort(), t = new Date(); t.setDate(t.getDate() + 30);
       var due = /^\d{4}-\d{2}-\d{2}$/.test(String(d.due||"")) ? d.due : dues[0] || t.toISOString().slice(0, 10), own = isOwner();
       var back = Math.round(Number(d.back)||0), pct = back > am ? (back - am) / am * 100 : 0;
+      if(as === "loan" && !loans.length && window.mpCalc){ close(); window.mpCalc.open({mode:"loan", fill:{amount:am, back:back, name:name, due:/^\d{4}-\d{2}-\d{2}$/.test(String(d.due||"")) ? d.due : null}}); return; }
       var loanFn = function(sav){ return async function(){
         var dv = ($("snapDue") && $("snapDue").value) || due, rid = null;
         if(sav){ var e = await db.collection("entries").add({amount:am, type:"out", source:"Préstamo", date:today(), note:"Loan to " + name, createdAt:Date.now()}); rid = e.id; }
