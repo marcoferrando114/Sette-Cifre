@@ -153,8 +153,11 @@ function parseAlert(from, subject, text) {
     return { bank, kind: "card", amount: num(x[3]), cur: curOf(x[2]), detail: nice(x[4]), raw: x[4].trim(), status: x[5], date: isoD(x[1]) };
   if (bank === "Popular" && (x = T.match(/(RD|US)\$\s*([\d,]+\.\d\d)\s+(?:Peso dominicano|D[oó]lar[a-z ]*|Euro)\s+(\d\d\/\d\d\/\d{4})\s+(.+?)\s+(Aprobada|Declinada|Rechazada|Reversada)/i)))
     return { bank, kind: "card", amount: num(x[2]), cur: curOf(x[1]), detail: nice(x[4]), raw: x[4].trim(), status: x[5], date: isoD(x[3]) };
-  if (/dep[oó]sito|cr[eé]dito|acredit|recibi|transferencia recibida/i.test(S) && !/publicidad|plazo/i.test(S) && (x = T.match(/(RD|US)\s*\$?\s*([\d,]+\.\d\d)/i)))   // money in: any wording the bank may use
-    return { bank, kind: "in", amount: num(x[2]), cur: curOf(x[1]), detail: "", status: "Aprobada", date: "" };
+  // money in (Dec 7: now logged by pato-cron, so strict): the subject or body must say a transfer/deposit was received or credited, and it must not look like an ad
+  if ((/transferencia recibida|recibid[ao]|acreditad|cr[eé]dito a su cuenta/i.test(S) || /transferencia recibida|ha sido acreditad|le fue acreditad|a su favor/i.test(T)) && !/publicidad|plazo|promoc|oferta|pr[eé]stamo|tarjeta de cr[eé]dito|simulador|aprobaci/i.test(S) && (x = T.match(/(RD|US)\s*\$?\s*([\d,]+\.\d\d)/i))) {
+    const dm = T.match(/(?:RD|US)\s*\$?\s*[\d,]+\.\d\d\s*\|?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+    return { bank, kind: "in", amount: num(x[2]), cur: curOf(x[1]), detail: "", status: "Aprobada", date: dm ? dm[3] + "-" + dm[2].padStart(2, "0") + "-" + dm[1].padStart(2, "0") : "" };
+  }
   return null;
 }
 const numL = t => { let n = String(t || "").replace(/[^\d.,]/g, ""); if (/,\d{1,2}$/.test(n) && !/\.\d{1,2}$/.test(n)) n = n.replace(/\./g, "").replace(",", "."); else n = n.replace(/,/g, ""); return Math.round(Number(n) * 100) / 100 || 0; };
