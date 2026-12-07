@@ -2525,7 +2525,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="owed num" id="netTotal"></div>
     <div class="sbar" id="netBar"></div>
     <div class="owsplit num" id="netSplit"></div>
-  <details class="past" id="s-cc"><summary>Checking account</summary>
+  <details class="past" id="s-cc" open><summary>Accounts</summary>
     <div class="cc num" id="ccBox" style="grid-template-columns:1fr 1fr;cursor:pointer" title="Tap for past updates">
       <div><b id="ccBal">—</b><span id="ccWhen">No balance logged yet.</span></div>
       <div><b id="ccCover">—</b><span>of expenses covered</span></div>
@@ -9903,6 +9903,20 @@ html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);co
   var base = $("pctBase"); if(base) new MutationObserver(function(){ if(base.classList.contains("pk-up")) surge(); }).observe(base, {attributes: true, attributeFilter: ["class"]});
 })();
 </script>
+<style id="pato-acct-css">
+#s-cc{border-top:0;padding-top:0;margin-top:18px}
+#s-cc > summary{pointer-events:none;font-size:1.05rem}
+#s-cc > summary::after{content:none}
+#s-cc .cc{gap:10px}
+#s-cc .cc > div{background:var(--card,rgba(255,255,255,.05));border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;transition:transform .18s cubic-bezier(.2,1.4,.4,1)}
+#s-cc .cc > div:active{transform:scale(.97)}
+#s-cc .cc b{font-size:1.45rem}
+#s-cc #mvOpen{width:100%;margin-top:12px;padding:13px 16px;border-radius:14px;font-weight:700;font-size:.98rem;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--mango,#E9C67A);color:var(--mango,#E9C67A);background:transparent}
+#s-cc #mvOpen::before{content:"\21C4";font-size:1.1rem}
+#s-cc #mvOpen:active{transform:scale(.98)}
+#s-cc #mvBox{animation:acIn .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes acIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+</style>
 <style id="pato-gd-css">
 .pk-gd{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 11px;border-radius:99px;font-size:.78rem;font-weight:600;letter-spacing:.01em;background:rgba(120,200,140,.14);color:#8fd6a0;border:1px solid rgba(120,200,140,.28);animation:pkGdIn .7s cubic-bezier(.2,1.4,.4,1)}
 .pk-gd.late{background:rgba(200,170,110,.12);color:#cdb98a;border-color:rgba(200,170,110,.25)}
