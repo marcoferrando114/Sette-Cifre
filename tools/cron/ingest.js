@@ -89,12 +89,22 @@ async function ingestCore(S, a) {
       await S.put("spend", a.id, { date, merchant: "ATM deposit", raw: a.raw || "Depósito por ATM", amount: a.amount, currency: "DOP", rd: a.amount, kind: "ingreso", status: "Aprobada", cat: "income", source: "email", excluded: false, ts });
       return "deposit row";
     }
+    if (a.kind === "in" && !bad) {   // Dec 7 (Marco): money received is registered by itself. Loan repayments are matched first in ingest(); the rest becomes income / the USD account balance
+      if (cur === "USD") return await usdIn(S, a, date);
+      await S.put("spend", a.id, { date, merchant: "Transfer received", raw: "Transferencia recibida", amount: a.amount, currency: "DOP", rd: a.amount, kind: "ingreso", status: "Aprobada", cat: "income", source: "email", excluded: false, ts });
+      return "money-in row";
+    }
     return "not logged";   // transfers out of Popular come with a receipt photo (tr-<ref>); money-in wording unknown
   }
 
   // ---------- BHD (savings) -> entries (+ spend for card purchases) ----------
   if (a.bank === "BHD") {
     if (bad) return "not logged (declined or reversed)";
+    if (a.kind === "in") {   // Dec 7: money received in BHD savings (loan repayments are matched first in ingest())
+      if (cur !== "DOP") return "not logged (foreign money in)";
+      await S.put("entries", "bhd-" + a.id, { type: "in", source: "Transferencia recibida", amount: a.amount, date, createdAt: ts, note: "Money received", extra: true, bhd: a.id, auto: true });
+      return "savings income entry";
+    }
     const name = a.kind === "card" ? (a.detail || "Bank charge") : a.kind === "transfer" ? natural(a.bene) : "";
     if (a.kind === "transfer" && /interactive|ibkr/i.test(a.bene || "")) return "not logged (IBKR wire)";   // wires follow their own rule: fees only + config inversiones
     const info = (a.kind === "card" ? "BHD card · " + name : "BHD transfer to " + name) + " · " + rd(a.amount) + " · " + mon(date);
@@ -250,8 +260,22 @@ async function ingestReceipt(S, a) {
   await S.put("spend", "rc-" + a.id, { date, merchant: a.merchant, raw: a.merchant, detail: a.detail || "", amount: a.amount, currency: cur, rd: rdAmt, kind: "consumo", status: "Aprobada", cat, source: "receipt", rcpt: a.id, excluded: false, ts, bank, preOpen: [rdAmt] });
   return "receipt row";
 }
+// Dec 7: US$ received in the Popular USD account (spendMeta/usdAccount holds the balance and its history by date, the app's USD card reads it)
+async function usdIn(S, a, date) {
+  const d = (await S.get("spendMeta", "usdAccount")) || {}, cur = Number(d.amount) || 0, hist = Array.isArray(d.hist) ? d.hist : [], seen = Array.isArray(d.seen) ? d.seen : [];
+  if (seen.includes(a.id)) return "already logged";
+  const typed = hist.some((h, i) => i > 0 && Math.abs(daysDiff(h.date, date)) <= 1 && Math.abs((Number(h.amount) || 0) - (Number(hist[i - 1].amount) || 0) - a.amount) < 0.5);   // Marco already typed this deposit
+  if (typed) { await S.put("spendMeta", "usdAccount", { seen: [...seen.slice(-30), a.id] }); return "USD deposit already in your USD account"; }
+  const next = r2(cur + a.amount);
+  await S.put("spendMeta", "usdAccount", { amount: next, date, hist: [...hist, { amount: next, date }], seen: [...seen.slice(-30), a.id] });
+  return "USD account +" + a.amount;
+}
+const daysDiff = (x, y) => Math.round((Date.parse(y + "T12:00:00Z") - Date.parse(x + "T12:00:00Z")) / 864e5);
 async function ingest(S, a) {
   if (a && (a.kind === "receipt" || a.kind === "sub")) return ingestReceipt(S, a);
+  if (a && a.kind === "in" && a.amount > 0 && a.cur !== "USD" && a.cur !== "EUR" && !/Declinada|Rechazada|Reversada/i.test(a.status || "") && !(await alreadyLogged(S, a.id))) {   // a repayment from someone with an open loan comes first; otherwise it is plain income
+    try { const m = await collectLoan(S, a, a.bank); if (m) return "loan payment | " + m; } catch (e) { /* falls through to plain income */ }
+  }
   const r = await ingestCore(S, a);
   if (r === "already logged" || r === "skipped" || !a || !(a.amount > 0) || a.cur === "USD" || a.cur === "EUR" || !/^(deposit|in)$/.test(a.kind) || /Declinada|Rechazada|Reversada/i.test(a.status || "")) return r;
   try { const m = await collectLoan(S, a, a.bank); return m ? r + " | " + m : r; } catch (e) { return r + " | loan match error"; }
