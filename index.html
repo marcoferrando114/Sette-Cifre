@@ -429,6 +429,24 @@ h3{font-size:.95rem;margin:16px 0 4px;color:var(--muted);font-weight:600;text-tr
 
 /* Payment reminders */
 .remind{display:none;margin:0 0 16px;border:2px solid var(--green);background:color-mix(in srgb,var(--green) 7%,var(--card))}
+/* Dec 7 (Marco): one slim line, only on Savings and Loans; other tabs get a red dot on Loans */
+#remind{padding:6px 14px!important;border-width:1px!important;border-radius:16px!important}
+#remind h2,#remind #rmSub,#remind .rset{display:none!important}
+#remind .rm li{grid-template-columns:1fr auto;padding:8px 0}
+#remind .rm li > div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+#remind .rm .t{font-size:.95rem;white-space:nowrap}
+#remind .rm .s{font-size:.82rem;white-space:nowrap}
+#remind .rm .s.late{color:var(--red);font-weight:700}
+#remind .rm .acts{flex-wrap:nowrap;gap:4px}
+#remind .rm .acts .mini{padding:6px 10px;font-size:.82rem}
+#remind .rm .acts .rmx{padding:6px 9px;color:var(--muted)}
+body:not(:has(#tab-savings[aria-selected="true"], #tab-loans[aria-selected="true"])) #remind{display:none!important}
+#tab-loans{position:relative}
+.since{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;font-weight:800;font-size:.9rem;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);animation:sinceIn .5s cubic-bezier(.2,1.2,.4,1)}
+.since.neg{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.since small{font-weight:600;opacity:.8;font-size:.82rem}
+@keyframes sinceIn{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+#tab-loans.dot::after{content:"";position:absolute;top:6px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 2px var(--card)}
 .remind h2{margin-bottom:2px}
 .remind p{margin:0 0 10px}
 .rm{list-style:none;margin:0;padding:0}
@@ -1894,7 +1912,7 @@ html,body{overscroll-behavior:none}
 html.kb-open .tabs,html.kb-open #snapBtn{visibility:hidden}
 </style>
 <style id="stakd-snap">
-#snapBtn{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:31;width:54px;height:54px;border-radius:50%;border:0;background:var(--mango);color:var(--paper,#fff);box-shadow:0 8px 24px rgba(0,0,0,.3);display:grid;place-items:center;cursor:pointer}
+#snapBtn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:31;width:54px;height:54px;border-radius:50%;border:0;background:var(--mango);color:var(--paper,#fff);box-shadow:0 8px 24px rgba(0,0,0,.3);display:grid;place-items:center;cursor:pointer}
 #snapBtn svg{width:24px;height:24px}
 #snapBtn.busy{animation:snapPulse 1s ease-in-out infinite}
 @keyframes snapPulse{50%{transform:scale(.92);opacity:.75}}
@@ -2076,6 +2094,9 @@ html:root[data-palette="goyardl"] .stat b.ipend{color:#9A6F1F}
 #psc[hidden]{display:none}
 #brief{display:none!important}
 .psc-h b{font-family:var(--serif,Georgia),serif;font-size:1.05rem;color:var(--ink)}
+html:not([data-palette^="goyard"]) :is(.psc-h b,.psc-num b,#snapDlg h3,.rc-h,#brief .br-h b){font-family:inherit;font-weight:800;letter-spacing:-.01em}
+html:not([data-palette^="goyard"]) #snapDlg h3{text-transform:none}
+@media (max-width:520px){.sp-split:not(.four){display:flex;flex-wrap:wrap}.sp-split:not(.four) > div{flex:1 1 calc(50% - 10px);box-sizing:border-box}}
 .psc-gw{position:relative;max-width:240px;margin:4px auto 0}
 #pscG svg{display:block;width:100%;height:auto;overflow:visible}
 #pscG path{fill:none;stroke-width:14;stroke-linecap:butt;opacity:.28}#pscG path.on{opacity:1}
@@ -2441,6 +2462,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="num sav-split" id="savSplit" hidden></div>
     <div class="left num" id="left">RD$500,000 to go</div>
     <div class="left num" id="streak" style="font-size:.9rem"></div>
+    <div class="since num" id="since" hidden></div>
     <div class="pot cas-only" id="pot" aria-hidden="true"></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
     <div class="done" id="done">You reached <span class="goalK">1M</span>. Goal complete.</div>
@@ -3777,6 +3799,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     return {back, pct, late: r.late, n: r.n};
   }
   window.__loanSuggest = (m, days, n, freq, name) => { const d = new Date(); d.setDate(d.getDate() + days + Math.round((Math.max(1,n)-1) * (LSTEP[freq]||30) / 2)); return suggestBack(m, iso(d), name); };
+  // Dec 7 (Marco, #2): the duck talks about your own money first
+  window.__patoNudges = () => { const out = [];
+    try{ const late = dueReminders().filter(i => i.kind==="late").sort((a,b)=>a.d-b.d)[0]; if(late) out.push({h: `${cap(late.l.nombre)} owes you ${fmt(late.amt)}, ${Math.abs(late.d)} day${Math.abs(late.d)>1?"s":""} late. Tap to remind.`, go: "remind"}); }catch(e){}
+    try{ const g = window.__nearGoal; if(g && g.days && g.days <= 45) out.push({h: `${fmt(g.left)} to ${kfmt(g.h)}. About ${g.days} day${g.days>1?"s":""} at your pace.`, go: "savings"}); }catch(e){}
+    return out; };
   // Dec 7: the Calculator (split a bill, loan calc) reads loans, numbers and the WhatsApp message helpers from here
   window.__calcCtx = {
     db: () => db, owner: () => !(window.MP_ME && !window.MP_ME.owner), toast: (a,b) => toast(a,b),
@@ -3920,6 +3947,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("rDays").value = String(remindDays());
     $("rDays").disabled = !db;
     const items = db ? dueReminders() : [];
+    try{ const due = items.filter(i => i.kind==="late" || i.d<=0).length; $("tab-loans").classList.toggle("dot", due > 0);   // Dec 7: red dot + app icon badge (#5)
+      if("setAppBadge" in navigator){ due ? navigator.setAppBadge(due).catch(()=>{}) : navigator.clearAppBadge().catch(()=>{}); } }catch(e){}
     if(!items.length){ box.style.display = "none"; return; }
     box.style.display = "block";
     if(window.__remindGo && db){ window.__remindGo = false; const first = items.find(i=>i.kind==="late"||i.d<=0) || items[0]; if(first && !waOpened.has(itKey(first))) setTimeout(()=>openWA(first), 250); }
@@ -3930,7 +3959,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const li = document.createElement("li");
       li.innerHTML = `<div><div class="t num"></div><div class="s num"></div></div><div class="acts"></div>`;
       li.querySelector(".t").textContent = `${cap(it.l.nombre)} · ${fmt(it.amt)}${it.n>1 ? ` (${it.k}/${it.n})` : ""}`;
-      const sEl = li.querySelector(".s"); sEl.textContent = dueTxt(it); if(it.kind==="late") sEl.classList.add("late");
+      const sEl = li.querySelector(".s"); sEl.textContent = it.kind==="late" ? `${Math.abs(it.d)} day${Math.abs(it.d)>1?"s":""} late` : it.d===0 ? "due today" : it.d===1 ? "due tomorrow" : `due in ${it.d} days`; if(it.kind==="late") sEl.classList.add("late");
       const acts = li.querySelector(".acts");
       if(waOpened.has(itKey(it))){
         sEl.textContent = "Opened in WhatsApp. Did you send it?";
@@ -3938,9 +3967,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         const y = document.createElement("button"); y.className="mini"; y.type="button"; y.textContent = "Yes, sent"; y.onclick = () => { waOpened.delete(itKey(it)); markReminded(it); }; acts.appendChild(y);
         const n = document.createElement("button"); n.className="mini"; n.type="button"; n.textContent = "Not yet"; n.onclick = () => { waOpened.delete(itKey(it)); render(); }; acts.appendChild(n);
       } else {
-        acts.appendChild(waButton(it, it.kind==="late" ? "Follow up on WhatsApp" : "Send on WhatsApp"));
-        if(telOf(it.l.nombre)){ const e = document.createElement("button"); e.className="mini"; e.type="button"; e.textContent = "Edit message"; e.onclick = () => openWA(it); acts.appendChild(e); }
-        const x = document.createElement("button"); x.className="mini"; x.type="button"; x.textContent = "Dismiss"; x.onclick = () => markReminded(it, true); acts.appendChild(x);
+        acts.appendChild(waButton(it, "Remind"));
+        const x = document.createElement("button"); x.className="mini rmx"; x.type="button"; x.textContent = "×"; x.setAttribute("aria-label", "Dismiss"); x.onclick = () => markReminded(it, true); acts.appendChild(x);
       }
       ul.appendChild(li);
     });
@@ -4884,6 +4912,24 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); }
     };
   }
+  // Dec 7 (Marco, #4): on open, what changed since you last looked, counting up
+  let sinceNow = null, sinceDone = false, sinceT = null;
+  function sinceSave(){ if(sinceNow == null) return; try{ localStorage.setItem("pato-since", JSON.stringify({t: sinceNow, at: Date.now()})); }catch(e){} }
+  function sinceShow(){
+    const el = $("since"); if(!el || sinceNow == null) return; let prev = null; try{ prev = JSON.parse(localStorage.getItem("pato-since") || "null"); }catch(e){}
+    sinceDone = true; if(!prev || !(Date.now() - prev.at > 10*60e3)){ if(!prev) sinceSave(); return; }
+    const diff = Math.round(sinceNow - prev.t); if(Math.abs(diff) < 1){ el.hidden = true; sinceSave(); return; }
+    const h = (Date.now() - prev.at) / 36e5, td = new Date(), pd = new Date(prev.at), yest = new Date(); yest.setDate(td.getDate()-1);
+    const when = pd.toDateString() === td.toDateString() ? (h < 1 ? "in the last hour" : `in the last ${Math.round(h)} h`) : pd.toDateString() === yest.toDateString() ? "since yesterday" : `since ${pd.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"})}`;
+    el.hidden = false; el.classList.toggle("neg", diff < 0); el.innerHTML = `<span>${diff > 0 ? "+" : "−"}<span id="sinceN">${fmt(0)}</span></span><small>${when}</small>`;
+    const n = $("sinceN"), t0 = performance.now(), D = 900, A = Math.abs(diff);
+    (function f(t){ const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); n.textContent = fmt(Math.round(A * e)); if(k < 1) requestAnimationFrame(f); })(t0);
+    try{ if(window.__patoTick) window.__patoTick(); }catch(e){}
+    sinceSave(); clearTimeout(sinceT); sinceT = setTimeout(() => { el.hidden = true; }, 60e3);
+  }
+  function sinceTick(total, n){ sinceNow = total; if(!sinceDone && n > 0){ clearTimeout(sinceTick.h); sinceTick.h = setTimeout(sinceShow, 2500); } }
+  document.addEventListener("visibilitychange", () => { if(document.hidden) sinceSave(); else { sinceDone = false; sinceTick(sinceNow, 1); } });
+  window.addEventListener("pagehide", sinceSave);
   function render(){
     try{ renderSpend(); }catch(e){ console.error(e); }
     try{ whyCard(); }catch(e){ console.error(e); }
@@ -4899,6 +4945,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("goalTxt").textContent = fmt(meta); document.querySelectorAll(".goalK").forEach(x=>x.textContent=kfmt(meta));
     $("left").textContent = total>=meta ? "Goal exceeded by " + fmt(total-meta) : fmt(meta-total) + " to go";
     try{ window.__patoFacts = Object.assign(window.__patoFacts||{}, {saved: Math.round(total), goal: meta}); }catch(_){}   // Pato's take reads these
+    try{ sinceTick(total, entries.length); }catch(_){}
     // no-touch streak: days since the last withdrawal from savings (loans don't count), and the longest run so far
     (()=>{
       const ini = config.inicio || config.creada || "2026-09-01", t = today();
@@ -4936,6 +4983,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     projCtx = {rate, start: total, meta};
     const projHit = {};
     [...(config.hitos||[]), meta].forEach(h => { if(h>total && rate>0) projHit[h] = addDays(today(), (h-total)/rate); });
+    // Dec 7 (Marco, #6): the next finish line, close enough to push for
+    try{ const nx = [...(config.hitos||[]), meta].filter(h => h > total).sort((a,b)=>a-b)[0];
+      if(nx && total < meta){ const dd = rate > 0 ? Math.max(1, Math.ceil((nx-total)/rate)) : 0;
+        $("left").innerHTML = `<b style="color:var(--ink)">${fmt(nx-total)}</b> to ${kfmt(nx)}` + (dd ? ` · ~${dd} day${dd>1?"s":""}` : "");
+        window.__nearGoal = {left: nx-total, h: nx, days: dd}; } }catch(e){}
     const late = d => !!plazo && d > plazo;
     const perDayTxt = n => fmt(n) + "/day";
     if(total>=meta){
@@ -5869,7 +5921,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const parts = [["Savings",sav-inv-heldT-usdRd,"--c-sav"], ...held.map(x=>["Lent: "+x.nombre, x.rd, "--c-owe"]), ...invs.map(x=>[x.nombre, Number(x.rd), "--c-al"]), ...(usdRd>0?[[(usdAcc&&usdAcc.label)||"USD account",usdRd,"--c-pk"]]:[]),["Checking",cc,"--c-cc"],["Cash",cash,"--c-int"],["Owed to you",owed,"--c-owe"]];
     $("netBar").innerHTML = all>0 ? parts.map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
     $("netSplit").innerHTML = parts.filter(([n,v])=>v>0||n==="Savings").map(([n,v,c])=>`<a><span><i style="background:var(${c})"></i>${n}</span><b>${fmt(v)}</b><small>${all>0?Math.round(v/all*100):0}%${n==="Checking"&&!ccE.last?" · not logged":n==="Cash"&&spWallet()===null?" · not logged":""}</small></a>`).join("");
-    { const nl = n => n.startsWith("Lent: ") ? "Held by " + n.slice(6) : n, note = n => n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
+    { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
       const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
       const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
@@ -5877,7 +5929,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
       const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r"><i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span><b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
-    { const nl = n => n.startsWith("Lent: ") ? "Held by " + n.slice(6) : n, note = n => n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
+    { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
       const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
       const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
@@ -5885,7 +5937,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
       const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r"><i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span><b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
-    { const nl = n => n.startsWith("Lent: ") ? "Held by " + n.slice(6) : n, note = n => n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
+    { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
       const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
       const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
@@ -5893,7 +5945,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
       const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r"><i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span><b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
-    { const nl = n => n.startsWith("Lent: ") ? "Held by " + n.slice(6) : n, note = n => n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
+    { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
       const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
       const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
@@ -5901,7 +5953,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
       const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r"><i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span><b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
-    { const nl = n => n.startsWith("Lent: ") ? "Held by " + n.slice(6) : n, note = n => n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
+    { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
       const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
       const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
@@ -7570,6 +7622,8 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   // iPhone haptic tick: tapping an iOS 18 switch's label buzzes (no API for it in a web app)
   var hap = $("calcHap");
   function tick(){ try{ hap.click(); }catch(e){} try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }
+  window.__patoTick = tick;
+  document.addEventListener("click", function(e){ var t = e.target.closest && e.target.closest(".tabs [data-tab], #snapBtn, .seg button, .chips button"); if(t && !dlg.contains(t)) tick(); }, true);
   // count up/down to a number, for the big figures
   function roll(el, to, fmt){ if(!el) return; var from = Number(el.dataset.v || 0), t0 = performance.now(), D = 360; el.dataset.v = to; cancelAnimationFrame(el._r);
     if(!isFinite(from) || Math.abs(to - from) < 0.005){ el.textContent = fmt(to); return; }
@@ -7902,6 +7956,11 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     $("snapCancel").onclick = close;
   }
   window.__snapOpen = function(txt){ $("snapBtn").onclick(); setTimeout(function(){ var t = $("snapText"); if(t && txt){ t.value = txt; t.focus(); } }, 30); };
+  (function(){ var b = $("snapBtn"), t = null, fired = false;   // Dec 7 (Marco, #8): hold the camera button to open the Calculator
+    b.addEventListener("pointerdown", function(){ fired = false; clearTimeout(t); t = setTimeout(function(){ fired = true; if(window.__patoTick) window.__patoTick(); if(window.mpCalc) window.mpCalc.open({mode: "calc"}); }, 420); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){ b.addEventListener(ev, function(){ clearTimeout(t); }); });
+    b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    b.addEventListener("click", function(e){ if(fired){ e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true); })();
   $("snapBtn").onclick = function(){ if(!(window.mpClaudeKey && window.mpClaudeKey.get())){ keySheet(chooser); return; } chooser(); };
   $("snapFile").addEventListener("change", function(){
     file = $("snapFile").files && $("snapFile").files[0]; $("snapFile").value = ""; if(file) read({file:file});
@@ -8683,8 +8742,9 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   function fallback(){
     var up = 0, n = 0; pos.forEach(function(p){ if(p.prev > 0 && p.precio > 0){ up += p.sh*(p.precio-p.prev); n++; } });
     if(n) return {you: {text: Math.abs(up) < 1 ? "Your stocks are flat today." : "Your stocks are " + (up>0?"up ":"down ") + usd(up) + " today.", src: "From your stocks"}};
-    var L = ["Saving a little every week beats saving a lot once.", "Pay yourself first: move money to savings the day you get paid.", "Small leaks sink big ships. Check one subscription today."];
-    return {you: {text: L[Number(day().slice(8)) % L.length], src: "Pato"}};
+    var nd = window.__patoNudges ? window.__patoNudges() : []; if(nd[0]) return {you: {text: nd[0].h, src: "Pato"}};
+    var g = window.__patoFacts || {}; if(g.saved && g.goal) return {you: {text: "You're at " + (Math.floor(g.saved / g.goal * 1000) / 10) + "% of your goal.", src: "Pato"}};
+    return {you: {text: "Snap a receipt or type what you spent, and Pato keeps the score.", src: "Pato"}};
   }
   // ---------- stories ----------
   var S = [], cur = 0, timer = null, ignore = 0;
@@ -9209,6 +9269,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   var peeked = 0, pk = 0, pc = 0, pt = null;
   function fitTake(){ var bd = $("pdBd"); if(!bd) return; ["tk1", "tk2", "tk3", "tk4"].forEach(function(c){ bd.classList.remove(c); }); ["tk1", "tk2", "tk3", "tk4"].some(function(c){ if(bd.scrollHeight <= bd.clientHeight + 1) return true; bd.classList.add(c); return false; }); }
   function peekLines(){ var u = unseen(), tk = (daily && daily.take) || fallback(), L = [];
+    try{ (window.__patoNudges ? window.__patoNudges() : []).forEach(function(n){ L.push({i: -1, k: "FOR YOU", h: n.h, go: n.go}); }); }catch(e){}
     u.forEach(function(x){ var i = S.indexOf(x);
       if(x.id.indexOf(":take") > 0){ if(tk.you && tk.you.text) L.push({i: i, k: "FOR YOU", h: tk.you.text}); return; }   // your money first
       L.push({i: i, big: !!x.hot, k: (x.fk && FR[x.fk] ? "NEW · " : "") + (x.call ? "⚔️ DAILY DUEL" : x.wild ? "🎲 WILDCARD" : (x.nav || x.t).toUpperCase()), h: x.call ? x.call.q : x.ph || (x.sh && x.sh.h) || x.t}); });
@@ -9220,7 +9281,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   function peek(){ var w = $("pdPeek"), b = $("pdBub"); if(!w || !b || $("pdFab").hidden || document.hidden || blocked() || w.classList.contains("dive") || pc >= 10 || $("pdBub").classList.contains("on")) return;
     var L = peekLines(); if(!L.length) return hidePeek(); var x = L[pk++ % L.length]; pc++;
     var h = String(x.h).replace(/\*\*/g, ""); if(h.length > 96) h = h.slice(0, 93).replace(/\s+\S*$/, "") + "…";
-    b.innerHTML = "<b>" + esc(x.k) + "</b>" + esc(h); b.dataset.i = x.i; placePeek(); w.className = "out"; b.className = "on" + (x.big ? " big" : "");
+    b.innerHTML = "<b>" + esc(x.k) + "</b>" + esc(h); b.dataset.i = x.i; b.dataset.go = x.go || ""; placePeek(); w.className = "out"; b.className = "on" + (x.big ? " big" : "");
     clearTimeout(pt); pt = setTimeout(hidePeek, 6000); }
   // Morning cover (Marco Nov 11): first open of each edition = a front page; "Read" opens the stories, "Later" lets the duck take over
   function cover(){ var nv = ND(), E1 = nv ? edOf() : daily; if(ls("pd-cover") === (nv ? curIdx() : day()) || !E1 || !$("pdV").hidden) return false; var big = nv ? E1.big : (tick && tick.big) || daily.big; if(!big) return false;
@@ -9241,7 +9302,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     fab.parentNode.insertBefore(pw, fab); pw.appendChild(fab); document.body.appendChild(bub); var fi = fab.querySelector("img"); if(fi) fi.outerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><defs><linearGradient id="pdH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E9A6C"/><stop offset="1" stop-color="#1F6A45"/></linearGradient></defs><path d="M40 140 C30 118 34 98 48 88 L96 88 C114 98 120 118 120 140 Z" fill="#A9714C"/><path d="M50 70 C46 80 46 86 48 90 L92 90 C94 84 92 74 88 68 Z" fill="url(#pdH)"/><rect x="46" y="86" width="48" height="6" rx="3" fill="#F3EFE6"/><path d="M50 37 Q26 39 9 48 Q27 55 50 53 Z" fill="#F2A94B"/><circle cx="70" cy="44" r="32" fill="url(#pdH)" stroke="#F3EFE6" stroke-opacity=".55" stroke-width="1.5"/><circle cx="56" cy="36" r="5.2" fill="#111"/><circle cx="54.6" cy="34.4" r="1.6" fill="#fff"/></svg>';
     window.addEventListener("resize", placePeek);
     fab.addEventListener("click", function(){ fab.blur(); pw.scrollTop = 0; openV(-1); });   // Marco Dec 4: always open at the start of the new stories, in order (the bubble no longer jumps to the story it was showing)
-    bub.addEventListener("click", function(){ openV(-1); });
+    bub.addEventListener("click", function(){ var g = bub.dataset.go; if(g){ hidePeek(); var t = document.getElementById(g === "remind" ? "tab-savings" : "tab-" + g); if(t) t.click(); if(g === "remind" && window.__remindAsk) setTimeout(window.__remindAsk, 300); return; } openV(-1); });
     document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest(".tabs [data-tab]")) setTimeout(peek, 700); }, true);
     setInterval(peek, 45000);
     var sc = null, dive = function(){ var w = $("pdPeek"); if(!w) return; if(!w.classList.contains("dive")){ hidePeek(); w.classList.add("dive"); } clearTimeout(sc); sc = setTimeout(function(){ w.classList.remove("dive"); }, 2500); };   // Marco: wait 4s after you stop scrolling before the duck comes back
@@ -9507,6 +9568,8 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
 #pdV .pd-img.pd-ph{aspect-ratio:4/3!important}
 #pkPull{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:40;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transform:translateY(-70px);opacity:0;pointer-events:none}
 #pkPull img{width:30px;height:30px;border-radius:8px}
+#pkSync{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);z-index:40;transform:translate(-50%,-6px);padding:5px 12px;border-radius:999px;background:var(--card);color:var(--muted);font-weight:700;font-size:.8rem;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s}
+#pkSync.on{opacity:1;transform:translate(-50%,0)}
 #pkPull.go{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s}#pkPull.spin img{animation:pkDuckBob .6s ease-in-out infinite}
 @keyframes pkDuckBob{50%{transform:translateY(-4px) rotate(-12deg)}}
 </style>
@@ -9733,16 +9796,21 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
   }
   // 4. pull down at the top of a screen: Pato dives in and refreshes your bank activity and prices (Marco Nov 25)
   var P = document.createElement("div"); P.id = "pkPull"; P.innerHTML = '<img src="icon-192.png?v=7" alt="">'; document.body.appendChild(P);
+  var SY = document.createElement("div"); SY.id = "pkSync"; document.body.appendChild(SY);   // Dec 7 (Marco, #7): "Synced 5 min ago" while you pull, "Synced just now" after
+  var syAgo = function(){ var a = Number(localStorage.getItem("pato-synced") || 0); if(!a) return "Pull to sync"; var m = Math.round((Date.now() - a) / 6e4); return m < 1 ? "Synced just now" : m < 60 ? "Synced " + m + " min ago" : m < 1440 ? "Synced " + Math.round(m / 60) + " h ago" : "Synced " + Math.round(m / 1440) + " d ago"; };
+  var syShow = function(t, on){ SY.textContent = t; SY.classList.toggle("on", !!on); };
   var y0 = null, d = 0, busy = false, H = 70, top0 = function(){ return Math.max(window.scrollY || 0, (document.scrollingElement || document.documentElement).scrollTop || 0, document.body.scrollTop || 0); };
   var blocked = function(t){ return document.documentElement.classList.contains("mp-locked") || (V && !V.hidden) || (t.closest && t.closest("input,textarea,select,.pd-v,.palsheet,#palSheet,.celebrate,#snapDlg,.rpt,#sgSetup,dialog,.sheet,[role=dialog]")) || document.querySelector(".celebrate.on,#snapDlg:not([hidden]),#palSheet:not([hidden])"); };
   window.addEventListener("touchstart", function(e){ if(busy || top0() > 0 || e.touches.length !== 1 || blocked(e.target)){ y0 = null; return; } y0 = e.touches[0].clientY; d = 0; P.classList.remove("go"); }, {passive: true, capture: true});
   window.addEventListener("touchmove", function(e){ if(y0 == null) return; d = e.touches[0].clientY - y0; if(d <= 0 || top0() > 0){ P.style.opacity = 0; return; } var k = Math.min(1, d / H); P.style.opacity = k; P.style.transform = "translateY(" + (-70 + Math.min(d, H * 1.4) * .9) + "px) rotate(" + (k * 200) + "deg)"; }, {passive: true, capture: true});
   window.addEventListener("touchend", function(){ if(y0 == null) return; y0 = null; P.classList.add("go");
     if(d < H){ P.style.transform = "translateY(-70px)"; P.style.opacity = 0; return; }
-    busy = true; P.style.transform = "translateY(20px)"; P.style.opacity = 1; P.classList.add("spin");
+    busy = true; P.style.transform = "translateY(20px)"; P.style.opacity = 1; P.classList.add("spin"); syShow("Syncing…", true);
     try{ /* Dec 4: one refresh per tab so the message matches (Stocks = prices, everywhere else = bank activity) */ [(function(){ var t = document.querySelector("[role=tab][aria-selected=true]"); return t ? t.dataset.tab === "stocks" : !!(document.getElementById("p-stocks") || {}).offsetParent; })() ? "saSt" : "saGm"].forEach(function(id){ var b = document.getElementById(id); if(b && !b.disabled) b.click(); }); }catch(e){}
     try{ document.dispatchEvent(new Event("visibilitychange")); }catch(e){}
-    setTimeout(function(){ P.classList.remove("spin"); P.style.transform = "translateY(-70px)"; P.style.opacity = 0; busy = false; }, 1600); }, {passive: true, capture: true});
+    setTimeout(function(){ P.classList.remove("spin"); P.style.transform = "translateY(-70px)"; P.style.opacity = 0; busy = false; try{ localStorage.setItem("pato-synced", String(Date.now())); }catch(e){} syShow("Synced just now", true); if(window.__patoTick) window.__patoTick(); setTimeout(function(){ syShow(SY.textContent, false); }, 1800); }, 1600); }, {passive: true, capture: true});
+  window.addEventListener("touchmove", function(){ if(y0 != null && d > 18 && !busy) syShow(syAgo(), true); }, {passive: true});
+  window.addEventListener("touchend", function(){ if(!busy) setTimeout(function(){ if(!busy) syShow(SY.textContent, false); }, 200); }, {passive: true});
 })();</script>
 </body>
 </html>
