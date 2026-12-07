@@ -7198,7 +7198,7 @@ TRACKER DATA:
   var TOPICS = [["business","Business","💼"],["tech","Tech","💡"],["politics","Politics","🏛️"],["crypto","Crypto","🪙"],["ent","Entertainment","🎬"],["gaming","Gaming","🎮"],["health","Health","🩺"],["cars","Cars","🏎️"],["fashion","Luxury","💎"]];
   var PROF = [["save","💰 Save"],["invest","📈 Invest"],["lend","🤝 Lend"],["biz","🏢 Run a business"]];
   var GAMES = [["poker","♠️ Poker"],["casino","🎰 Casino"],["bets","⚽ Sports bets"]];
-  var LAB = {mail:"Connect Gmail", stocks:"Add your stocks", topics:"Pick Pato Daily topics", alerts:"Turn on alerts", look:"Choose colors"};
+  var LAB = {income:"Add your income", mail:"Connect Gmail", stocks:"Add your stocks", topics:"Pick Pato Daily topics", alerts:"Turn on alerts", look:"Choose colors"};
   var W = null, step = "basics", single = false, skipped = [], isOpen = false, cfgHas = false;
   var $s = function(id){ return document.getElementById(id); };
   var rdm = function(n){ return "RD$" + Math.round(Number(n)||0).toLocaleString("en-US"); };
@@ -7211,7 +7211,7 @@ TRACKER DATA:
     if(p.indexOf("biz") >= 0) o.push("loans", "trends");
     return o.filter(function(k, i){ return o.indexOf(k) === i; });
   }
-  function order(){ var o = ["basics", "mail"]; if(W.prof.indexOf("invest") >= 0) o.push("stocks"); return o.concat(["topics", "alerts", "look", "done"]); }
+  function order(){ var o = ["basics"]; if(!(W && W.cfg && (W.cfg.fijos||[]).length)) o.push("income"); o.push("mail"); if(W.prof.indexOf("invest") >= 0) o.push("stocks"); return o.concat(["topics", "alerts", "look", "done"]); }
   function chips(list, sel, key){ return '<div class="sg-chips">' + list.map(function(c){ return '<button type="button" data-' + key + '="' + c[0] + '" class="' + (sel.indexOf(c[0]) >= 0 ? "on" : "") + '">' + (c[2] ? c[2] + " " : "") + c[1] + '</button>'; }).join("") + '</div>'; }
   function toggle(root, key, arr, max, onMax){ root.querySelectorAll("[data-" + key + "]").forEach(function(b){ b.onclick = function(){ var k = b.dataset[key], i = arr.indexOf(k); if(i >= 0) arr.splice(i, 1); else { if(max && arr.length >= max){ if(onMax) onMax(); return; } arr.push(k); } b.classList.toggle("on", i < 0); }; }); }
   function once(ref){ return new Promise(function(res){ var un = null, dn = false, f = function(sn){ if(dn) return; dn = true; try{ if(typeof un === "function") un(); }catch(_){} res(sn); }; un = ref.onSnapshot(f, function(){ if(!dn){ dn = true; res(null); } }); if(dn && typeof un === "function"){ try{ un(); }catch(_){} } }); }
@@ -7266,6 +7266,26 @@ TRACKER DATA:
         '<label class="f" for="sgLimit">Monthly spending limit (RD$)</label><input type="text" id="sgLimit" inputmode="numeric" placeholder="e.g. 50,000" value="' + (W.limit ? Number(W.limit).toLocaleString("en-US") : "") + '">' +
         '<label class="f">What do you do with money?</label>' + chips(PROF, W.prof, "p") + '<label class="f">Games</label>' + chips(GAMES, W.games, "g");
       toggle(b, "p", W.prof); toggle(b, "g", W.games);
+    },
+    income: function(b){
+      if(!W.inc || !W.inc.length) W.inc = [{src: "", amt: "", f: "m", d1: "15", d2: "fin", v: false}];
+      var dayOpts = function(sel){ var h = ""; for(var i = 1; i <= 28; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? " selected" : "") + '>' + i + '</option>'; return h + '<option value="fin"' + (sel === "fin" ? " selected" : "") + '>Last day</option>'; };
+      var row = function(r, i){ return '<div class="sg-inc" data-i="' + i + '"><input type="text" class="i-src" placeholder="Who pays you (e.g. Salary)" value="' + String(r.src).replace(/"/g, "&quot;") + '"><input type="text" class="i-amt" inputmode="numeric" placeholder="Amount each time (RD$)" value="' + (r.amt ? Number(r.amt).toLocaleString("en-US") : "") + '">' +
+        '<div class="sg-chips"><button type="button" data-f="m" class="' + (r.f === "m" ? "on" : "") + '">Once a month</button><button type="button" data-f="2m" class="' + (r.f === "2m" ? "on" : "") + '">Twice a month</button></div>' +
+        '<div class="sg-days"><span>Day</span><select class="i-d1">' + dayOpts(r.d1) + '</select>' + (r.f === "2m" ? '<span>and</span><select class="i-d2">' + dayOpts(r.d2) + '</select>' : "") + '</div>' +
+        '<label class="tg"><span>The amount changes</span><input type="checkbox" class="i-v"' + (r.v ? " checked" : "") + '></label></div>'; };
+      var draw = function(){
+        b.innerHTML = '<h2>Your income</h2><p>When money usually comes in. Pato will show it as upcoming and tell you if it’s late.</p>' + W.inc.map(row).join("") + (W.inc.length < 4 ? '<button type="button" class="sg-big" id="sgIncAdd">+ Add another income</button>' : "");
+        b.querySelectorAll(".sg-inc").forEach(function(el){ var r = W.inc[+el.dataset.i];
+          el.querySelector(".i-src").oninput = function(){ r.src = this.value; };
+          el.querySelector(".i-amt").oninput = function(){ var n = num(this.value); r.amt = n ? String(n) : ""; this.value = n ? n.toLocaleString("en-US") : ""; };
+          el.querySelector(".i-d1").onchange = function(){ r.d1 = this.value; };
+          var d2 = el.querySelector(".i-d2"); if(d2) d2.onchange = function(){ r.d2 = this.value; };
+          el.querySelector(".i-v").onchange = function(){ r.v = this.checked; };
+          el.querySelectorAll("[data-f]").forEach(function(x){ x.onclick = function(){ r.f = x.dataset.f; draw(); }; }); });
+        var add = $s("sgIncAdd"); if(add) add.onclick = function(){ W.inc.push({src: "", amt: "", f: "m", d1: "15", d2: "fin", v: false}); draw(); };
+      };
+      draw();
     },
     mail: function(b){
       b.innerHTML = '<h2>Bank emails</h2><p>Pato reads only your bank emails, read-only. Never sends or deletes anything. Disconnect any time.</p><label class="f">How far back?</label><div class="sg-chips" id="sgMo">' + [1, 3, 6].map(function(m){ return '<button type="button" data-m="' + m + '" class="' + (m === W.months ? "on" : "") + '">' + m + (m === 1 ? " month" : " months") + '</button>'; }).join("") + '</div><div id="sgGm"></div>';
@@ -7362,6 +7382,12 @@ TRACKER DATA:
         if(Object.keys(u).length) await mset(db.doc("config/main"), u);
       }
       apply(tabs); applyTrack(track);
+    } else if(step === "income"){
+      var fj = (W.inc || []).filter(function(r){ return String(r.src).trim() && (num(r.amt) > 0 || r.v); }).map(function(r){
+        var dd = function(x){ return x === "fin" ? "fin" : Number(x); }, h = new Date(); h = new Date(h.getFullYear(), h.getMonth() + 13, 0);
+        var f = {fuente: String(r.src).trim(), monto: num(r.amt) || null, dias: r.f === "2m" ? [dd(r.d1), dd(r.d2)] : [dd(r.d1)], hasta: h.getFullYear() + "-" + ("0" + (h.getMonth() + 1)).slice(-2) + "-" + ("0" + h.getDate()).slice(-2), ahorro: true};
+        if(r.v || !num(r.amt)) f.aprox = true; return f; });
+      if(fj.length){ var sn = await once(db.doc("config/main")), old = (sn && sn.exists && Array.isArray(sn.data().fijos)) ? sn.data().fijos : []; await mset(db.doc("config/main"), {fijos: old.concat(fj)}); }
     } else if(step === "topics"){
       var pdOn = W.pdOn || PDT.map(function(t){ return t[0]; });
       await mset(db.doc("prefs/news"), {off: PDT.map(function(t){ return t[0]; }).filter(function(k){ return pdOn.indexOf(k) < 0; }), picked: true, at: Date.now()});
@@ -9916,6 +9942,12 @@ html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);co
 #s-cc #mvOpen:active{transform:scale(.98)}
 #s-cc #mvBox{animation:acIn .35s cubic-bezier(.2,1.2,.4,1)}
 @keyframes acIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+</style>
+<style id="pato-inc-css">
+#sgSetup .sg-inc{margin:14px 0;padding:14px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:16px;display:grid;gap:10px}
+#sgSetup .sg-inc input[type=text]{width:100%}
+#sgSetup .sg-days{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}
+#sgSetup .sg-days select{width:auto;min-width:84px}
 </style>
 <style id="pato-gd-css">
 .pk-gd{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 11px;border-radius:99px;font-size:.78rem;font-weight:600;letter-spacing:.01em;background:rgba(120,200,140,.14);color:#8fd6a0;border:1px solid rgba(120,200,140,.28);animation:pkGdIn .7s cubic-bezier(.2,1.4,.4,1)}
