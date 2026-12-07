@@ -3746,6 +3746,18 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     if(!db || !name || tel === telOf(name)) return;
     try{ await db.collection("contactos").doc(slug(name)).set({nombre:name, tel}); }catch(e){ toast("Couldn’t save the number", "Try again", true); }
   }
+  // Dec 7: the Calculator (split a bill, loan calc) reads loans, numbers and the WhatsApp message helpers from here
+  window.__calcCtx = {
+    db: () => db, owner: () => !(window.MP_ME && !window.MP_ME.owner), toast: (a,b) => toast(a,b),
+    names: () => [...new Set([...loans.map(l=>l.nombre), ...(config.deudas||[]).map(d=>d.nombre), ...Object.values(contactos).map(c=>c.nombre)].map(n=>cap(String(n||"").trim())).filter(Boolean))].sort(),
+    canon: n => { const k = norm(n), all = [...loans.map(l=>l.nombre), ...(config.deudas||[]).map(d=>d.nombre), ...Object.values(contactos).map(c=>c.nombre)].filter(Boolean); const hit = all.find(a => norm(a)===k) || all.find(a => norm(a).startsWith(k+" ") || k.startsWith(norm(a)+" ")); return hit ? cap(String(hit).trim()) : cap(String(n).trim()); },
+    owed: n => owedBy(n), tel: n => telOf(n), saveTel: (n,t) => saveTel(n,t), wa: (t,m) => waLink(t,m),
+    sent: (n,m) => warmSent(n,m),
+    msg: (name, what, total, share, prev) => { const nm = cap(String(name).trim()), w = warmBits(nm), R = x => "RD$" + Math.round(x).toLocaleString("en-US");
+      const lo = /^la cuenta$/i.test(what) ? "la cuenta" : "lo de " + what;
+      return `${saludoDR()} ${nm}, ${w.op} ${cap1(lo)} fueron ${R(total)} y te tocan ${R(share)}.` + (prev > 0.5 ? ` Con lo anterior ahora me debes ${R(prev + share)} en total.` : "") + ` Me lo mandas cuando puedas. ${w.cl}`; }
+  };
+  const cap1 = x => x.charAt(0).toUpperCase() + x.slice(1);
   // reminders opened in WhatsApp this session, waiting for "sent?"
   const waOpened = new Set();
   const itKey = it => it.l.id + "|" + it.kind + ":" + it.date;
@@ -7370,6 +7382,229 @@ TRACKER DATA:
 <div id="snapUi"><button type="button" id="snapBtn" aria-label="Snap a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
 <input type="file" id="snapFile" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Photo">
 <div id="snapDlg" hidden role="dialog" aria-modal="true"><div class="sd" id="snapBody"></div></div></div><!--/snapUi-->
+<style id="pato-calc-css">
+#calcDlg{position:fixed;inset:0;z-index:96;background:var(--paper);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+#calcDlg[hidden]{display:none}
+#calcDlg .cx{max-width:460px;margin:0 auto}
+#calcDlg .ch{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+#calcDlg .ctabs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+#calcDlg .ctabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;padding:9px 0;border-radius:9px;cursor:pointer}
+#calcDlg .ctabs button[aria-selected="true"]{background:var(--green);color:var(--on-green)}
+#calcDlg .cclose{border:0;background:none;color:var(--muted);font:inherit;font-size:1.5rem;line-height:1;padding:6px 10px;cursor:pointer}
+#calcDlg input,#calcDlg textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+#calcDlg textarea{resize:vertical;min-height:84px}
+#calcDlg label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 5px}
+#calcDlg .cres{margin:14px 0 4px;text-align:center}
+#calcDlg .cres b{display:block;font-size:2.1rem;font-weight:800;letter-spacing:-.01em;word-break:break-all}
+#calcDlg .cres span{color:var(--muted);font-size:.95rem}
+#calcDlg .cchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#calcDlg .cchips button,#calcDlg .cstep button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;min-width:46px;padding:10px 12px;border-radius:10px;cursor:pointer}
+#calcDlg .cbtn{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--green);color:var(--on-green);font:inherit;font-weight:800;cursor:pointer}
+#calcDlg .cbtn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#calcDlg .cbtn:disabled{opacity:.45}
+#calcDlg .crow{display:flex;gap:8px;align-items:center;margin-top:8px}
+#calcDlg .crow>*:first-child{flex:1.4}#calcDlg .crow>*:last-child{flex:1}
+#calcDlg .cstep{display:flex;align-items:center;gap:12px}
+#calcDlg .cstep b{min-width:24px;text-align:center;font-size:1.2rem}
+#calcDlg .cl{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+#calcDlg .cl b{white-space:nowrap}
+#calcDlg .cm{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+#calcDlg .cm h4{margin:0 0 8px;font-size:1rem}
+#calcDlg .cwa{display:block;text-align:center;text-decoration:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--green);color:var(--on-green);font-weight:800}
+#calcDlg .cerr{color:var(--red);font-size:.9rem;min-height:1.2em;margin-top:6px}
+</style>
+<div id="calcDlg" hidden role="dialog" aria-modal="true" aria-label="Calculator"><div class="cx">
+  <div class="ch"><div class="ctabs" role="tablist"><button type="button" data-m="calc" aria-selected="true">Calc</button><button type="button" data-m="split" aria-selected="false">Split</button><button type="button" data-m="loan" aria-selected="false">Loan</button></div><button type="button" class="cclose" id="calcX" aria-label="Close">×</button></div>
+  <div id="calcBody"></div>
+</div></div>
+<script id="pato-calc-js">
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var C = function(){ return window.__calcCtx || null; };
+  var rate = function(){ var P = window.PCUR, r = P && Number(P.rate); return r > 20 && r < 200 ? r : 60; };
+  var num = function(n, d){ return (Math.round(n * Math.pow(10, d == null ? 2 : d)) / Math.pow(10, d == null ? 2 : d)).toLocaleString("en-US", {maximumFractionDigits: d == null ? 2 : d}); };
+  var rd = function(n){ return "RD$" + num(n, 2); };
+  var rd0 = function(n){ return "RD$" + Math.round(n).toLocaleString("en-US"); };
+  var us = function(n){ return "US$" + num(n, 2); };
+  var todayStr = function(){ var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  var plusDays = function(n){ var d = new Date(); d.setDate(d.getDate() + n); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  var norm = function(x){ return String(x||"").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); };
+  var pnum = function(x){ x = String(x||"").replace(/[^\d.,]/g, "").replace(/,/g, ""); var n = Number(x); return isFinite(n) ? n : 0; };
+
+  // ---- the expression reader: no eval. "12,500/3", "4 x 850", "200 usd + 3,000", "15% of 3200", "3200 + 10%"
+  function calc(src, r){
+    var s = " " + String(src||"").toLowerCase() + " ";
+    s = s.replace(/rd\s*\$?|pesos?|dop/g, " ").replace(/us\s*\$|\busd\b|d[oó]lares?|dollars?|bucks/g, " u ").replace(/\$/g, " ")
+      .replace(/×|✕/g, "*").replace(/÷/g, "/").replace(/[−–—]/g, "-").replace(/,/g, "").replace(/(\d)\s*x\s*(?=[\d(.])/g, "$1*").replace(/\bx\b/g, "*")
+      .replace(/\b(of|de)\b/g, "@").replace(/\bu\s*(\d+(?:\.\d+)?)/g, "$1u");
+    var re = /\s*(?:(\d+(?:\.\d+)?|\.\d+)\s*(k|mil|m)?\s*(u)?|([()+\-*\/%@])|(u))/y, toks = [], m, used = false, last = 0;
+    re.lastIndex = 0;
+    while(re.lastIndex < s.length){
+      if(/^\s*$/.test(s.slice(re.lastIndex))) break;
+      m = re.exec(s); if(!m) return null;
+      if(m[1] != null){ var v = Number(m[1]); if(m[2]) v *= m[2] === "m" ? 1e6 : 1e3; if(m[3]){ v *= r; used = true; } toks.push({n: v}); }
+      else if(m[4]) toks.push({o: m[4]});
+      else if(m[5]){ if(toks.length && toks[toks.length-1].n != null && !toks[toks.length-1].u){ toks[toks.length-1].n *= r; toks[toks.length-1].u = 1; used = true; } else return null; }
+    }
+    if(!toks.length) return null;
+    var p = 0, bad = false;
+    var peek = function(){ return toks[p]; };
+    function atom(){ var t = toks[p]; if(!t){ bad = true; return {v:0}; } if(t.n != null){ p++; return {v: t.n}; } if(t.o === "("){ p++; var e = expr(); if(!toks[p] || toks[p].o !== ")"){ bad = true; } else p++; return e; } bad = true; return {v:0}; }
+    function factor(){ var t = peek(); if(t && t.o === "-"){ p++; var f = factor(); return {v: -f.v, pct: f.pct}; } if(t && t.o === "+"){ p++; return factor(); } var a = atom(); while(peek() && peek().o === "%"){ p++; a = {v: a.v / 100, pct: true}; } return a; }
+    function term(){ var a = factor(); for(;;){ var t = peek(); if(!t || ["*", "/", "@"].indexOf(t.o) < 0) break; p++; var b = factor();
+      if(t.o === "/"){ if(b.v === 0){ bad = true; return {v:0}; } a = {v: a.v / b.v}; } else a = {v: a.v * b.v}; } return a; }
+    function expr(){ var a = term(); for(;;){ var t = peek(); if(!t || (t.o !== "+" && t.o !== "-")) break; p++; var b = term(); var bv = b.pct ? a.v * b.v : b.v; a = {v: t.o === "+" ? a.v + bv : a.v - bv}; } return a; }
+    var res = expr(); if(bad || p < toks.length || !isFinite(res.v)) return null;
+    return {v: res.v, usd: used};
+  }
+  window.__calcEval = calc;
+
+  var dlg = $("calcDlg"), body = $("calcBody"), mode = "calc", st = {expr:"", total:"", what:"", people:2, tip:false, shares:{}, names:{}, due:"", lAmt:"", lBack:"", lN:"1", lFreq:"mensual", lName:"", lDue:""};
+  var saving = false;
+
+  function setMode(m){ mode = m; dlg.querySelectorAll(".ctabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.m === m ? "true" : "false"); }); render(); }
+  dlg.querySelectorAll(".ctabs button").forEach(function(b){ b.onclick = function(){ carry(b.dataset.m); setMode(b.dataset.m); }; });
+  $("calcX").onclick = function(){ dlg.hidden = true; };
+  // a result in Calc carries into an empty amount in Split or Loan
+  function carry(to){ if(mode !== "calc") return; var e = calc(st.expr, rate()); if(!e || !(e.v > 0)) return; var v = String(Math.round(e.v * 100) / 100); if(to === "split" && !st.total) st.total = v; if(to === "loan" && !st.lAmt) st.lAmt = v; }
+
+  function render(){ saving = false; if(mode === "calc") rCalc(); else if(mode === "split") rSplit(); else rLoan(); }
+
+  // ---- Calc
+  function rCalc(){
+    body.innerHTML = '<input id="cE" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="12,500/3 · 200 usd + 3,000 · 15% of 3200" value="' + esc(st.expr) + '">' +
+      '<div class="cchips">' + ["+", "−", "×", "÷", "(", ")", "%", "usd", "k"].map(function(c){ return '<button type="button" data-i="' + c + '">' + c + '</button>'; }).join("") + '<button type="button" data-i="⌫" aria-label="Delete">⌫</button></div>' +
+      '<div class="cres" id="cR"></div><button type="button" class="cbtn" id="cLog">Log it</button>';
+    var inp = $("cE");
+    function upd(){ st.expr = inp.value; var e = calc(st.expr, rate()), R = $("cR"), has = String(st.expr).trim().length > 0;
+      if(!e){ R.innerHTML = '<span>' + (has ? "…" : "Type a sum") + '</span>'; $("cLog").disabled = true; return; }
+      R.innerHTML = '<b>' + rd(e.v) + '</b><span>' + us(e.v / rate()) + ' · at ' + num(rate(), 2) + '</span>'; $("cLog").disabled = !(e.v > 0); }
+    inp.oninput = upd;
+    body.querySelectorAll("[data-i]").forEach(function(b){ b.onclick = function(){ var t = b.dataset.i, v = inp.value, a = inp.selectionStart == null ? v.length : inp.selectionStart, z = inp.selectionEnd == null ? a : inp.selectionEnd;
+      if(t === "⌫"){ if(a === z && a > 0){ inp.value = v.slice(0, a - 1) + v.slice(z); a--; } else inp.value = v.slice(0, a) + v.slice(z); inp.setSelectionRange(a, a); }
+      else { var ins = t === "−" ? "-" : t === "usd" ? " usd " : t === "k" ? "k" : t; inp.value = v.slice(0, a) + ins + v.slice(z); a += ins.length; inp.setSelectionRange(a, a); }
+      upd(); inp.focus(); }; });
+    $("cLog").onclick = function(){ var e = calc(st.expr, rate()); if(!e || !(e.v > 0)) return; var txt = String(Math.round(e.v * 100) / 100); dlg.hidden = true; if(window.__snapOpen) window.__snapOpen(txt + " "); };
+    inp.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); inp.blur(); } };
+    upd();
+  }
+
+  // ---- Split a bill with friends
+  function friends(){ return Math.max(0, st.people - 1); }
+  function split(){
+    var total = pnum(st.total) * (st.tip ? 1.1 : 1), n = Math.max(1, st.people), even = total / n, out = [], sum = 0;
+    for(var i = 0; i < friends(); i++){ var ov = st.shares[i] != null && st.shares[i] !== "" ? pnum(st.shares[i]) : null, sh = ov != null ? ov : even; sh = Math.round(sh * 100) / 100; out.push({i: i, name: String(st.names[i]||"").trim(), share: sh}); sum += sh; }
+    return {total: total, rows: out, mine: Math.max(0, Math.round((total - sum) * 100) / 100), even: even};
+  }
+  function rSplit(){
+    var ctx = C(), names = ctx ? ctx.names() : [];
+    if(!st.due) st.due = plusDays(7);
+    body.innerHTML = '<label for="sT">Total</label><input id="sT" inputmode="decimal" placeholder="RD$" value="' + esc(st.total) + '">' +
+      '<label for="sW">What for</label><input id="sW" autocomplete="off" placeholder="McDonald’s" value="' + esc(st.what) + '">' +
+      '<label>People, with you</label><div class="cstep"><button type="button" id="sM">−</button><b id="sN">' + st.people + '</b><button type="button" id="sP">+</button>' +
+      '<button type="button" id="sTip" aria-pressed="' + st.tip + '" style="margin-left:auto' + (st.tip ? ';background:var(--green);color:var(--on-green)' : '') + '">+10% tip</button></div>' +
+      '<datalist id="sNames">' + names.map(function(n){ return '<option value="' + esc(n) + '">'; }).join("") + '</datalist>' +
+      '<div id="sRows"></div><div class="cl" id="sMine"></div>' +
+      '<label for="sD">Due</label><input type="date" id="sD" value="' + esc(st.due) + '">' +
+      '<div class="cerr" id="sE"></div><button type="button" class="cbtn" id="sGo">Add to Loans</button>';
+    function rows(){
+      var sp = split(), h = "";
+      sp.rows.forEach(function(r){ h += '<div class="crow"><input data-n="' + r.i + '" list="sNames" autocomplete="off" placeholder="Friend ' + (r.i + 1) + '" value="' + esc(st.names[r.i] || "") + '"><input data-s="' + r.i + '" inputmode="decimal" placeholder="' + num(sp.even, 2) + '" value="' + esc(st.shares[r.i] != null ? st.shares[r.i] : "") + '"></div>'; });
+      $("sRows").innerHTML = h; sum();
+      $("sRows").querySelectorAll("[data-n]").forEach(function(x){ x.oninput = function(){ st.names[x.dataset.n] = x.value; }; });
+      $("sRows").querySelectorAll("[data-s]").forEach(function(x){ x.oninput = function(){ st.shares[x.dataset.s] = x.value; sum(); }; });
+    }
+    function sum(){ var sp = split(); $("sMine").innerHTML = '<span>You</span><b>' + rd(sp.mine) + '</b>'; $("sGo").disabled = !(sp.total > 0) || !sp.rows.length; }
+    $("sT").oninput = function(){ st.total = $("sT").value; sum(); var sp = split(); $("sRows").querySelectorAll("[data-s]").forEach(function(x){ x.placeholder = num(sp.even, 2); }); };
+    $("sW").oninput = function(){ st.what = $("sW").value; };
+    $("sD").onchange = function(){ st.due = $("sD").value; };
+    $("sM").onclick = function(){ if(st.people > 2){ st.people--; $("sN").textContent = st.people; rows(); } };
+    $("sP").onclick = function(){ if(st.people < 12){ st.people++; $("sN").textContent = st.people; rows(); } };
+    $("sTip").onclick = function(){ st.tip = !st.tip; rSplit(); };
+    $("sGo").onclick = goSplit;
+    rows();
+  }
+  async function goSplit(){
+    var ctx = C(); if(!ctx || !ctx.db() || saving) return;
+    var sp = split(), E = $("sE"), what = String(st.what||"").trim() || "la cuenta";
+    var rows = sp.rows.filter(function(r){ return r.share > 0; });
+    if(!(sp.total > 0)){ E.textContent = "Add the total."; return; }
+    if(rows.some(function(r){ return !r.name; })){ E.textContent = "Name every friend."; return; }
+    if(!rows.length){ E.textContent = "Nothing to add."; return; }
+    saving = true; $("sGo").disabled = true; E.textContent = "";
+    var out = [];
+    try{
+      for(var i = 0; i < rows.length; i++){
+        var r = rows[i], name = ctx.canon(r.name), prev = ctx.owed(name);
+        await ctx.db().collection("prestamos").add({nombre: name, monto: r.share, interes: 0, fecha: st.due || plusDays(7), pagado: false, retiroId: null, cuotas: 1, frecuencia: "mensual", cuotasPagadas: [], nota: "Split · " + what.slice(0, 50), createdAt: Date.now()});
+        out.push({name: name, share: r.share, prev: prev});
+      }
+    }catch(e){ console.error(e); saving = false; $("sGo").disabled = false; E.textContent = "Couldn’t save. Try again."; if(out.length) E.textContent = "Saved " + out.length + " of " + rows.length + ". Check Loans before trying again."; return; }
+    msgs(out, what, sp.total);
+  }
+  function msgs(out, what, total){
+    var ctx = C(), h = '<h3 style="margin:4px 0 2px">Added to Loans</h3><div style="color:var(--muted);font-size:.9rem">Send each one a message.</div>';
+    out.forEach(function(o, i){ var tel = ctx.tel(o.name);
+      h += '<div class="cm"><h4>' + esc(o.name) + ' · ' + rd0(o.share) + '</h4><input data-t="' + i + '" inputmode="tel" placeholder="WhatsApp, 809 555 1234" value="' + esc(tel) + '"><textarea data-m="' + i + '" style="margin-top:8px">' + esc(ctx.msg(o.name, what, total, o.share, o.prev)) + '</textarea><a class="cwa" data-w="' + i + '" href="#" target="_blank" rel="noopener">Open in WhatsApp</a></div>'; });
+    h += '<button type="button" class="cbtn sec" id="sDone">Done</button>';
+    body.innerHTML = h;
+    function link(i){ var a = body.querySelector('[data-w="' + i + '"]'); a.href = ctx.wa(body.querySelector('[data-t="' + i + '"]').value, body.querySelector('[data-m="' + i + '"]').value); }
+    out.forEach(function(o, i){ link(i);
+      body.querySelector('[data-t="' + i + '"]').oninput = function(){ link(i); }; body.querySelector('[data-m="' + i + '"]').oninput = function(){ link(i); };
+      body.querySelector('[data-w="' + i + '"]').onclick = function(){ var t = body.querySelector('[data-t="' + i + '"]').value.trim(); if(t && t !== ctx.tel(o.name)) ctx.saveTel(o.name, t); ctx.sent(o.name, body.querySelector('[data-m="' + i + '"]').value); };
+    });
+    $("sDone").onclick = function(){ st.total = ""; st.what = ""; st.shares = {}; st.names = {}; st.people = 2; st.tip = false; st.due = ""; dlg.hidden = true; };
+    dlg.scrollTop = 0;
+  }
+
+  // ---- Loan: what comes back, per payment, and add it to Loans
+  function lcalc(){
+    var m = pnum(st.lAmt), back = pnum(st.lBack), n = Math.max(1, Math.round(pnum(st.lN)) || 1);
+    if(!(m > 0) || !(back > 0)) return null;
+    var profit = back - m, pct = profit / m * 100, per = back / n, step = {semanal: 7, quincenal: 15, mensual: 30}[st.lFreq] || 30, days = n * step;
+    return {m: m, back: back, n: n, profit: profit, pct: pct, per: per, days: days, perYear: days > 0 ? pct / days * 365 : 0};
+  }
+  function rLoan(){
+    var ctx = C(), names = ctx ? ctx.names() : [];
+    if(!st.lDue) st.lDue = plusDays(30);
+    body.innerHTML = '<label for="lA">Lend</label><input id="lA" inputmode="decimal" placeholder="RD$" value="' + esc(st.lAmt) + '">' +
+      '<label for="lB">Gets back</label><input id="lB" inputmode="decimal" placeholder="RD$" value="' + esc(st.lBack) + '">' +
+      '<div class="crow"><div><label for="lNn">Payments</label><input id="lNn" inputmode="numeric" value="' + esc(st.lN) + '"></div><div><label for="lF">Every</label><select id="lF" style="width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="semanal">Week</option><option value="quincenal">2 weeks</option><option value="mensual">Month</option></select></div></div>' +
+      '<div id="lR" style="margin-top:12px"></div>' +
+      '<label for="lNm">Who</label><input id="lNm" list="lNames" autocomplete="off" placeholder="Name" value="' + esc(st.lName) + '"><datalist id="lNames">' + names.map(function(n){ return '<option value="' + esc(n) + '">'; }).join("") + '</datalist>' +
+      '<label for="lD">First payment</label><input type="date" id="lD" value="' + esc(st.lDue) + '">' +
+      '<div class="cerr" id="lE"></div><button type="button" class="cbtn" id="lGo">Add to Loans</button>' + (ctx && ctx.owner() ? '<button type="button" class="cbtn sec" id="lGoB">Add, from BHD savings</button>' : "");
+    $("lF").value = st.lFreq;
+    function upd(){ var c = lcalc(), R = $("lR");
+      if(!c){ R.innerHTML = ""; } else { var hint = c.back < c.m ? "Gets back less than you lend." : "";
+        R.innerHTML = '<div class="cl"><span>Profit</span><b>' + rd0(c.profit) + ' · ' + num(c.pct, 1) + '%</b></div>' + (c.n > 1 ? '<div class="cl"><span>' + c.n + ' payments of</span><b>' + rd0(c.per) + '</b></div>' : "") + '<div class="cl"><span>Over ' + c.days + ' days, per year</span><b>' + num(c.perYear, 0) + '%</b></div>' + (hint ? '<div class="cerr">' + hint + '</div>' : ""); }
+      var ok = c && c.back >= c.m && st.lName.trim() && st.lDue; $("lGo").disabled = !ok; if($("lGoB")) $("lGoB").disabled = !ok; }
+    [["lA", "lAmt"], ["lB", "lBack"], ["lNn", "lN"], ["lNm", "lName"], ["lD", "lDue"]].forEach(function(p){ $(p[0]).oninput = function(){ st[p[1]] = $(p[0]).value; upd(); }; });
+    $("lF").onchange = function(){ st.lFreq = $("lF").value; upd(); };
+    $("lGo").onclick = function(){ goLoan(false); }; if($("lGoB")) $("lGoB").onclick = function(){ goLoan(true); };
+    upd();
+  }
+  async function goLoan(fromSav){
+    var ctx = C(), c = lcalc(); if(!ctx || !ctx.db() || !c || saving) return;
+    saving = true; $("lGo").disabled = true; if($("lGoB")) $("lGoB").disabled = true;
+    var name = ctx.canon(st.lName.trim());
+    try{
+      var rid = null;
+      if(fromSav){ var e = await ctx.db().collection("entries").add({amount: c.m, type: "out", source: "Préstamo", date: todayStr(), note: "Loan to " + name, createdAt: Date.now()}); rid = e.id; }
+      await ctx.db().collection("prestamos").add({nombre: name, monto: c.m, interes: c.pct, fecha: st.lDue, pagado: false, retiroId: rid, cuotas: c.n, frecuencia: st.lFreq, cuotasPagadas: [], createdAt: Date.now()});
+      ctx.toast(name + " owes you " + rd0(c.back), "Added to Loans");
+      st.lAmt = st.lBack = st.lName = ""; st.lN = "1"; st.lDue = ""; dlg.hidden = true;
+    }catch(e){ console.error(e); saving = false; $("lE").textContent = "Couldn’t save. Try again."; $("lGo").disabled = false; if($("lGoB")) $("lGoB").disabled = false; }
+  }
+
+  window.mpCalc = { open: function(o){
+    o = o || {}; dlg.hidden = false;
+    if(o.mode === "split"){ if(o.total) st.total = String(o.total); if(o.what) st.what = String(o.what); st.shares = {}; setMode("split"); }
+    else setMode(o.mode || mode);
+    dlg.scrollTop = 0; } };
+})();
+</script>
 <script id="stakd-snap-js">
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -7412,12 +7647,14 @@ TRACKER DATA:
     usdNote = ""; queue = [];
     open('<h3>Add to Pato</h3><p class="sub">Snap a receipt, transfer, investment or bet.</p><div class="bt"><button type="button" class="primary" id="snapPhoto">Take a photo</button></div>' +
       '<div class="snap-type"><input id="snapText" placeholder="Or type anything to log" autocomplete="off" enterkeyhint="send"><button type="button" class="secondary" id="snapSend" aria-label="Log it">Log</button></div>' +
-      '<button type="button" class="snap-x" id="snapCancel">Cancel</button>');
+      '<button type="button" class="secondary" id="snapCalc" style="width:100%;margin-top:8px">Calculator</button><button type="button" class="snap-x" id="snapCancel">Cancel</button>');
+    $("snapCalc").onclick = function(){ close(); if(window.mpCalc) window.mpCalc.open({}); };
     $("snapPhoto").onclick = function(){ close(); $("snapFile").click(); };
     var send = function(){ var t = $("snapText").value.trim(); if(t.length < 2){ $("snapText").focus(); return; } close(); read({text:t}); };
     $("snapSend").onclick = send; $("snapText").onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); send(); } };
     $("snapCancel").onclick = close;
   }
+  window.__snapOpen = function(txt){ $("snapBtn").onclick(); setTimeout(function(){ var t = $("snapText"); if(t && txt){ t.value = txt; t.focus(); } }, 30); };
   $("snapBtn").onclick = function(){ if(!(window.mpClaudeKey && window.mpClaudeKey.get())){ keySheet(chooser); return; } chooser(); };
   $("snapFile").addEventListener("change", function(){
     file = $("snapFile").files && $("snapFile").files[0]; $("snapFile").value = ""; if(file) read({file:file});
@@ -7718,6 +7955,7 @@ TRACKER DATA:
           if(d.paid === "cash") acts.push(["Paid cash, save", cash], ["Popular card", cardOf("popular")], ["BHD card", cardOf("bhd")]); else acts.push(["Popular card", cardOf("popular")], ["BHD card", cardOf("bhd")], ["I paid cash", cash]);
         } else if(d.paid === "cash") acts.push(["Paid cash, save", cash], ["I paid by card", card]); else acts.push(["Paid by card, save", card], ["I paid cash", cash]);
       }
+      if(window.mpCalc && amt > 0) acts.push(["Split with friends", async function(){ setTimeout(function(){ window.mpCalc.open({mode:"split", total:amt, what:d.merchant}); }, 60); }]);
       open(html + buttons(acts)); wire(acts); return;
     }
     if(k === "bet"){
