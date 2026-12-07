@@ -3203,12 +3203,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const FREQ_TXT = {semanal:"weekly", quincenal:"every 2 weeks", mensual:"monthly"};
   function loanHint(){
     const m = parseAmt($("lAmt").value), dt = $("lDate").value, n = Math.max(1, Math.round(parseAmt($("lN").value))||1), b = $("lSug");
-    let last = dt; if(dt && n > 1){ const d = new Date(dt+"T12:00"); d.setDate(d.getDate() + (n-1) * (LSTEP[$("lFreq").value]||30)); last = iso(d); }
+    let last = dt; if(dt && n > 1){ const d = new Date(dt+"T12:00"); d.setDate(d.getDate() + Math.round((n-1) * (LSTEP[$("lFreq").value]||30) / 2)); last = iso(d); }
     const s = suggestBack(m, last, $("lName").value.trim());
     if(!s){ b.hidden = true; $("lInt").placeholder = "11,000"; return; }
     $("lInt").placeholder = s.back.toLocaleString("en-US");
     b.hidden = !!$("lInt").value.trim();
-    b.textContent = `Suggested ${s.back.toLocaleString("en-US")} · ${s.n ? "your usual" : "about"} ${Math.round(s.mo)}%/mo${s.late ? ", paid late before" : ""} · tap to use`;
+    b.textContent = `Suggested ${s.back.toLocaleString("en-US")} · ${Math.round(s.pct)}%${s.n ? ", based on your loans" : ""}${s.late ? ", paid late before" : ""} · tap to use`;
     b.onclick = () => { $("lInt").value = s.back.toLocaleString("en-US"); b.hidden = true; syncLoan(); };
   }
   // Dec 7 (Marco): one loan form. "+ New loan" opens the Lend screen; the old form stays in the page, hidden, as a fallback
@@ -3761,20 +3761,22 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   }
   // Dec 7 (Marco): suggested pay-back from his own past loans: median % per month, scaled to the loan's length; +15% for someone who paid late before
   const LSTEP = {semanal:7, quincenal:15, mensual:30};
+  // Dec 7 v2 (Marco: "2 payments goes up too much"): grows with the square root of time, not straight-line, from his typical % and typical length
   function loanRate(name){
-    const dayMs = 864e5, rates = loans.filter(l => Number(l.interes) > 0 && l.createdAt && l.fecha).map(l => {
-      const last = new Date(l.fecha+"T12:00").getTime() + (nCuotas(l)-1) * (LSTEP[l.frecuencia]||30) * dayMs, days = (last - Number(l.createdAt)) / dayMs;
-      return days >= 3 && days <= 400 ? Number(l.interes) / Math.max(days, 7) * 30 : null; }).filter(x => x != null).sort((a,b)=>a-b);
-    let mo = rates.length ? rates[Math.floor(rates.length/2)] : 10; mo = Math.min(40, Math.max(3, mo));
+    const dayMs = 864e5, xs = loans.filter(l => Number(l.interes) > 0 && l.createdAt && l.fecha).map(l => {
+      const back = new Date(l.fecha+"T12:00").getTime() + (nCuotas(l)-1) * (LSTEP[l.frecuencia]||30) * dayMs / 2, days = (back - Number(l.createdAt)) / dayMs;   // average date the money comes back
+      return days >= 3 && days <= 400 ? {p: Number(l.interes), d: Math.max(days, 7)} : null; }).filter(Boolean);
+    const med = a => { a = a.slice().sort((x,y)=>x-y); return a[Math.floor(a.length/2)]; };
+    const pct = xs.length ? med(xs.map(x=>x.p)) : 10, days = xs.length ? med(xs.map(x=>x.d)) : 30;
     const k = norm(name||""), late = k && loans.some(l => norm(l.nombre)===k && l.pagado && l.cobradoEl && l.fecha && nCuotas(l)===1 && l.cobradoEl > l.fecha);
-    return {mo: late ? mo*1.15 : mo, n: rates.length, late};
+    return {pct: late ? pct*1.15 : pct, days, n: xs.length, late};
   }
   function suggestBack(m, lastDate, name){
     if(!(m > 0) || !lastDate) return null; const r = loanRate(name), days = Math.max(7, (new Date(lastDate+"T12:00") - new Date(today()+"T12:00")) / 864e5);
-    const step = m >= 2000 ? 100 : 50, back = Math.ceil(m * (1 + r.mo/100 * days/30) / step) * step;
-    return {back, mo: r.mo, late: r.late, n: r.n};
+    const pct = Math.min(60, Math.max(3, r.pct * Math.sqrt(days / r.days))), step = m >= 2000 ? 100 : 50, back = Math.ceil(m * (1 + pct/100) / step) * step;
+    return {back, pct, late: r.late, n: r.n};
   }
-  window.__loanSuggest = (m, days, n, freq, name) => { const d = new Date(); d.setDate(d.getDate() + days + (Math.max(1,n)-1) * (LSTEP[freq]||30)); return suggestBack(m, iso(d), name); };
+  window.__loanSuggest = (m, days, n, freq, name) => { const d = new Date(); d.setDate(d.getDate() + days + Math.round((Math.max(1,n)-1) * (LSTEP[freq]||30) / 2)); return suggestBack(m, iso(d), name); };
   // Dec 7: the Calculator (split a bill, loan calc) reads loans, numbers and the WhatsApp message helpers from here
   window.__calcCtx = {
     db: () => db, owner: () => !(window.MP_ME && !window.MP_ME.owner), toast: (a,b) => toast(a,b),
@@ -3786,9 +3788,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     popOut: async (monto, nombre) => { const last = [...corriente].sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0))[0], cc0 = last ? Number(last.saldo)||0 : 0;
       await db.collection("corriente").add({saldo: Math.max(0, cc0 - monto), date: today() > (last&&last.date||"") ? today() : (last.date||today()), createdAt: Date.now(), move: -monto, note: "Loan to " + nombre}); },
     hourly: () => { const f = (config.fijos||[]).find(x => !x.pausado && Number(x.monto) > 0 && /newlink|sueldo|salari|salary|n[oó]mina|payroll|quincena/i.test(x.fuente||"")); if(!f) return 0; const mo = Number(f.monto) * (f.semanal ? 4.33 : Math.max(1, (f.dias||[]).length)); return mo / 173.3; },
-    msg: (name, what, total, share, prev) => { const nm = cap(String(name).trim()), w = warmBits(nm), R = x => "RD$" + Math.round(x).toLocaleString("en-US");
-      const lo = /^la cuenta$/i.test(what) ? "la cuenta" : "lo de " + what;
-      return `${saludoDR()} ${nm}, ${w.op} ${cap1(lo)} fueron ${R(total)} y te tocan ${R(share)}.` + (prev > 0.5 ? ` Con lo anterior ahora me debes ${R(prev + share)} en total.` : "") + ` Me lo mandas cuando puedas. ${w.cl}`; }
+    msg: (name, what, total, share, people, due) => { const R = x => "RD$" + Math.round(x).toLocaleString("en-US");
+      const w = /^la cuenta$/i.test(what) ? "La cuenta" : cap1(what), dd = due ? new Date(due+"T12:00").toLocaleDateString("es-DO", {weekday:"short", day:"numeric", month:"short"}).replace(/\./g, "").replace(",", "") : "";
+      return `${w}: ${R(total)} entre ${people}. Te toca ${R(share)}` + (dd ? `, para el ${dd}.` : "."); }
   };
   const cap1 = x => x.charAt(0).toUpperCase() + x.slice(1);
   // reminders opened in WhatsApp this session, waiting for "sent?"
@@ -7511,6 +7513,10 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
 #calcDlg .tl div{flex:none;min-width:86px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--green) 10%,transparent);text-align:center;animation:cUp .25s both}
 #calcDlg .tl small{display:block;color:var(--muted);font-size:.75rem;font-weight:700}
 #calcDlg .tl b{font-size:.95rem}
+#calcDlg .ccard .chips:has(.dchip){flex-wrap:wrap;overflow:visible}
+#calcDlg .dchip{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;border:1px dashed color-mix(in srgb,var(--ink) 30%,transparent);color:var(--ink);font-weight:700;font-size:.88rem;padding:8px 13px;border-radius:999px;cursor:pointer}
+#calcDlg .dchip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
+#calcDlg .dchip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 #calcDlg .tog{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-weight:700}
 #calcDlg .tog input{width:50px;height:30px}
 #calcDlg .ccard .chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:0;scrollbar-width:none;padding-bottom:2px}#calcDlg .ccard .chips button{flex:none}
@@ -7683,8 +7689,11 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     T.querySelectorAll("[data-v]").forEach(function(b){ b.onclick = function(){ tick(); var e = st.expr, last = e.slice(-1); if(!e || st.done) st.expr = b.dataset.v; else if(/[+\-*\/]/.test(last)) st.expr = e + b.dataset.v; else st.expr = b.dataset.v; st.done = false; upd(true); }; }); }
 
   // ================= Split =================
+  function dchip(id, v){ return '<label class="dchip" id="' + id + '" aria-pressed="' + (!!v) + '"><span>' + (v ? dlab(v) : "Pick a date") + '</span><input type="date" min="' + todayStr() + '" value="' + esc(v) + '"></label>'; }
+  function dlab(v){ return new Date(v + "T12:00").toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"}); }
+  function dpaint(id, v){ var c = $(id); if(!c) return; c.setAttribute("aria-pressed", !!v); c.querySelector("span").textContent = v ? dlab(v) : "Pick a date"; if(!v) c.querySelector("input").value = ""; }
   var DUE = [[3, "3 days"], [7, "1 week"], ["15", "The 15th"], ["fin", "Month end"]];
-  function dueDate(d){ if(typeof d === "number") return plusDays(d); var t = new Date(); if(d === "15"){ if(t.getDate() >= 15) t.setMonth(t.getMonth() + 1); t.setDate(15); return isoOf(t); } var e = new Date(t.getFullYear(), t.getMonth() + 1, 0); if(t.getDate() >= e.getDate() - 1) e = new Date(t.getFullYear(), t.getMonth() + 2, 0); return isoOf(e); }
+  function dueDate(d){ if(typeof d === "number") return plusDays(d); if(/^\d{4}-\d{2}-\d{2}$/.test(String(d))) return d; var t = new Date(); if(d === "15"){ if(t.getDate() >= 15) t.setMonth(t.getMonth() + 1); t.setDate(15); return isoOf(t); } var e = new Date(t.getFullYear(), t.getMonth() + 1, 0); if(t.getDate() >= e.getDate() - 1) e = new Date(t.getFullYear(), t.getMonth() + 2, 0); return isoOf(e); }
   function money(inp, after){ var fmt = function(){ var raw = inp.value.replace(/[^\d.]/g, ""), pr = raw.split("."), out = pr[0] ? Number(pr[0]).toLocaleString("en-US") : (pr.length > 1 ? "0" : ""); if(pr.length > 1) out += "." + pr.slice(1).join("").slice(0, 2); inp.value = out; if(inp.closest(".amt")) inp.style.width = Math.max(1.2, out.replace(/[,.]/g, "").length * 0.6 + (out.match(/[,.]/g) || []).length * 0.28 + 0.15) + "em"; };
     fmt(); inp.addEventListener("input", function(){ fmt(); after(inp.value); }); }
   function split(){
@@ -7699,7 +7708,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
       '<div class="chips"><button type="button" id="sTip" aria-pressed="' + st.tip + '">+10% tip</button></div></div>' +
       '<div class="ccard"><div class="ctitle"><span>Who owes</span><span id="sEach"></span></div><div class="ppl" id="sPpl"></div>' +
       '<button type="button" class="addp" id="sAdd"><span>+</span>Add a friend</button>' + (names.length ? '<div class="sugg" id="sSug"></div>' : "") + '</div>' +
-      '<div class="ccard"><div class="ctitle"><span>Pay me back by</span></div><div class="chips" style="justify-content:flex-start;margin:0">' + DUE.map(function(d){ return '<button type="button" data-d="' + d[0] + '" aria-pressed="' + (String(st.due) === String(d[0])) + '">' + d[1] + '</button>'; }).join("") + '</div></div>' +
+      '<div class="ccard"><div class="ctitle"><span>Pay me back by</span></div><div class="chips" style="justify-content:flex-start;margin:0">' + DUE.map(function(d){ return '<button type="button" data-d="' + d[0] + '" aria-pressed="' + (String(st.due) === String(d[0])) + '">' + d[1] + '</button>'; }).join("") + dchip("sPick", /^\d{4}-/.test(String(st.due)) ? st.due : "") + '</div></div>' +
       '<div class="cerr" id="sE"></div></div><div class="cfoot"><button type="button" class="cgo" id="sGo">Add to Loans</button></div>';
     function people(){
       var sp = split(), H = '<div class="pp"><div class="av" style="--g:var(--ink);color:var(--paper)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5z"/></svg></div><div class="me">Your part</div><div class="meamt" id="sMine">' + rd0(sp.mine) + '</div><span style="width:28px"></span></div>';
@@ -7723,7 +7732,8 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     $("sW").oninput = function(){ st.what = $("sW").value; };
     $("sTip").onclick = function(){ tick(); st.tip = !st.tip; $("sTip").setAttribute("aria-pressed", st.tip); sums(); };
     $("sAdd").onclick = function(){ tick(); if(st.ppl.length >= 12) return; st.ppl.push({name: "", share: ""}); people(); var ins = $("sPpl").querySelectorAll("[data-n]"); ins[ins.length - 1].focus(); };
-    body.querySelectorAll("[data-d]").forEach(function(b){ b.onclick = function(){ tick(); st.due = /^\d+$/.test(b.dataset.d) && b.dataset.d !== "15" ? +b.dataset.d : b.dataset.d; body.querySelectorAll("[data-d]").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); }; });
+    body.querySelectorAll("[data-d]").forEach(function(b){ b.onclick = function(){ tick(); st.due = /^\d+$/.test(b.dataset.d) && b.dataset.d !== "15" ? +b.dataset.d : b.dataset.d; body.querySelectorAll("[data-d]").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); dpaint("sPick", ""); }; });
+    $("sPick").querySelector("input").onchange = function(){ var v = this.value; if(!v) return; tick(); st.due = v; body.querySelectorAll("[data-d]").forEach(function(x){ x.setAttribute("aria-pressed", "false"); }); dpaint("sPick", v); };
     $("sGo").onclick = goSplit;
     people();
     if(!pnum(st.total)) setTimeout(function(){ var t = $("sT"); if(t) t.focus(); }, 350);
@@ -7743,15 +7753,15 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
         out.push({name: name, share: r.share, prev: prev});
       }
     }catch(e){ console.error(e); saving = false; $("sGo").disabled = false; E.textContent = out.length ? "Saved " + out.length + " of " + rows.length + ". Check Loans before trying again." : "Couldn’t save. Try again."; return; }
-    msgs(out, what, sp.total);
+    msgs(out, what, sp.total, st.ppl.length + 1, due);
   }
-  function msgs(out, what, total){
+  function msgs(out, what, total, people, due){
     var ctx = C(), back = out.reduce(function(a, o){ return a + o.share; }, 0), sent = 0;
     var H = '<div class="cscroll"><div class="cdone"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M15 27l7 7 15-15"/></svg><h3>' + rd0(back) + ' coming back</h3><p>Added to Loans. Now let them know.</p>' +
       (out.length > 1 ? '<div class="prog"><span><i id="mBar" style="width:0"></i></span><em id="mCnt" style="font-style:normal">0 of ' + out.length + ' sent</em></div>' : "") + '</div>';
     out.forEach(function(o, i){ var tel = ctx.tel(o.name);
       H += '<div class="wcard" style="animation-delay:' + (0.12 + i * 0.06) + 's"><div class="whd"><div class="av" style="--g:' + grad(o.name) + '">' + esc(ini(o.name)) + '</div><b>' + esc(o.name) + '</b><em>' + rd0(o.share) + '</em></div>' +
-        '<div class="wbg"><div class="bub" contenteditable="true" data-m="' + i + '">' + esc(ctx.msg(o.name, what, total, o.share, o.prev)) + '</div></div>' +
+        '<div class="wbg"><div class="bub" contenteditable="true" data-m="' + i + '">' + esc(ctx.msg(o.name, what, total, o.share, people, due)) + '</div></div>' +
         '<input class="wtel" data-t="' + i + '" inputmode="tel" placeholder="WhatsApp number (saved for next time)" value="' + esc(tel) + '">' +
         '<a class="wgo" data-w="' + i + '" href="#" target="_blank" rel="noopener">' + WA + 'Send to ' + esc(o.name.split(" ")[0]) + '</a></div>'; });
     H += '</div><div class="cfoot"><button type="button" class="cgo ghost" id="sDone">Done</button></div>';
@@ -7771,7 +7781,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     var m = pnum(st.lAmt), back = pnum(st.lBack), n = Math.max(1, st.lN);
     if(!(m > 0)) return null; if(!(back > 0)) back = m;
     var profit = back - m, pct = profit / m * 100, per = back / n, step = {semanal: 7, quincenal: 15, mensual: 30}[st.lFreq] || 30;
-    var first = st.lDue, days = first + (n - 1) * step;
+    var first = st.lDue, days = first + (n - 1) * step / 2;   // average time the money is out: later payments return part of it early
     return {m: m, back: back, n: n, profit: profit, pct: pct, per: per, days: days, perYear: days > 0 ? pct / days * 365 : 0, step: step};
   }
   function rLoan(){
@@ -7782,7 +7792,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
       '<div class="chips"><button type="button" id="lSugB" hidden style="background:var(--ink);color:var(--paper);border-color:var(--ink)"></button>' + [10, 15, 20, 30].map(function(p){ return '<button type="button" data-p="' + p + '">+' + p + '%</button>'; }).join("") + '</div>' +
       '<div class="ccard"><div class="ctitle"><span>Payments</span><span id="lPer"></span></div><div class="chips" style="justify-content:flex-start;margin:0">' + [1, 2, 3, 4, 6].map(function(n){ return '<button type="button" data-n="' + n + '" aria-pressed="' + (st.lN === n) + '">' + n + '</button>'; }).join("") +
       '</div><div class="chips" style="margin-top:8px">' + [["semanal", "Weekly"], ["quincenal", "2 wks"], ["mensual", "Monthly"]].map(function(f){ return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (st.lFreq === f[0]) + '">' + f[1] + '</button>'; }).join("") + '</div>' +
-      '<div class="ctitle" style="margin:14px 0 8px"><span>First payment in</span></div><div class="chips" style="justify-content:flex-start;margin:0">' + [[7, "1 week"], [15, "2 weeks"], [30, "1 month"], [60, "2 months"]].concat([7, 15, 30, 60].indexOf(st.lDue) < 0 ? [[st.lDue, new Date(Date.now() + st.lDue * 864e5).toLocaleDateString("en-US", {month: "short", day: "numeric"})]] : []).map(function(d){ return '<button type="button" data-l="' + d[0] + '" aria-pressed="' + (st.lDue === d[0]) + '">' + d[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="ctitle" style="margin:14px 0 8px"><span>First payment in</span></div><div class="chips" style="justify-content:flex-start;margin:0">' + [[7, "1 week"], [15, "2 weeks"], [30, "1 month"], [60, "2 months"]].map(function(d){ return '<button type="button" data-l="' + d[0] + '" aria-pressed="' + (st.lDue === d[0]) + '">' + d[1] + '</button>'; }).join("") + dchip("lPick", [7, 15, 30, 60].indexOf(st.lDue) < 0 ? plusDays(st.lDue) : "") + '</div>' +
       '<div class="tl" id="lTl" style="margin-top:12px"></div></div>' +
       '<div class="ccard"><div class="ctitle"><span>Who</span></div><div class="pp"><div class="av" id="lAv" style="--g:' + grad(st.lName) + '">' + esc(ini(st.lName)) + '</div><input id="lNm" list="lNames" autocomplete="off" placeholder="Name" value="' + esc(st.lName) + '"></div>' +
       '<datalist id="lNames">' + names.map(function(n){ return '<option value="' + esc(n) + '">'; }).join("") + '</datalist>' +
@@ -7809,7 +7819,8 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     $("lNm").addEventListener("change", function(){ if(!st.lTel && ctx){ var t = ctx.tel(ctx.canon(st.lName.trim())); if(t){ st.lTel = t; $("lTelC").value = t; } } });
     body.querySelectorAll("[data-p]").forEach(function(b){ b.onclick = function(){ tick(); var m = pnum(st.lAmt); if(!(m > 0)) return; st.lBack = Math.round(m * (1 + b.dataset.p / 100)).toLocaleString("en-US"); $("lB").value = st.lBack; upd(); }; });
     var grp = function(attr, set){ body.querySelectorAll("[" + attr + "]").forEach(function(b){ b.onclick = function(){ tick(); set(b.getAttribute(attr)); body.querySelectorAll("[" + attr + "]").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); upd(); }; }); };
-    grp("data-src", function(v){ st.lSrc = v; }); grp("data-n", function(v){ st.lN = +v; }); grp("data-f", function(v){ st.lFreq = v; }); grp("data-l", function(v){ st.lDue = +v; });
+    grp("data-src", function(v){ st.lSrc = v; }); grp("data-n", function(v){ st.lN = +v; }); grp("data-f", function(v){ st.lFreq = v; }); grp("data-l", function(v){ st.lDue = +v; dpaint("lPick", ""); });
+    $("lPick").querySelector("input").onchange = function(){ var v = this.value; if(!v) return; var dd = Math.round((new Date(v + "T12:00") - new Date(todayStr() + "T12:00")) / 864e5); if(dd < 1) return; tick(); st.lDue = dd; body.querySelectorAll("[data-l]").forEach(function(x){ x.setAttribute("aria-pressed", "false"); }); dpaint("lPick", v); upd(); };
     $("lGo").onclick = goLoan;
     upd();
     if(!pnum(st.lAmt)) setTimeout(function(){ var t = $("lA"); if(t) t.focus(); }, 350);
