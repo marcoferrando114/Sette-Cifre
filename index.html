@@ -9847,5 +9847,64 @@ html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);co
 .num,.stat b,.hito b{font-variant-numeric:lining-nums tabular-nums}
 @media (prefers-reduced-motion:reduce){.tabp:not([hidden]) > *,html:root #pctBase,html:root .tabp:not([hidden]) .bar i{animation:none}}
 </style>
+<style id="pato-sig-css">
+/* Pato signature (Dec 7): living water in the goal %, the duck swims the progress bar, gold catches the light */
+.pct .fill{clip-path:none!important;top:calc(100% - var(--p,0%) - 6px);bottom:0;display:flex;align-items:flex-end;transition:top 1.1s cubic-bezier(.2,.8,.2,1);
+ -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'><path d='M0 6Q15 0 30 6T60 6T90 6T120 6V12H0Z'/></svg>") 0 0/120px 12px repeat-x,linear-gradient(#000,#000) 0 11px/100% 100% no-repeat;
+ mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'><path d='M0 6Q15 0 30 6T60 6T90 6T120 6V12H0Z'/></svg>") 0 0/120px 12px repeat-x,linear-gradient(#000,#000) 0 11px/100% 100% no-repeat}
+.pct.pp-surge .fill{-webkit-mask-size:80px 20px,100% 100%;mask-size:80px 20px,100% 100%;-webkit-mask-position:var(--pp-w,0) 0,0 19px;mask-position:var(--pp-w,0) 0,0 19px;top:calc(100% - var(--p,0%) - 10px)}
+.pct{cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.pp-tilt:root[data-palette="goyards"] #pctBase{animation:none;background-position:var(--pp-gx,60%) 0;transition:background-position .25s linear}
+/* the duck on the progress bar */
+#bar{overflow:visible}
+.pp-duck{position:absolute;left:var(--pp-x,0%);bottom:2px;width:46px;height:32px;transform:translateX(-78%);transition:left 1.1s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.pp-duck svg{display:block;width:100%;height:100%;transform-origin:50% 90%;animation:ppBob 2.6s ease-in-out infinite}
+@keyframes ppBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.5px) rotate(2.5deg)}}
+.pp-duck.hop svg{animation:ppHop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ppHop{0%{transform:none}35%{transform:translateY(-9px) rotate(-8deg)}70%{transform:translateY(1px) rotate(3deg)}100%{transform:none}}
+.pp-duck::after{content:"";position:absolute;left:12%;right:12%;bottom:-3px;height:5px;border-radius:50%;border:1.5px solid rgba(246,241,228,.0);transform:scale(.4)}
+.pp-duck.hop::after{animation:ppRing .9s ease-out}
+@keyframes ppRing{0%{border-color:rgba(246,241,228,.7);transform:scale(.4)}100%{border-color:rgba(246,241,228,0);transform:scale(2.2)}}
+@media (prefers-reduced-motion:reduce){.pp-duck svg,.pp-duck.hop svg{animation:none}.pct .fill,.pp-duck{transition:none}}
+</style>
+<script id="pato-sig-js">
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var pct = $("pct"), fill = $("pctFill"), bar = $("bar"), barFill = $("barFill"), pane = $("p-savings");
+  if(!pct || !fill || !bar || !barFill) return;
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // duck that swims the bar (same mallard as the app icon)
+  var d = document.createElement("div"); d.className = "pp-duck"; d.setAttribute("aria-hidden", "true");
+  d.innerHTML = '<svg viewBox="0 0 40 28"><path d="M3 14.5c-1.6-1.9-.6-3.7 1.4-3.2C9 12.4 15 13.6 22 13.6h4c5 0 8.6 3.2 8.6 7.2 0 3.4-3 4.9-8 4.9H11C6 25.7 3.2 23 3.4 19.4c.1-1.9.4-3.3-.4-4.9z" fill="#C9CED1"/><path d="M24.5 13.4c5.6-.4 10.1 2.6 10.1 7.1 0 1.4-.4 2.3-1 2.6-5.4-.4-8.6-4.4-9.1-9.7z" fill="#A8714B"/><path d="M27.6 1.6c3.4 0 5.6 2.3 5.6 5.1 0 1.8-.8 2.8-1.7 3.7-.8.9-.8 1.8-.4 3.1l-6.4.2c.7-1.7.6-2.8-.4-4-.8-1-1.2-2-1.2-3.1 0-2.8 1.8-5 4.5-5z" fill="#2F8A5C"/><path d="M24.6 12.4l6.2-.2.1 1.2-6.4.2z" fill="#F6F1E4"/><path d="M32.6 5.4l6 1.3-6 1.6z" fill="#F2A541"/><circle cx="29.6" cy="5.6" r="1.05" fill="#0B0B0B"/><circle cx="29.95" cy="5.25" r=".35" fill="#fff"/></svg>';
+  bar.appendChild(d);
+  function w(){ return parseFloat(barFill.style.width) || 0; }
+  var last = w();
+  function place(hop){ var v = Math.max(0, Math.min(100, w())); d.style.setProperty("--pp-x", v + "%"); if(hop){ d.classList.remove("hop"); void d.offsetWidth; d.classList.add("hop"); } }
+  place(false);
+  new MutationObserver(function(){ var v = w(); var up = v > last + 0.01; last = v; place(up && !pane.hidden); }).observe(barFill, {attributes: true, attributeFilter: ["style"]});
+  // swim in from the start whenever Savings opens
+  if(pane) new MutationObserver(function(){ if(pane.hidden || reduce) return; d.style.transition = "none"; d.style.setProperty("--pp-x", "0%"); void d.offsetWidth; d.style.transition = ""; setTimeout(function(){ place(false); }, 150); }).observe(pane, {attributes: true, attributeFilter: ["hidden"]});
+  // living water: the wave on top of the fill keeps moving; tilt pushes it and moves the gold shine
+  var phase = 0, gx = 0, lt = 0;
+  function frame(t){ var dt = Math.min(50, t - (lt || t)); lt = t;
+    if(!document.hidden && !pane.hidden){ phase = (phase + dt * (0.03 + Math.abs(gx) * 0.004) * (gx < -2 ? -1 : 1)) % 120;
+      var p = phase.toFixed(1) + "px"; fill.style.webkitMaskPosition = p + " 0,0 11px"; fill.style.maskPosition = p + " 0,0 11px"; pct.style.setProperty("--pp-w", p); }
+    requestAnimationFrame(frame); }
+  if(!reduce) requestAnimationFrame(frame);
+  function onTilt(e){ if(e.gamma == null) return; gx = Math.max(-30, Math.min(30, e.gamma)); document.documentElement.classList.add("pp-tilt"); document.documentElement.style.setProperty("--pp-gx", (50 - gx * 1.6).toFixed(1) + "%"); }
+  function tiltOn(){ window.addEventListener("deviceorientation", onTilt); }
+  var asked = false;
+  if(typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") tiltOn();
+  // iPhone asks for motion once: tap the big % to turn tilt on
+  pct.addEventListener("click", function(){
+    surge();
+    if(asked || typeof DeviceOrientationEvent === "undefined" || typeof DeviceOrientationEvent.requestPermission !== "function") return; asked = true;
+    DeviceOrientationEvent.requestPermission().then(function(s){ if(s === "granted"){ tiltOn(); try{ localStorage.setItem("pp-tilt", "1"); }catch(e){} } }).catch(function(){});
+  });
+  // a splash when the total goes up (and when you tap the number)
+  function surge(){ pct.classList.add("pp-surge"); try{ if(window.__patoTick) window.__patoTick(); }catch(e){} clearTimeout(surge.t); surge.t = setTimeout(function(){ pct.classList.remove("pp-surge"); }, 1400); }
+  var base = $("pctBase"); if(base) new MutationObserver(function(){ if(base.classList.contains("pk-up")) surge(); }).observe(base, {attributes: true, attributeFilter: ["class"]});
+})();
+</script>
 </body>
 </html>
