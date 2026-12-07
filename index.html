@@ -7419,10 +7419,29 @@ TRACKER DATA:
   });
   // "received 18,600 from Newlink to BHD": the plain cases are read here (typos included), no AI call needed
   var lastTyped = false;
+  var pnum = function(x){ x = String(x||"").replace(/[^\d.,]/g, ""); if(/^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, ""); return Number(x.replace(/,/g, "")); };
+  // the dollar account (Popular USD): "1,200 usd into my usd account", "my usd account now has 2,200", "took out 300 usd"
+  function quickUsdAcct(t){
+    t = String(t||""); if(!/(usd|us\$|dollar|d[oó]lar)/i.test(t) || !/(account|acct|cuenta|popular usd|usd popular)/i.test(t)) return null;
+    var m = t.match(/(?:us\s?\$|usd\s*)?\$?\s*(\d[\d,.]*)\s*(k|mil)?\s*(?:usd|us\$|d[oó]lares?|dollars?)?/i); if(!m) return null;
+    var n = pnum(m[1]); if(m[2]) n *= 1000; if(!(n > 0)) return null;
+    var act = /\b(now|ahora|balance|holds?|has|have|tiene|tengo|queda\w*|total|saldo|is at|sits?)\b/i.test(t) ? "set" : /\b(took\b.*\bout|out of|withdr\w+|spent|sent out|saqu[eé]|retir[eé]|gast[eé]|paid out)\b/i.test(t) ? "sub" : /\b(deposit\w*|dep[oó]sit\w*|put|add\w*|moved|passed|received|got|recib\w*|pas[eé]|lleg\w*|ingres\w*|transfer\w*|landed|came)\b/i.test(t) ? "add" : null;
+    return act ? {kind:"usd_account", action:act, amount:n} : null;
+  }
+  function usdAcct(d){
+    var n = Number(d.amount); if(!(n >= 0) || !d.action){ nope("Say it like “1,200 USD into my USD account”."); return; }
+    if(!isOwner()){ nope("The dollar account is only on Marco’s Pato."); return; }
+    once(db.doc("spendMeta/usdAccount")).then(function(sn){
+      var cur = sn && sn.exists ? sn.data() : null, c0 = cur ? Number(cur.amount) || 0 : 0;
+      var nv = d.action === "set" ? n : d.action === "sub" ? Math.max(0, c0 - n) : c0 + n, us = function(v){ return "US$" + Math.round(v * 100) / 100; };
+      var acts = [["Save", async function(){ var body = {amount:Math.round(nv * 100) / 100, date:today()}; if(cur) await db.doc("spendMeta/usdAccount").update(body); else await db.doc("spendMeta/usdAccount").set(Object.assign({label:"Popular USD"}, body)); toast("USD account: " + us(nv), d.action === "set" ? "Balance set" : us(n) + (d.action === "sub" ? " out" : " in")); }]];
+      open('<h3>' + esc((cur && cur.label) || "USD account") + '</h3>' + rows([["Now", cur ? us(c0) : null], [d.action === "set" ? "Set to" : d.action === "sub" ? "Out" : "In", us(n)], ["New balance", us(nv)]]) + buttons(acts)); wire(acts);
+    });
+  }
   function quickIncome(t){
     var m = String(t||"").trim().match(/^(?:i\s+)?(?:re\w*v\w*|got|recib\w*|me\s+(?:pag\w*|lleg\w*|mand\w*|envi\w*))\s+(?:rd\$?|\$)?\s*(\d[\d,.]*)\s*(k|mil)?\s*(?:pesos|rd)?\s*(?:from|de|por|paid by)?\s*(.*)$/i);
     if(!m) return null;
-    var n = Number(m[1].replace(/,/g, "")); if(!(n > 0)) return null; if(m[2]) n *= 1000;
+    var n = pnum(m[1]); if(!(n > 0)) return null; if(m[2]) n *= 1000;
     var rest = m[3] || "", to = null, date = null, x;
     if((x = rest.match(/\s*\b(?:to|in|into|on|en|a|al)\s+(?:my\s+|mi\s+|la\s+|el\s+)?(bhd|popular|cash|efectivo|checking|savings|ahorros?)\s*$/i))){ rest = rest.slice(0, x.index); var a = x[1].toLowerCase(); to = a === "bhd" || /^sav|^ahor/.test(a) ? "bhd" : a === "cash" || a === "efectivo" ? "cash" : "popular"; }
     if((x = rest.match(/\s*\b(yesterday|today|ayer|hoy)\s*$/i))){ rest = rest.slice(0, x.index); date = /^(yest|ayer)/i.test(x[1]) ? 1 : 0; }
@@ -7438,11 +7457,12 @@ TRACKER DATA:
     var rate = function(){ var P = window.PCUR, r = P && Number(P.rate); return r > 20 && r < 200 ? r : 60; };
     var toRd = function(d){ if(!d || typeof d !== "object") return d; var r = rate(), k = ["amount", "back", "stake", "cash_left"], usd = Number(d.amount);
       if(d.kind === "multi" && Array.isArray(d.items)){ d.items.forEach(toRd); return d; }
-      if(d.kind === "stocks" || d.kind === "other" || d.kind === "cash_set" && false) return d;
+      if(d.kind === "stocks" || d.kind === "other" || d.kind === "usd_account") return d;
       k.forEach(function(f){ if(d[f] != null && isFinite(Number(d[f]))) d[f] = Math.round(Number(d[f]) * r); });
       if(usd > 0) usdNote = usdNote || "US$" + usd.toLocaleString("en-US") + " at RD$" + r.toLocaleString("en-US", {maximumFractionDigits: 2}) + (window.PCUR && Number(window.PCUR.rate) > 20 ? "" : " (estimate)"); return d; };
+    var qa = typed ? quickUsdAcct(src.text) : null; if(qa){ show(qa, tab); return true; }
     var qi = typed ? quickIncome(isUsd ? clean : src.text) : null; if(qi){ if(isUsd) toRd(qi); show(qi, tab); return true; } btn.classList.add("busy"); if(!src.chat) toast(typed ? "Got it…" : "Reading the photo…", "");
-    var P = (typed ? 'You read a short note the person typed into a personal money app in the Dominican Republic, e.g. "500 valet tip" or "sent 2000 to mom". If no payment method is said, use "cash" for tips, colmados, parking and small cash things, otherwise null. Use today unless a day is said.' : 'You read a photo for a personal money app in the Dominican Republic.') + ' Amounts are RD$ (Dominican pesos) unless shown as US$/USD. ' + (typed ? 'Decide from the note. Give amounts in the currency written; if the note says USD, US$, dollars or dólares, add "cur":"USD" to the object (amounts stay in dollars).' + (pend && Date.now() - pend.t < 36e5 ? ' Context: the person just logged ' + rd(pend.am) + ' from ' + pend.who + ' inside a ' + rd(pend.total) + ' bank deposit on ' + pend.date + ', leaving ' + rd(pend.rest) + ' unexplained; "the rest" means that ' + rd(pend.rest) + '.' : '') : 'The person is on the "' + tab.replace("tab-","") + '" tab, so it is probably ' + (HINT[tab] || "a receipt") + ', but decide from the image itself.') + ' Today is ' + today() + '.\n' +
+    var P = (typed ? 'You read a short note the person typed into a personal money app in the Dominican Republic, e.g. "500 valet tip" or "sent 2000 to mom". If no payment method is said, use "cash" for tips, colmados, parking and small cash things, otherwise null. Use today unless a day is said.' : 'You read a photo for a personal money app in the Dominican Republic.') + ' Amounts are RD$ (Dominican pesos) unless shown as US$/USD. ' + (typed ? 'Decide from the note. Give amounts in the currency written; if the note says USD, US$, dollars or dólares, add "cur":"USD" to the object (amounts stay in dollars). A bare $ with no RD or pesos next to it is pesos unless the note talks about dollars, a USD account or US money. Understand Spanish and English, typos, "1.2k", "1200", "usd 1,200".' + (pend && Date.now() - pend.t < 36e5 ? ' Context: the person just logged ' + rd(pend.am) + ' from ' + pend.who + ' inside a ' + rd(pend.total) + ' bank deposit on ' + pend.date + ', leaving ' + rd(pend.rest) + ' unexplained; "the rest" means that ' + rd(pend.rest) + '.' : '') : 'The person is on the "' + tab.replace("tab-","") + '" tab, so it is probably ' + (HINT[tab] || "a receipt") + ', but decide from the image itself.') + ' Today is ' + today() + '.\n' +
       'Answer with JSON only, exactly one of these shapes:\n' +
       '{"kind":"receipt","merchant":string,"amount":number,"date":"YYYY-MM-DD","cat":one of ' + JSON.stringify(Object.keys(CATS)) + ',"paid":"card"|"cash"|null}\n' +
       '{"kind":"bet","casa":string (sportsbook),"tipo":"single"|"parlay","stake":number,"odds":American odds integer for the whole ticket,"toWin":number,"payout":number (0 if lost or pending),"result":"won"|"lost"|"pending"|"void","fecha":"YYYY-MM-DD","hora":"HH:MM","legs":[{"sport":string,"game":string,"pick":string,"odds":integer,"result":"won"|"lost"|"pending"|"void","fecha":"YYYY-MM-DD HH:MM"}]}\n' +
@@ -7453,6 +7473,7 @@ TRACKER DATA:
       '{"kind":"multi","items":[the objects below, in the order said, max 3]}  (only when the note holds more than one action, e.g. a deposit and a loan)\n' +
       '"checking" or "checking account" means popular. Cash deposited into the checking account is a move from cash to popular.\n' +
       '{"kind":"move","from":"cash"|"popular"|"bhd","to":"cash"|"popular"|"bhd","amount":number|null,"date":"YYYY-MM-DD","cash_left":number|null}  (money moved between the person\'s own accounts, e.g. "deposited 5000 cash at Popular", "the rest was my cash"; never income or spending; cash_left = cash still in hand if said)\n' +
+      '{"kind":"usd_account","action":"add"|"sub"|"set","amount":number in dollars}  (the person\'s dollar account at Popular: money in, out, or its new balance, e.g. "my mom passed 1,200 to my popular usd account", "the usd account now holds 2,200")\n' +
       '{"kind":"cash_set","amount":number}  (how much cash the person has in hand now, e.g. "I have 300 in my wallet")\n' +
       '{"kind":"owed","person":string,"amount":number (what was lent),"back":number|null (what they will return, if said),"as":"loan"|"debt"|null (only if the word loan/lent or debt is clear),"due":"YYYY-MM-DD"|null,"note":string|null}  (use when someone owes the person money, or the person lent money: "Miguelito owes me 3000 more", "lent Isaac 5000")\n' : '') +
       '{"kind":"other","summary":string}\n' +
@@ -7752,6 +7773,7 @@ TRACKER DATA:
     if(k === "income"){ income(d); return; }
     if(k === "transfer" && lastTyped && d.direction === "in"){ income({amount:d.amount, from:d.person, to:null, date:d.date, note:d.note}); return; }
     if(k === "move"){ move(d); return; }
+    if(k === "usd_account"){ usdAcct(d); return; }
     if(k === "cash_set"){ cashSet(d); return; }
     open('<h3>Couldn’t tell what this is</h3><p class="sub">' + esc(d.summary || "Try a clearer photo or screenshot.") + '</p><div class="bt"><button type="button" class="secondary" id="snapOk">OK</button></div>'); $("snapOk").onclick = close;
   }
