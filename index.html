@@ -9826,7 +9826,6 @@ html:root[data-palette="goyards"] .tabs #snapBtn,html:root[data-palette="goyards
 /* 4. glass: softer edges, light from above, frosted dock */
 html:root[data-palette="goyards"] :is(section,.tabp > .hero){border-color:rgba(255,255,255,.06);box-shadow:0 18px 40px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.25)}
 html:root[data-palette="goyards"] .remind{border-color:rgba(226,182,95,.28)}
-html:root[data-palette="goyards"] .tabs{background:rgba(14,32,24,.78)!important;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-top:1px solid rgba(255,255,255,.07)}
 html:root[data-palette="goyards"] .tabs button[aria-selected=true]{box-shadow:0 6px 16px rgba(200,151,63,.3),inset 0 1px 0 rgba(255,255,255,.45)}
 /* film grain over the green, very light */
 html[data-palette="goyards"]::after{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
@@ -9842,8 +9841,8 @@ html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);co
 .tabp:not([hidden]) > :nth-child(2){animation-delay:.05s}.tabp:not([hidden]) > :nth-child(3){animation-delay:.1s}
 .tabp:not([hidden]) > :nth-child(4){animation-delay:.15s}.tabp:not([hidden]) > :nth-child(n+5){animation-delay:.2s}
 @keyframes ppRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-:is(.hito,#savSplit>div,.stat,.person,.proj,.since,.pato-pill,.remind button,.sp-split>div,.chip,.tabs button){transition:transform .18s cubic-bezier(.2,.9,.3,1.4)}
-:is(.hito,#savSplit>div,.stat,.person,.proj,.since,.pato-pill,.remind button,.sp-split>div,.chip,.tabs button):active{transform:scale(.965)}
+:is(.hito,#savSplit>div,.stat,.person,.proj,.since,.pato-pill,.remind button,.sp-split>div,.chip){transition:transform .18s cubic-bezier(.2,.9,.3,1.4)}
+:is(.hito,#savSplit>div,.stat,.person,.proj,.since,.pato-pill,.remind button,.sp-split>div,.chip):active{transform:scale(.965)}
 .num,.stat b,.hito b{font-variant-numeric:lining-nums tabular-nums}
 @media (prefers-reduced-motion:reduce){.tabp:not([hidden]) > *,html:root #pctBase,html:root .tabp:not([hidden]) .bar i{animation:none}}
 </style>
