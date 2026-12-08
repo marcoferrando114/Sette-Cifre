@@ -199,6 +199,77 @@ async function collectLoan(S, a, bank) {
   return `LOAN|${l.nombre}|${Math.round(amt)}|${Math.round(left - amt)}`;
 }
 
+// ---------- Expected-payment matching (Dec 8, Marco) ----------
+// The "money received" email has no sender name, so WHO paid is decided by what Pato expects: a transfer that equals exactly what one person owes
+// (a debt payment, their loan installments, or both together, e.g. Miguelito RD$24,000 debt + RD$6,000 loan = RD$30,000) is split and marked paid.
+// If any other expected payment near that date has the same amount (e.g. Pimentel RD$24,000), nothing is guessed: it stays plain income for Marco.
+async function paidBefore(S, id) {   // this alert was already turned into a loan / debt payment
+  if (await S.get("pagos", "debt-" + id) || await S.get("entries", "debt-" + id)) return true;
+  return (await S.list("prestamos")).some(l => (l.cuotasPagadas || []).some(c => c.bankId === id));
+}
+function fijoDay(f, y, m, d) { const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), day = d === "fin" ? last : Math.min(Number(d) || 1, last); return `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`; }
+function fijoNear(f, date, win) {   // [{ds, monto}] occurrences of a monthly expected income within win days of date
+  if (f.semanal || f.pausado || !f.hasta) return [];
+  const c = new Date(date + "T12:00:00Z"), out = [];
+  for (const off of [-1, 0, 1]) {
+    const y = new Date(Date.UTC(c.getUTCFullYear(), c.getUTCMonth() + off, 1)).getUTCFullYear(), m = new Date(Date.UTC(c.getUTCFullYear(), c.getUTCMonth() + off, 1)).getUTCMonth();
+    for (const d of f.dias || []) {
+      const ds = fijoDay(f, y, m, d);
+      if (ds > f.hasta || (f.omitir || []).includes(ds) || Math.abs(Date.parse(ds + "T12:00:00Z") - c.getTime()) > win * 864e5) continue;
+      const mo = f.montos && f.montos[ds] != null ? Number(f.montos[ds]) : f.usd ? 0 : Number(f.monto) || 0;
+      if (mo > 0) out.push({ ds, monto: mo });
+    }
+  }
+  return out;
+}
+async function collectExpected(S, a, bank) {
+  const date = a.date || drDay(a.ts || Date.now()), ts = a.ts || Date.now();
+  const cfg = (await S.get("config", "main")) || {}, fijos = Array.isArray(cfg.fijos) ? cfg.fijos : [], deudas = Array.isArray(cfg.deudas) ? cfg.deudas : [];
+  const loans = (await S.list("prestamos")).filter(l => !l.pagado && !l.pausado && lNext(l));
+  const dueLoans = {};   // person -> [{l, x, amt}] installments due within a week or late
+  for (const l of loans) { const x = lNext(l); if (Date.parse(x.date + "T12:00:00Z") > Date.parse(date + "T12:00:00Z") + 7 * 864e5) continue; (dueLoans[nrm(l.nombre)] ||= []).push({ l, x, amt: x.amt }); }
+  const cand = [];   // {who, amt, loans:[...], debt:{d,amt}|null}; blockers have loans:null
+  const debtOpts = {};   // person -> [{d, amt}]
+  for (const d of deudas) {
+    if (d.liga || !d.nombre) continue;
+    const pagos = await S.eq("pagos", "nombre", d.nombre), ins = (await S.eq("entries", "source", d.nombre)).filter(e => e.type !== "out");
+    const paid = pagos.reduce((t, x) => t + (Number(x.monto) || 0), 0) + ins.reduce((t, e) => t + (Number(e.raw != null ? e.raw : e.amount) || 0), 0), left = (Number(d.total) || 0) - paid;
+    if (left < 0.5) continue;
+    for (const f of fijos.filter(f => f.tope === "deuda" && nrm(f.fuente) === nrm(d.nombre)))
+      for (const o of fijoNear(f, date, 4)) {
+        const amt = Math.min(o.monto, left);
+        if (pagos.concat(ins).some(x => Math.abs((Number(x.raw != null ? x.raw : x.monto != null ? x.monto : x.amount) || 0) - amt) <= 0.5 && Math.abs(Date.parse((x.fecha || x.date || date) + "T12:00:00Z") - Date.parse(date + "T12:00:00Z")) <= 3 * 864e5)) continue;   // Marco already typed this payment
+        (debtOpts[nrm(d.nombre)] ||= []).push({ d, amt });
+      }
+  }
+  const persons = new Set([...Object.keys(dueLoans), ...Object.keys(debtOpts)]);
+  for (const who of persons) {
+    const L = dueLoans[who] || [], Ls = L.reduce((t, x) => t + x.amt, 0);
+    if (L.length) cand.push({ who, amt: Ls, loans: L, debt: null });
+    for (const D of debtOpts[who] || []) { cand.push({ who, amt: D.amt, loans: [], debt: D }); if (L.length) cand.push({ who, amt: Ls + D.amt, loans: L, debt: D }); }
+  }
+  for (const f of fijos.filter(f => f.tope !== "deuda"))   // other expected income near this date can claim the same amount (Newlink, allowance...)
+    for (const o of fijoNear(f, date, 4)) cand.push({ who: "other:" + nrm(f.fuente), amt: o.monto, loans: null, debt: null });
+  const hit = cand.filter(c => Math.abs(c.amt - a.amount) <= 0.5);
+  if (hit.length !== 1 || !hit[0].loans) return "";
+  const c = hit[0], sav = bank === "BHD", out = [];
+  for (const { l, x, amt } of c.loans) {
+    const left = lTotal(l) - lPaid(l), pay = r2(Math.min(left, amt)), done = pay >= left - 0.5, lbl = x.n > 1 ? `Payment ${x.k}/${x.n} from ${l.nombre}` : `Payment from ${l.nombre}`;
+    let entryId = null;
+    if (sav) { entryId = "loan-" + a.id + "-" + l.id; await S.put("entries", entryId, { amount: pay, type: "in", source: "Préstamo", date, note: lbl, createdAt: ts, auto: true, bhd: a.id }); }
+    const list = [...(Array.isArray(l.cuotasPagadas) ? l.cuotasPagadas : []), { fecha: date, monto: pay, destino: sav ? "ahorro" : "otra", entryId, bankId: a.id, auto: true }];
+    await S.put("prestamos", l.id, { cuotasPagadas: list, ...(done ? { pagado: true, cobradoEl: date, destino: sav ? "ahorro" : "otra" } : {}) });
+    out.push(`LOAN|${l.nombre}|${Math.round(pay)}|${Math.round(left - pay)}`);
+  }
+  if (c.debt) {
+    const { d, amt } = c.debt;
+    if (sav) await S.put("entries", "debt-" + a.id, { amount: amt, type: "in", source: d.nombre, date, note: "Debt payment", createdAt: ts, auto: true, bhd: a.id });
+    else await S.put("pagos", "debt-" + a.id, { nombre: d.nombre, monto: amt, fecha: date, destino: "otra", createdAt: ts, auto: true, bankId: a.id });
+    out.push(`DEBT|${d.nombre}|${Math.round(amt)}`);
+  }
+  return out.join(" ; ");
+}
+
 // ---------- Apple Pay taps and email receipts (Nov 24) ----------
 // A tap (iOS Shortcut) or a receipt email (Uber, Amazon, PedidosYa...) is logged the moment it arrives, as a spend row with preOpen = [RD$ amounts the bank has not confirmed yet].
 // The later bank alert finds that row (same day +-1, same amount) and only attaches its id (BHD: the savings withdrawal is still created). If the bank row came first, the tap/receipt attaches to it instead.
@@ -274,7 +345,9 @@ const daysDiff = (x, y) => Math.round((Date.parse(y + "T12:00:00Z") - Date.parse
 async function ingest(S, a) {
   if (a && (a.kind === "receipt" || a.kind === "sub")) return ingestReceipt(S, a);
   if (a && a.kind === "in" && a.amount > 0 && a.cur !== "USD" && a.cur !== "EUR" && !/Declinada|Rechazada|Reversada/i.test(a.status || "") && !(await alreadyLogged(S, a.id))) {   // a repayment from someone with an open loan comes first; otherwise it is plain income
+    try { if (await paidBefore(S, a.id)) return "already logged"; } catch (e) { /* ignore */ }
     try { const m = await collectLoan(S, a, a.bank); if (m) return "loan payment | " + m; } catch (e) { /* falls through to plain income */ }
+    try { const m = await collectExpected(S, a, a.bank); if (m) return "expected payment | " + m; } catch (e) { /* falls through to plain income */ }
   }
   const r = await ingestCore(S, a);
   if (r === "already logged" || r === "skipped" || !a || !(a.amount > 0) || a.cur === "USD" || a.cur === "EUR" || !/^(deposit|in)$/.test(a.kind) || /Declinada|Rechazada|Reversada/i.test(a.status || "")) return r;
