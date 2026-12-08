@@ -9895,7 +9895,9 @@ html:root .tabs>button[role=tab] svg{width:22px;height:22px}
 html:root .tabs>button[role=tab]:active{transform:scale(.94)}
 html:root .tabs>button[role=tab][aria-selected=true]{font-weight:700!important}
 html:root .tabs #snapBtn{margin:-22px 4px 2px!important}
-html:root .tabs::after{content:"";position:absolute;left:0;right:0;top:100%;height:90px;background:inherit;pointer-events:none}   /* if iOS leaves a gap under the bar, it is the bar's own colour */
+/* Dec 8: pin to the real visible window, not 100lvh: on Marco's iPhone the window is ~47pt shorter than 100lvh, which pushed the bar half off the bottom */
+html.tabh-st:root .tabs{top:auto!important;bottom:0!important}
+html.tabh-st:root #pkScr{height:auto!important;bottom:0!important}
 main{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)*.38)!important}
 </style>
 <style id="pato-sig-css">
