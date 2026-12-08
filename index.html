@@ -5074,7 +5074,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       // Dec 6 (Marco): money he said comes in dollars shows in dollars on its row (totals stay in RD$)
       const usdT = v => "US$" + Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
       li.querySelector(".amt").textContent = lgRow ? "~" + fmt(lgAvg) : o.usd ? usdT(o.usd) : o.aprox ? (Number(o.monto)>0 ? "~" + fmt(o.monto) : "Varies") : fmt(o.monto);
-      if(o.parts && o.parts.length > 1){ const a = li.querySelector(".amt"), kinds = new Set(o.parts.map(p=>p.k)).size > 1; a.classList.add("up-parts"); a.innerHTML = o.parts.map(p => `<span>${kinds ? `<small>${p.k}${p.date!==o.date?" · "+fmtDate(p.date,false):""}</small>` : p.date!==o.date ? `<small>${fmtDate(p.date,false)}</small>` : ""}${p.usd ? usdT(p.usd) : (p.a?"~":"") + fmt(p.monto)}</span>`).join(""); }
+      if(o.parts && o.parts.length > 1){ const a = li.querySelector(".amt"), kinds = new Set(o.parts.map(p=>p.k)).size > 1; a.classList.add("up-parts"); const mixD = new Set(o.parts.map(p=>p.date)).size > 1; /* Dec 8 (Marco): when parts fall on different days, every part names its own day, so the box date never hides a later one */
+        a.innerHTML = o.parts.map(p => { const lab = [kinds ? p.k : "", (mixD || p.date!==o.date) ? fmtDate(p.date,false) : ""].filter(Boolean).join(" · ");
+          return `<span>${lab ? `<small>${lab}</small>` : "<small></small>"}<b>${p.usd ? usdT(p.usd) : (p.a?"~":"") + fmt(p.monto)}</b></span>`; }).join(""); }
       up.appendChild(li);
     });
     { let mb = $("upMore"); if(!mb){ mb = document.createElement("button"); mb.type="button"; mb.id="upMore"; mb.className="mini upmore"; up.after(mb); mb.onclick = () => { upAll = !upAll; render(); }; }
@@ -9609,9 +9611,12 @@ button,summary,[role="button"],.tabs{-webkit-touch-callout:none;-webkit-user-sel
 html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.mp-guest:not(.tr-poker) #pkSum [data-v="ot"],html.mp-guest:not(.tr-bets) #pkSum [data-v="sb"]{display:none!important}
 .pk-since{display:block;font-size:.7rem;font-weight:600;opacity:.55;margin-top:2px}
 .sb-all>summary,.sb-dc>summary{margin-top:6px}
-.up-parts{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.up-parts span{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
-.up-parts small{font-size:.66rem;font-weight:600;opacity:.55}
+.up-parts{display:flex;flex-direction:column;align-items:stretch;gap:3px;grid-column:1/-1;margin-top:-2px}
+.up-parts span{display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap}
+.up-parts small{font-size:.7rem;font-weight:600;opacity:.6}
+.up-parts b{font-weight:inherit}
+.up li:has(.up-parts){grid-template-columns:5.2rem minmax(0,1fr);row-gap:4px}
+@media (max-width:520px){.up li:has(.up-parts){grid-template-columns:4.6rem minmax(0,1fr)}}
 /* Marco Nov 26: never crop a story photo. The photo shows whole, at its own shape (very tall ones are capped and centered) */
 #pdV .pd-img,#pdV .pd-img:has(+ .pd-k),#pdV .pd-img.pd-fd{aspect-ratio:auto!important;height:auto!important;background:rgba(0,0,0,.25)}
 #pdV .pd-img img{width:100%!important;height:auto!important;max-height:58vh;object-fit:contain!important;object-position:center!important;margin:0 auto}
