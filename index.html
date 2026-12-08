@@ -5926,6 +5926,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const all = sav + cc + cash + owed;
     // investments (e.g. IBKR) are part of savings: no entry moved them out, so they're inside sav; shown as their own line
     const invs = (config.inversiones||[]).filter(x=>Number(x.rd)>0).map(x=>{ if(!/ibkr/i.test(x.nombre||"")) return x; const c = ibkrCalc(); return c ? {...x, usd:Math.round(c.live*100)/100, rd:Math.round(c.liveRd)} : x; }), inv = invs.reduce((t,x)=>t+Number(x.rd),0);
+    window.__patoBhdNow = sav-inv-heldT-usdRd; window.__patoPopNow = ccE.last ? ccE.est : null;   /* Dec 7: balance screenshot compares with these */
     $("savSplit").hidden = !(inv || heldT || usdRd);
     $("savSplit").classList.toggle("n3", 1 + invs.length + held.length + (usdRd>0?1:0) >= 3);
     $("savSplit").classList.toggle("n4", 1 + invs.length + held.length + (usdRd>0?1:0) >= 4);
@@ -8074,6 +8075,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
       '{"kind":"usd_account","action":"add"|"sub"|"set","amount":number in dollars}  (the person\'s dollar account at Popular: money in, out, or its new balance, e.g. "my mom passed 1,200 to my popular usd account", "the usd account now holds 2,200")\n' +
       '{"kind":"cash_set","amount":number}  (how much cash the person has in hand now, e.g. "I have 300 in my wallet")\n' +
       '{"kind":"owed","person":string,"amount":number (what was lent),"back":number|null (what they will return, if said),"as":"loan"|"debt"|null (only if the word loan/lent or debt is clear),"due":"YYYY-MM-DD"|null,"note":string|null}  (use when someone owes the person money, or the person lent money: "Miguelito owes me 3000 more", "lent Isaac 5000")\n' : '') +
+      '{"kind":"balance","bank":"bhd"|"popular"|"cash"|null,"amount":number (the available balance of ONE account, RD$),"asOf":"YYYY-MM-DD"|null}  (use for a screenshot of a bank app that shows the current balance of an account, e.g. "Mis Productos" with "Disponible" or "Saldo"; the bank is read from the logo/name in the app; unsure = null; a receipt or a list of transactions is not this)\n' +
       '{"kind":"other","summary":string}\n' +
       'Numbers may use a comma for decimals (RD$2.000,00 means 2000). Use null for anything you cannot see. Food includes groceries, restaurants and delivery; car is gas, tolls, parking, car wash; rides is Uber; wants is clothes, electronics and personal purchases; essentials is paperwork, repairs, utilities, insurance.';
     var d;
@@ -8195,6 +8197,50 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   async function setCash(am, gap, dt){
     if(gap > 0.5) await db.collection("spend").add({date:today(), merchant:"Cash spent", amount:gap, currency:"DOP", rd:gap, kind:"manual", status:"Aprobada", cat:"other", source:"manual", excluded:false, ts:Date.now()});
     await db.doc("spendMeta/wallet").set({amount:am, date:today(), ts:Date.now() + 2000});
+  }
+  // Dec 7 (Marco): a screenshot of the real balance. Shows what was read vs what Pato has, one tap to make them match.
+  // what the gap most likely is: known bank charges that send no email, or a row counted twice / missed (plain rules, no AI call)
+  function hintOf(b, diff){
+    var a = Math.abs(diff), r = function(x){ return Math.round(x * 100) / 100; };
+    if(a < 0.005) return "";
+    var rows = (typeof spend !== "undefined" ? spend : []).filter(function(t){ return !t.excluded && t.date && days(t.date, today()) <= 21; });
+    var same = rows.filter(function(t){ var x = Number(t.rd != null ? t.rd : t.amount) || 0; return Math.abs(x - a) < 0.5; })[0];
+    if(same) return diff < 0 ? "Same as “" + (same.merchant || same.note || "a row") + "” on " + same.date + ", counted twice?" : "Same as “" + (same.merchant || same.note || "a row") + "” on " + same.date + ", maybe missed";
+    if(diff < 0){
+      if(b === "bhd" && a % 100 < 0.5 && a <= 1000) return a / 100 + " instant transfer fee" + (a > 100 ? "s" : "") + " of RD$100?";
+      if(b === "bhd" && Math.abs(a - 70) < 0.5) return "BHD card monthly fee (RD$70)";
+      if(b === "popular" && Math.abs(a - 75) < 0.5) return "Popular monthly card fee (RD$75), no email";
+    }
+    return "";
+  }
+  function balanceSheet(d){
+    var am = Number(d.amount), own = isOwner();
+    if(!(am >= 0) || d.amount == null){ nope("Couldn’t read a balance. Try a clearer screenshot."); return; }
+    am = Math.round(am * 100) / 100;
+    var dt = today(), now = Date.now(), ids = {bhd: window.__patoBhdNow, popular: window.__patoPopNow, cash: window.__patoWallet ? window.__patoWallet() : null};
+    var names = {bhd: own ? "BHD" : "Savings", popular: "Popular", cash: "Cash"};
+    var list = own ? ["bhd", "popular", "cash"] : ["bhd"], first = list.indexOf(d.bank) >= 0 ? d.bank : "bhd";
+    list.sort(function(x, y){ return (y === first) - (x === first); });
+    var fm = function(n){ return "RD$" + (Math.round(n * 100) / 100).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+    var fix = function(b){ return async function(){
+      var have = ids[b], diff = Math.round((am - (have || 0)) * 100) / 100;
+      if(b === "bhd"){
+        if(Math.abs(diff) < 0.005){ toast("Already matches", names[b] + " " + fm(am)); return; }
+        var id = "ajuste-" + dt.replace(/-/g, ""), n = 1, all = await getC("entries"); var used = {}; all.forEach(function(x){ used[x.id] = 1; });
+        while(used[id]) id = "ajuste-" + dt.replace(/-/g, "") + "-" + (++n);
+        var note = "Adjustment to match the bank (" + names[b] + " " + fm(am) + ", screenshot)";
+        await db.collection("entries").doc(id).set(diff > 0 ? {type:"in", source:"Otro", motivo:"ajuste", amount:diff, date:dt, createdAt:now, note:note} : {type:"out", source:"Retiro", motivo:"ajuste", amount:-diff, date:dt, createdAt:now, note:note});
+      } else if(b === "popular"){
+        await db.collection("corriente").add({saldo:am, date:dt, createdAt:now, note:"Screenshot"});
+      } else {
+        await setCash(am, 0);
+      }
+      try{ if(Math.abs(diff) >= 0.005){ var rc = await getD("spendMeta/recon"), L = ((rc.data() || {}).items) || []; L.push({date:dt, bank:b, diff:diff, hint:hintOf(b, diff) || null, ts:now}); await db.doc("spendMeta/recon").set({items:L.slice(-40)}); } }catch(e){ console.error(e); }
+      toast(names[b] + " is now " + fm(am), diff === 0 ? "Already matched" : (diff > 0 ? "+" : "−") + fm(Math.abs(diff)));
+    }; };
+    var have0 = ids[first], diff0 = have0 == null ? null : Math.round((am - have0) * 100) / 100;
+    var acts = list.map(function(b, i){ return [(i === 0 ? "Set " : "It’s ") + names[b] + (i === 0 ? " to match" : ""), fix(b)]; });
+    open('<h3>Account balance</h3><p class="sub">' + (d.bank ? "Read from your " + esc(names[d.bank] || d.bank) + " app." : "Which account is this?") + '</p>' + rows([["Bank shows", fm(am)], ["Pato has", have0 == null ? "not logged" : fm(have0)], ["Difference", diff0 == null ? null : (diff0 > 0 ? "+" : diff0 < 0 ? "−" : "") + fm(Math.abs(diff0))], ["Likely", diff0 == null ? null : hintOf(first, diff0)]]) + buttons(acts)); wire(acts);
   }
   function cashSet(d){
     var am = Math.round(Number(d.amount)); if(!(am >= 0) || d.amount == null){ nope("Add the amount, like “I have 3000 in cash”."); return; }
@@ -8374,6 +8420,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     if(k === "transfer" && lastTyped && d.direction === "in"){ income({amount:d.amount, from:d.person, to:null, date:d.date, note:d.note}); return; }
     if(k === "move"){ move(d); return; }
     if(k === "usd_account"){ usdAcct(d); return; }
+    if(k === "balance"){ balanceSheet(d); return; }
     if(k === "cash_set"){ cashSet(d); return; }
     open('<h3>Couldn’t tell what this is</h3><p class="sub">' + esc(d.summary || "Try a clearer photo or screenshot.") + '</p><div class="bt"><button type="button" class="secondary" id="snapOk">OK</button></div>'); $("snapOk").onclick = close;
   }
