@@ -2545,7 +2545,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       </div>
       <div class="hint" style="margin-top:6px">Not spending, not income. Only the two balances change.</div>
     </div>
-    <div id="mvList" hidden style="margin-top:14px"><div class="hint" id="mvHead" style="margin-bottom:4px"></div><ul class="hist" id="mvHist"></ul></div>
+    <div id="mvList" hidden style="margin-top:14px"><button type="button" class="hint" id="mvHead" aria-expanded="false" style="display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:6px 0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer"></button><ul class="hist" id="mvHist" hidden></ul></div>
     <ul class="hist" id="ccHist" style="margin-top:8px" hidden></ul>
     <script>document.getElementById("ccBox").addEventListener("click",()=>{const h=document.getElementById("ccHist");h.hidden=!h.hidden;});</script>
   </details>
@@ -5106,7 +5106,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     { const mv = entries.filter(e=>e.traslado).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
       const mk = today().slice(0,7), mt = mv.filter(e=>(e.date||"").slice(0,7)===mk).reduce((t,e)=>t+e.amount,0);
       $("mvList").hidden = !mv.length;
-      $("mvHead").textContent = "Between my accounts" + (mt ? ` · ${fmt(mt)} this month` : "");
+      { const hd = $("mvHead"), op = !$("mvHist").hidden; hd.innerHTML = `<span></span><span aria-hidden="true" style="transition:transform .2s;display:inline-block;transform:rotate(${op?90:0}deg)">›</span>`; hd.firstChild.textContent = "Between my accounts" + (mt ? ` · ${fmt(mt)} this month` : "");
+        if(!hd._mv){ hd._mv = 1; hd.onclick = () => { const h = $("mvHist"); h.hidden = !h.hidden; hd.setAttribute("aria-expanded", String(!h.hidden)); hd.lastChild.style.transform = "rotate(" + (h.hidden ? 0 : 90) + "deg)"; }; } }
       const ml = $("mvHist"); ml.innerHTML = "";
       mv.slice(0,5).forEach(e => { const li = document.createElement("li");
         li.innerHTML = `<div><div class="src"></div></div><div class="amt num"></div>`;
