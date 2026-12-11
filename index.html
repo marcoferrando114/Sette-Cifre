@@ -3110,7 +3110,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(el) el.innerHTML = rowsM ? '<div class="st-h">Metals</div>' + rowsM : "";
     }
   }
-  const heldList = () => (config.deudas||[]).filter(d=>Number(d.prestado)>0).map(d=>({nombre:d.nombre, vence:d.vence, rd:Math.max(0, Number(d.prestado) - paidTo(d.nombre))})).filter(x=>x.rd>0);
+  const heldList = () => (config.deudas||[]).filter(d=>Number(d.prestado)>0).map(d=>({nombre:d.nombre, vence:d.vence, usdBack:((d.pagos_plan||[])[0]||{}).usd||null, rd:Math.max(0, Number(d.prestado) - paidTo(d.nombre))})).filter(x=>x.rd>0);
   let type = "in";
   let db = null;
 
@@ -5085,7 +5085,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const upKind = o => /^Loan · /.test(String(lbl(o.fuente))) ? "Loan" : o.tope==="deuda" ? "Debt" : "Payment";
     // Marco Nov 25: one box per person, even when one amount is an estimate; same kind on the same day (two loans) = one amount
     const schV = []; sch.forEach(o => { const ok = x => !x.late && upWho(x.fuente)===upWho(o.fuente);
-      const last = schV[schV.length-1], m = !o.late && (schV.find(x => ok(x) && x.date===o.date) || (last && ok(last) && daysBetween(last.date, o.date) <= 3 ? last : null));
+      const last = schV[schV.length-1], m = !o.late && schV.find(x => ok(x) && x.date===o.date);   // Dec 11 (Marco): one clean line per date; same person + same date = one summed amount
       if(m){ if(!m.parts) m.parts = [{monto: Number(m.monto||0), k: upKind(m), date: m.date, a: !!m.aprox, usd: m.usd||null}];
         const k = upKind(o), same = m.parts.find(p => p.k===k && p.date===o.date);
         if(same){ same.monto += Number(o.monto||0); same.a = same.a || !!o.aprox; same.usd = same.usd && o.usd ? same.usd + o.usd : null; } else m.parts.push({monto: Number(o.monto||0), k, date: o.date, a: !!o.aprox, usd: o.usd||null});
@@ -5107,7 +5107,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       // Dec 6 (Marco): money he said comes in dollars shows in dollars on its row (totals stay in RD$)
       const usdT = v => "US$" + Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
       li.querySelector(".amt").textContent = lgRow ? "~" + fmt(lgAvg) : o.usd ? usdT(o.usd) : o.aprox ? (Number(o.monto)>0 ? "~" + fmt(o.monto) : "Varies") : fmt(o.monto);
-      if(o.parts && o.parts.length > 1){ const a = li.querySelector(".amt"), kinds = new Set(o.parts.map(p=>p.k)).size > 1; a.classList.add("up-parts"); const mixD = new Set(o.parts.map(p=>p.date)).size > 1; /* Dec 8 (Marco): when parts fall on different days, every part names its own day, so the box date never hides a later one */
+      if(false && o.parts && o.parts.length > 1){ const a = li.querySelector(".amt"), kinds = new Set(o.parts.map(p=>p.k)).size > 1; a.classList.add("up-parts"); const mixD = new Set(o.parts.map(p=>p.date)).size > 1; /* Dec 8 (Marco): when parts fall on different days, every part names its own day, so the box date never hides a later one */
         a.innerHTML = o.parts.map(p => { const lab = [kinds ? p.k : "", (mixD || p.date!==o.date) ? fmtDate(p.date,false) : ""].filter(Boolean).join(" · ");
           return `<span>${lab ? `<small>${lab}</small>` : "<small></small>"}<b>${p.usd ? usdT(p.usd) : (p.a?"~":"") + fmt(p.monto)}</b></span>`; }).join(""); }
       up.appendChild(li);
@@ -5964,7 +5964,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("savSplit").hidden = !(inv || heldT || usdRd);
     $("savSplit").classList.toggle("n3", 1 + invs.length + held.length + (usdRd>0?1:0) >= 3);
     $("savSplit").classList.toggle("n4", 1 + invs.length + held.length + (usdRd>0?1:0) >= 4);
-    if(inv || heldT || usdRd) $("savSplit").innerHTML = `<div><span>${window.__bkT?window.__bkT((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD"):((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD")}</span><b>${fmt(sav-inv-heldT-usdRd)}</b></div>` + held.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${fmt(x.rd)}</b>${x.vence?`<small>back ${fmtDate(x.vence,false)}</small>`:""}</div>`).join("") + invs.map(x=>`<div><span>${window.__bkT?window.__bkT(x.nombre):spEsc(x.nombre)}</span><b>${x.usd?"US$"+Number(x.usd).toLocaleString("en-US"):fmt(x.rd)}</b>${x.usd?`<small>≈ ${fmt(x.rd)}</small>`:""}</div>`).join("") + (usdRd>0 ? `<div><span>${window.__bkT?window.__bkT(usdAcc.label||"USD account"):spEsc(usdAcc.label||"USD account")}</span><b>US$${Number(usdAcc.amount).toLocaleString("en-US")}</b><small>≈ ${fmt(usdRd)}</small></div>` : "");
+    if(inv || heldT || usdRd) $("savSplit").innerHTML = `<div><span>${window.__bkT?window.__bkT((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD"):((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD")}</span><b>${fmt(sav-inv-heldT-usdRd)}</b></div>` + held.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${x.usdBack?"US$"+Number(x.usdBack).toLocaleString("en-US"):fmt(x.rd)}</b>${x.vence?`<small>${x.usdBack?"≈ "+fmt(Math.round(x.usdBack*(fxToday()||61)))+" · ":""}back ${fmtDate(x.vence,false)}</small>`:""}</div>`).join("") + invs.map(x=>`<div><span>${window.__bkT?window.__bkT(x.nombre):spEsc(x.nombre)}</span><b>${x.usd?"US$"+Number(x.usd).toLocaleString("en-US"):fmt(x.rd)}</b>${x.usd?`<small>≈ ${fmt(x.rd)}</small>`:""}</div>`).join("") + (usdRd>0 ? `<div><span>${window.__bkT?window.__bkT(usdAcc.label||"USD account"):spEsc(usdAcc.label||"USD account")}</span><b>US$${Number(usdAcc.amount).toLocaleString("en-US")}</b><small>≈ ${fmt(usdRd)}</small></div>` : "");
     $("netTotal").innerHTML = `<b>${fmt(all)}</b>in your accounts plus what you’re owed`;
     const parts = [["Savings",sav-inv-heldT-usdRd,"--c-sav"], ...held.map(x=>["Lent: "+x.nombre, x.rd, "--c-owe"]), ...invs.map(x=>[x.nombre, Number(x.rd), "--c-al"]), ...(usdRd>0?[[(usdAcc&&usdAcc.label)||"USD account",usdRd,"--c-pk"]]:[]),["Checking",cc,"--c-cc"],["Cash",cash,"--c-int"],["Owed to you",owed,"--c-owe"]];
     $("netBar").innerHTML = all>0 ? parts.map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
