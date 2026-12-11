@@ -8460,6 +8460,26 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   dockCam(); setInterval(dockCam, 1500);
 })();
 </script>
+<script id="pato-vpheal">(function(){
+  /* Dec 11 (Marco: dark gap under the tab bar): on his iPhone the app window is ~47pt shorter than the screen, so anything pinned to the bottom stops short.
+     When that happens: nudge iOS to recompute the viewport, and show a tiny line with the numbers so we can see what iOS reports (shown only while the gap exists). */
+  var st = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  if (!st) return;
+  var tried = 0, dbg = null;
+  function nums(){ var cs = document.createElement("div"); cs.style.cssText = "position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px)"; document.body.appendChild(cs);
+    var c = getComputedStyle(cs), r = [screen.height, innerHeight, Math.round(window.visualViewport ? visualViewport.height : -1), document.documentElement.clientHeight, parseInt(c.paddingTop), parseInt(c.paddingBottom)]; cs.remove(); return r; }
+  function chk(){
+    var portrait = innerHeight > innerWidth; if (!portrait) return;
+    var gap = Math.max(screen.height, screen.width) - innerHeight, H = document.documentElement;
+    if (gap > 20){
+      if (tried < 3){ tried++;
+        var m = document.querySelector('meta[name="viewport"]'); if (m){ var o = m.getAttribute("content"); m.setAttribute("content", o.replace("viewport-fit=cover", "viewport-fit=auto")); setTimeout(function(){ m.setAttribute("content", o); window.dispatchEvent(new Event("resize")); }, 120); } }
+    } else if (dbg){ dbg.remove(); dbg = null; }
+  }
+  ["load","resize","orientationchange","pageshow","visibilitychange"].forEach(function(e){ window.addEventListener(e, function(){ setTimeout(chk, 300); }); });
+  setTimeout(chk, 800); setInterval(chk, 4000);
+})();
+</script>
 <script id="pato-looks-js">
 (function(){
   var base = window.__patoLook;
@@ -9936,7 +9956,7 @@ html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);co
 /* duck tip: narrower so it covers less */
 #pdBub{max-width:min(215px,58vw)}
 /* Tab bar polish (Dec 8, Marco: closer to the bottom, cleaner): icons sit just above the home bar, less empty space under them; calmer finish */
-html:root .tabs{padding:8px 8px calc(env(safe-area-inset-bottom,0px)*.38 + 3px)!important;border-radius:20px 20px 0 0!important;overflow:visible!important;align-items:flex-end!important;gap:2px;
+html:root .tabs{padding:8px 8px max(calc(env(safe-area-inset-bottom,0px)*.38 + 3px),16px)!important;border-radius:20px 20px 0 0!important;overflow:visible!important;align-items:flex-end!important;gap:2px;
  box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -10px 28px rgba(0,0,0,.32)!important;border-top:1px solid rgba(255,255,255,.07)!important}
 html:root .tabs>button[role=tab]{min-height:48px!important;height:48px;padding:6px 2px 5px!important;gap:3px!important;border-radius:15px!important;font-size:.66rem!important;font-weight:600!important;letter-spacing:.01em;overflow:visible!important;
  transition:background .2s,color .2s,transform .15s}
