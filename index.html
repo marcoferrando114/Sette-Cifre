@@ -8458,6 +8458,28 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   dockCam(); setInterval(dockCam, 1500);
 })();
 </script>
+<script id="pato-vpheal">(function(){
+  /* Dec 11 (Marco: dark gap under the tab bar): on his iPhone the app window is ~47pt shorter than the screen, so anything pinned to the bottom stops short.
+     When that happens: nudge iOS to recompute the viewport, and show a tiny line with the numbers so we can see what iOS reports (shown only while the gap exists). */
+  var st = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  if (!st) return;
+  var tried = 0, dbg = null;
+  function nums(){ var cs = document.createElement("div"); cs.style.cssText = "position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px)"; document.body.appendChild(cs);
+    var c = getComputedStyle(cs), r = [screen.height, innerHeight, Math.round(window.visualViewport ? visualViewport.height : -1), document.documentElement.clientHeight, parseInt(c.paddingTop), parseInt(c.paddingBottom)]; cs.remove(); return r; }
+  function chk(){
+    var portrait = innerHeight > innerWidth; if (!portrait) return;
+    var gap = Math.max(screen.height, screen.width) - innerHeight, H = document.documentElement;
+    if (gap > 20){
+      if (!dbg){ dbg = document.createElement("div"); dbg.id = "vpDbg"; dbg.style.cssText = "position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 2px);z-index:9999;font:10px/1.2 monospace;color:#F5D58C;opacity:.8;pointer-events:none"; document.body.appendChild(dbg); }
+      dbg.textContent = "vp " + nums().join(" ") + " t" + tried;
+      if (tried < 3){ tried++;
+        var m = document.querySelector('meta[name="viewport"]'); if (m){ var o = m.getAttribute("content"); m.setAttribute("content", o.replace("viewport-fit=cover", "viewport-fit=auto")); setTimeout(function(){ m.setAttribute("content", o); window.dispatchEvent(new Event("resize")); }, 120); } }
+    } else if (dbg){ dbg.remove(); dbg = null; }
+  }
+  ["load","resize","orientationchange","pageshow","visibilitychange"].forEach(function(e){ window.addEventListener(e, function(){ setTimeout(chk, 300); }); });
+  setTimeout(chk, 800); setInterval(chk, 4000);
+})();
+</script>
 <script id="pato-looks-js">
 (function(){
   var base = window.__patoLook;
