@@ -3913,6 +3913,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         if(held.length){
           item("Take off hold", () => setHold(false));
         } else item("Put on hold", () => setHold(true));
+        open.forEach(o => item(open.length > 1 ? "Delete loan · " + fmt(o.l.monto) : "Delete loan", () => deleteLoan(o.l)));
+        m.querySelectorAll("button").forEach(b => { if(/^Delete/.test(b.textContent)) b.style.color = "var(--red)"; });
         sum.appendChild(m);
         setTimeout(() => document.addEventListener("click", function off(e3){ if(!m.contains(e3.target)){ m.remove(); document.removeEventListener("click", off, true); } }, true), 0);
       };
