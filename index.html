@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto, maximum-scale=1">
 <title>Pato</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -8458,26 +8458,6 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     var vis = Array.prototype.filter.call(nav.querySelectorAll("[role=tab]"), function(x){ return !x.hidden && getComputedStyle(x).display !== "none"; });
     var before = vis[Math.ceil(vis.length/2)] || null; if(b.parentNode !== nav || b.nextElementSibling !== before) nav.insertBefore(b, before); }
   dockCam(); setInterval(dockCam, 1500);
-})();
-</script>
-<script id="pato-vpheal">(function(){
-  /* Dec 11 (Marco: dark gap under the tab bar): on his iPhone the app window is ~47pt shorter than the screen, so anything pinned to the bottom stops short.
-     When that happens: nudge iOS to recompute the viewport, and show a tiny line with the numbers so we can see what iOS reports (shown only while the gap exists). */
-  var st = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-  if (!st) return;
-  var tried = 0, dbg = null;
-  function nums(){ var cs = document.createElement("div"); cs.style.cssText = "position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px)"; document.body.appendChild(cs);
-    var c = getComputedStyle(cs), r = [screen.height, innerHeight, Math.round(window.visualViewport ? visualViewport.height : -1), document.documentElement.clientHeight, parseInt(c.paddingTop), parseInt(c.paddingBottom)]; cs.remove(); return r; }
-  function chk(){
-    var portrait = innerHeight > innerWidth; if (!portrait) return;
-    var gap = Math.max(screen.height, screen.width) - innerHeight, H = document.documentElement;
-    if (gap > 20){
-      if (tried < 3){ tried++;
-        var m = document.querySelector('meta[name="viewport"]'); if (m){ var o = m.getAttribute("content"); m.setAttribute("content", o.replace("viewport-fit=cover", "viewport-fit=auto")); setTimeout(function(){ m.setAttribute("content", o); window.dispatchEvent(new Event("resize")); }, 120); } }
-    } else if (dbg){ dbg.remove(); dbg = null; }
-  }
-  ["load","resize","orientationchange","pageshow","visibilitychange"].forEach(function(e){ window.addEventListener(e, function(){ setTimeout(chk, 300); }); });
-  setTimeout(chk, 800); setInterval(chk, 4000);
 })();
 </script>
 <script id="pato-looks-js">
