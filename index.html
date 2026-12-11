@@ -3815,9 +3815,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   window.__loanSuggest = (m, days, n, freq, name) => { const d = new Date(); d.setDate(d.getDate() + days + Math.round((Math.max(1,n)-1) * (LSTEP[freq]||30) / 2)); return suggestBack(m, iso(d), name); };
   // Dec 7 (Marco, #2): the duck talks about your own money first
   window.__patoNudges = () => { const out = [];
-    try{ const late = dueReminders().filter(i => i.kind==="late").sort((a,b)=>a.d-b.d)[0]; if(late) out.push({h: `${cap(late.l.nombre)} owes you ${fmt(late.amt)}, ${Math.abs(late.d)} day${Math.abs(late.d)>1?"s":""} late. Tap to remind.`, go: "remind"}); }catch(e){}
+    /* Dec 11 (Marco): the duck no longer announces loans or upcoming payments */
+    if(false) try{ const late = dueReminders().filter(i => i.kind==="late").sort((a,b)=>a.d-b.d)[0]; if(late) out.push({h: `${cap(late.l.nombre)} owes you ${fmt(late.amt)}, ${Math.abs(late.d)} day${Math.abs(late.d)>1?"s":""} late. Tap to remind.`, go: "remind"}); }catch(e){}
     // Dec 7 (Marco): no "X to the next goal" popups; real facts only: money about to land, and what a position did for you today in dollars
-    try{ const t = today(), up = schedule().filter(o => !o.received && !o.late && o.date >= t && daysBetween(t, o.date) <= 7 && Number(o.monto) >= 2000 && !/mensualidad|allowance/i.test(String(o.fuente||""))).sort((a,b)=>(Number(b.monto)-Number(a.monto)) || a.date.localeCompare(b.date))[0];
+    if(false) try{ const t = today(), up = schedule().filter(o => !o.received && !o.late && o.date >= t && daysBetween(t, o.date) <= 7 && Number(o.monto) >= 2000 && !/mensualidad|allowance/i.test(String(o.fuente||""))).sort((a,b)=>(Number(b.monto)-Number(a.monto)) || a.date.localeCompare(b.date))[0];
       if(up){ const dd = daysBetween(t, up.date), when = dd===0 ? "today" : dd===1 ? "tomorrow" : new Date(up.date+"T12:00").toLocaleDateString("en-US",{weekday:"long"});
         out.push({h: `${String(up.fuente).replace(/^Loan · /,"")} · ${fmt(Math.round(up.monto))} expected ${when}.`, go: "savings"}); } }catch(e){}
     try{ const ps = (ibkr && Array.isArray(ibkr.posiciones)) ? ibkr.posiciones.filter(x=>Number(x.prev)>0 && Number(x.precio)>0 && Number(x.sh)>0).map(x=>({t:x.t, d:Number(x.sh)*(Number(x.precio)-Number(x.prev))})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0] : null;
