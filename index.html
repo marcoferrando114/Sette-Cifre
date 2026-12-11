@@ -9,6 +9,36 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pato">
 <meta name="theme-color" content="#0F241B">
+<style id="pato-bank-css">
+/* Dec 11 (Marco picked): real bank names + a small badge in each bank's colour */
+.bk{display:inline-grid;place-items:center;flex:0 0 auto;border-radius:50%;color:#fff;font:800 9px/1 var(--sans,Inter,system-ui,sans-serif);letter-spacing:-.02em;text-transform:none;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.25)}
+.bk{display:inline-grid!important;place-items:center;text-align:center;padding:0;font-style:normal}
+.bk.t3{font-size:6.5px!important;letter-spacing:-.03em}
+html:root #netSplit .nw-r{grid-template-columns:22px minmax(0,1fr) 8.6em 3.4em!important}
+html:root #netSplit .nw-r>i:not(.bk){justify-self:center}
+.nw-r i.bk{width:22px!important;height:22px!important;border-radius:50%!important}
+#savSplit span .bk{width:18px;height:18px;font-size:8px;margin:0}
+#savSplit span:has(.bk){display:flex!important;align-items:center;justify-content:center;gap:6px}
+.bk.pop{background:linear-gradient(145deg,#1B63C6,#0A3F8C)}.bk.bhd{background:linear-gradient(145deg,#12A157,#00703A)}.bk.ib{background:linear-gradient(145deg,#E2333A,#A8141B)}
+</style>
+<script id="pato-bank-js">(function(){
+  function own(){ return !(window.MP_ME && !window.MP_ME.owner); }
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  function bank(n){ var k = String(n||"").toLowerCase();
+    if (!own()) return null;
+    if (k === "savings" || k === "bhd") return {name: "BHD", cls: "bhd t3", t: "BHD"};
+    if (k === "checking") return {name: "Popular", cls: "pop", t: "P"};
+    if (/popular/.test(k)) return {name: n, cls: "pop", t: "P"};
+    if (/ibkr|interactive/.test(k)) return {name: n, cls: "ib", t: "IB"};
+    return null; }
+  window.__bk = function(n, c, x){ var b = bank(n);
+    var note = x ? ' <small>· ' + esc(x) + '</small>' : '';
+    if (!b) return '<i style="background:var(' + c + ')"></i><span>' + esc(n) + note + '</span>';
+    return '<i class="bk ' + b.cls + '">' + b.t + '</i><span>' + esc(b.name) + note + '</span>'; };
+  window.__bkT = function(n){ var b = bank(n); if (!b) return esc(n); return '<i class="bk ' + b.cls + '">' + b.t + '</i>' + esc(b.name); };
+})();
+</script>
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=7">
@@ -5934,7 +5964,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("savSplit").hidden = !(inv || heldT || usdRd);
     $("savSplit").classList.toggle("n3", 1 + invs.length + held.length + (usdRd>0?1:0) >= 3);
     $("savSplit").classList.toggle("n4", 1 + invs.length + held.length + (usdRd>0?1:0) >= 4);
-    if(inv || heldT || usdRd) $("savSplit").innerHTML = `<div><span>${(window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD"}</span><b>${fmt(sav-inv-heldT-usdRd)}</b></div>` + held.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${fmt(x.rd)}</b>${x.vence?`<small>back ${fmtDate(x.vence,false)}</small>`:""}</div>`).join("") + invs.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${x.usd?"US$"+Number(x.usd).toLocaleString("en-US"):fmt(x.rd)}</b>${x.usd?`<small>≈ ${fmt(x.rd)}</small>`:""}</div>`).join("") + (usdRd>0 ? `<div><span>${spEsc(usdAcc.label||"USD account")}</span><b>US$${Number(usdAcc.amount).toLocaleString("en-US")}</b><small>≈ ${fmt(usdRd)}</small></div>` : "");
+    if(inv || heldT || usdRd) $("savSplit").innerHTML = `<div><span>${window.__bkT?window.__bkT((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD"):((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD")}</span><b>${fmt(sav-inv-heldT-usdRd)}</b></div>` + held.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${fmt(x.rd)}</b>${x.vence?`<small>back ${fmtDate(x.vence,false)}</small>`:""}</div>`).join("") + invs.map(x=>`<div><span>${window.__bkT?window.__bkT(x.nombre):spEsc(x.nombre)}</span><b>${x.usd?"US$"+Number(x.usd).toLocaleString("en-US"):fmt(x.rd)}</b>${x.usd?`<small>≈ ${fmt(x.rd)}</small>`:""}</div>`).join("") + (usdRd>0 ? `<div><span>${window.__bkT?window.__bkT(usdAcc.label||"USD account"):spEsc(usdAcc.label||"USD account")}</span><b>US$${Number(usdAcc.amount).toLocaleString("en-US")}</b><small>≈ ${fmt(usdRd)}</small></div>` : "");
     $("netTotal").innerHTML = `<b>${fmt(all)}</b>in your accounts plus what you’re owed`;
     const parts = [["Savings",sav-inv-heldT-usdRd,"--c-sav"], ...held.map(x=>["Lent: "+x.nombre, x.rd, "--c-owe"]), ...invs.map(x=>[x.nombre, Number(x.rd), "--c-al"]), ...(usdRd>0?[[(usdAcc&&usdAcc.label)||"USD account",usdRd,"--c-pk"]]:[]),["Checking",cc,"--c-cc"],["Cash",cash,"--c-int"],["Owed to you",owed,"--c-owe"]];
     $("netBar").innerHTML = all>0 ? parts.map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
@@ -5945,7 +5975,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
       const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
       $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r"><i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span><b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
+      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
     { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
       const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
@@ -5953,7 +5983,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
       const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
       $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r"><i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span><b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
+      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
     { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
       const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
@@ -5961,7 +5991,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
       const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
       $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r"><i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span><b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
+      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
     { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
       const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
@@ -5969,7 +5999,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
       const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
       $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r"><i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span><b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
+      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
     { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
       const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
@@ -5977,7 +6007,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
       const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
       $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r"><i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span><b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
+      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
   }
   // league rakeback per Monday: average of the weeks so far (first week left out), counting weeks earned but not paid yet
