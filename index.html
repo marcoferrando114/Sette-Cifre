@@ -4545,7 +4545,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const r = rateFor(k);
     // spending by category (card, cash, from savings, transfers), merged by name
     const S = spSummary(k), by = {};
-    [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(t=>{ const key = spIsManual(t) && (!t.cat || t.cat==="other") ? "cash" : t.cat; const n = spCat(key); by[n]=(by[n]||0)+spAmt(t); });
+    [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(t=>{ const key = spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other") ? "cash" : t.cat; const n = spCat(key); by[n]=(by[n]||0)+spAmt(t); });
     const cats = Object.entries(by).filter(x=>x[1]>0.5).sort((a,b)=>b[1]-a[1]);
     // savings balance at the start and end of the month
     const bal = upTo => entries.filter(e=>e.date && e.date<=upTo).reduce((t,e)=>t+(e.type==="out"?-e.amount:e.amount),0);
@@ -6137,7 +6137,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
     // categories: card purchases + logged cash, same categories
     const by = {};
-    [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(t=>{ const k = spIsManual(t) && (!t.cat || t.cat==="other") ? "cash" : spKey(t.cat); by[k]=(by[k]||0)+spAmt(t); });
+    [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(t=>{ const k = spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other") ? "cash" : spKey(t.cat);   // Dec 12: BHD-card rows without a category are not cash by[k]=(by[k]||0)+spAmt(t); });
     const rows = Object.entries(by).filter(r=>r[1]>0.5).sort((a,b)=>b[1]-a[1]), max = Math.max(1, ...rows.map(r=>r[1]));
     const catSum = rows.reduce((a,r)=>a+r[1],0);
     const pctOf = v => catSum ? Math.round(v/catSum*100) : 0;
