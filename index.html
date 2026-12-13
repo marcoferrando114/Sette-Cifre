@@ -6386,8 +6386,35 @@ Purchases (id | merchant | amount RD$):
     };
     inner.addEventListener("pointerup", end); inner.addEventListener("pointercancel", end);
   }
+  // Dec 13 (Marco): deleting a BHD-card charge asks why, then fixes the balances to match
+  function spDelWhy(t){
+    const old = document.getElementById("whySheet"); if(old) old.remove();
+    const w = document.createElement("div"); w.id = "whySheet";
+    w.innerHTML = `<div class="ws"><h3>Why remove it?</h3><p>${spEsc(t.merchant||"Charge")} · ${fmt(spAmt(t))}</p><div class="wg">` +
+      [["cash","Paid back in cash"],["transfer","Paid back by transfer"],["dupe","Duplicate"],["refund","Not mine or refunded"]].map(([k,l])=>`<button type="button" data-dw="${k}">${l}</button>`).join("") +
+      `</div><div class="wg"><button type="button" data-dw="x">Cancel</button></div></div>`;
+    document.body.appendChild(w);
+    const close = () => w.remove();
+    w.onclick = ev => { if(ev.target===w) close(); };
+    w.querySelectorAll("[data-dw]").forEach(btn => btn.onclick = async () => {
+      const k = btn.dataset.dw; if(k==="x"){ close(); return; }
+      const eid = t.savEntry, e = entries.find(x=>x.id===eid), {id:_, ...data} = t, eData = e ? (({id:__, ...r}) => r)(e) : null;
+      try{
+        const u = db.batch(); u.delete(db.collection("spend").doc(t.id));
+        if(e){
+          if(k==="cash") u.update(db.collection("entries").doc(eid), {motivo:"efectivo", note:(e.note||t.merchant||"") + " · paid back in cash"});
+          else if(k==="transfer") u.update(db.collection("entries").doc(eid), {motivo:"favor", note:(e.note||t.merchant||"") + " · paid back by transfer"});
+          else u.delete(db.collection("entries").doc(eid));
+        }
+        await u.commit(); close();
+        const msg = {cash:"Out of spending · cash +" + fmt(spAmt(t)), transfer:"Out of spending · BHD stays down until the transfer comes in", dupe:"Removed everywhere", refund:"Removed · money back in BHD"}[k];
+        toast("Done", msg, false, async () => { await db.collection("spend").doc(t.id).set(data); if(e && eData) await db.collection("entries").doc(eid).set(eData); toast("Restored", t.merchant); });
+      }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); }
+    });
+  }
   async function spSwipeLeft(id){
     const t = spend.find(x=>x.id===id); if(!db || !t) return;
+    if(t.fromSav && t.savEntry && entries.some(x=>x.id===t.savEntry && x.bhd)){ spDelWhy(t); return; }
     try{
       if(spIsManual(t)||spIsCashIn(t)||spIsDep(t)){
         const {id:_, ...data} = t;
