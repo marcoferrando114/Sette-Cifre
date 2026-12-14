@@ -15,8 +15,8 @@ const tol = a => Math.max(50, a * 0.01);
 
 // Category keys are the app's (SP_CATS). Never "errands" (Marco's private one). Unknown stays "other": the app asks its own categorizer when it opens.
 const KEYS = [
-  ["rides", /\buber(?!\s*eats)|taxi|indrive|cabify/],
-  ["food", /vili|taconazo|pizzarelli|mcdonald|burger|rolling steak|pollos|green bowl|domino|barra junior|wendy|kfc|subway|pizza|cafe|coffee|panader|bakery|restaur|grill|sushi|helado|yogen|starbucks|supermerc|colmado|nacional|jumbo|asian market|total food|pedidosya|uber\s*eats|glovo|dragon de or/],
+  ["rides", /\buber(?![\s*_.\-]*eats)|taxi|indrive|cabify/],
+  ["food", /vili|taconazo|pizzarelli|mcdonald|burger|rolling steak|pollos|green bowl|domino|barra junior|wendy|kfc|subway|pizza|cafe|coffee|panader|bakery|restaur|grill|sushi|helado|yogen|starbucks|supermerc|colmado|nacional|jumbo|asian market|total food|pedidosya|uber[\s*_.\-]*eats|glovo|dragon de or/],
   ["gas", /\btotal\b|sigma|\bshell\b|texaco|\bnext\b|parqueo|estacionam|peaje|lavad|car wash|taller|gasolin|combustible|bomba/],
   ["sport", /country club|padel|tenis|tennis|gimnasio|\bgym\b|body shop|sportline/],
   ["out", /\bbar\b|casino|cerveceria|hotel|brewery|\bpub\b|lounge|discoteca|cinema|cine\b/],
@@ -35,8 +35,9 @@ function learnFor(L, merchant) {
   return best;
 }
 function catOf(merchant, learned) {
-  const c = learnFor(learned, merchant); if (c) return c;
-  const n = nrm(merchant); for (const [c, re] of KEYS) if (re.test(n)) return c;
+  const n = nrm(merchant);
+  if (/uber[\s*_.\-]*eats/.test(n) && !(learned && learned[spMerch(merchant)])) return "food";   // Uber Eats is food, never a ride (bank spells it Dlo*uber*eats)
+  const c = learnFor(learned, merchant); if (c) return c; for (const [c, re] of KEYS) if (re.test(n)) return c;
   return "other";
 }
 async function learnedCats(S) {   // what Marco picked himself for each merchant (same rule as the app: newest pick wins, transfers excluded)

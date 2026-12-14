@@ -1317,6 +1317,7 @@ html[data-palette^="goyard"] #pkWeeks .amt,#pkWeeksH .amt{font-size:1.125rem}
 #hist li,#pkWeeks li,#pkWeeksH li{cursor:pointer}
 #spLedger li:not(.open) .meta :is(.tag.soft,.x){display:none}
 #spLedger li{cursor:pointer}
+#spLedger li.nw:not(.open) .m::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold,#C9A24B);margin-left:7px;vertical-align:middle}
 .rset-end{margin-top:18px;font-size:.8125rem}
 
 .pk-kept .kp-big{font-size:1.375rem;font-weight:700;line-height:1.1;margin-top:6px}
@@ -2233,6 +2234,8 @@ html:not(.mp-guest) #s-gst{display:none!important}
 <style id="stakd-lsw">
 #s-loans .shead h2::before,#s-debts .shead h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:#4A7FD6}
 #s-debts .shead h2::before{background:#D9564C}
+#s-loans,#s-debts{margin-top:34px;padding-top:22px;border-top:3px solid #4A7FD6}
+#s-debts{border-top-color:#D9564C}
 #s-topay{margin-top:34px;padding-top:22px;border-top:3px solid #E9A23B}
 #s-topay .shead h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:#E9A23B}
 #s-cobrar-x h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:#4A7FD6}
@@ -6295,10 +6298,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("spLedger").hidden = spFilter==="sav";
     list.sort((a,b)=> b.date.localeCompare(a.date) || (b.ts||0)-(a.ts||0));
     const canEdit = !!db;
-    const spAll = spFilter==="sav" ? 0 : list.length, spN = window.__spShow || 8; list = list.slice(0, spN);
+    const spAll = spFilter==="sav" ? 0 : list.length, spN = window.__spShow || 5; list = list.slice(0, spN);
     { let m = $("spMore"); if(!m){ m = document.createElement("div"); m.id = "spMore"; m.className = "hist-more"; $("spLedger").after(m); }
-      m.innerHTML = ""; if(spAll > spN){ const b = document.createElement("button"); b.type = "button"; b.textContent = `View more (${spAll-spN})`; b.onclick = () => { window.__spShow = spN + 8; renderSpend(); }; m.appendChild(b); }
-      if(spN > 8){ const b = document.createElement("button"); b.type = "button"; b.textContent = "Show less"; b.onclick = () => { window.__spShow = 8; renderSpend(); $("s-spledger").scrollIntoView({block:"start"}); }; m.appendChild(b); } }
+      m.innerHTML = ""; if(spAll > spN){ const b = document.createElement("button"); b.type = "button"; b.textContent = `View more (${spAll-spN})`; b.onclick = () => { window.__spShow = spN + 5; renderSpend(); }; m.appendChild(b); }
+      if(spN > 5){ const b = document.createElement("button"); b.type = "button"; b.textContent = "Show less"; b.onclick = () => { window.__spShow = 5; renderSpend(); $("s-spledger").scrollIntoView({block:"start"}); }; m.appendChild(b); } }
     const bankChip = t => { if(window.MP_ME && !window.MP_ME.owner) return ""; const b = t.fromSav || t.source==="bhd" || t.bank==="bhd" ? "bhd" : (t.kind==="manual" && !t.fromSav) || t.kind==="cashin" || t.kind==="deposito" ? "" : "pop"; return b ? `<span class="bk">${window.BK_LOGO[b]}</span>` : ""; };
     $("spLedger").innerHTML = list.length ? list.map(t=>{
       const wallet = spIsCashOut(t)||spIsCashIn(t), inc = spIsIn(t), off = !spLive(t);
@@ -6309,7 +6312,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const pre = t.uses && Number.isFinite(+t.uses.left) ? (+t.uses.left>0 ? (canEdit ? `<button type="button" class="sp-use" data-spuse="${spEsc(t.id)}">Use 1 · ${+t.uses.left} left</button>` : `<span class="tag">${+t.uses.left} left</span>`) : `<span class="tag">All used</span>`) : "";
       const swL = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? "Delete" : t.excluded ? "Count again" : "Remove") : "";
       const swR = canEdit && t.status==="Aprobada" && (spIsManual(t)||spIsCard(t)||spIsTransfer(t)) ? "Edit" : "";
-      return `<li class="${off?"off":""}${wallet?" wallet":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in"><span class="d">${spDay(t.date)}</span><div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span></div></li>`;
+      return `<li class="${off?"off":""}${wallet?" wallet":""}${window.__spBase && !window.__spBase.ids.has(t.id)?" nw":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in"><span class="d">${spDay(t.date)}</span><div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span></div></li>`;
     }).join("") : `<li class="empty">${spend.length ? "No transactions here." : db ? "No purchases loaded yet." : "No connection to data."}</li>`;
     $("spLedger").querySelectorAll("[data-spcat]").forEach(s=>s.onchange=()=>spSetCat(s.dataset.spcat, s.value));
     $("spLedger").querySelectorAll("[data-spuse]").forEach(b=>b.onclick=async()=>{ const t=spend.find(x=>x.id===b.dataset.spuse); if(!t||!t.uses) return; const n=Math.max(0,(+t.uses.left||0)-1), was=+t.uses.left||0, tot=t.uses.total;
@@ -6522,10 +6525,14 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     if(!db || spAutoBusy) return;
     const learned0 = spLearned();
     // rows the bank sync sorted by keyword follow the category you picked before for that store
-    const fix = spend.filter(t=>spLive(t) && spIsCard(t) && !t.userCat && !t.autoCat && !SP_AUTO_SEEN.has("L"+t.id)).map(t=>{ SP_AUTO_SEEN.add("L"+t.id); const c = spLearnFor(learned0, t.merchant) || (t.raw ? spLearnFor(learned0, t.raw) : null); return c && c!==t.cat && SP_CATS[c] && c!=="errands" ? [t, c] : null; }).filter(Boolean);
-    const todo = spend.filter(spNeedsCat); if(!todo.length && !fix.length) return;
+    const fix = spend.filter(t=>spLive(t) && spIsCard(t) && !t.userCat && !/uber[\s*_.\-]*eats/i.test(String(t.merchant||"")+" "+String(t.raw||"")) && !t.autoCat && !SP_AUTO_SEEN.has("L"+t.id)).map(t=>{ SP_AUTO_SEEN.add("L"+t.id); const c = spLearnFor(learned0, t.merchant) || (t.raw ? spLearnFor(learned0, t.raw) : null); return c && c!==t.cat && SP_CATS[c] && c!=="errands" ? [t, c] : null; }).filter(Boolean);
+    /* Uber Eats is food, never a ride (the bank spells it Dlo*uber*eats) */
+    const UE = /uber[\s*_.\-]*eats/i, ue = spend.filter(t=>spLive(t) && !t.userCat && t.cat==="rides" && UE.test(String(t.merchant||"")+" "+String(t.raw||"")) && !SP_AUTO_SEEN.has("E"+t.id));
+    ue.forEach(t=>SP_AUTO_SEEN.add("E"+t.id));
+    const todo = spend.filter(spNeedsCat); if(!todo.length && !fix.length && !ue.length) return;
     spAutoBusy = true;
     try{
+      for(const t of ue) await db.collection("spend").doc(t.id).update({cat:"food", autoCat:true});
       for(const [t, c] of fix) await db.collection("spend").doc(t.id).update({cat:c, autoCat:true});
       if(!todo.length) return;
       const learned = learned0, ask = [];
@@ -6683,7 +6690,7 @@ Purchases (id | merchant | amount RD$):
   // pick the category from "What was it" (earlier entries with the same name first, then keywords) until a category is chosen by hand
   let spCatTouched = false;
   const SP_KEYWORDS = [[/comisi[oó]n|\bfees?\b|impuesto|cargo bancario|wire/i,"fees"], [/tenn?is|padel|p[aá]del|ball ?boy|gym|gimnasio|club|golf|f[uú]tbol|basket|raqueta|cancha/i,"sport"],
-    [/gas(olina)?\b|combustible|bomba|parqueo|parking|peaje|toll|car ?wash|lavado/i,"gas"], [/uber|taxi|indrive/i,"rides"],
+    [/gas(olina)?\b|combustible|bomba|parqueo|parking|peaje|toll|car ?wash|lavado/i,"gas"], [/uber(?![\s*_.\-]*eats)|taxi|indrive/i,"rides"],
     [/farmacia|pharmacy|doctor|m[eé]dico|clinica|cl[ií]nica|medicina/i,"health"], [/mam[aá]|mom|pap[aá]|dad|abuel|herman/i,"family"],
     [/bar\b|disco|trago|drinks|cine|viaje|trip|hotel/i,"out"], [/fortnite|xbox|playstation|steam|juego/i,"shopping"],
     [/colmado|super(mercado)?|comida|almuerzo|lunch|cena|dinner|desayuno|breakfast|caf[eé]|burger|pizza|restaurante?|propina/i,"food"]];
@@ -7298,6 +7305,8 @@ TRACKER DATA:
     }, ()=>{});
     db.collection("spend").onSnapshot(snap => {
       spend = snap.docs.map(d => ({id:d.id, ...d.data()})).filter(t => t.date);
+      /* rows that arrive after the first few seconds are "new since you opened the app" */
+      { const B = window.__spBase || (window.__spBase = {ids:new Set(), t0:Date.now()}); if(Date.now()-B.t0 < 5000) spend.forEach(t=>B.ids.add(t.id)); }
       try{ window.__patoArr && window.__patoArr("spend", spend); }catch(e){}
       renderSpendSoon();
     }, () => { $("spLedger").innerHTML = '<li class="empty">Couldn’t load your spending.</li>'; });
@@ -10428,7 +10437,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   };
   window.__patoSound = function(n){ try{ if(muted()) return; wake(); if(SOUNDS[n]) SOUNDS[n](); }catch(e){} };
   // ---------- changed since you last looked: a small chip on the big number when it moved since your last visit ----------
-  var T = [{id: "saved", tab: "savings", good: 1, cur: "RD$", host: "s-goal", top: 14, right: 56}, {id: "spTotal", tab: "spending", good: -1, cur: "RD$"}, {id: "stVal", tab: "stocks", good: 1, cur: "US$"}];
+  var T = [{id: "saved", tab: "savings", good: 1, cur: "RD$", host: "s-goal", top: 14, right: 56}, {id: "spTotal", tab: "spending", good: -1, cur: "RD$"}, {id: "stVal", tab: "stocks", good: 1, cur: "US$", below: 1}];
   var numOf = function(s){ s = String(s || ""); if(/\d\s*[kKmMbB]\b/.test(s)) return null; var m = s.replace(/[−–]/g, "-").match(/-?\d[\d,]*(\.\d+)?/); return m ? parseFloat(m[0].replace(/,/g, "")) : null; };
   var K = function(id){ return "pato-ls-" + uid() + "-" + id; };
   var short = function(n, cur){ var a = Math.abs(n); return cur + (a >= 10000 ? (a / 1000).toFixed(a >= 100000 ? 0 : 1).replace(/\.0$/, "") + "k" : Math.round(a).toLocaleString("en-US")); };
@@ -10445,7 +10454,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     var host = (t.host && $(t.host)) || el.offsetParent || el.parentNode, old = host.querySelector(".pk-dl[data-for='" + t.id + "']"); if(old) old.remove();
     if(getComputedStyle(host).position === "static") host.style.position = "relative";
     var c = document.createElement("span"); c.className = "pk-dl " + ((d > 0) === (t.good > 0) ? "good" : "bad"); c.dataset.for = t.id;
-    c.textContent = (d > 0 ? "▲ " : "▼ ") + short(d, t.cur) + " since last look"; if(t.host){ c.style.top = t.top + "px"; c.style.right = t.right + "px"; } else c.style.top = Math.max(2, el.offsetTop - 24) + "px";
+    c.textContent = (d > 0 ? "▲ " : "▼ ") + short(d, t.cur) + " since last look"; if(t.host){ c.style.top = t.top + "px"; c.style.right = t.right + "px"; } else c.style.top = t.below ? (c.style.right = "36px", el.offsetTop + el.offsetHeight + 2) + "px" : Math.max(2, el.offsetTop - 24) + "px";
     host.appendChild(c); requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.classList.add("on"); }); });
     setTimeout(function(){ c.classList.remove("on"); setTimeout(function(){ c.remove(); }, 600); }, 6000);
   }
