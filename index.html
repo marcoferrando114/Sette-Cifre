@@ -2507,7 +2507,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   <div class="hero" id="s-goal">
     <h1>Road to <span class="goalK">1M</span></h1>
     <div class="pct num" id="pct" aria-live="polite"><span id="pctBase">0%</span><span class="fill" id="pctFill" aria-hidden="true">0%</span></div>
-    <div class="totals num"><span id="saved">RD$0</span> <small>of <span id="goalTxt">RD$500,000</span></small> <button type="button" class="edbtn" id="goalEdit">Edit</button></div>
+    <div class="totals num"><span id="saved">RD$0</span> <small>of <span id="goalTxt">RD$500,000</span></small></div>
     <div class="num sav-split" id="savSplit" hidden></div>
     <div class="left num" id="left">RD$500,000 to go</div>
     <div class="since num" id="since" hidden></div>
@@ -2963,7 +2963,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   <div class="toast" id="toast" role="status" aria-live="polite"><span class="tk" aria-hidden="true">✓</span><div><b id="toastT"></b><small id="toastS"></small></div><button type="button" class="tundo" id="toastUndo" hidden>Undo</button></div>
 
   <button type="button" class="palbtn" id="palBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <div class="palette palsheet" id="palSheet" hidden><span>Look</span><div class="seg" role="group" aria-label="Colors"><button type="button" data-pal="goyards" aria-pressed="false">Green</button><button type="button" data-pal="goyardt" aria-pressed="false">Brown</button><button type="button" data-pal="goyardl" aria-pressed="false">Cream</button></div><button type="button" class="mini" id="sfToggle" hidden>Face ID lock: Off</button><div id="curRow"><span>Show amounts in</span><div class="seg" role="group" aria-label="Currency"><button type="button" data-cur="DOP" aria-pressed="false">RD$</button><button type="button" data-cur="USD" aria-pressed="false">US$</button></div><div class="hint" id="curNote"></div></div></div>
+  <div class="palette palsheet" id="palSheet" hidden><span>Look</span><div class="seg" role="group" aria-label="Colors"><button type="button" data-pal="goyards" aria-pressed="false">Green</button><button type="button" data-pal="goyardt" aria-pressed="false">Brown</button><button type="button" data-pal="goyardl" aria-pressed="false">Cream</button></div><button type="button" class="mini" id="sfToggle" hidden>Face ID lock: Off</button><button type="button" class="mini" id="goalSet">Goal and monthly limit</button><div id="curRow"><span>Show amounts in</span><div class="seg" role="group" aria-label="Currency"><button type="button" data-cur="DOP" aria-pressed="false">RD$</button><button type="button" data-cur="USD" aria-pressed="false">US$</button></div><div class="hint" id="curNote"></div></div></div>
 
   <div class="notice" id="notice">This view can’t save data. Open the tracker from your Claude account to log transactions.</div>
 </main>
@@ -5031,7 +5031,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   function render(){
     try{ renderSpend(); }catch(e){ console.error(e); }
     try{ whyCard(); }catch(e){ console.error(e); }
-    [["upEdit","__edInc"],["subEdit","__edSubs"],["goalEdit","__edGoal"],["stkEdit","__edStocks"],["debtEditBtn","__edDebts"]].forEach(p => { const b = $(p[0]); if(b && !b.__w){ b.__w = 1; b.onclick = () => window[p[1]](); } });
+    [["upEdit","__edInc"],["subEdit","__edSubs"],["goalSet","__edGoal"],["stkEdit","__edStocks"],["debtEditBtn","__edDebts"]].forEach(p => { const b = $(p[0]); if(b && !b.__w){ b.__w = 1; b.onclick = () => window[p[1]](); } });
     try{ syncRep(); }catch(e){ console.error(e); }
     const meta = Number(config.meta)||1000000;
     const total = entries.reduce((s,e)=> s + (e.type==="out" ? -e.amount : e.amount), 0) + mktGain();
