@@ -1963,6 +1963,7 @@ html.sg-on #snapBtn,#mpGate:not([hidden])~#snapUi #snapBtn{display:none}
 #snapDlg .snap-type{display:flex;gap:8px;margin-top:12px}#snapDlg .snap-type input{flex:1;margin:0}#snapDlg .snap-type button{flex:none;width:auto;padding:0 18px}
 #snapDlg .snap-x{all:unset;display:block;margin:14px auto 0;color:var(--muted);font-size:.88rem;cursor:pointer}
 #whyCard{margin:0 0 12px;display:grid;gap:8px}#whyCard[hidden]{display:none}
+#needsCard{display:flex;flex-direction:column;gap:8px;margin:10px 0}#needsCard .nh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:0 4px}#needsCard button.wc{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.12);font:inherit}
 #whyCard button.wc{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.12);font:inherit}
 #whyCard .wc b{font-weight:700}#whyCard .wc small{opacity:.7;white-space:nowrap}
 #whySheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -2506,6 +2507,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="num sav-split" id="savSplit" hidden></div>
     <div class="left num" id="left">RD$500,000 to go</div>
     <div class="since num" id="since" hidden></div>
+    <div id="needsCard" hidden></div>
     <div class="pot cas-only" id="pot" aria-hidden="true"></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
     <div class="done" id="done">You reached <span class="goalK">1M</span>. Goal complete.</div>
@@ -4862,6 +4864,55 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const whyWho = e => String(e.note||"").replace(/^Transfer to /,"").trim() || "someone";
   let whyOpened = "";
 
+  // Dec 14 (Marco): "Needs you" stack. Everything Pato is unsure about shows as one tap, and each answer is remembered.
+  let reconL = null, learnD = {}, needSub = false;
+  const learnKey = who => norm(String(who||"").split(/\s+/)[0] || "");
+  async function whyApply(e, k, c, auto){
+    const who = whyWho(e), first = who.split(" ")[0];
+    const C = Object.assign({}, window.__SP || {}); if(!C.errands) C.errands = "Errands";
+    if(c || k === "gift"){
+      const cat = c || "gifts", name = cat==="gifts" ? "Gift for " + first : (C[cat]||"Spending") + " (" + first + ")";
+      const u = db.batch();
+      u.update(db.collection("entries").doc(e.id), {motivo:"gasto", note:name + " · " + e.note});
+      u.set(db.collection("spend").doc(e.id), {date:e.date, merchant:name, amount:Number(e.amount), rd:Number(e.amount), currency:"DOP", kind:"manual", status:"Aprobada", cat, userCat:true, source:"bhd", bank:"bhd", fromSav:true, savEntry:e.id, bhdIds:e.bhd?[e.bhd]:[], excluded:false, ts:Number(e.createdAt)||Date.now()});
+      await u.commit(); toast(auto ? "Sorted for you" : "Saved", name);
+    } else if(k === "repago"){
+      await db.collection("entries").doc(e.id).update({motivo:"repago", source:whySrc("repago")});
+      const nk = x => norm(x), wh = nk(who), left = x => Math.max(0,(Number(x.total)||0)-(Number(x.pagado)||0));
+      const ts = await db.collection("topay").get(), same = x => { const bb = nk(x); return wh && bb && (wh===bb || wh.indexOf(bb+" ")===0 || bb.indexOf(wh+" ")===0 || wh.split(" ")[0]===bb.split(" ")[0]); };
+      const hit = ts.docs.map(x=>({id:x.id, ...x.data()})).filter(x=>left(x)>0.5 && same(x.nombre)).sort((p,q)=>String(p.vence||"9").localeCompare(String(q.vence||"9")))[0];
+      if(hit){ const pay = Math.min(Number(e.amount)||0, left(hit)); await db.collection("topay").doc(hit.id).update({pagado:(Number(hit.pagado)||0)+pay, pagos:(hit.pagos||[]).concat([{fecha:e.date||today(), monto:pay}])}); }
+      toast(auto ? "Sorted for you" : "Repayment saved", hit ? hit.nombre : who);
+    }
+    if(!auto) await whyLearn(who, c ? "c:" + c : k);
+  }
+  async function whyLearn(who, pick){
+    try{ const key = learnKey(who); if(!key) return; const w = Object.assign({}, learnD.who || {}), r = w[key] || {};
+      w[key] = r.k === pick ? {k:pick, n:(r.n||1)+1} : {k:pick, n:1}; learnD = Object.assign({}, learnD, {who:w}); await db.doc("spendMeta/learn").set({who:w}, {merge:true}); }catch(err){ console.error(err); }
+  }
+  const whyAuto = {};
+  function whyAutoRun(list){
+    list.forEach(e => { const r = (learnD.who||{})[learnKey(whyWho(e))]; if(!r || r.n < 2 || whyAuto[e.id]) return; whyAuto[e.id] = 1;
+      const k = r.k === "gift" ? "gift" : r.k === "repago" ? "repago" : /^c:/.test(r.k) ? "cat" : null; if(!k) return;
+      whyApply(e, k, k==="cat" ? r.k.slice(2) : null, true).catch(err => console.error(err)); });
+  }
+  const CAUSES = [["fee","A bank fee"],["refund","A refund or hold released"],["missed","A transfer I didn’t log"],["paid","Something I paid"],["unsure","Not sure"]];
+  const gapPending = () => (reconL||[]).filter(x => !x.cause && Math.abs(Number(x.diff)||0) >= 0.5 && Date.now() - (x.ts||0) < 14*864e5).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const gapLast = x => { const m = (reconL||[]).filter(y => y.cause && y.cause !== "unsure" && y.bank === x.bank && y.ts !== x.ts && Math.abs(Math.abs(y.diff) - Math.abs(x.diff)) < Math.max(1, Math.abs(x.diff)*0.05)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]; return m ? m.cause : null; };
+  function gapAsk(x){
+    const old = $("whySheet"); if(old) old.remove();
+    const nm = {bhd:"BHD", popular:"Popular", cash:"Cash"}[x.bank] || "Account", w = document.createElement("div"), sg = x.diff > 0 ? "+" : "−", last = gapLast(x); w.id = "whySheet";
+    w.innerHTML = `<div class="ws" role="dialog" aria-label="What was the gap?"><h3>${nm} was ${sg}${fmt(Math.abs(x.diff))} off</h3><p>${fmtDate(x.date,false)}${x.hint ? " · " + spEsc(x.hint) : ""}. What was it?</p>
+      <div class="wg">${CAUSES.map(c=>`<button class="k${last===c[0]?" hot":""}" data-k="${c[0]}">${c[1]}</button>`).join("")}</div><button class="wx" data-k="x">Later</button></div>`;
+    document.body.appendChild(w);
+    w.onclick = async ev => { if(ev.target === w){ w.remove(); return; } const k = (ev.target.closest("button")||{}).dataset?.k; if(!k) return; if(k === "x"){ w.remove(); return; }
+      try{ const L = (reconL||[]).map(y => y.ts === x.ts && y.bank === x.bank ? Object.assign({}, y, {cause:k}) : y); await db.doc("spendMeta/recon").set({items:L}); w.remove(); toast("Got it", "I’ll remember this"); }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); } };
+  }
+  function needSubscribe(){ if(needSub || !db) return; needSub = true;
+    db.doc("spendMeta/recon").onSnapshot(s => { reconL = s.exists ? (s.data().items||[]) : []; try{ whyCard(); }catch(_){} }, ()=>{});
+    db.doc("spendMeta/learn").onSnapshot(s => { learnD = s.exists ? s.data() : {}; try{ whyCard(); }catch(_){} }, ()=>{});
+  }
+
   // Dec 6 (Marco): when a bank email and something he typed look like the same money (1 day apart, amounts within 5%), ask on open instead of keeping both.
   const dupPairs = () => {
     const bank = entries.filter(e => e.type==="out" && e.auto && e.bhd), mine = entries.filter(e => e.type==="out" && !e.auto && !e.bhd && !e.popular && e.motivo!=="ajuste" && !/^fee-|^ajuste-/.test(e.id) && (Number(e.createdAt)||0) > Date.now() - 14*864e5);
@@ -4901,17 +4952,20 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     };
   }
   function whyCard(){
-    const box = $("whyCard"); if(!box) return;
-    const own = !(window.MP_ME && !window.MP_ME.owner), list = own ? whyPending() : [];
-    box.hidden = !list.length; box.innerHTML = "";
-    list.slice(0,5).forEach(e => { const b = document.createElement("button"); b.type = "button"; b.className = "wc";
-      b.innerHTML = `<span><b>${fmt(e.amount)} to ${spEsc(whyWho(e).split(" ").slice(0,2).join(" "))}</b><br><small>${fmtDate(e.date,false)} · What was it?</small></span><small>Pick ›</small>`;
-      b.onclick = () => whyAsk(e.id); box.appendChild(b); });
-    const dp = own && db ? dupPairs() : [];
-    dp.slice(0,3).forEach(pr => { const b = document.createElement("button"); b.type = "button"; b.className = "wc";
-      b.innerHTML = `<span><b>${fmt(pr.b.amount)} · same as your ${fmt(pr.m.amount)}?</b><br><small>${fmtDate(pr.b.date,false)} · Bank email and your entry</small></span><small>Check ›</small>`;
-      b.onclick = () => dupAsk(pr); box.appendChild(b); });
-    if(dp.length) box.hidden = false;
+    const box = $("whyCard"), nb = $("needsCard"); if(!box && !nb) return;
+    const own = !(window.MP_ME && !window.MP_ME.owner); if(own) needSubscribe();
+    const all = own ? whyPending() : [], list = all.filter(e => { const r = (learnD.who||{})[learnKey(whyWho(e))]; return !(r && r.n >= 2 && /^(gift|repago|c:)/.test(r.k||"")); });
+    if(own && all.length > list.length) whyAutoRun(all);
+    const dp = own && db ? dupPairs() : [], gp = own && db ? gapPending() : [];
+    const items = [];
+    list.slice(0,5).forEach(e => items.push({t:`${fmt(e.amount)} to ${spEsc(whyWho(e).split(" ").slice(0,2).join(" "))}`, s:`${fmtDate(e.date,false)} · What was it?`, c:"Pick ›", f:() => whyAsk(e.id)}));
+    dp.slice(0,3).forEach(pr => items.push({t:`${fmt(pr.b.amount)} · same as your ${fmt(pr.m.amount)}?`, s:`${fmtDate(pr.b.date,false)} · Bank email and your entry`, c:"Check ›", f:() => dupAsk(pr)}));
+    gp.slice(0,3).forEach(x => items.push({t:`${({bhd:"BHD",popular:"Popular",cash:"Cash"})[x.bank]||"Account"} was ${x.diff>0?"+":"−"}${fmt(Math.abs(x.diff))} off`, s:`${fmtDate(x.date,false)} · What was it?`, c:"Pick ›", f:() => gapAsk(x)}));
+    const draw = (bx, n, head) => { if(!bx) return; bx.hidden = !items.length; bx.innerHTML = ""; if(!items.length) return;
+      if(head){ const h = document.createElement("div"); h.className = "nh"; h.textContent = "Needs you · " + items.length; bx.appendChild(h); }
+      items.slice(0,n).forEach(it => { const b = document.createElement("button"); b.type = "button"; b.className = "wc";
+        b.innerHTML = `<span><b>${it.t}</b><br><small>${it.s}</small></span><small>${it.c}</small>`; b.onclick = it.f; bx.appendChild(b); }); };
+    draw(box, 9, false); draw(nb, 3, true);
     if(dp.length && !dupAsked && !$("whySheet")){ dupAsked = true; setTimeout(() => { if(!$("whySheet")) dupAsk(dp[0]); }, 1200); }
     const m = /#why=([\w-]+)/.exec(location.hash||"");
     if(m && m[1] !== whyOpened && entries.some(e=>e.id===m[1])){ whyOpened = m[1]; try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){} whyAsk(m[1]); }
@@ -4940,27 +4994,14 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(k === "x"){ close(); return; }
       if(k === "loan"){ w.querySelector(".wl").classList.add("on"); return; }
       try{
-        if(c || k === "gift"){
-          const cat = c || "gifts", name = cat==="gifts" ? "Gift for " + first : (C[cat]||"Spending") + " (" + first + ")";
-          const u = db.batch();
-          u.update(db.collection("entries").doc(e.id), {motivo:"gasto", note:name + " · " + e.note});
-          u.set(db.collection("spend").doc(e.id), {date:e.date, merchant:name, amount:Number(e.amount), rd:Number(e.amount), currency:"DOP", kind:"manual", status:"Aprobada", cat, userCat:true, source:"bhd", bank:"bhd", fromSav:true, savEntry:e.id, bhdIds:e.bhd?[e.bhd]:[], excluded:false, ts:Number(e.createdAt)||Date.now()});
-          await u.commit(); close(); toast("Saved", name); return;
-        }
+        if(c || k === "gift"){ await whyApply(e, k, c); close(); return; }
         if(k === "loanok"){
           const back = parseAmt($("whyBack").value) || Number(e.amount), dv = $("whyDue").value || due, pct = back > e.amount ? (back - e.amount) / e.amount * 100 : 0;
           await db.collection("entries").doc(e.id).update({source:"Préstamo", motivo:null, note:"Loan to " + who});
           await db.collection("prestamos").add({nombre:(()=>{ const ws = norm(who).split(/\s+/), known = [...loans.map(l=>l.nombre), ...(config.deudas||[]).map(d=>d.nombre)].find(n => n && ws.includes(norm(n).split(/\s+/)[0])); return known || first.charAt(0).toUpperCase()+first.slice(1).toLowerCase(); })(), monto:Number(e.amount), interes:pct, fecha:dv, pagado:false, retiroId:e.id, cuotas:1, frecuencia:"mensual", cuotasPagadas:[], createdAt:Date.now()});
           close(); toast("Loan saved", fmt(back) + " back by " + fmtDate(dv,false)); return;
         }
-        if(k === "repago"){
-          await db.collection("entries").doc(e.id).update({motivo:"repago", source:whySrc("repago")});
-          const nk = x => norm(x), wh = nk(who), left = x => Math.max(0,(Number(x.total)||0)-(Number(x.pagado)||0));
-          const ts = await db.collection("topay").get(), same = x => { const bb = nk(x); return wh && bb && (wh===bb || wh.indexOf(bb+" ")===0 || bb.indexOf(wh+" ")===0 || wh.split(" ")[0]===bb.split(" ")[0]); };
-          const hit = ts.docs.map(x=>({id:x.id, ...x.data()})).filter(x=>left(x)>0.5 && same(x.nombre)).sort((p,q)=>String(p.vence||"9").localeCompare(String(q.vence||"9")))[0];
-          if(hit){ const pay = Math.min(Number(e.amount)||0, left(hit)); await db.collection("topay").doc(hit.id).update({pagado:(Number(hit.pagado)||0)+pay, pagos:(hit.pagos||[]).concat([{fecha:e.date||today(), monto:pay}])}); }
-          close(); toast("Repayment saved", hit ? hit.nombre : who); return;
-        }
+        if(k === "repago"){ await whyApply(e, k, c); close(); return; }
       }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); }
     };
   }
@@ -8036,7 +8077,8 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
   var curTab = function(){ var t = document.querySelector('.tabs [aria-selected="true"]'); return t ? t.id : "tab-savings"; };
   function toast(t, s, w){ if(window.mpToast) return window.mpToast(t, s, w); var el = $("toastT"); if(el){ $("toastT").textContent = t; $("toastS").textContent = s || ""; var x = $("toast"); x.classList.toggle("warn", !!w); x.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function(){ x.classList.remove("on"); }, 3200); } }
   var usdNote = "";
-  function open(html){ $("snapBody").innerHTML = html; $("snapDlg").hidden = false; if(usdNote){ var h = $("snapBody").querySelector("h3"); if(h) h.insertAdjacentHTML("afterend", '<p class="sub">' + esc(usdNote) + '</p>'); } }
+  function open(html){ $("snapBody").innerHTML = html; $("snapDlg").hidden = false; if(lastTyped && lastText){ var h0 = $("snapBody").querySelector("h3"); if(h0) h0.insertAdjacentHTML("afterend", '<p class="sub">You typed: “' + esc(lastText.slice(0, 80)) + '”. Check it, then save.</p>'); }
+    if(usdNote){ var h = $("snapBody").querySelector("h3"); if(h) h.insertAdjacentHTML("afterend", '<p class="sub">' + esc(usdNote) + '</p>'); } }
   function close(){ $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; if(!queue.length) usdNote = ""; }
   $("snapDlg").addEventListener("click", function(e){ if(e.target === $("snapDlg")){ queue = []; close(); } });
   function rows(list){ return list.filter(function(r){ return r[1] !== null && r[1] !== undefined && r[1] !== ""; }).map(function(r){ return '<div class="r"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'; }).join(""); }
@@ -8078,7 +8120,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     file = $("snapFile").files && $("snapFile").files[0]; $("snapFile").value = ""; if(file) read({file:file});
   });
   // "received 18,600 from Newlink to BHD": the plain cases are read here (typos included), no AI call needed
-  var lastTyped = false;
+  var lastTyped = false, lastText = "";
   var pnum = function(x){ x = String(x||"").replace(/[^\d.,]/g, ""); if(/^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, ""); return Number(x.replace(/,/g, "")); };
   // the dollar account (Popular USD): "1,200 usd into my usd account", "my usd account now has 2,200", "took out 300 usd"
   function quickUsdAcct(t){
@@ -8111,7 +8153,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     return {kind:"income", amount:n, from:rest || null, to:to, date:dt};
   }
   async function read(src){
-    var tab = curTab(), btn = $("snapBtn"), typed = !!src.text; lastTyped = typed; usdNote = "";
+    var tab = curTab(), btn = $("snapBtn"), typed = !!src.text; lastTyped = typed; lastText = typed ? src.text : ""; usdNote = "";
     // dollars typed as "1,200 USD", "US$1,200" or "1.2k dollars": read as US$, shown in pesos at the day's rate
     var USDX = /\bus\s?\$|\busd\b|\bdollars?\b|\bd[oó]lares?\b|\bbucks\b/ig, isUsd = typed && USDX.test(src.text), clean = typed ? src.text.replace(USDX, " ").replace(/\s+/g, " ").trim() : "";
     var rate = function(){ var P = window.PCUR, r = P && Number(P.rate); return r > 20 && r < 200 ? r : 60; };
