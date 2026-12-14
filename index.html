@@ -1964,6 +1964,10 @@ html.sg-on #snapBtn,#mpGate:not([hidden])~#snapUi #snapBtn{display:none}
 #snapDlg .snap-x{all:unset;display:block;margin:14px auto 0;color:var(--muted);font-size:.88rem;cursor:pointer}
 #whyCard{margin:0 0 12px;display:grid;gap:8px}#whyCard[hidden]{display:none}
 #needsCard{display:flex;flex-direction:column;gap:8px;margin:10px 0}#needsCard .nh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:0 4px}#needsCard button.wc{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.12);font:inherit}
+.edh{display:flex;justify-content:space-between;align-items:center}.edbtn{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.4);opacity:.85}
+#whySheet .we label{display:grid;gap:4px;margin:0 0 12px;font-size:13px;opacity:.9}#whySheet .we input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}#whySheet .we label.ck{display:flex;align-items:center;gap:8px}#whySheet .we label.ck input{width:auto}
+#whySheet .er{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid rgba(127,127,127,.25);width:calc(100% - 8px)}#whySheet .er b{display:block;font-size:16px}#whySheet .er small{opacity:.65}#whySheet .el{margin:0 0 12px}
+#whySheet .ea{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.4);font-size:15px;margin:0 0 10px}#whySheet .eh{margin:6px 0 6px;font-size:13px;opacity:.7}#whySheet .e2{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:0 0 12px}#whySheet .tg{all:unset;cursor:pointer;padding:6px 10px;border-radius:999px;border:1px solid rgba(127,127,127,.4);font-size:13px}
 #whyCard button.wc{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.12);font:inherit}
 #whyCard .wc b{font-weight:700}#whyCard .wc small{opacity:.7;white-space:nowrap}
 #whySheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -2503,7 +2507,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   <div class="hero" id="s-goal">
     <h1>Road to <span class="goalK">1M</span></h1>
     <div class="pct num" id="pct" aria-live="polite"><span id="pctBase">0%</span><span class="fill" id="pctFill" aria-hidden="true">0%</span></div>
-    <div class="totals num"><span id="saved">RD$0</span> <small>of <span id="goalTxt">RD$500,000</span></small></div>
+    <div class="totals num"><span id="saved">RD$0</span> <small>of <span id="goalTxt">RD$500,000</span></small> <button type="button" class="edbtn" id="goalEdit">Edit</button></div>
     <div class="num sav-split" id="savSplit" hidden></div>
     <div class="left num" id="left">RD$500,000 to go</div>
     <div class="since num" id="since" hidden></div>
@@ -2546,7 +2550,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   </section>
 
   <section id="s-prox">
-    <h2>Expected income</h2>
+    <h2 class="edh">Expected income <button type="button" class="edbtn" id="upEdit">Edit</button></h2>
     <div class="uptot num" id="upTot"></div>
     <ul class="up" id="up"><li class="empty">Loading…</li></ul>
   </section>
@@ -2612,7 +2616,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   </section>
 
   <section id="s-spsubs" hidden>
-    <h2>Subscriptions</h2>
+    <h2 class="edh">Subscriptions <button type="button" class="edbtn" id="subEdit">Edit</button></h2>
     <div id="spSubs"></div>
   </section>
 
@@ -5026,6 +5030,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   function render(){
     try{ renderSpend(); }catch(e){ console.error(e); }
     try{ whyCard(); }catch(e){ console.error(e); }
+    [["upEdit","__edInc"],["subEdit","__edSubs"],["goalEdit","__edGoal"]].forEach(p => { const b = $(p[0]); if(b && !b.__w){ b.__w = 1; b.onclick = () => window[p[1]](); } });
     try{ syncRep(); }catch(e){ console.error(e); }
     const meta = Number(config.meta)||1000000;
     const total = entries.reduce((s,e)=> s + (e.type==="out" ? -e.amount : e.amount), 0) + mktGain();
@@ -6333,11 +6338,91 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     ((spMeta && Array.isArray(spMeta.subsExtra)) ? spMeta.subsExtra : []).forEach(x => { const amt = Number(x && x.amt) || 0, day = Math.min(28, Math.max(1, Number(x && x.day) || 1)); if(!x || !x.name || !(amt > 0)) return;
       let n = T.slice(0,8) + String(day).padStart(2,"0"); if(n < T) n = addM(n); subs.push({name: String(x.name), amt, next: n}); });
     { const hide = (spMeta && Array.isArray(spMeta.subsHide) ? spMeta.subsHide : []).map(x=>String(x).toLowerCase()); for(let i=subs.length-1;i>=0;i--) if(hide.includes(subs[i].name.toLowerCase())) subs.splice(i,1); }   // subsHide: names taken off the list (Deliveroo, Marco Nov 25)
-    subs.sort((a,b)=>a.next.localeCompare(b.next));
+    subs.sort((a,b)=>a.next.localeCompare(b.next)); window.__subsList = subs.map(x=>({name:x.name, amt:x.amt, next:x.next}));
     sec.hidden = !subs.length; if(!subs.length){ box.innerHTML = ""; return; }
     const tot = subs.reduce((a,x)=>a+x.amt,0);
     box.innerHTML = `<div class="sp-subs num">${subs.map(x=>`<div class="sp-sub"><span class="n">${spEsc(x.name)}</span><span class="v">${fmt(x.amt)}</span><span class="d${x.next<=T?" due":""}">${x.next<T ? "Due" : x.next===T ? "Today" : "Next " + spDay(x.next)}</span></div>`).join("")}</div><div class="sp-subs-tot num"><span>A month</span><b>${fmt(tot)}</b></div>`;
   }
+
+  /* ---- Dec 14 (Marco): one Edit button per area; pick the line, then change it. No more asking Claude to edit plans. ---- */
+  const edClose = () => { const o = $("whySheet"); if(o) o.remove(); };
+  function edSheet(html, onClick){ edClose(); const w = document.createElement("div"); w.id = "whySheet"; w.innerHTML = `<div class="ws we">${html}</div>`; document.body.appendChild(w);
+    w.onclick = async ev => { if(ev.target === w){ w.remove(); return; } const b = ev.target.closest("button"); if(!b || !b.dataset.a) return; if(b.dataset.a === "x"){ w.remove(); return; }
+      try{ await onClick(b.dataset.a, b.dataset.i, w); }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); } }; return w; }
+  const edRow = (a, i, t, sub) => `<button type="button" class="er" data-a="${a}" data-i="${i}"><span><b>${spEsc(t)}</b><small>${spEsc(sub||"")}</small></span><i>›</i></button>`;
+  const edNum = v => { const n = parseFloat(String(v||"").replace(/[^0-9.]/g, "")); return n > 0 ? n : 0; };
+  const edDays = v => String(v||"").split(/[ ,]+/).map(x => x.trim().toLowerCase()).filter(Boolean).map(x => x === "fin" || x === "end" ? "fin" : Math.min(31, Math.max(1, parseInt(x,10)||0))).filter(x => x);
+  const incLine = f => { const amt = f.usd ? "US$" + Number(f.usd).toLocaleString("en-US") : Number(f.monto) > 0 ? fmt(Number(f.monto)) : "no amount"; return amt + (f.semanal ? " · every Monday" : (f.dias||[]).length ? " · day " + f.dias.join(", ") : "") + (f.pausado ? " · paused" : ""); };
+  function incList(){
+    const fj = config.fijos || [], rows = [];
+    fj.forEach((f, i) => { if(f.fuente === "Rakeback de la liga") return; rows.push(edRow("pick", i, f.fuente || "Income", incLine(f))); });
+    edSheet(`<h3>Expected income</h3><p>Pick the line to change.</p><div class="el">${rows.join("") || "<p>Nothing yet.</p>"}</div><button type="button" class="ea" data-a="new">+ Add income</button><button class="wx" data-a="x">Close</button>`, (a, i) => { if(a === "pick") incEdit(Number(i)); if(a === "new") incEdit(-1); });
+  }
+  function incEdit(i){
+    const fj = config.fijos || [], isNew = i < 0, f = isNew ? {fuente:"", monto:0, dias:[15], hasta:addDays(today(), 365)} : fj[i]; if(!f) return;
+    const tags = [...(f.omitir||[]).map(d => `<button type="button" class="tg" data-a="rmskip" data-i="${d}">Skip ${fmtDate(d,false)} ×</button>`), ...Object.keys(f.montos||{}).map(d => `<button type="button" class="tg" data-a="rmone" data-i="${d}">${fmtDate(d,false)}: ${fmt(f.montos[d])} ×</button>`)].join("");
+    const w = edSheet(`<h3>${isNew ? "Add income" : spEsc(f.fuente)}</h3>
+      ${isNew ? `<label>Who or what<input id="edName" placeholder="Dad, Miguelito…"></label>` : ""}
+      <label>Amount (RD$)<input id="edAmt" inputmode="decimal" value="${f.monto ? Number(f.monto) : ""}"></label>
+      <label>Amount in US$ (leave empty if pesos)<input id="edUsd" inputmode="decimal" value="${f.usd ? Number(f.usd) : ""}"></label>
+      ${f.semanal ? "" : `<label>Pay days, like 15, 30 or fin<input id="edDays" value="${(f.dias||[]).join(", ")}"></label>`}
+      <label>Until<input id="edUntil" type="date" value="${f.hasta || ""}"></label>
+      <label class="ck"><input id="edPause" type="checkbox"${f.pausado ? " checked" : ""}> Paused (not paying for now)</label>
+      ${f.semanal ? "" : `<p class="eh">One date different</p><div class="e2"><input id="edOneD" type="date"><input id="edOneA" inputmode="decimal" placeholder="Amount"><button type="button" class="ea" data-a="one">Set</button></div>
+      <p class="eh">Skip a date</p><div class="e2"><input id="edSkipD" type="date"><button type="button" class="ea" data-a="skip">Skip</button></div>`}
+      ${tags ? `<div class="wg">${tags}</div>` : ""}
+      <div class="wg"><button type="button" class="k" data-a="save">Save</button>${isNew ? "" : `<button type="button" data-a="del">Delete line</button>`}<button type="button" data-a="back">Back</button></div>`,
+      async (a, ix, w) => {
+        const g = id => { const e = w.querySelector("#" + id); return e ? e.value : ""; }, list = (config.fijos || []).map(x => Object.assign({}, x));
+        const cur = isNew ? null : list[i]; if(!isNew && !cur) return;
+        const commit = async (nf, msg) => { if(isNew) list.push(nf); else list[i] = nf; await db.doc("config/main").update({fijos:list}); toast("Saved", msg || nf.fuente); };
+        const build = () => { const nf = Object.assign({}, cur || {fuente:g("edName").trim(), dias:[15]}); const m = edNum(g("edAmt")), u = edNum(g("edUsd"));
+          if(m) nf.monto = m; else if(!u) nf.monto = 0; if(u) nf.usd = u; else delete nf.usd; if(!u) delete nf.cuenta;
+          const el = w.querySelector("#edDays"); if(el){ const d = edDays(el.value); if(d.length) nf.dias = d; }
+          if(g("edUntil")) nf.hasta = g("edUntil"); nf.pausado = !!(w.querySelector("#edPause") || {}).checked; if(!nf.pausado) delete nf.pausado; return nf; };
+        if(a === "back"){ incList(); return; }
+        if(a === "del"){ if(await sure("Delete " + cur.fuente + "?", "This removes the expected line.")){ list.splice(i, 1); await db.doc("config/main").update({fijos:list}); toast("Deleted", cur.fuente); incList(); } return; }
+        if(a === "save"){ const nf = build(); if(!nf.fuente){ toast("Add a name", "", true); return; } await commit(nf); incList(); return; }
+        if(a === "one"){ const d = g("edOneD"), n = edNum(g("edOneA")); if(!d || !n){ toast("Pick a date and amount", "", true); return; } const nf = build(); nf.montos = Object.assign({}, nf.montos, {[d]:n}); await commit(nf, "One date changed"); incEdit(i); return; }
+        if(a === "skip"){ const d = g("edSkipD"); if(!d){ toast("Pick a date", "", true); return; } const nf = build(); nf.omitir = [...new Set([...(nf.omitir||[]), d])]; await commit(nf, "Date skipped"); incEdit(i); return; }
+        if(a === "rmskip"){ const nf = build(); nf.omitir = (nf.omitir||[]).filter(x => x !== ix); if(!nf.omitir.length) delete nf.omitir; await commit(nf, "Back on"); incEdit(i); return; }
+        if(a === "rmone"){ const nf = build(); const mm = Object.assign({}, nf.montos); delete mm[ix]; nf.montos = mm; if(!Object.keys(mm).length) delete nf.montos; await commit(nf, "Back to normal"); incEdit(i); return; }
+      });
+  }
+  const subsMeta = () => spMeta || {};
+  const subsWrite = async o => { await db.doc("spendMeta/sync").update(o); };
+  function subsList(){
+    const L = window.__subsList || [], M = subsMeta(), hid = Array.isArray(M.subsHide) ? M.subsHide : [], rows = L.map((x, i) => edRow("pick", i, x.name, fmt(x.amt) + " · " + (x.next < today() ? "overdue" : "next " + spDay(x.next)))).join("");
+    edSheet(`<h3>Subscriptions</h3><p>Pick the line to change.</p><div class="el">${rows || "<p>No subscriptions.</p>"}</div>${hid.length ? `<p class="eh">Hidden</p><div class="wg">${hid.map((n, i) => `<button type="button" data-a="show" data-i="${i}">${spEsc(n)} · show again</button>`).join("")}</div>` : ""}<button type="button" class="ea" data-a="new">+ Add subscription</button><button class="wx" data-a="x">Close</button>`, async (a, i) => {
+      if(a === "new"){ subsAdd(); return; }
+      if(a === "show"){ await subsWrite({subsHide:hid.filter((_, k) => k !== Number(i))}); toast("Showing again"); setTimeout(subsList, 300); return; }
+      if(a === "pick") subsOne(Number(i)); });
+  }
+  function subsOne(i){
+    const x = (window.__subsList || [])[i]; if(!x) return; const M = subsMeta(), ex = (Array.isArray(M.subsExtra) ? M.subsExtra : []).findIndex(e => e && String(e.name).toLowerCase() === x.name.toLowerCase());
+    edSheet(`<h3>${spEsc(x.name)}</h3><p>${fmt(x.amt)} · ${x.next < today() ? "overdue" : "next " + spDay(x.next)}</p>${ex >= 0 ? `<label>Amount (RD$)<input id="edAmt" inputmode="decimal" value="${x.amt}"></label><label>Charge day of the month<input id="edDay" inputmode="numeric" value="${Number(M.subsExtra[ex].day)||1}"></label>` : ""}
+      <div class="wg">${ex >= 0 ? `<button type="button" class="k" data-a="save">Save</button>` : ""}<button type="button" data-a="hide">Remove from list</button><button type="button" data-a="back">Back</button></div>`, async (a, ix, w) => {
+      if(a === "back"){ subsList(); return; }
+      if(a === "hide"){ const hid = [...(Array.isArray(M.subsHide) ? M.subsHide : []), x.name].filter((n, k, arr) => arr.findIndex(m => String(m).toLowerCase() === String(n).toLowerCase()) === k), o = {subsHide:hid}; if(ex >= 0) o.subsExtra = M.subsExtra.filter((_, k) => k !== ex); await subsWrite(o); toast("Removed", x.name); edClose(); return; }
+      if(a === "save"){ const amt = edNum(w.querySelector("#edAmt").value), day = Math.min(28, Math.max(1, parseInt(w.querySelector("#edDay").value, 10) || 1)); if(!amt){ toast("Add an amount", "", true); return; } await subsWrite({subsExtra:M.subsExtra.map((e, k) => k === ex ? Object.assign({}, e, {amt, day}) : e)}); toast("Saved", x.name); edClose(); } });
+  }
+  function subsAdd(){
+    edSheet(`<h3>Add subscription</h3><p>One paid on another card, or one Pato doesn’t see.</p><label>Name<input id="edName"></label><label>Amount (RD$)<input id="edAmt" inputmode="decimal"></label><label>Charge day of the month<input id="edDay" inputmode="numeric" value="1"></label>
+      <div class="wg"><button type="button" class="k" data-a="save">Save</button><button type="button" data-a="back">Back</button></div>`, async (a, ix, w) => {
+      if(a === "back"){ subsList(); return; }
+      const name = w.querySelector("#edName").value.trim(), amt = edNum(w.querySelector("#edAmt").value), day = Math.min(28, Math.max(1, parseInt(w.querySelector("#edDay").value, 10) || 1)); if(!name || !amt){ toast("Add a name and amount", "", true); return; }
+      const M = subsMeta(); await subsWrite({subsExtra:[...(Array.isArray(M.subsExtra) ? M.subsExtra : []), {name, amt, day}], subsHide:(Array.isArray(M.subsHide) ? M.subsHide : []).filter(n => String(n).toLowerCase() !== name.toLowerCase())}); toast("Added", name); edClose(); });
+  }
+  function goalEdit(){
+    edSheet(`<h3>Goal and monthly limit</h3><label>Savings goal (RD$)<input id="edGoal" inputmode="decimal" value="${Number(config.meta)||""}"></label><label>Monthly spending limit (RD$, empty = none)<input id="edLim" inputmode="decimal" value="${Number(config.limiteMensual)||""}"></label>
+      <div class="wg"><button type="button" class="k" data-a="save">Save</button><button type="button" data-a="x">Cancel</button></div>`, async (a, i, w) => {
+      const goal = edNum(w.querySelector("#edGoal").value), lim = edNum(w.querySelector("#edLim").value); if(!goal){ toast("Add a goal", "", true); return; }
+      const old = Number(config.meta) || 0, u = {meta:goal}; if(lim) u.limiteMensual = lim; else u.limiteMensual = 0;
+      const h = Array.isArray(config.hitos) ? config.hitos : []; if(old && goal !== old && h.length && Number(h[h.length-1]) === old) u.hitos = h.map(x => Math.round(Number(x) * goal / old / 1000) * 1000);
+      await db.doc("config/main").update(u); toast("Saved", "Goal " + fmt(goal)); edClose(); });
+  }
+  window.__edInc = incList; window.__edSubs = subsList; window.__edGoal = goalEdit;
+
   // ---- automatic categories ----
   // Card purchases and transfers with no category (or "Other") are sorted on their own: first by the category you
   // picked before for the same merchant, otherwise by asking Claude. A category you pick yourself is never overwritten,
