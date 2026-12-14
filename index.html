@@ -473,6 +473,7 @@ h3{font-size:1rem;margin:16px 0 4px;color:var(--muted);font-weight:600;text-tran
 body:not(.rm-on) #remind{display:none!important}
 #tab-loans{position:relative}
 .since{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.8125rem;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);animation:sinceIn .5s cubic-bezier(.2,1.2,.4,1)}
+.since[hidden]{display:none!important}
 .since.neg{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 .since small{font-weight:600;opacity:.8;font-size:.8125rem}
 @keyframes sinceIn{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
@@ -1233,7 +1234,7 @@ section .grid>div,#s-anotar .full{overflow:hidden;padding:4px;margin:-4px}
 section input,section select{max-width:100%;box-sizing:border-box}
 /* v275 polish */
 /* v310 stocks */
-#p-stocks .st-big{font-family:var(--sans,Inter,system-ui,sans-serif);font-weight:700;font-size:2.4rem;letter-spacing:-.02em;margin:4px 0 0}
+#p-stocks .st-big{font-family:var(--serif,Georgia,serif);font-variant-numeric:lining-nums tabular-nums;font-weight:700;font-size:2.4rem;letter-spacing:-.02em;margin:4px 0 0}
 #p-stocks .st-rd{color:var(--muted);font-size:1rem;margin-bottom:14px}
 #stBoxes{margin:2px 0 4px}
 #stBoxes .st-ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-size:1rem;color:var(--muted)}
@@ -6017,7 +6018,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("savSplit").hidden = !(inv || heldT || usdRd);
     $("savSplit").classList.toggle("n3", 1 + invs.length + held.length + (usdRd>0?1:0) >= 3);
     $("savSplit").classList.toggle("n4", 1 + invs.length + held.length + (usdRd>0?1:0) >= 4);
-    if(inv || heldT || usdRd) $("savSplit").innerHTML = `<div><span>${window.__bkT?window.__bkT((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD"):((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD")}</span><b>${fmt(sav-inv-heldT-usdRd)}</b></div>` + held.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${x.usdBack?"US$"+Number(x.usdBack).toLocaleString("en-US"):fmt(x.rd)}</b>${x.vence?`<small>${x.usdBack?"≈ "+fmt(Math.round(x.usdBack*(fxToday()||61)))+" · ":""}back ${fmtDate(x.vence,false)}</small>`:""}</div>`).join("") + invs.map(x=>`<div><span>${window.__bkT?window.__bkT(x.nombre):spEsc(x.nombre)}</span><b>${x.usd?"US$"+Number(x.usd).toLocaleString("en-US"):fmt(x.rd)}</b>${x.usd?`<small>≈ ${fmt(x.rd)}</small>`:""}</div>`).join("") + (usdRd>0 ? `<div><span>${window.__bkT?window.__bkT(usdAcc.label||"USD account"):spEsc(usdAcc.label||"USD account")}</span><b>US$${Number(usdAcc.amount).toLocaleString("en-US")}</b><small>≈ ${fmt(usdRd)}</small></div>` : "");
+    if(inv || heldT || usdRd) $("savSplit").innerHTML = `<div><span>${window.__bkT?window.__bkT((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD"):((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD")}</span><b>${fmt(sav-inv-heldT-usdRd)}</b></div>` + held.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${x.usdBack?"US$"+Number(x.usdBack).toLocaleString("en-US"):fmt(x.rd)}</b>${x.vence?`${x.usdBack?`<small>≈ ${fmt(Math.round(x.usdBack*(fxToday()||61)))}</small>`:""}<small>back ${fmtDate(x.vence,false)}</small>`:""}</div>`).join("") + invs.map(x=>`<div><span>${window.__bkT?window.__bkT(x.nombre):spEsc(x.nombre)}</span><b>${x.usd?"US$"+Number(x.usd).toLocaleString("en-US"):fmt(x.rd)}</b>${x.usd?`<small>≈ ${fmt(x.rd)}</small>`:""}</div>`).join("") + (usdRd>0 ? `<div><span>${window.__bkT?window.__bkT(usdAcc.label||"USD account"):spEsc(usdAcc.label||"USD account")}</span><b>US$${Number(usdAcc.amount).toLocaleString("en-US")}</b><small>≈ ${fmt(usdRd)}</small></div>` : "");
     $("netTotal").innerHTML = `<b>${fmt(all)}</b>in your accounts plus what you’re owed`;
     const parts = [["Savings",sav-inv-heldT-usdRd,"--c-sav"], ...held.map(x=>["Lent: "+x.nombre, x.rd, "--c-owe"]), ...invs.map(x=>[x.nombre, Number(x.rd), "--c-al"]), ...(usdRd>0?[[(usdAcc&&usdAcc.label)||"USD account",usdRd,"--c-pk"]]:[]),["Checking",cc,"--c-cc"],["Cash",cash,"--c-int"],["Owed to you",owed,"--c-owe"]];
     $("netBar").innerHTML = all>0 ? parts.map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
