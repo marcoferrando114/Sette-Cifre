@@ -1185,6 +1185,10 @@ span.cur.cur{display:inline!important;text-transform:none;letter-spacing:inherit
 span.cur.cur::after{content:none!important}
 html[data-palette^="goyard"] .cur{display:inline!important;text-transform:none;color:inherit;font-size:.56em;font-weight:600;opacity:.82;margin-right:.08em;letter-spacing:.02em;vertical-align:.12em}
 html[data-palette^="goyard"] .cur::after{content:none!important}
+/* Dec 14: "of RD$1,000,000" had a 9px currency mark (.56em of a small); keep currency marks readable in small text */
+html[data-palette^="goyard"] small .cur{font-size:.8em;opacity:.9}
+/* Playfair digits are old-style by default ("1M" looked like "IM" in Road to 1M): headings use lining numbers like the big numbers */
+html[data-palette^="goyard"] :is(h1,h2,h3,h4,.hero h1,small,.n){font-variant-numeric:lining-nums}
 html[data-palette^="goyard"] .dec{font-size:.6em;opacity:.82}
 /* calmer chevron: softened behind the column of boxes, full strength at the edges */
 html[data-palette^="goyard"]::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
