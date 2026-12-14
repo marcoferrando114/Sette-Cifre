@@ -2674,6 +2674,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   <div class="tabp" role="tabpanel" id="p-loans" aria-labelledby="tab-loans" hidden>
   <section id="s-cobrar">
     <div class="owsplit num" id="owedSplit"></div>
+    <div style="text-align:right;margin:6px 0"><button type="button" class="edbtn" id="debtEditBtn">Edit other owed</button></div>
   </section>
   <section id="s-loans">
     <div class="shead"><h2>Loans</h2><span class="num" id="loanHead"></span></div>
@@ -2827,7 +2828,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     </details>
   </section>
   <section id="s-stocks">
-    <h2>Stocks</h2>
+    <h2 class="edh">Stocks <button type="button" class="edbtn" id="stkEdit">Edit</button></h2>
     <div class="st-big num" id="stVal">—</div>
     <div class="st-rd num" id="stRd"></div>
     <div id="stStale" hidden></div>
@@ -5030,7 +5031,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   function render(){
     try{ renderSpend(); }catch(e){ console.error(e); }
     try{ whyCard(); }catch(e){ console.error(e); }
-    [["upEdit","__edInc"],["subEdit","__edSubs"],["goalEdit","__edGoal"]].forEach(p => { const b = $(p[0]); if(b && !b.__w){ b.__w = 1; b.onclick = () => window[p[1]](); } });
+    [["upEdit","__edInc"],["subEdit","__edSubs"],["goalEdit","__edGoal"],["stkEdit","__edStocks"],["debtEditBtn","__edDebts"]].forEach(p => { const b = $(p[0]); if(b && !b.__w){ b.__w = 1; b.onclick = () => window[p[1]](); } });
     try{ syncRep(); }catch(e){ console.error(e); }
     const meta = Number(config.meta)||1000000;
     const total = entries.reduce((s,e)=> s + (e.type==="out" ? -e.amount : e.amount), 0) + mktGain();
@@ -6421,6 +6422,72 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const h = Array.isArray(config.hitos) ? config.hitos : []; if(old && goal !== old && h.length && Number(h[h.length-1]) === old) u.hitos = h.map(x => Math.round(Number(x) * goal / old / 1000) * 1000);
       await db.doc("config/main").update(u); toast("Saved", "Goal " + fmt(goal)); edClose(); });
   }
+
+  /* ---- Dec 14 (Marco): edit other-owed debts (planned US$ payments) and stock positions, so none of this needs Claude ---- */
+  const r2e = n => Math.round(n * 100) / 100, usd2 = n => "US$" + (Math.round(n * 100) / 100).toLocaleString("en-US");
+  function debtList(){
+    const L = config.deudas || [], rows = []; L.forEach((d, i) => { if(d.liga) return; const pl = (d.pagos_plan || [])[0];
+      rows.push(edRow("pick", i, d.nombre, fmt(Number(d.total) || 0) + (d.pausado ? " · on hold" : "") + (pl && pl.usd ? " · US$" + Number(pl.usd).toLocaleString("en-US") + " " + fmtDate(pl.fecha, false) : d.vence ? " · due " + fmtDate(d.vence, false) : ""))); });
+    edSheet(`<h3>Other owed to me</h3><p>Pick the line to change.</p><div class="el">${rows.join("") || "<p>Nothing here.</p>"}</div><button class="wx" data-a="x">Close</button>`, (a, i) => { if(a === "pick") debtOne(Number(i)); });
+  }
+  function debtOne(i){
+    const d = (config.deudas || [])[i]; if(!d) return; const pl = (d.pagos_plan || [])[0] || {};
+    edSheet(`<h3>${spEsc(d.nombre)}</h3>
+      <label>Total they owe (RD$)<input id="edTot" inputmode="decimal" value="${Number(d.total) || ""}"></label>
+      <label>Due date<input id="edDue" type="date" value="${d.vence || ""}"></label>
+      <label>Pays back in US$ (empty = pesos)<input id="edUsd" inputmode="decimal" value="${pl.usd || ""}"></label>
+      <label>US$ payment date<input id="edUsdD" type="date" value="${pl.fecha || ""}"></label>
+      <label>Note<input id="edNote" value="${spEsc(d.nota || "")}"></label>
+      <label class="ck"><input id="edHold" type="checkbox"${d.pausado ? " checked" : ""}> On hold</label>
+      <div class="wg"><button type="button" class="k" data-a="save">Save</button><button type="button" data-a="del">Delete</button><button type="button" data-a="back">Back</button></div>`, async (a, ix, w) => {
+      if(a === "back"){ debtList(); return; }
+      const list = (config.deudas || []).map(x => Object.assign({}, x)), cur = list[i]; if(!cur) return;
+      if(a === "del"){ if(await sure("Delete " + cur.nombre + "?", "Delete")){ list.splice(i, 1); await db.doc("config/main").update({deudas:list}); toast("Deleted", cur.nombre); debtList(); } return; }
+      const g = id => w.querySelector("#" + id).value, tot = edNum(g("edTot")), u = edNum(g("edUsd")), nd = Object.assign({}, cur);
+      if(tot) nd.total = tot; if(g("edDue")) nd.vence = g("edDue"); else delete nd.vence; nd.nota = g("edNote").trim(); if(!nd.nota) delete nd.nota;
+      if(u){ const fd = g("edUsdD") || nd.vence || today(); nd.pagos_plan = [{fecha:fd, usd:u}]; if(!g("edDue")) nd.vence = fd; } else delete nd.pagos_plan;
+      if(w.querySelector("#edHold").checked) nd.pausado = true; else delete nd.pausado;
+      list[i] = nd; await db.doc("config/main").update({deudas:list}); toast("Saved", cur.nombre); debtList(); });
+  }
+  function stkList(){
+    const P = (ibkr && Array.isArray(ibkr.posiciones)) ? ibkr.posiciones : []; if(!P.length && !(ibkr)){ toast("Stocks not loaded yet", "", true); return; }
+    const rows = P.map((x, i) => edRow("pick", i, x.t, (Number(x.sh) || 0) + " shares · avg " + usd2(Number(x.costo) || 0) + (x.regalo ? " · free shares" : ""))).join("");
+    edSheet(`<h3>Stocks</h3><p>Pick the stock to fix.</p><div class="el">${rows}</div><button type="button" class="ea" data-a="new">+ Add stock</button><button type="button" class="ea" data-a="cash">IBKR cash: ${usd2(Number(ibkr.cash) || 0)}</button><button class="wx" data-a="x">Close</button>`, (a, i) => { if(a === "pick") stkOne(Number(i)); if(a === "new") stkOne(-1); if(a === "cash") stkCash(); });
+  }
+  function stkCash(){
+    edSheet(`<h3>IBKR cash</h3><label>Cash in IBKR (US$)<input id="edAmt" inputmode="decimal" value="${Number(ibkr.cash) || 0}"></label><div class="wg"><button type="button" class="k" data-a="save">Save</button><button type="button" data-a="back">Back</button></div>`, async (a, i, w) => {
+      if(a === "back"){ stkList(); return; } const n = parseFloat(String(w.querySelector("#edAmt").value).replace(/[^0-9.]/g, "")); if(!(n >= 0)){ toast("Add an amount", "", true); return; }
+      await db.doc("invest/ibkr").update({cash:r2e(n)}); toast("Saved", "IBKR cash " + usd2(n)); stkList(); });
+  }
+  function stkOne(i){
+    const P = (ibkr.posiciones || []).map(x => Object.assign({}, x)), isNew = i < 0, x = isNew ? {t:"", sh:0, costo:0} : P[i]; if(!x) return;
+    edSheet(`<h3>${isNew ? "Add stock" : spEsc(x.t)}</h3>${isNew ? `<label>Ticker<input id="edT" placeholder="VOO" autocapitalize="characters"></label>` : ""}
+      <label>Shares<input id="edSh" inputmode="decimal" value="${Number(x.sh) || ""}"></label><label>Average cost per share (US$)<input id="edCost" inputmode="decimal" value="${Number(x.costo) || ""}"></label>
+      <div class="wg"><button type="button" class="k" data-a="save">Save</button>${isNew ? "" : `<button type="button" data-a="del">Remove</button>`}<button type="button" data-a="back">Back</button></div>`, async (a, ix, w) => {
+      if(a === "back"){ stkList(); return; }
+      if(a === "del"){ if(await sure("Remove " + x.t + "?", "Delete")){ P.splice(i, 1); await db.doc("invest/ibkr").update({posiciones:P}); toast("Removed", x.t); stkList(); } return; }
+      const sh = parseFloat(String(w.querySelector("#edSh").value).replace(/[^0-9.]/g, "")) || 0, cost = parseFloat(String(w.querySelector("#edCost").value).replace(/[^0-9.]/g, "")) || 0, t = isNew ? w.querySelector("#edT").value.toUpperCase().replace(/[^A-Z0-9.\-]/g, "") : x.t;
+      if(!t || !(sh > 0)){ toast("Add a ticker and shares", "", true); return; }
+      if(isNew){ if(P.some(y => y.t === t)){ toast(t + " is already there", "Pick it from the list", true); return; } P.push({t, sh, costo:cost || 0, precio:cost || 0, prev:cost || 0, invertido:r2e(sh * (cost || 0)), fecha:today(), open:null}); }
+      else { const y = P[i]; y.sh = sh; if(cost) y.costo = cost; if(!y.regalo) y.invertido = r2e(sh * (Number(y.costo) || 0)); delete y.compras; }
+      await db.doc("invest/ibkr").update({posiciones:P}); toast("Saved", t); stkList(); });
+  }
+  /* a stocks screenshot or typed note: filled buys and sells go straight into the positions and IBKR cash */
+  window.__ibkrApply = async trades => {
+    if(!ibkr || !Array.isArray(ibkr.posiciones)) return -1; const pos = ibkr.posiciones.map(x => Object.assign({}, x)); let cash = Number(ibkr.cash) || 0, n = 0;
+    for(const t of (trades || [])){
+      const tk = String(t.t || "").toUpperCase().replace(/[^A-Z0-9.\-]/g, ""), sh = Number(t.sh) || 0; let pr = Number(t.price) || 0; if(!tk || !(sh > 0) || (t.status && t.status !== "filled")) continue; if(!pr && t.usd) pr = Number(t.usd) / sh; if(!(pr > 0)) continue;
+      const fee = Number(t.fee) || 0, date = t.date || today(), ex = pos.find(x => x.t === tk);
+      if(t.side === "sell"){ if(!ex) continue; const left = Math.max(0, Number(ex.sh) - sh), ratio = Number(ex.sh) > 0 ? left / Number(ex.sh) : 0; cash += sh * pr - fee;
+        if(left < 1e-6) pos.splice(pos.indexOf(ex), 1); else { ex.sh = r2e(left * 1e4) / 1e4; if(ex.invertido) ex.invertido = r2e(Number(ex.invertido) * ratio); } n++; continue; }
+      const usd = t.usd ? Number(t.usd) : sh * pr; cash -= usd + fee;
+      if(ex){ const old = Number(ex.sh) || 0, ns = old + sh; ex.costo = r2e(((Number(ex.costo) || 0) * old + sh * pr) / ns * 1e4) / 1e4; ex.sh = r2e(ns * 1e4) / 1e4; ex.invertido = r2e((Number(ex.invertido) || old * (Number(ex.costo) || 0)) + usd); ex.comisionPagada = r2e((Number(ex.comisionPagada) || 0) + fee); ex.compras = [...(ex.compras || []), {fecha:date, sh, precio:pr, usd:r2e(usd), comisionPagada:fee}]; }
+      else pos.push({t:tk, sh, costo:pr, precio:pr, prev:pr, invertido:r2e(usd), fecha:date, comisionPagada:fee, open:null, compras:[{fecha:date, sh, precio:pr, usd:r2e(usd), comisionPagada:fee}]});
+      n++;
+    }
+    if(n) await db.doc("invest/ibkr").update({posiciones:pos, cash:Math.max(0, r2e(cash))}); return n;
+  };
+  window.__edDebts = debtList; window.__edStocks = stkList;
   window.__edInc = incList; window.__edSubs = subsList; window.__edGoal = goalEdit;
 
   // ---- automatic categories ----
@@ -8566,7 +8633,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     if(k === "stocks"){
       var tr = Array.isArray(d.trades) ? d.trades : [];
       var html3 = '<h3>Stocks</h3><p class="sub">' + esc(d.summary || "") + '</p>' + tr.map(function(t){ return '<div class="r"><span>' + esc((t.side === "sell" ? "Sell " : "Buy ") + (t.t || "")) + (t.status && t.status !== "filled" ? " · " + esc(t.status) : "") + '</span><b>' + esc(t.sh ? t.sh + " sh" : "") + (t.price ? " @ " + esc(usd(t.price)) : t.limite ? " limit " + esc(usd(t.limite)) : "") + (t.usd ? " · " + esc(usd(t.usd)) : "") + '</b></div>'; }).join("") + '<p class="sub" style="margin-top:10px">' + ((window.MP_ME&&!window.MP_ME.owner) ? "Adds the filled buys and sells to your Stocks." : "Your Stocks tab updates within the hour.") + '</p>';
-      var acts3 = (window.MP_ME&&!window.MP_ME.owner) && window.__gstApply ? [["Add to my stocks", async function(){ var n = await window.__gstApply(tr); toast(n ? "Stocks updated" : "Nothing filled to add", ""); }]] : [["Save", async function(){ await queue(d); toast("Saved", "Stocks update within the hour"); }]];
+      var acts3 = (window.MP_ME&&!window.MP_ME.owner) && window.__gstApply ? [["Add to my stocks", async function(){ var n = await window.__gstApply(tr); toast(n ? "Stocks updated" : "Nothing filled to add", ""); }]] : [["Save", async function(){ var n = window.__ibkrApply ? await window.__ibkrApply(tr) : -1; if(n > 0){ toast("Stocks updated", n + (n > 1 ? " trades" : " trade") + " added"); return; } if(n === 0){ toast("Nothing filled to add", ""); return; } await queue(d); toast("Saved", "Stocks update within the hour"); }]];
       open(html3 + buttons(acts3)); wire(acts3); return;
     }
     if(k === "transfer"){
