@@ -1968,6 +1968,8 @@ html.sg-on #snapBtn,#mpGate:not([hidden])~#snapUi #snapBtn{display:none}
 #snapDlg .snap-x{all:unset;display:block;margin:14px auto 0;color:var(--muted);font-size:.8125rem;cursor:pointer}
 #whyCard{margin:0 0 12px;display:grid;gap:8px}#whyCard[hidden]{display:none}
 #needsCard{display:flex;flex-direction:column;gap:8px;margin:10px 0}#needsCard .nh{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:0 4px}#needsCard button.wc{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.12);font:inherit}
+.up .upw{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;min-width:0}.up .tag:not(:empty){flex:none;white-space:nowrap;font-size:.6875rem;font-weight:600;line-height:1;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.up .tag.late:not(:empty){color:var(--red,#d9534f);border-color:currentColor}
+.edbtn{font-family:var(--sans,Inter,system-ui,sans-serif)!important}
 .edh{display:flex;justify-content:space-between;align-items:center}.edbtn{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.4);opacity:.85}
 #whySheet .we label{display:grid;gap:4px;margin:0 0 12px;font-size:13px;opacity:.9}#whySheet .we input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}#whySheet .we label.ck{display:flex;align-items:center;gap:8px}#whySheet .we label.ck input{width:auto}
 #whySheet .er{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid rgba(127,127,127,.25);width:calc(100% - 8px)}#whySheet .er b{display:block;font-size:16px}#whySheet .er small{opacity:.65}#whySheet .el{margin:0 0 12px}
@@ -5147,11 +5149,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     if(!next.length) up.innerHTML = '<li class="empty">No income scheduled yet.</li>';
     next.forEach(o => {
       const li=document.createElement("li");
-      li.innerHTML = `<div class="d num"></div><div><div class="src"></div><div class="tag"></div></div><div class="amt num"></div>`;
+      li.innerHTML = `<div class="d num"></div><div class="upw"><div class="src"></div><div class="tag"></div></div><div class="amt num"></div>`;
       li.querySelector(".d").textContent = fmtDate(o.date, false);
       li.querySelector(".src").textContent = lbl(o.fuente);
       const tag = li.querySelector(".tag");
-      tag.textContent = o.late ? "Overdue, not collected" : o.tope==="deuda" && o.paid>0 ? `${fmt(o.paid)} already received` : "";
+      tag.textContent = o.late ? "Overdue" : o.tope==="deuda" && o.paid>0 ? `${fmt(o.paid).replace(/^RD\$/, "")} in` : "";
       if(o.late) tag.classList.add("late");
       // league Mondays: estimated at the weekly average
       const lgRow = o.aprox && o.fuente==="Rakeback de la liga" && lgAvg>0 && !o.late;
