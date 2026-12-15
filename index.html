@@ -7293,6 +7293,10 @@ TRACKER DATA:
       if(s.exists){ const d=s.data(); config = {
         meta:d.meta||1000000, deudas:Array.isArray(d.deudas)?d.deudas:[], inversionPoker:Number(d.inversionPoker)||0,
         hitos:Array.isArray(d.hitos)&&d.hitos.length?d.hitos:[500000,650000,800000,1000000], fijos:Array.isArray(d.fijos)?d.fijos:[], inversiones:Array.isArray(d.inversiones)?d.inversiones:[], extraMensual:Number(d.extraMensual)||0, creada:d.creada||"", gastosMensuales:Number(d.gastosMensuales)||0, limiteMensual:Number(d.limiteMensual)||0, plazo:d.plazo||"", celebrados:Array.isArray(d.celebrados)?d.celebrados:[], insignias:Array.isArray(d.insignias)?d.insignias:null, recordarDias: d.recordarDias===undefined || d.recordarDias===null ? 2 : Number(d.recordarDias) }; }
+      /* Dec 15 (Marco): Dad's US$5,400 moved from Dec 14 to Dec 16 (one-time, owner only, runs only while the old date is still there) */
+      try{ if(!(window.MP_ME && !window.MP_ME.owner) && !window.__dadMoved){ const L = config.deudas, i = L.findIndex(x => x && /^dad\b/i.test(x.nombre||"") && ((x.pagos_plan||[])[0]||{}).fecha === "2026-12-14" && Number(x.pagos_plan[0].usd) === 5400);
+        if(i >= 0){ window.__dadMoved = 1; const nl = L.slice(), nd = Object.assign({}, nl[i]); nd.pagos_plan = [Object.assign({}, nd.pagos_plan[0], {fecha:"2026-12-16"})].concat(nd.pagos_plan.slice(1)); if(nd.vence === "2026-12-14") nd.vence = "2026-12-16"; nl[i] = nd;
+          db.doc("config/main").update({deudas:nl}).catch(e => { window.__dadMoved = 0; console.error(e); }); } } }catch(e){ console.error(e); }
       loaded.config = true; deriveEntries();
       buildSources();
       renderSoon();
