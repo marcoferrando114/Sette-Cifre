@@ -6321,7 +6321,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const bankChip = t => { if(window.MP_ME && !window.MP_ME.owner) return ""; const b = t.fromSav || t.source==="bhd" || t.bank==="bhd" ? "bhd" : (t.kind==="manual" && !t.fromSav) || t.kind==="cashin" || t.kind==="deposito" ? "" : "pop"; return b ? `<span class="bk">${window.BK_LOGO[b]}</span>` : ""; };
     $("spLedger").innerHTML = list.length ? list.map(t=>{
       const wallet = spIsCashOut(t)||spIsCashIn(t), inc = spIsIn(t), off = !spLive(t);
-      const tag = t.status!=="Aprobada" ? t.status : t.excluded ? "Not counted" : t.dupe ? "Possible double" : t.pend ? "Charge pending" : spIsManual(t) ? (t.fromSav ? "Paid from savings" : "Paid in cash") : spIsCashOut(t) ? (t.kept ? "ATM · you kept it" : "ATM · not counted as spent") : spIsCashIn(t) ? "Cash count" : spIsDep(t) ? "Cash deposited · not spending" : spIsTransfer(t) ? (t.own ? "To your own account" : "Transfer from checking") : inc ? "Money in" : "";
+      const tag = t.status!=="Aprobada" ? t.status : t.refundPending ? "Refund pending" : t.excluded ? "Not counted" : t.dupe ? "Possible double" : t.pend ? "Charge pending" : spIsManual(t) ? (t.fromSav ? "Paid from savings" : "Paid in cash") : spIsCashOut(t) ? (t.kept ? "ATM · you kept it" : "ATM · not counted as spent") : spIsCashIn(t) ? "Cash count" : spIsDep(t) ? "Cash deposited · not spending" : spIsTransfer(t) ? (t.own ? "To your own account" : "Transfer from checking") : inc ? "Money in" : "";
       const sel = (spIsCard(t)||spIsManual(t)||spIsTransfer(t)) ? `<span class="tag sp-cattag">${spEsc(spCat(t.cat))}</span>` : "";
       const fx = t.currency && t.currency!=="DOP" ? `<small>${t.currency} ${Number(t.amount).toFixed(2)} · approx.</small>` : "";
       const act = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? `<button type="button" class="x" data-spdel="${spEsc(t.id)}">Delete</button>` : "") : "";
@@ -6351,7 +6351,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const gap = (a,b) => Math.round((new Date(b+"T12:00") - new Date(a+"T12:00"))/864e5);
     const nice = m => String(m||"").replace(/\.(com|net|io)\b|\bwww\./gi," ").replace(/[\d#*•.]+/g," ").replace(/(^|\s)\S(?=\s|$)/g," ").replace(/\s+/g," ").trim().toLowerCase().replace(/(^|[\s.'-])([a-zà-ÿ])/g,(x,a,b)=>a+b.toUpperCase()) || "Subscription";
     const G = {};
-    spend.filter(t=>spLive(t) && !t.pend && t.date && spAmt(t)>0 && (spIsCard(t) || (spIsManual(t) && (t.fromSav || spKey(t.cat)==="subs")))).forEach(t=>{ const k = spWords(spMerch(t.merchant)).slice(0,2).join(" ") || spMerch(t.merchant); if(k) (G[k] = G[k] || []).push(t); });
+    spend.filter(t=>spLive(t) && !t.pend && !t.refundPending && t.date && spAmt(t)>0 && (spIsCard(t) || (spIsManual(t) && (t.fromSav || spKey(t.cat)==="subs")))).forEach(t=>{ const k = spWords(spMerch(t.merchant)).slice(0,2).join(" ") || spMerch(t.merchant); if(k) (G[k] = G[k] || []).push(t); });
+    /* a charge being refunded means the subscription was cancelled: drop the whole store from the list */
+    spend.filter(t=>t.refundPending && spLive(t)).forEach(t=>{ const k = spWords(spMerch(t.merchant)).slice(0,2).join(" ") || spMerch(t.merchant); delete G[k]; });
     const subs = [];
     Object.values(G).forEach(g=>{
       g.sort((a,b)=>a.date.localeCompare(b.date) || (a.ts||0)-(b.ts||0));
@@ -7327,6 +7329,8 @@ TRACKER DATA:
     }, ()=>{});
     db.collection("spend").onSnapshot(snap => {
       spend = snap.docs.map(d => ({id:d.id, ...d.data()})).filter(t => t.date);
+      /* Dec 15 (Marco): the Dec 13 Anthropic US$20 charge is being refunded: flag it (shows "Refund pending", never counts as a live subscription). One-time, owner only. */
+      try{ if(!(window.MP_ME && !window.MP_ME.owner) && !window.__refFlag){ const r = spend.find(t => t.id === "bhd-1a26fe79766dba29" && !t.refundPending); if(r){ window.__refFlag = 1; db.collection("spend").doc(r.id).update({refundPending:true}).catch(e => { window.__refFlag = 0; console.error(e); }); } } }catch(e){ console.error(e); }
       /* rows that arrive after the first few seconds are "new since you opened the app" */
       { const B = window.__spBase || (window.__spBase = {ids:new Set(), t0:Date.now()}); if(Date.now()-B.t0 < 5000) spend.forEach(t=>B.ids.add(t.id)); }
       try{ window.__patoArr && window.__patoArr("spend", spend); }catch(e){}
