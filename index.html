@@ -6852,6 +6852,8 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
         const ibKeys = Object.keys(ibD).sort(); let live = 0; try{ const c = ibkrCalc(); live = c ? c.gainRd : 0; }catch(e){}
         const off = d => {
           let o = usdD ? usdAt(d) : 0;
+          /* Dec 15 (Marco): Dad's US$ payback counts in savings at today's rate (heldGain); in Trends from the day the dollar deal was set (usdDesde) */
+          try{ heldList().forEach(x => { if(x.rd > x.base && d >= (x.d.usdDesde || x.d.creada || "")) o += x.rd - x.base; }); }catch(e){}
           if(ibStart && d >= ibStart){ if(d >= t) o += live; else { let v = null; for(const k of ibKeys){ if(k <= d) v = ibD[k]; else break; } if(v !== null && costRd) o += Math.round(v*fx) - costRd; } }
           return o;
         };
