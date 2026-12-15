@@ -1973,10 +1973,11 @@ html.sg-on #snapBtn,#mpGate:not([hidden])~#snapUi #snapBtn{display:none}
 .up .upw{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;min-width:0}.up .tag:not(:empty){flex:none;white-space:nowrap;font-size:.6875rem;font-weight:600;line-height:1;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.up .tag.late:not(:empty){color:var(--red,#d9534f);border-color:currentColor}
 .edbtn{font-family:var(--sans,Inter,system-ui,sans-serif)!important}
 :where(button.mini,.edbtn,button.pic,#discBtn,#pscMore,#sfNo,button.del){position:relative}
+#discBtn,#pscMore,#sfNo{position:relative}
 /* 44pt tap area without changing how it looks: an invisible layer around small controls */
 :where(button.mini,.edbtn,button.pic,#discBtn,#palBtn,#pscMore,#sfNo,button.del,.pato-pill)::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
 :where(button.pic,button.rmx,button.del,#discBtn,#palBtn)::after{left:-8px;right:-8px}
-.edh{display:flex;justify-content:space-between;align-items:center}.edbtn{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.4);opacity:.85}
+.edh{display:flex;justify-content:space-between;align-items:center}.edbtn{all:unset;position:relative;cursor:pointer;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.4);opacity:.85}
 #whySheet .we label{display:grid;gap:4px;margin:0 0 12px;font-size:13px;opacity:.9}#whySheet .we input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}#whySheet .we label.ck{display:flex;align-items:center;gap:8px}#whySheet .we label.ck input{width:auto}
 #whySheet .er{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid rgba(127,127,127,.25);width:calc(100% - 8px)}#whySheet .er b{display:block;font-size:16px}#whySheet .er small{opacity:.65}#whySheet .el{margin:0 0 12px}
 #whySheet .ea{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.4);font-size:16px;margin:0 0 10px}#whySheet .eh{margin:6px 0 6px;font-size:13px;opacity:.7}#whySheet .e2{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:0 0 12px}#whySheet .tg{all:unset;cursor:pointer;padding:6px 10px;border-radius:999px;border:1px solid rgba(127,127,127,.4);font-size:13px}
