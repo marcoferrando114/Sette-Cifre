@@ -5004,6 +5004,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const m = /#why=([\w-]+)/.exec(location.hash||"");
     if(m && m[1] !== whyOpened && entries.some(e=>e.id===m[1])){ whyOpened = m[1]; try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){} whyAsk(m[1]); }
   }
+  /* Dec 15 (Marco): the RD$250 to Miguel Angel Dec 15 repaid food he paid with his card, so it counts as Food spending. One-time, owner only; retries until entries are loaded. */
+  { let tries = 0, done = false; const iv = setInterval(() => { if(done || ++tries > 15){ clearInterval(iv); return; }
+      try{ if(!db || (window.MP_ME && !window.MP_ME.owner) || !entries.length || !spend.length) return;
+        const e = entries.find(x => x.type==="out" && x.date==="2026-12-15" && Number(x.amount)===250 && x.motivo==="repago" && /^Transfer to Miguel Angel/i.test(x.note||"")); done = true;
+        if(e && !spend.some(t => t.id===e.id)) whyApply(e, "cat", "food", true).catch(err => console.error(err)); }catch(err){ console.error(err); } }, 2000); }
   window.addEventListener("hashchange", () => { try{ whyCard(); }catch(_){} });
   window.__whyAsk = id => { try{ showTab("spending"); }catch(_){} whyAsk(id); };
   function whyAsk(id){
