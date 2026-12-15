@@ -4920,6 +4920,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   // Dec 14 (Marco): "Needs you" stack. Everything Pato is unsure about shows as one tap, and each answer is remembered.
   let reconL = null, learnD = {}, needSub = false;
   const learnKey = who => norm(String(who||"").split(/\s+/)[0] || "");
+  async function whyOweHit(e){
+    const who = whyWho(e), nk = x => norm(x), wh = nk(who), left = x => Math.max(0,(Number(x.total)||0)-(Number(x.pagado)||0));
+    const ts = await db.collection("topay").get(), same = x => { const bb = nk(x); return wh && bb && (wh===bb || wh.indexOf(bb+" ")===0 || bb.indexOf(wh+" ")===0 || wh.split(" ")[0]===bb.split(" ")[0]); };
+    return ts.docs.map(x=>({id:x.id, ...x.data()})).filter(x=>left(x)>0.5 && same(x.nombre)).sort((p,q)=>String(p.vence||"9").localeCompare(String(q.vence||"9")))[0] || null;
+  }
   async function whyApply(e, k, c, auto){
     const who = whyWho(e), first = who.split(" ")[0];
     const C = Object.assign({}, window.__SP || {}); if(!C.errands) C.errands = "Errands";
@@ -4930,12 +4935,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       u.set(db.collection("spend").doc(e.id), {date:e.date, merchant:name, amount:Number(e.amount), rd:Number(e.amount), currency:"DOP", kind:"manual", status:"Aprobada", cat, userCat:true, source:"bhd", bank:"bhd", fromSav:true, savEntry:e.id, bhdIds:e.bhd?[e.bhd]:[], excluded:false, ts:Number(e.createdAt)||Date.now()});
       await u.commit(); toast(auto ? "Sorted for you" : "Saved", name);
     } else if(k === "repago"){
+      const hit = await whyOweHit(e);
+      if(!hit){ if(auto) return; throw new Error("noowe"); }   /* Dec 15: nothing owed to them = they paid for something of yours; the sheet asks "For what?" instead */
       await db.collection("entries").doc(e.id).update({motivo:"repago", source:whySrc("repago")});
-      const nk = x => norm(x), wh = nk(who), left = x => Math.max(0,(Number(x.total)||0)-(Number(x.pagado)||0));
-      const ts = await db.collection("topay").get(), same = x => { const bb = nk(x); return wh && bb && (wh===bb || wh.indexOf(bb+" ")===0 || bb.indexOf(wh+" ")===0 || wh.split(" ")[0]===bb.split(" ")[0]); };
-      const hit = ts.docs.map(x=>({id:x.id, ...x.data()})).filter(x=>left(x)>0.5 && same(x.nombre)).sort((p,q)=>String(p.vence||"9").localeCompare(String(q.vence||"9")))[0];
-      if(hit){ const pay = Math.min(Number(e.amount)||0, left(hit)); await db.collection("topay").doc(hit.id).update({pagado:(Number(hit.pagado)||0)+pay, pagos:(hit.pagos||[]).concat([{fecha:e.date||today(), monto:pay}])}); }
-      toast(auto ? "Sorted for you" : "Repayment saved", hit ? hit.nombre : who);
+      const left = x => Math.max(0,(Number(x.total)||0)-(Number(x.pagado)||0)), pay = Math.min(Number(e.amount)||0, left(hit));
+      await db.collection("topay").doc(hit.id).update({pagado:(Number(hit.pagado)||0)+pay, pagos:(hit.pagos||[]).concat([{fecha:e.date||today(), monto:pay}])});
+      toast(auto ? "Sorted for you" : "Repayment saved", hit.nombre);
     }
     if(!auto) await whyLearn(who, c ? "c:" + c : k);
   }
@@ -4946,7 +4951,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const whyAuto = {};
   function whyAutoRun(list){
     list.forEach(e => { const r = (learnD.who||{})[learnKey(whyWho(e))]; if(!r || r.n < 2 || whyAuto[e.id]) return; whyAuto[e.id] = 1;
-      const k = r.k === "gift" ? "gift" : r.k === "repago" ? "repago" : /^c:/.test(r.k) ? "cat" : null; if(!k) return;
+      const k = r.k === "gift" ? "gift" : /^c:/.test(r.k) ? "cat" : null; if(!k) return;
       whyApply(e, k, k==="cat" ? r.k.slice(2) : null, true).catch(err => console.error(err)); });
   }
   const CAUSES = [["fee","A bank fee"],["refund","A refund or hold released"],["missed","A transfer I didn’t log"],["paid","Something I paid"],["unsure","Not sure"]];
@@ -5007,7 +5012,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   function whyCard(){
     const box = $("whyCard"), nb = $("needsCard"); if(!box && !nb) return;
     const own = !(window.MP_ME && !window.MP_ME.owner); if(own) needSubscribe();
-    const all = own ? whyPending() : [], list = all.filter(e => { const r = (learnD.who||{})[learnKey(whyWho(e))]; return !(r && r.n >= 2 && /^(gift|repago|c:)/.test(r.k||"")); });
+    const all = own ? whyPending() : [], list = all.filter(e => { const r = (learnD.who||{})[learnKey(whyWho(e))]; return !(r && r.n >= 2 && /^(gift|c:)/.test(r.k||"")); });
     if(own && all.length > list.length) whyAutoRun(all);
     const dp = own && db ? dupPairs() : [], gp = own && db ? gapPending() : [];
     const items = [];
@@ -5023,6 +5028,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const m = /#why=([\w-]+)/.exec(location.hash||"");
     if(m && m[1] !== whyOpened && entries.some(e=>e.id===m[1])){ whyOpened = m[1]; try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){} whyAsk(m[1]); }
   }
+  /* Dec 15 (Marco): Francesca's RD$1,100 transfer (food she paid for) was marked a repayment with nothing owed: count it as Food spending. One-time, owner only. */
+  { let tries = 0, done = false; const iv = setInterval(() => { if(done || ++tries > 15){ clearInterval(iv); return; }
+      try{ if(!db || (window.MP_ME && !window.MP_ME.owner) || !entries.length || !spend.length) return;
+        const e = entries.find(x => x.type==="out" && Number(x.amount)===1100 && x.motivo==="repago" && /^Transfer to Francesca/i.test(x.note||"")); done = true;
+        if(e && !spend.some(t => t.id===e.id)) whyApply(e, "cat", "food", true).catch(err => console.error(err)); }catch(err){ console.error(err); } }, 2000); }
   /* Dec 15 (Marco): the RD$250 to Miguel Angel Dec 15 repaid food he paid with his card, so it counts as Food spending. One-time, owner only; retries until entries are loaded. */
   { let tries = 0, done = false; const iv = setInterval(() => { if(done || ++tries > 15){ clearInterval(iv); return; }
       try{ if(!db || (window.MP_ME && !window.MP_ME.owner) || !entries.length || !spend.length) return;
@@ -5059,7 +5069,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
           await db.collection("prestamos").add({nombre:(()=>{ const ws = norm(who).split(/\s+/), known = [...loans.map(l=>l.nombre), ...(config.deudas||[]).map(d=>d.nombre)].find(n => n && ws.includes(norm(n).split(/\s+/)[0])); return known || first.charAt(0).toUpperCase()+first.slice(1).toLowerCase(); })(), monto:Number(e.amount), interes:pct, fecha:dv, pagado:false, retiroId:e.id, cuotas:1, frecuencia:"mensual", cuotasPagadas:[], createdAt:Date.now()});
           close(); toast("Loan saved", fmt(back) + " back by " + fmtDate(dv,false)); return;
         }
-        if(k === "repago"){ await whyApply(e, k, c); close(); return; }
+        if(k === "repago"){
+          const hit = await whyOweHit(e);
+          if(!hit){ w.querySelector(".ws").innerHTML = `<h3>${fmt(e.amount)} to ${spEsc(who)}</h3><p>You don’t owe ${spEsc(first)} anything, so they paid for something of yours. For what?</p><div class="wg">${Object.keys(C).map(x=>`<button data-c="${x}">${spEsc(C[x])}</button>`).join("")}</div><button class="wx" data-k="x">Later</button>`; return; }
+          await whyApply(e, k, c); close(); return; }
       }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); }
     };
   }
