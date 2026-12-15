@@ -4785,6 +4785,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         let left = loanRemaining(l);
         for(let k=k0;k<n && left>0.5;k++){ const amt = k===k0 ? Math.min(nx0.amt,left) : k===n-1 ? left : Math.min(each,left); left -= amt;
           capped.push({date:dd[k], fuente:`Loan · ${l.nombre} (${k+1}/${n})`, monto:amt, ahorro:true, loan: k===k0 ? l : null, loanLater: k!==k0, late:dd[k] < t}); }
+      } else if(Array.isArray(l.plan) && l.plan.length){   /* Dec 15 (Marco): a late payer's new dates (Pimentel 12k Dec 15 + 12k Dec 25); l.fecha stays the original due date, so his score still counts it late */
+        let paid = paidSum(l), first = true;
+        l.plan.slice().sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))).forEach(p => { let a = Number(p.monto)||0; const u = Math.min(a, paid); paid -= u; a -= u;
+          if(a > 0.5){ capped.push({date:p.fecha, fuente:"Loan · "+l.nombre, monto:a, ahorro:true, loan: first ? l : null, loanLater: !first, late:p.fecha < t}); first = false; } });
       } else capped.push({date:l.fecha, fuente:"Loan · "+l.nombre, monto:loanRemaining(l), ahorro:true, loan:l, late:l.fecha < t});
     });
     capped.sort((a,b)=>a.date.localeCompare(b.date));
