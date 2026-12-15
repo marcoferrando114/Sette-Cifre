@@ -216,6 +216,25 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .up{list-style:none;margin:0;padding:0}
 .up li{display:grid;grid-template-columns:5.2rem 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .up li:first-child{border-top:0}
+.up li{grid-template-columns:5.2rem 1fr auto 2.25rem}
+.upck{position:relative;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);background:transparent;color:var(--on-green,#06281a);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .25s,border-color .25s,box-shadow .25s}
+.upck::after{content:"";position:absolute;left:-7px;right:-7px;top:50%;height:44px;transform:translateY(-50%)}
+.upck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;opacity:.0;transition:stroke-dashoffset .35s .05s ease-out,opacity .15s}
+.upck:active{transform:scale(.9)}
+.upck:hover svg{opacity:.45;stroke-dashoffset:0;stroke:var(--green,#2E9E68)}
+.up li.got .upck{background:var(--green,#2E9E68);border-color:var(--green,#2E9E68);box-shadow:0 0 0 7px color-mix(in srgb,var(--green,#2E9E68) 22%,transparent);transform:scale(1.08)}
+.up li.got .upck svg{opacity:1;stroke-dashoffset:0;stroke:var(--on-green,#06281a)}
+.up li{transition:background .3s,opacity .3s .15s,transform .3s .15s}
+.up li.got{background:color-mix(in srgb,var(--green,#2E9E68) 14%,transparent);opacity:.0;transform:translateX(10px)}
+#whySheet .rcv .rc-amt{font-variant-numeric:lining-nums;display:block;width:100%;box-sizing:border-box;font-family:var(--serif,Georgia,serif);font-size:32px;font-weight:700;text-align:center;padding:14px 12px;margin:8px 0 14px;border-radius:16px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit}
+.rcv .rc-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(127,127,127,.16);margin:0 0 6px}
+.rcv .rc-seg button{all:unset;box-sizing:border-box;text-align:center;padding:10px 6px;border-radius:11px;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,box-shadow .2s,transform .15s}
+.rcv .rc-seg button.on{background:var(--paper,#10231b);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.rcv .rc-seg button:active{transform:scale(.97)}
+.rcv .rc-hint{font-size:13px;opacity:.65;margin:0 0 16px;min-height:1.2em;text-align:center}
+.rcv .rc-go{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:15px;border-radius:16px;background:var(--green,#2E9E68);color:var(--on-green,#06281a);font-weight:700;font-size:16px;cursor:pointer;transition:transform .15s,filter .2s}
+.rcv .rc-go:active{transform:scale(.98);filter:brightness(.92)}
+.rcv .rc-go[disabled]{opacity:.45}
 .up .d{font-weight:600;font-size:1rem}
 .up .tag{font-size:.8125rem;color:var(--muted)}
 .uptot{margin:-4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:1rem;color:var(--muted);display:none}
@@ -241,7 +260,7 @@ html[data-palette^="goyard"] .uptot :is(.ut-big,.ut-30 b){font-family:var(--seri
 .secondary:disabled{opacity:.5;cursor:not-allowed}
 .hint{font-size:.8125rem;color:var(--muted);margin-top:8px}
 .loanlist{margin-top:14px}
-@media (max-width:520px){.cc{grid-template-columns:1fr 1fr}.hitos{grid-template-columns:1fr 1fr}.up li{grid-template-columns:4.6rem 1fr auto}}
+@media (max-width:520px){.cc{grid-template-columns:1fr 1fr}.hitos{grid-template-columns:1fr 1fr}.up li{grid-template-columns:4.6rem 1fr auto 2.25rem}}
 
 .jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:0 -18px;padding-left:18px;padding-right:18px;
   background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);scrollbar-width:none}
@@ -5191,6 +5210,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(false && o.parts && o.parts.length > 1){ const a = li.querySelector(".amt"), kinds = new Set(o.parts.map(p=>p.k)).size > 1; a.classList.add("up-parts"); const mixD = new Set(o.parts.map(p=>p.date)).size > 1; /* Dec 8 (Marco): when parts fall on different days, every part names its own day, so the box date never hides a later one */
         a.innerHTML = o.parts.map(p => { const lab = [kinds ? p.k : "", (mixD || p.date!==o.date) ? fmtDate(p.date,false) : ""].filter(Boolean).join(" · ");
           return `<span>${lab ? `<small>${lab}</small>` : "<small></small>"}<b>${p.usd ? usdT(p.usd) : (p.a?"~":"") + fmt(p.monto)}</b></span>`; }).join(""); }
+      { const cell = document.createElement(!o.usd && !/^Loan · /.test(String(o.fuente)) ? "button" : "span"); if(cell.tagName==="BUTTON"){ cell.type = "button"; cell.className = "upck"; cell.setAttribute("aria-label", "Mark " + lbl(o.fuente) + " received"); cell.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'; cell.onclick = () => { try{ window.__upRecv(o, li); }catch(e){ console.error(e); } }; } li.appendChild(cell); }
       up.appendChild(li);
     });
     { let mb = $("upMore"); if(!mb){ mb = document.createElement("button"); mb.type="button"; mb.id="upMore"; mb.className="mini upmore"; up.after(mb); mb.onclick = () => { upAll = !upAll; render(); }; }
@@ -6387,6 +6407,21 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   function edSheet(html, onClick){ edClose(); const w = document.createElement("div"); w.id = "whySheet"; w.innerHTML = `<div class="ws we">${html}</div>`; document.body.appendChild(w);
     w.onclick = async ev => { if(ev.target === w){ w.remove(); return; } const b = ev.target.closest("button"); if(!b || !b.dataset.a) return; if(b.dataset.a === "x"){ w.remove(); return; }
       try{ await onClick(b.dataset.a, b.dataset.i, w); }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); } }; return w; }
+  /* Dec 15 (Marco): mark an expected payment as received. Savings = an entry (counts toward the goal); other account = a pagos row (same as Debts > Payment). Both fill the expected date. */
+  window.__upRecv = (o, li) => { if(!db) return; const who = lbl(o.fuente), def = Number(o.monto) > 0 ? Math.round(o.monto*100)/100 : "";
+    let dest = o.ahorro ? "ahorro" : "otra"; const hint = () => dest === "ahorro" ? "Added to savings and counts toward your goal" : "Logged only, not added to savings";
+    const w = edSheet(`<div class="rcv"><h3>${spEsc(who)}</h3><p>${fmtDate(o.date,false)} · Mark as received</p><input class="rc-amt" id="rcAmt" inputmode="decimal" value="${def}" placeholder="0" autocomplete="off" aria-label="Amount received">
+      <div class="rc-seg"><button type="button" data-a="d1" class="${dest==="ahorro"?"on":""}">Savings</button><button type="button" data-a="d2" class="${dest==="otra"?"on":""}">Other account</button></div><div class="rc-hint" id="rcHint">${hint()}</div>
+      <button type="button" class="rc-go" data-a="save">Mark received</button><button class="wx" data-a="x">Cancel</button></div>`, async (a, i, w) => {
+      if(a === "d1" || a === "d2"){ dest = a === "d1" ? "ahorro" : "otra"; w.querySelectorAll(".rc-seg button").forEach(b => b.classList.toggle("on", b.dataset.a === a)); $("rcHint").textContent = hint(); return; }
+      if(a !== "save") return; const amt = edNum($("rcAmt").value); if(!amt){ $("rcAmt").focus(); return; }
+      const go = w.querySelector(".rc-go"); go.disabled = true; w.remove(); if(li) li.classList.add("got"); sfx("in");
+      const f = today(), name = o.fuente;
+      await new Promise(r => setTimeout(r, 520));
+      try{ if(dest === "ahorro") await db.collection("entries").add({amount:amt, type:"in", source:name, date:f, note:"Received", createdAt:Date.now()});
+        else await db.collection("pagos").add({nombre:name, monto:amt, fecha:f, destino:"otra", createdAt:Date.now()}); }catch(err){ if(li) li.classList.remove("got"); throw err; }
+      toast(who + " · " + fmt(amt), dest === "ahorro" ? "Added to savings" : "Logged · other account"); });
+    setTimeout(() => { const x = $("rcAmt"); if(x && !x.value) x.focus(); }, 60); };
   const edRow = (a, i, t, sub) => `<button type="button" class="er" data-a="${a}" data-i="${i}"><span><b>${spEsc(t)}</b><small>${spEsc(sub||"")}</small></span><i>›</i></button>`;
   const edNum = v => { const n = parseFloat(String(v||"").replace(/[^0-9.]/g, "")); return n > 0 ? n : 0; };
   const edDays = v => String(v||"").split(/[ ,]+/).map(x => x.trim().toLowerCase()).filter(Boolean).map(x => x === "fin" || x === "end" ? "fin" : Math.min(31, Math.max(1, parseInt(x,10)||0))).filter(x => x);
