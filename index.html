@@ -114,7 +114,7 @@ window.BK_LOGO = {
   --paper:#0F1A14; --card:#16241C; --ink:#E4EEE6; --muted:#8FA597; --line:#2A3D31;
   --green:#3DBB7E; --green-soft:#1D3A2A; --mango:#F0B45A; --mango-ink:#F0B45A; --red:#E0735A; --on-green:#0F1A14;
 }
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);
   font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -10503,7 +10503,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   };
   window.__patoSound = function(n){ try{ if(muted()) return; wake(); if(SOUNDS[n]) SOUNDS[n](); }catch(e){} };
   // ---------- changed since you last looked: a small chip on the big number when it moved since your last visit ----------
-  var T = [{id: "saved", tab: "savings", good: 1, cur: "RD$", host: "s-goal", top: 14, right: 56}, {id: "spTotal", tab: "spending", good: -1, cur: "RD$"}, {id: "stVal", tab: "stocks", good: 1, cur: "US$", below: 1}];
+  var T = [{id: "saved", tab: "savings", good: 1, cur: "RD$", host: "s-goal", top: 14, right: 56}, {id: "spTotal", tab: "spending", good: -1, cur: "RD$", mid: 1}, {id: "stVal", tab: "stocks", good: 1, cur: "US$", mid: 1}];
   var numOf = function(s){ s = String(s || ""); if(/\d\s*[kKmMbB]\b/.test(s)) return null; var m = s.replace(/[−–]/g, "-").match(/-?\d[\d,]*(\.\d+)?/); return m ? parseFloat(m[0].replace(/,/g, "")) : null; };
   var K = function(id){ return "pato-ls-" + uid() + "-" + id; };
   var short = function(n, cur){ var a = Math.abs(n); return cur + (a >= 10000 ? (a / 1000).toFixed(a >= 100000 ? 0 : 1).replace(/\.0$/, "") + "k" : Math.round(a).toLocaleString("en-US")); };
@@ -10520,7 +10520,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     var host = (t.host && $(t.host)) || el.offsetParent || el.parentNode, old = host.querySelector(".pk-dl[data-for='" + t.id + "']"); if(old) old.remove();
     if(getComputedStyle(host).position === "static") host.style.position = "relative";
     var c = document.createElement("span"); c.className = "pk-dl " + ((d > 0) === (t.good > 0) ? "good" : "bad"); c.dataset.for = t.id;
-    c.textContent = (d > 0 ? "▲ " : "▼ ") + short(d, t.cur) + " since last look"; if(t.host){ c.style.top = t.top + "px"; c.style.right = t.right + "px"; } else c.style.top = t.below ? (c.style.right = "36px", el.offsetTop + el.offsetHeight + 2) + "px" : Math.max(2, el.offsetTop - 24) + "px";
+    c.textContent = (d > 0 ? "▲ " : "▼ ") + short(d, t.cur) + (t.mid ? "" : " since last look"); c.title = "Since you last looked"; if(t.host){ c.style.top = t.top + "px"; c.style.right = t.right + "px"; } else c.style.top = t.mid ? (c.style.right = "36px", el.offsetTop + Math.max(0, (el.offsetHeight - 24) / 2)) + "px" : Math.max(2, el.offsetTop - 24) + "px";
     host.appendChild(c); requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.classList.add("on"); }); });
     setTimeout(function(){ c.classList.remove("on"); setTimeout(function(){ c.remove(); }, 600); }, 6000);
   }
