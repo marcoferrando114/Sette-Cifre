@@ -5422,7 +5422,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(p.loans.length || tr.defaulted){ const bd=document.createElement("span"); bd.className="badge "+tr.cls; bd.textContent = `${tr.label} · ${tr.score}`; nm.after(bd); }
       if(onHold){ queueMicrotask(()=>{ const pw=det.querySelector(".powed"); if(pw && !pw.querySelector(".phold")) pw.insertAdjacentHTML("beforeend", ' <span class="phold">· On hold</span>'); }); }   // on the amount line, so the name row never runs into the buttons (Marco, Nov 10)
       const actN = p.loans.filter(l=>!l.pagado).length;
-      det.querySelector(".powed").innerHTML = isD ? (p.owe>0 ? fmt(p.owe) : `<span class="profit">Paid</span>`) : p.owe>0 ? fmt(p.owe) : `<span class="profit">All paid</span>`;
+      const dUsd = isD && p.owe>0 && p.deudas.length===1 && paidTo(p.deudas[0].nombre)<=0 ? Number(((p.deudas[0].pagos_plan||[])[0]||{}).usd)||0 : 0;   /* Dec 15 (Marco): a debt promised in dollars shows the same US$ and RD as its Savings tile */
+      det.querySelector(".powed").innerHTML = isD ? (p.owe>0 ? (dUsd ? `US$${dUsd.toLocaleString("en-US")}<small style="display:block;font-size:.75rem;font-weight:400;color:var(--muted)">≈ ${fmt(Math.round(dUsd*(fxToday()||61)))}</small>` : fmt(p.owe)) : `<span class="profit">Paid</span>`) : p.owe>0 ? fmt(p.owe) : `<span class="profit">All paid</span>`;
       const body = det.querySelector(".pbody");
       p.deudas.forEach(d => {
         if(d.liga){ body.appendChild(ligaCard(d)); return; }
