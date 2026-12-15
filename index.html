@@ -2401,7 +2401,10 @@ html .hito:not(.hit){opacity:.78}
   var rid=function(){ var c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",r=""; for(var i=0;i<20;i++) r+=c[Math.floor(Math.random()*62)]; return r; };
   window.claude.use=function(k){ return Promise.resolve(use.apply(this,arguments)).then(function(d){
     if(k!=="db"||!d||d.__patched) return d; d.__patched=true; var col=d.collection.bind(d);
-    d.collection=function(n){ var c=col(n), doc=c.doc.bind(c); c.doc=function(id){ return doc(id==null?rid():id); }; return c; };
+    d.collection=function(n){ var c=col(n), doc=c.doc.bind(c); c.doc=function(id){ return doc(id==null?rid():id); };
+      if(!c.get) c.get=function(){ return new Promise(function(ok,no){ var un=null,done=false; var t=setTimeout(function(){ if(!done){ done=true; try{un&&un();}catch(e){} no(new Error("timeout")); } },8000);
+        un=c.onSnapshot(function(snap){ if(done) return; done=true; clearTimeout(t); setTimeout(function(){ try{un&&un();}catch(e){} },0); ok(snap); },function(e){ if(done) return; done=true; clearTimeout(t); no(e); }); }); };
+      return c; };
     if(!d.batch) d.batch=function(){ var ops=[]; return { set:function(r,v){ops.push(function(){return r.set(v);});}, update:function(r,v){ops.push(function(){return r.update(v);});}, delete:function(r){ops.push(function(){return r.delete();});}, commit:function(){ return Promise.all(ops.map(function(f){return f();})); } }; };
     return d; }); };
 })();
