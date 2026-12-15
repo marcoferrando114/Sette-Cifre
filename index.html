@@ -3133,11 +3133,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   }
   const heldList = () => (config.deudas||[]).filter(d=>Number(d.prestado)>0).map(d=>{ const paid = paidTo(d.nombre), usdBack = ((d.pagos_plan||[])[0]||{}).usd||null, base = Math.max(0, Number(d.prestado) - paid);
     /* Dec 15 (Marco: Dad must be one number everywhere): money promised back in dollars, nothing paid yet, counts as its US$ at today's rate (like the Popular USD and IBKR tiles); the part above what is inside savings is added by heldGain() */
-    const rd = usdBack && paid<=0 && base>0 ? Math.round(Number(usdBack)*(fxToday()||61)) : base;
-    return {nombre:d.nombre, vence:d.vence, usdBack, rd, base, d}; }).filter(x=>x.rd>0);
-  const heldGain = () => { try{ return heldList().reduce((t,x)=>t+(x.rd-x.base),0); }catch(e){ return 0; } };
+    /* Dec 15 later (Marco): only the 307k counts in savings until the money lands; the extra (interest + Tuboleta) is "owed to you" and joins savings the day it is paid */
+    const full = usdBack && paid<=0 && base>0 ? Math.round(Number(usdBack)*(fxToday()||61)) : base;
+    return {nombre:d.nombre, vence:d.vence, usdBack, rd:base, base, full, d}; }).filter(x=>x.rd>0);
+  const heldGain = () => 0;   /* Dec 15: not counted until paid (Marco) */
   /* what people owe that is NOT counted as held money; a held debt's whole value is already in savings */
-  const owedOutside = (deudas) => deudas.reduce((t,d)=>{ const rest = Math.max(0,d.total-paidTo(d.nombre)); const h = Number(d.prestado)>0 ? heldList().find(x=>x.d===d) : null; return t + (h ? (h.usdBack && paidTo(d.nombre)<=0 ? 0 : Math.max(0, rest-h.rd)) : rest); },0);
+  const owedOutside = (deudas) => deudas.reduce((t,d)=>{ const rest = Math.max(0,d.total-paidTo(d.nombre)); const h = Number(d.prestado)>0 ? heldList().find(x=>x.d===d) : null; return t + (h ? (h.usdBack && paidTo(d.nombre)<=0 ? Math.max(0, h.full-h.base) : Math.max(0, rest-h.rd)) : rest); },0);
   let type = "in";
   let db = null;
 
@@ -6036,7 +6037,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("savSplit").hidden = !(inv || heldT || usdRd);
     $("savSplit").classList.toggle("n3", 1 + invs.length + held.length + (usdRd>0?1:0) >= 3);
     $("savSplit").classList.toggle("n4", 1 + invs.length + held.length + (usdRd>0?1:0) >= 4);
-    if(inv || heldT || usdRd) $("savSplit").innerHTML = `<div><span>${window.__bkT?window.__bkT((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD"):((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD")}</span><b>${fmt(sav-inv-heldT-usdRd)}</b></div>` + held.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${x.usdBack?"US$"+Number(x.usdBack).toLocaleString("en-US"):fmt(x.rd)}</b>${x.vence?`${x.usdBack?`<small>≈ ${fmt(Math.round(x.usdBack*(fxToday()||61)))}</small>`:""}<small>back ${fmtDate(x.vence,false)}</small>`:""}</div>`).join("") + invs.map(x=>`<div><span>${window.__bkT?window.__bkT(x.nombre):spEsc(x.nombre)}</span><b>${x.usd?"US$"+Number(x.usd).toLocaleString("en-US"):fmt(x.rd)}</b>${x.usd?`<small>≈ ${fmt(x.rd)}</small>`:""}</div>`).join("") + (usdRd>0 ? `<div><span>${window.__bkT?window.__bkT(usdAcc.label||"USD account"):spEsc(usdAcc.label||"USD account")}</span><b>US$${Number(usdAcc.amount).toLocaleString("en-US")}</b><small>≈ ${fmt(usdRd)}</small></div>` : "");
+    if(inv || heldT || usdRd) $("savSplit").innerHTML = `<div><span>${window.__bkT?window.__bkT((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD"):((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD")}</span><b>${fmt(sav-inv-heldT-usdRd)}</b></div>` + held.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${fmt(x.rd)}</b>${x.usdBack?`<small>US$${Number(x.usdBack).toLocaleString("en-US")} back${x.vence?" "+fmtDate(x.vence,false):""}</small>${x.full>x.rd?`<small>+${fmt(x.full-x.rd)} when paid</small>`:""}`:x.vence?`<small>back ${fmtDate(x.vence,false)}</small>`:""}</div>`).join("") + invs.map(x=>`<div><span>${window.__bkT?window.__bkT(x.nombre):spEsc(x.nombre)}</span><b>${x.usd?"US$"+Number(x.usd).toLocaleString("en-US"):fmt(x.rd)}</b>${x.usd?`<small>≈ ${fmt(x.rd)}</small>`:""}</div>`).join("") + (usdRd>0 ? `<div><span>${window.__bkT?window.__bkT(usdAcc.label||"USD account"):spEsc(usdAcc.label||"USD account")}</span><b>US$${Number(usdAcc.amount).toLocaleString("en-US")}</b><small>≈ ${fmt(usdRd)}</small></div>` : "");
     $("netTotal").innerHTML = `<b>${fmt(all)}</b>in your accounts plus what you’re owed`;
     const parts = [["Savings",sav-inv-heldT-usdRd,"--c-sav"], ...held.map(x=>["Lent: "+x.nombre, x.rd, "--c-owe"]), ...invs.map(x=>[x.nombre, Number(x.rd), "--c-al"]), ...(usdRd>0?[[(usdAcc&&usdAcc.label)||"USD account",usdRd,"--c-pk"]]:[]),["Checking",cc,"--c-cc"],["Cash",cash,"--c-int"],["Owed to you",owed,"--c-owe"]];
     $("netBar").innerHTML = all>0 ? parts.map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
@@ -6853,7 +6854,6 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
         const off = d => {
           let o = usdD ? usdAt(d) : 0;
           /* Dec 15 (Marco): Dad's US$ payback counts in savings at today's rate (heldGain); in Trends from the day the dollar deal was set (usdDesde) */
-          try{ heldList().forEach(x => { if(x.rd > x.base && d >= (x.d.usdDesde || x.d.creada || "")) o += x.rd - x.base; }); }catch(e){}
           if(ibStart && d >= ibStart){ if(d >= t) o += live; else { let v = null; for(const k of ibKeys){ if(k <= d) v = ibD[k]; else break; } if(v !== null && costRd) o += Math.round(v*fx) - costRd; } }
           return o;
         };
