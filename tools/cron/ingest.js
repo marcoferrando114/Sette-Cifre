@@ -106,13 +106,14 @@ async function ingestCore(S, a) {
       await S.put("entries", "bhd-" + a.id, { type: "in", source: "Transferencia recibida", amount: a.amount, date, createdAt: ts, note: "Money received", extra: true, bhd: a.id, auto: true });
       return "savings income entry";
     }
+    const A = cur !== "DOP" ? { ...a, amount: rdAmt } : a;   // Dec 16: a US$ card charge (Anthropic US$20) was saved as RD$20 in savings; entries are always in RD$ (the spend row keeps the US$ amount)
     const name = a.kind === "card" ? (a.detail || "Bank charge") : a.kind === "transfer" ? natural(a.bene) : "";
     if (a.kind === "transfer" && /interactive|ibkr/i.test(a.bene || "")) return "not logged (IBKR wire)";   // wires follow their own rule: fees only + config inversiones
-    const info = (a.kind === "card" ? "BHD card · " + name : "BHD transfer to " + name) + " · " + rd(a.amount) + " · " + mon(date);
+    const info = (a.kind === "card" ? "BHD card · " + name : "BHD transfer to " + name) + " · " + rd(A.amount) + " · " + mon(date);
     // B4: Marco often logs these by hand first: attach the bank id to ONE matching hand-logged entry instead of creating another
-    const near = (await S.range("entries", "date", addDays(date, -2), addDays(date, 1))).filter(e => e.type === "out" && !e.bhd && !e.popular && !e.auto && !/^fee-/.test(e.id || "") && !/\b(tax|fee)\b|comisi|impuesto/i.test(e.note || "") && Math.abs((Number(e.bankAmt != null ? e.bankAmt : e.amount) || 0) - a.amount) <= tol(a.amount));   // bankAmt: a hand-logged split part that carries the whole bank amount (Dec 6, Oller 29,100 = casino 20k + favor)
+    const near = (await S.range("entries", "date", addDays(date, -2), addDays(date, 1))).filter(e => e.type === "out" && !e.bhd && !e.popular && !e.auto && !/^fee-/.test(e.id || "") && !/\b(tax|fee)\b|comisi|impuesto/i.test(e.note || "") && Math.abs((Number(e.bankAmt != null ? e.bankAmt : e.amount) || 0) - A.amount) <= tol(a.amount));   // bankAmt: a hand-logged split part that carries the whole bank amount (Dec 6, Oller 29,100 = casino 20k + favor)
     const mine = a.kind === "transfer" && isSelf(a.bene);
-    const cand = near.filter(e => mine ? !!e.traslado : !e.traslado).sort((x, y) => Math.abs(x.amount - a.amount) - Math.abs(y.amount - a.amount) || Math.abs(Date.parse(x.date) - Date.parse(date)) - Math.abs(Date.parse(y.date) - Date.parse(date)));
+    const cand = near.filter(e => mine ? !!e.traslado : !e.traslado).sort((x, y) => Math.abs(x.amount - A.amount) - Math.abs(y.amount - A.amount) || Math.abs(Date.parse(x.date) - Date.parse(date)) - Math.abs(Date.parse(y.date) - Date.parse(date)));
     if (cand.length && !/modyloft|betcris|wallyt/i.test(name)) {
       await S.put("entries", cand[0].id, { bhd: a.id, bhdInfo: info });
       const pre0 = a.kind === "card" ? await findPre(S, date, rdAmt, cur !== "DOP") : null;
@@ -121,27 +122,27 @@ async function ingestCore(S, a) {
       return "matched your hand-logged entry";
     }
     if (a.kind === "transfer") {   // Dec 4: BHD often sends 2 emails for one transfer ("en proceso" + done): same amount, same day, minutes apart = one entry
-      const twin = (await S.eq("entries", "date", date)).find(e => e.type === "out" && e.bhd && e.bhd !== a.id && Math.abs((Number(e.amount) || 0) - a.amount) < 0.01 && Math.abs((Number(e.createdAt) || 0) - ts) < 20 * 60 * 1000);
+      const twin = (await S.eq("entries", "date", date)).find(e => e.type === "out" && e.bhd && e.bhd !== a.id && Math.abs((Number(e.amount) || 0) - A.amount) < 0.01 && Math.abs((Number(e.createdAt) || 0) - ts) < 20 * 60 * 1000);
       if (twin) { await S.put("entries", twin.id, { bhdIds: [...(twin.bhdIds || [twin.bhd]), a.id] }); return "same transfer as " + twin.id; }
     }
     if (a.kind === "card") {
       if (/modyloft|betcris|wallyt/i.test(name)) {   // sports bets: savings entry only, never a spend row, never combined
-        await S.put("entries", "bhd-" + a.id, { type: "out", source: "Apuestas", motivo: "apuesta", amount: a.amount, date, createdAt: ts, note: "Betcris", bhdInfo: "BHD card · Betcris (Modyloft) · " + rd(a.amount) + " · " + mon(date), bhd: a.id, auto: true });
+        await S.put("entries", "bhd-" + a.id, { type: "out", source: "Apuestas", motivo: "apuesta", amount: A.amount, date, createdAt: ts, note: "Betcris", bhdInfo: "BHD card · Betcris (Modyloft) · " + rd(A.amount) + " · " + mon(date), bhd: a.id, auto: true });
         return "bet entry";
       }
       const pre1 = await findPre(S, date, rdAmt, cur !== "DOP");   // Apple Pay tap / receipt came first: the savings withdrawal is new, the spend row is not
       if (pre1) {
-        await S.put("entries", "bhd-" + a.id, { type: "out", source: "Retiro", motivo: "gasto", amount: a.amount, date, createdAt: ts, note: name, bhdInfo: info, bhd: a.id, auto: true });
+        await S.put("entries", "bhd-" + a.id, { type: "out", source: "Retiro", motivo: "gasto", amount: A.amount, date, createdAt: ts, note: name, bhdInfo: info, bhd: a.id, auto: true });
         await linkPreSav(S, pre1, a.id, "bhd-" + a.id); return "savings entry + matched " + pre1.row.source + " row";
       }
       const same = false && (await S.eq("entries", "date", date)).find(e => e.bhd && e.type === "out" && e.source === "Retiro" && e.motivo === "gasto" && e.auto && spMerch(e.note) === spMerch(name));
       if (same) {   // COMBINE RULE
-        const ids = same.bhdIds || [same.bhd], total = r2((Number(same.amount) || 0) + a.amount);
-        await S.put("entries", same.id, { amount: total, bhdIds: [...ids, a.id], bhdInfo: (same.bhdInfo || "BHD card · " + name).replace(/( · [A-Z][a-z]{2} \d+)$/, " + " + rd(a.amount) + "$1") });
-        for (const sp of await S.eq("spend", "savEntry", same.id)) await S.put("spend", sp.id, { amount: r2((Number(sp.amount) || 0) + a.amount), rd: r2((Number(sp.rd) || 0) + rdAmt), bhdIds: [...(sp.bhdIds || [same.bhd]), a.id] });
+        const ids = same.bhdIds || [same.bhd], total = r2((Number(same.amount) || 0) + A.amount);
+        await S.put("entries", same.id, { amount: total, bhdIds: [...ids, a.id], bhdInfo: (same.bhdInfo || "BHD card · " + name).replace(/( · [A-Z][a-z]{2} \d+)$/, " + " + rd(A.amount) + "$1") });
+        for (const sp of await S.eq("spend", "savEntry", same.id)) await S.put("spend", sp.id, { amount: r2((Number(sp.amount) || 0) + A.amount), rd: r2((Number(sp.rd) || 0) + rdAmt), bhdIds: [...(sp.bhdIds || [same.bhd]), a.id] });
         return "combined into " + same.id;
       }
-      await S.put("entries", "bhd-" + a.id, { type: "out", source: "Retiro", motivo: "gasto", amount: a.amount, date, createdAt: ts, note: name, bhdInfo: info, bhd: a.id, auto: true });
+      await S.put("entries", "bhd-" + a.id, { type: "out", source: "Retiro", motivo: "gasto", amount: A.amount, date, createdAt: ts, note: name, bhdInfo: info, bhd: a.id, auto: true });
       await spendFor(S, a, "bhd-" + a.id, name, date, ts, rdAmt, cur);
       return "savings entry + spend row";
     }
