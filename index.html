@@ -3846,7 +3846,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const wasReminded = it => avisos(it.l).includes(it.kind+":"+it.date);
   function dueReminders(){
     const N = remindDays(); if(!N) return [];
-    return loans.map(dueOf).filter(it => it && (it.kind==="late" || it.d<=N) && !wasReminded(it)).sort((a,b)=>a.date.localeCompare(b.date));
+    const xs = loans.map(dueOf).filter(it => it && (it.kind==="late" || it.d<=N) && !wasReminded(it)).sort((a,b)=>a.date.localeCompare(b.date));
+    /* Dec 16 (Marco): one alert per person per due date with the summed amount, never one row per loan */
+    const out = []; xs.forEach(it => { const g = out.find(o => o.date===it.date && norm(o.l.nombre)===norm(it.l.nombre));
+      if(g){ g.amt += it.amt; g.group.push(it); g.n = 1; g.k = 1; } else out.push({...it, group:[it]}); });
+    return out;
   }
   function saludoDR(){ const hr = Number(new Date().toLocaleString("en-US", {timeZone:"America/Santo_Domingo", hour:"numeric", hour12:false})) % 24;
     return hr < 12 ? "Buenos días" : hr < 19 ? "Buenas tardes" : "Buenas noches"; }
@@ -4031,7 +4035,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   async function markReminded(it, silent){
     if(!db || !it) return;
     try{
-      await db.collection("prestamos").doc(it.l.id).update({avisos:[...avisos(it.l), it.kind+":"+it.date]});
+      for(const x of (it.group || [it])) await db.collection("prestamos").doc(x.l.id).update({avisos:[...avisos(x.l), x.kind+":"+x.date]});   /* Dec 16: a grouped alert marks every loan in it */
       if(!silent) toast("Marked as reminded", `${cap(it.l.nombre)} · ${fmtDate(it.date,false)} payment`);
     }catch(e){ toast("Couldn’t save that", "Try again", true); }
   }
