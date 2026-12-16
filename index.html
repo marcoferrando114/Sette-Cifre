@@ -486,6 +486,10 @@ h3{font-size:1rem;margin:16px 0 4px;color:var(--muted);font-weight:600;text-tran
 #remind .rm .t{font-size:1rem;white-space:nowrap}
 #remind .rm .s{font-size:.8125rem;white-space:nowrap}
 #remind .rm .s.late{color:var(--red);font-weight:700}
+#remind .rm li .rmq{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0 2px;font-size:.8125rem;color:var(--muted)}
+#remind .rm li .rmq span{flex:1 1 100%}
+#whySheet .rsr{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin:0 0 8px}
+#whySheet .rsr input{min-width:0}
 #remind .rm .acts{flex-wrap:nowrap;gap:4px}
 #remind .rm .acts .mini{padding:6px 10px;font-size:.8125rem}
 #remind .rm .acts .rmx{padding:6px 9px;color:var(--muted)}
@@ -3451,7 +3455,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     if(!db) return;
     colPending = l;
     const nx = nCuotas(l)>1 ? nextInstallment(l) : null;
-    const amt = nx ? nx.amt : loanRemaining(l), left = loanRemaining(l);
+    const pcN = planChunks(l), amt = pcN ? pcN[0].amt : nx ? nx.amt : loanRemaining(l), left = loanRemaining(l);
     $("colSub").textContent = (nx ? `Payment ${nx.k} of ${nx.n} from ${l.nombre}.` : `Payment from ${l.nombre}.`) + ` If it landed in your savings account, it counts toward your goal. If it landed in another account, the interest still counts as profit, but nothing is added to savings.`;
     $("colAmt").value = Math.round(amt).toLocaleString("en-US");
     $("colHint").textContent = `${fmt(left)} still owed. Change the amount for an early or partial payment.`;
@@ -3825,12 +3829,19 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const remindDays = () => { const v = Number(config.recordarDias); return Number.isFinite(v) ? v : 2; };
   const avisos = l => Array.isArray(l.avisos) ? l.avisos : [];
   // the next unpaid payment of a loan, with how many days until it's due
+  /* Dec 16 (Marco): a late payer's new dates live in l.plan [{fecha, monto}]; l.fecha stays the ORIGINAL due date so the score counts the lateness. Unpaid chunks, oldest first. */
+  function planChunks(l){
+    if(!Array.isArray(l.plan) || !l.plan.length) return null;
+    let paid = paidSum(l); const out = [];
+    l.plan.slice().sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))).forEach(p => { let a = Number(p.monto)||0; const u = Math.min(a, paid); paid -= u; a -= u; if(a > 0.5) out.push({date:p.fecha, amt:a}); });
+    return out.length ? out : null;
+  }
   function dueOf(l){
     if(l.pagado || l.pausado) return null;
-    const nx = nCuotas(l)>1 ? nextInstallment(l) : null;
-    const date = nx ? nx.date : l.fecha; if(!date) return null;
+    const nx = nCuotas(l)>1 ? nextInstallment(l) : null, pc = planChunks(l);
+    const date = pc ? pc[0].date : nx ? nx.date : l.fecha; if(!date) return null;
     const d = daysBetween(today(), date);
-    return {l, date, d, amt: nx ? nx.amt : loanRemaining(l), k: nx ? nx.k : 1, n: nx ? nx.n : 1, kind: d<0 ? "late" : "pre"};
+    return {l, date, d, amt: pc ? pc[0].amt : nx ? nx.amt : loanRemaining(l), k: nx ? nx.k : 1, n: nx ? nx.n : 1, kind: d<0 ? "late" : "pre"};
   }
   const wasReminded = it => avisos(it.l).includes(it.kind+":"+it.date);
   function dueReminders(){
@@ -4073,9 +4084,26 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         acts.appendChild(waButton(it, "Remind"));
         const x = document.createElement("button"); x.className="mini rmx"; x.type="button"; x.textContent = "×"; x.setAttribute("aria-label", "Dismiss"); x.onclick = () => markReminded(it, true); acts.appendChild(x);
       }
+      if(db && (it.kind==="late" || it.d<=0) && !waOpened.has(itKey(it))){   /* Dec 16 (Marco): when a payment is due, Pato asks: paid, or late with new dates (which drives the score) */
+        const q = document.createElement("div"); q.className = "rmq"; q.innerHTML = `<span>${it.d===0 ? "Due today." : "Still unpaid."} Did ${spEsc(cap(String(it.l.nombre||"").split(" ")[0]))} pay?</span><button type="button" class="mini" data-q="paid">Paid</button><button type="button" class="mini" data-q="late">Late, new date</button>`;
+        q.querySelector('[data-q=paid]').onclick = () => collectLoan(it.l); q.querySelector('[data-q=late]').onclick = () => loanResched(it.l); li.appendChild(q); }
       ul.appendChild(li);
     });
   }
+  /* Dec 16 (Marco): "Late, new date": save the new dates as l.plan; l.fecha (the original due date) stays, so the borrower's score counts it late */
+  function loanResched(l){
+    const left = Math.round(loanRemaining(l)*100)/100; if(!(left > 0.5)) return;
+    const rows = [{amt:left, date:""}];
+    const draw = w => { w.querySelector(".rsl").innerHTML = rows.map((r, i) => `<div class="rsr"><input inputmode="decimal" data-i="${i}" data-f="amt" value="${r.amt ? Math.round(r.amt*100)/100 : ""}" aria-label="Amount"><input type="date" data-i="${i}" data-f="date" value="${r.date}" min="${today()}" aria-label="Date"></div>`).join("");
+      w.querySelectorAll(".rsr input").forEach(inp => inp.oninput = inp.onchange = () => { const r = rows[Number(inp.dataset.i)]; r[inp.dataset.f] = inp.dataset.f === "amt" ? edNum(inp.value) : inp.value; }); };
+    const w = edSheet(`<div class="rcv"><h3>${spEsc(cap(l.nombre))} · ${fmt(left)}</h3><p>Late. When will they pay? This counts against their score.</p><div class="rsl"></div><button type="button" class="ea" data-a="more">+ Another date</button><button type="button" class="rc-go" data-a="save">Save new dates</button><button class="wx" data-a="x">Cancel</button></div>`, async (a, i, w) => {
+      if(a === "more"){ const used = rows.reduce((t, r) => t + (Number(r.amt)||0), 0); rows.push({amt:Math.max(0, Math.round((left-used)*100)/100), date:""}); draw(w); return; }
+      if(a !== "save") return;
+      const ok = rows.filter(r => r.date && r.amt > 0); if(!ok.length || ok.some(r => r.date < today())){ toast("Pick a date for each amount", "", true); return; }
+      const tot = ok.reduce((t, r) => t + r.amt, 0); if(Math.abs(tot - left) > 1){ toast("Amounts add up to " + fmt(tot), "They need to add up to " + fmt(left), true); return; }
+      await db.collection("prestamos").doc(l.id).update({plan: ok.map(r => ({fecha:r.date, monto:Math.round(r.amt*100)/100})).sort((x, y) => x.fecha.localeCompare(y.fecha))});
+      w.remove(); toast("New dates saved", cap(l.nombre) + " · counts as late"); });
+    draw(w); }
 
   // ---------- monday check-in ----------
   let checkins = {};
@@ -4438,7 +4466,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const loanPts = d => d<=0 ? 100 : d<=7 ? 85 : d<=30 ? 60 : 35;
   function trustFor(name){
     const ls = loans.filter(l => norm(l.nombre)===norm(name));
-    let pts=[], onTime=0, late=0, overdue=0, active=0, paused=0, maxPaid=0;
+    let pts=[], onTime=0, late=0, overdue=0, resched=0, active=0, paused=0, maxPaid=0;
     ls.forEach(l => {
       const dd = dueDates(l), lastDue = dd[dd.length-1];
       const nx = nCuotas(l)>1 ? nextInstallment(l) : null;
@@ -4450,9 +4478,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         const d = daysBetween(lastDue, l.cobradoEl||lastDue);
         if(d<=0) onTime++; else late++;
         pts.push({s:loanPts(d), w:l.monto}); maxPaid = Math.max(maxPaid, l.monto);
-      } else if(dueNow < today()){
-        overdue++; pts.push({s:Math.max(0,100-2*daysBetween(dueNow, today())), w:l.monto});
-      } else active++;
+      } else {
+        /* Dec 16 (Marco): any miss counts at once, by the same bands as a late payment (1-7 days 85, 8-30 60, 30+ 35). New dates after a miss still count as late by how far they slip from the ORIGINAL due date (l.fecha). */
+        const pc = planChunks(l), chunks = pc ? pc.map(c => ({date:c.date, w:c.amt})) : [{date:dueNow, w:Math.max(1, loanRemaining(l))}], T0 = today();
+        let sw = 0, sp = 0, anyLate = false;
+        chunks.forEach(c => { const dd = daysBetween(dueNow, c.date < T0 ? T0 : c.date); if(dd > 0) anyLate = true; sp += (dd > 0 ? loanPts(dd) : 100) * c.w; sw += c.w; });
+        if(anyLate){ if(pc && pc[0].date >= T0) resched++; else overdue++; pts.push({s:sp/sw, w:l.monto}); } else active++;
+      }
     });
     // Nov 29 (Marco): loans moved to debt because they stopped paying (badDebt) count like a default: 0 points, weighed by what's owed
     let defaulted = 0;
@@ -4462,7 +4494,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const W = sizes.length ? (sizes.length%2 ? sizes[(sizes.length-1)/2] : (sizes[sizes.length/2-1]+sizes[sizes.length/2])/2) : 1;
     const score = Math.round((2*W*50 + pts.reduce((a,p)=>a+p.s*p.w,0))/(2*W + pts.reduce((a,p)=>a+p.w,0)));
     const label = !pts.length ? ["New","none"] : score>=80 ? ["Reliable","good"] : score>=50 ? ["Fair","mid"] : ["Risky","bad"];
-    return {score, label:label[0], cls:label[1], total:ls.length + defaulted, scored:pts.length, onTime, late, overdue, active, paused, defaulted};
+    return {score, label:label[0], cls:label[1], total:ls.length + defaulted, scored:pts.length, onTime, late, overdue, resched, active, paused, defaulted};
   }
   function recordText(t){
     if(!t.total) return "";
@@ -4470,6 +4502,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     if(t.onTime) parts.push(`${t.onTime} on time`);
     if(t.late) parts.push(`${t.late} late`);
     if(t.overdue) parts.push(`${t.overdue} overdue and unpaid`);
+    if(t.resched) parts.push(`${t.resched} late, new dates set`);
     if(t.paused) parts.push(`${t.paused} paused`);
     if(t.defaulted) parts.push(`${t.defaulted} unpaid, moved to debt`);
     if(t.active) parts.push(`${t.active} active`);
@@ -5028,6 +5061,15 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const m = /#why=([\w-]+)/.exec(location.hash||"");
     if(m && m[1] !== whyOpened && entries.some(e=>e.id===m[1])){ whyOpened = m[1]; try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){} whyAsk(m[1]); }
   }
+  /* Dec 16 (Marco): Pimentel's RD$24,000 due Dec 15 became RD$12,000 on Dec 16 + RD$12,000 on Dec 25. Same original due date (so it counts as late), new dates on his loans. One-time, owner only, only while his open loans still have no new dates. */
+  { let tries = 0, done = false; const iv = setInterval(() => { if(done || ++tries > 15){ clearInterval(iv); return; }
+      try{ if(!db || (window.MP_ME && !window.MP_ME.owner) || !loans.length || !loaded.config) return; done = true;
+        const L = loans.filter(l => !l.pagado && !l.pausado && norm(l.nombre)==="pimentel"); if(L.length < 2) return;
+        const rem = L.map(l => ({l, r:Math.round(loanRemaining(l)*100)/100})).sort((a, b) => b.r - a.r), tot = rem.reduce((t, x) => t + x.r, 0);
+        if(Math.abs(tot - 24000) > 1 || L.some(l => l.fecha !== "2026-12-15") || L.every(l => planChunks(l))) return;
+        let c1 = 12000; rem.forEach(x => { let a = Math.min(c1, x.r); c1 -= a; const plan = []; if(a > 0.5) plan.push({fecha:"2026-12-16", monto:Math.round(a*100)/100}); const b = Math.round((x.r - a)*100)/100; if(b > 0.5) plan.push({fecha:"2026-12-25", monto:b});
+          db.collection("prestamos").doc(x.l.id).update({plan}).catch(err => console.error(err)); });
+      }catch(err){ console.error(err); } }, 2000); }
   /* Dec 15 (Marco): Francesca's RD$1,100 transfer (food she paid for) was marked a repayment with nothing owed: count it as Food spending. One-time, owner only. */
   { let tries = 0, done = false; const iv = setInterval(() => { if(done || ++tries > 15){ clearInterval(iv); return; }
       try{ if(!db || (window.MP_ME && !window.MP_ME.owner) || !entries.length || !spend.length) return;
