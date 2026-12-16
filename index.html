@@ -6103,7 +6103,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   }
   function spSummary(k){
     const inM = spend.filter(t=>spMKey(t.date)===k);
-    const card = inM.filter(t=>spLive(t)&&spIsCard(t)), cash = inM.filter(t=>spLive(t)&&spIsManual(t)&&!t.fromSav), sav = inM.filter(t=>spLive(t)&&spIsManual(t)&&t.fromSav), wd = inM.filter(t=>spLive(t)&&spIsCashOut(t)), tr = inM.filter(t=>spLive(t)&&spIsTransfer(t));
+    /* Dec 16 (Marco): t.past = a real expense for something from an earlier month (car repair from the Sept crash): it still leaves the account, but stays out of this month's spending, limit and pace */
+    const card = inM.filter(t=>spLive(t)&&!t.past&&spIsCard(t)), cash = inM.filter(t=>spLive(t)&&!t.past&&spIsManual(t)&&!t.fromSav), sav = inM.filter(t=>spLive(t)&&!t.past&&spIsManual(t)&&t.fromSav), wd = inM.filter(t=>spLive(t)&&!t.past&&spIsCashOut(t)), tr = inM.filter(t=>spLive(t)&&!t.past&&spIsTransfer(t));
     const sCard = card.reduce((a,t)=>a+spAmt(t),0), sCash = cash.reduce((a,t)=>a+spAmt(t),0), sSav = sav.reduce((a,t)=>a+spAmt(t),0), sWd = wd.reduce((a,t)=>a+spAmt(t),0), sTr = tr.reduce((a,t)=>a+spAmt(t),0);
     return {inM, card, cash, sav, wd, tr, sCard, sCash, sSav, sWd, sTr, total: sCard+sCash+sSav+sTr};
   }
@@ -6401,7 +6402,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const bankChip = t => { if(window.MP_ME && !window.MP_ME.owner) return ""; const b = t.fromSav || t.source==="bhd" || t.bank==="bhd" ? "bhd" : (t.kind==="manual" && !t.fromSav) || t.kind==="cashin" || t.kind==="deposito" ? "" : "pop"; return b ? `<span class="bk">${window.BK_LOGO[b]}</span>` : ""; };
     $("spLedger").innerHTML = list.length ? list.map(t=>{
       const wallet = spIsCashOut(t)||spIsCashIn(t), inc = spIsIn(t), off = !spLive(t);
-      const tag = t.status!=="Aprobada" ? t.status : t.refundPending ? "Refund pending" : t.excluded ? "Not counted" : t.dupe ? "Possible double" : t.pend ? "Charge pending" : spIsManual(t) ? (t.fromSav ? "Paid from savings" : "Paid in cash") : spIsCashOut(t) ? (t.kept ? "ATM · you kept it" : "ATM · not counted as spent") : spIsCashIn(t) ? "Cash count" : spIsDep(t) ? "Cash deposited · not spending" : spIsTransfer(t) ? (t.own ? "To your own account" : "Transfer from checking") : inc ? "Money in" : "";
+      const tag = t.status!=="Aprobada" ? t.status : t.refundPending ? "Refund pending" : t.past ? "Past expense · not in this month" : t.excluded ? "Not counted" : t.dupe ? "Possible double" : t.pend ? "Charge pending" : spIsManual(t) ? (t.fromSav ? "Paid from savings" : "Paid in cash") : spIsCashOut(t) ? (t.kept ? "ATM · you kept it" : "ATM · not counted as spent") : spIsCashIn(t) ? "Cash count" : spIsDep(t) ? "Cash deposited · not spending" : spIsTransfer(t) ? (t.own ? "To your own account" : "Transfer from checking") : inc ? "Money in" : "";
       const sel = (spIsCard(t)||spIsManual(t)||spIsTransfer(t)) ? `<span class="tag sp-cattag">${spEsc(spCat(t.cat))}</span>` : "";
       const fx = t.currency && t.currency!=="DOP" ? `<small>${t.currency} ${Number(t.amount).toFixed(2)} · approx.</small>` : "";
       const act = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? `<button type="button" class="x" data-spdel="${spEsc(t.id)}">Delete</button>` : "") : "";
