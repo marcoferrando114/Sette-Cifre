@@ -338,7 +338,8 @@ async function usdIn(S, a, date) {
   const d = (await S.get("spendMeta", "usdAccount")) || {}, cur = Number(d.amount) || 0, hist = Array.isArray(d.hist) ? d.hist : [], seen = Array.isArray(d.seen) ? d.seen : [];
   if (seen.includes(a.id)) return "already logged";
   const typed = hist.some((h, i) => i > 0 && Math.abs(daysDiff(h.date, date)) <= 1 && Math.abs((Number(h.amount) || 0) - (Number(hist[i - 1].amount) || 0) - a.amount) < 0.5);   // Marco already typed this deposit
-  if (typed) { await S.put("spendMeta", "usdAccount", { seen: [...seen.slice(-30), a.id] }); return "USD deposit already in your USD account"; }
+  const paid = !typed && (await S.list("pagos")).some(p => Math.abs((Number(p.usd) || 0) - a.amount) < 0.5 && p.fecha && Math.abs(daysDiff(p.fecha, date)) <= 3);   // Dec 17: Marco tapped "received" in the app first (Popular emails a day late)
+  if (typed || paid) { await S.put("spendMeta", "usdAccount", { seen: [...seen.slice(-30), a.id] }); return "USD deposit already in your USD account"; }
   const next = r2(cur + a.amount);
   await S.put("spendMeta", "usdAccount", { amount: next, date, hist: [...hist, { amount: next, date }], seen: [...seen.slice(-30), a.id] });
   return "USD account +" + a.amount;
