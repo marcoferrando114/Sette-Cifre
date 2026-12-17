@@ -5270,7 +5270,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(false && o.parts && o.parts.length > 1){ const a = li.querySelector(".amt"), kinds = new Set(o.parts.map(p=>p.k)).size > 1; a.classList.add("up-parts"); const mixD = new Set(o.parts.map(p=>p.date)).size > 1; /* Dec 8 (Marco): when parts fall on different days, every part names its own day, so the box date never hides a later one */
         a.innerHTML = o.parts.map(p => { const lab = [kinds ? p.k : "", (mixD || p.date!==o.date) ? fmtDate(p.date,false) : ""].filter(Boolean).join(" · ");
           return `<span>${lab ? `<small>${lab}</small>` : "<small></small>"}<b>${p.usd ? usdT(p.usd) : (p.a?"~":"") + fmt(p.monto)}</b></span>`; }).join(""); }
-      { const cell = document.createElement(!o.usd && !/^Loan · /.test(String(o.fuente)) ? "button" : "span"); if(cell.tagName==="BUTTON"){ cell.type = "button"; cell.className = "upck"; cell.setAttribute("aria-label", "Mark " + lbl(o.fuente) + " received"); cell.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'; cell.onclick = () => { try{ window.__upRecv(o, li); }catch(e){ console.error(e); } }; } li.appendChild(cell); }
+      { const cell = document.createElement(!/^Loan · /.test(String(o.fuente)) || o.loan ? "button" : "span"); if(cell.tagName==="BUTTON"){   /* Dec 17 (Marco): every row can be marked received (US$ rows and loans too) */ cell.type = "button"; cell.className = "upck"; cell.setAttribute("aria-label", "Mark " + lbl(o.fuente) + " received"); cell.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'; cell.onclick = () => { try{ if(o.loan){ collectLoan(o.loan); return; } window.__upRecv(o, li); }catch(e){ console.error(e); } }; } li.appendChild(cell); }
       up.appendChild(li);
     });
     { let mb = $("upMore"); if(!mb){ mb = document.createElement("button"); mb.type="button"; mb.id="upMore"; mb.className="mini upmore"; up.after(mb); mb.onclick = () => { upAll = !upAll; render(); }; }
@@ -6469,19 +6469,28 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     w.onclick = async ev => { if(ev.target === w){ w.remove(); return; } const b = ev.target.closest("button"); if(!b || !b.dataset.a) return; if(b.dataset.a === "x"){ w.remove(); return; }
       try{ await onClick(b.dataset.a, b.dataset.i, w); }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); } }; return w; }
   /* Dec 15 (Marco): mark an expected payment as received. Savings = an entry (counts toward the goal); other account = a pagos row (same as Debts > Payment). Both fill the expected date. */
-  window.__upRecv = (o, li) => { if(!db) return; const who = lbl(o.fuente), def = Number(o.monto) > 0 ? Math.round(o.monto*100)/100 : "";
-    let dest = o.ahorro ? "ahorro" : "otra"; const hint = () => dest === "ahorro" ? "Added to savings and counts toward your goal" : "Logged only, not added to savings";
+  window.__upRecv = (o, li) => { if(!db) return; const who = lbl(o.fuente), isU = Number(o.usd) > 0, def = isU ? Number(o.usd) : Number(o.monto) > 0 ? Math.round(o.monto*100)/100 : "";
+    let dest = isU ? "usd" : o.ahorro ? "ahorro" : "otra"; const hint = () => dest === "usd" ? "Added to your Popular USD account" : dest === "ahorro" ? "Added to savings and counts toward your goal" : "Logged only, not added to savings";
     const w = edSheet(`<div class="rcv"><h3>${spEsc(who)}</h3><p>${fmtDate(o.date,false)} · Mark as received</p><input class="rc-amt" id="rcAmt" inputmode="decimal" value="${def}" placeholder="0" autocomplete="off" aria-label="Amount received">
-      <div class="rc-seg"><button type="button" data-a="d1" class="${dest==="ahorro"?"on":""}">Savings</button><button type="button" data-a="d2" class="${dest==="otra"?"on":""}">Other account</button></div><div class="rc-hint" id="rcHint">${hint()}</div>
+      ${isU ? `<div class="rc-hint">Amount in US$</div>` : ""}<div class="rc-seg">${isU ? `<button type="button" data-a="d3" class="${dest==="usd"?"on":""}">Popular USD</button>` : ""}<button type="button" data-a="d1" class="${dest==="ahorro"?"on":""}">Savings</button><button type="button" data-a="d2" class="${dest==="otra"?"on":""}">Other account</button></div><div class="rc-hint" id="rcHint">${hint()}</div>
       <button type="button" class="rc-go" data-a="save">Mark received</button><button class="wx" data-a="x">Cancel</button></div>`, async (a, i, w) => {
-      if(a === "d1" || a === "d2"){ dest = a === "d1" ? "ahorro" : "otra"; w.querySelectorAll(".rc-seg button").forEach(b => b.classList.toggle("on", b.dataset.a === a)); $("rcHint").textContent = hint(); return; }
+      if(a === "d1" || a === "d2" || a === "d3"){ dest = a === "d1" ? "ahorro" : a === "d3" ? "usd" : "otra"; w.querySelectorAll(".rc-seg button").forEach(b => b.classList.toggle("on", b.dataset.a === a)); $("rcHint").textContent = hint(); return; }
       if(a !== "save") return; const amt = edNum($("rcAmt").value); if(!amt){ $("rcAmt").focus(); return; }
       const go = w.querySelector(".rc-go"); go.disabled = true; w.remove(); if(li) li.classList.add("got"); sfx("in");
       const f = today(), name = o.fuente;
       await new Promise(r => setTimeout(r, 520));
-      try{ if(dest === "ahorro") await db.collection("entries").add({amount:amt, type:"in", source:name, date:f, note:"Received", createdAt:Date.now()});
-        else await db.collection("pagos").add({nombre:name, monto:amt, fecha:f, destino:"otra", createdAt:Date.now()}); }catch(err){ if(li) li.classList.remove("got"); throw err; }
-      toast(who + " · " + fmt(amt), dest === "ahorro" ? "Added to savings" : "Logged · other account"); });
+      const rd = isU ? Math.round(amt*(fxToday()||61)*100)/100 : amt;
+      /* money someone held for you (Dad: RD$307k still counted in savings) comes back: that held part leaves the savings ledger, so only the extra is new money */
+      const hd = (config.deudas||[]).find(d => Number(d.prestado) > 0 && norm(d.nombre) === norm(name)), hLeft = hd ? Math.max(0, Number(hd.prestado) - paidTo(hd.nombre)) : 0;
+      if(hLeft > 0 && dest !== "otra") try{ await db.collection("entries").add({amount:Math.min(hLeft, rd), type:"out", source:"Préstamo", motivo:"traslado", traslado:true, date:f, note:`${name} paid back what he held (now in ${dest === "usd" ? "Popular USD" : "savings"})`, createdAt:Date.now()}); }catch(e){ console.error(e); }
+      try{ if(dest === "ahorro") await db.collection("entries").add({amount:rd, type:"in", source:name, date:f, note:isU ? `Received US$${amt.toLocaleString("en-US")}` : "Received", createdAt:Date.now()});
+        else if(dest === "usd"){   /* the dollars land in the Popular USD account (balance + history by date); a pagos row marks the expected date received */
+          const cur = usdAcc || null, c0 = cur ? Number(cur.amount)||0 : 0, nv = Math.round((c0 + amt)*100)/100, h0 = cur ? ((cur.hist && cur.hist.length) ? cur.hist : (cur.date ? [{date:cur.date, amount:c0}] : [])) : [];
+          const body = {amount:nv, hist:h0.filter(x => x.date !== f).concat([{date:f, amount:nv}])}; if(!cur || !cur.date) body.date = f;
+          await db.doc("spendMeta/usdAccount").set(body, {merge:true});
+          await db.collection("pagos").add({nombre:name, monto:rd, usd:amt, fecha:f, destino:"otra", note:"Landed in Popular USD", createdAt:Date.now()}); }
+        else await db.collection("pagos").add({nombre:name, monto:rd, fecha:f, destino:"otra", createdAt:Date.now()}); }catch(err){ if(li) li.classList.remove("got"); throw err; }
+      toast(who + " · " + (isU ? "US$" + amt.toLocaleString("en-US") : fmt(amt)), dest === "ahorro" ? "Added to savings" : dest === "usd" ? "Added to Popular USD" : "Logged · other account"); });
     setTimeout(() => { const x = $("rcAmt"); if(x && !x.value) x.focus(); }, 60); };
   const edRow = (a, i, t, sub) => `<button type="button" class="er" data-a="${a}" data-i="${i}"><span><b>${spEsc(t)}</b><small>${spEsc(sub||"")}</small></span><i>›</i></button>`;
   const edNum = v => { const n = parseFloat(String(v||"").replace(/[^0-9.]/g, "")); return n > 0 ? n : 0; };
