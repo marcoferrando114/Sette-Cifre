@@ -5328,10 +5328,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("loanHead").textContent = ""; $("debtHead").textContent = "";
     const capAll = loans.reduce((t,l)=>t+l.monto,0);
     const avgRate = capAll ? loans.reduce((t,l)=>t+l.monto*(l.interes||0),0)/capAll : 0;
-    const shareOf = l => (l.interes||0)/(100+(l.interes||0));
-    const earned0 = loans.reduce((t,l)=>t + (l.pagado ? loanTotal(l.monto,l.interes||0) : paidSum(l))*shareOf(l),0);
+    /* Dec 17: intIncl = interest already inside a rolled-up loan (Pimentel 11,500); rolledInto loans only earned what was actually paid */
+    const shareOf = l => Number(l.intIncl) > 0 && l.monto > 0 ? Number(l.intIncl)/l.monto : (l.interes||0)/(100+(l.interes||0));
+    const earned0 = loans.reduce((t,l)=>t + (l.pagado && !l.rolledInto ? loanTotal(l.monto,l.interes||0) : paidSum(l))*shareOf(l),0);
     const favs = config.deudas.filter(d=>d.prestado>0 && d.total>d.prestado);
-    const favNet = d => Math.max(0,d.total-d.prestado-(d.costo||0));
+    /* sinInteres: money owed back that is not interest (Dad: the RD$12,500 Tuboleta) */
+    const favNet = d => Math.max(0,d.total-d.prestado-(d.costo||0)-(Number(d.sinInteres)||0));
     const favEarned = favs.reduce((t,d)=>{ const g=d.total-d.prestado, got=Math.min(g,Math.max(0,paidTo(d.nombre)-d.prestado)); return t+(g?got/g*favNet(d):0); },0);
     const favPending = favs.reduce((t,d)=>t+favNet(d),0) - favEarned;
     const earned = earned0 + favEarned;
@@ -5518,8 +5520,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(p.loans.length || tr.defaulted){ const bd=document.createElement("span"); bd.className="badge "+tr.cls; bd.textContent = `${tr.label} · ${tr.score}`; nm.after(bd); }
       if(onHold){ queueMicrotask(()=>{ const pw=det.querySelector(".powed"); if(pw && !pw.querySelector(".phold")) pw.insertAdjacentHTML("beforeend", ' <span class="phold">· On hold</span>'); }); }   // on the amount line, so the name row never runs into the buttons (Marco, Nov 10)
       const actN = p.loans.filter(l=>!l.pagado).length;
-      const dUsd = isD && p.owe>0 && p.deudas.length===1 && paidTo(p.deudas[0].nombre)<=0 ? Number(((p.deudas[0].pagos_plan||[])[0]||{}).usd)||0 : 0;   /* Dec 15 (Marco): a debt promised in dollars shows the same US$ and RD as its Savings tile */
-      det.querySelector(".powed").innerHTML = isD ? (p.owe>0 ? (dUsd ? `US$${dUsd.toLocaleString("en-US")}<small style="display:block;font-size:.75rem;font-weight:400;color:var(--muted)">≈ ${fmt(Math.round(dUsd*(fxToday()||61)))}</small>` : fmt(p.owe)) : `<span class="profit">Paid</span>`) : p.owe>0 ? fmt(p.owe) : `<span class="profit">All paid</span>`;
+      const dUsd = isD && p.owe>0 && p.deudas.length===1 ? Number(((p.deudas[0].pagos_plan||[])[0]||{}).usd)||0 : 0;   /* Dec 15 (Marco): a debt promised in dollars shows the same US$ and RD as its Savings tile */
+      det.querySelector(".powed").innerHTML = isD ? (p.owe>0 ? (dUsd ? `US$${dUsd.toLocaleString("en-US")}<small style="display:block;font-size:.75rem;font-weight:400;color:var(--muted)">≈ ${fmt(Math.round(p.owe))}</small>` : fmt(p.owe)) : `<span class="profit">Paid</span>`) : p.owe>0 ? fmt(p.owe) : `<span class="profit">All paid</span>`;
       const body = det.querySelector(".pbody");
       p.deudas.forEach(d => {
         if(d.liga){ body.appendChild(ligaCard(d)); return; }
@@ -6482,7 +6484,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const rd = isU ? Math.round(amt*(fxToday()||61)*100)/100 : amt;
       /* money someone held for you (Dad: RD$307k still counted in savings) comes back: that held part leaves the savings ledger, so only the extra is new money */
       const hd = (config.deudas||[]).find(d => Number(d.prestado) > 0 && norm(d.nombre) === norm(name)), hLeft = hd ? Math.max(0, Number(hd.prestado) - paidTo(hd.nombre)) : 0;
-      if(hLeft > 0 && dest !== "otra") try{ await db.collection("entries").add({amount:Math.min(hLeft, rd), type:"out", source:"Préstamo", motivo:"traslado", traslado:true, date:f, note:`${name} paid back what he held (now in ${dest === "usd" ? "Popular USD" : "savings"})`, createdAt:Date.now()}); }catch(e){ console.error(e); }
+      if(hLeft > 0 && dest !== "otra") try{ await db.collection("entries").add({amount:rd >= hLeft*0.97 ? hLeft : Math.min(hLeft, rd), type:"out", source:"Préstamo", motivo:"traslado", traslado:true, date:f, note:`${name} paid back what he held (now in ${dest === "usd" ? "Popular USD" : "savings"})`, createdAt:Date.now()}); if(rd >= hLeft*0.97 && rd < hLeft) await db.doc("config/main").update({deudas:(config.deudas||[]).map(d => d===hd ? {...d, prestado:Math.round((Number(d.prestado)-hLeft+rd)*100)/100} : d)}); }catch(e){ console.error(e); }
       try{ if(dest === "ahorro") await db.collection("entries").add({amount:rd, type:"in", source:name, date:f, note:isU ? `Received US$${amt.toLocaleString("en-US")}` : "Received", createdAt:Date.now()});
         else if(dest === "usd"){   /* the dollars land in the Popular USD account (balance + history by date); a pagos row marks the expected date received */
           const cur = usdAcc || null, c0 = cur ? Number(cur.amount)||0 : 0, nv = Math.round((c0 + amt)*100)/100, h0 = cur ? ((cur.hist && cur.hist.length) ? cur.hist : (cur.date ? [{date:cur.date, amount:c0}] : [])) : [];
