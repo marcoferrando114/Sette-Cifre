@@ -119,6 +119,7 @@ async function stocks(env, dry) {
   if (!dry) await patchDoc(env, "invest", "ibkr", out);
   if (!dry) await stockAlerts(env, pos).catch(e => console.log("stock alerts", String(e)));
   if (!dry) await radar(env, d).catch(e => console.log("radar", String(e)));
+  if (!dry) await dipAlerts(env, d).catch(e => console.log("dips", String(e)));
   return `stocks ok ${at} value US$${v}` + (dry ? " (dry run, nothing written)" : "");
 }
 
@@ -301,6 +302,29 @@ async function radar(env, d) {
       one ? `Not bought yet. Limit US$${one.lim.toFixed(2)} · about ${one.sh} shares for US$${one.usd.toLocaleString("en-US")}` : "Not bought yet. " + hits.map(h => `${h.sym} limit US$${h.lim.toFixed(2)}`).join(" · "), APP + "#stocks", "radar");
   }
   return "radar sent: " + hits.length;
+}
+
+// ---------- 1d. Dip alerts (Dec 18): Marco's buy plan lives in invest/ibkr.plan (rows with dips [[usd, limit], ...]). One push per dip level per day when the price reaches it (within 1%). Alerts only; Pato never trades ----------
+async function dipAlerts(env, d) {
+  const rows = ((d.plan || {}).filas || []).filter(r => (r.dips || []).length);
+  if (!rows.length || !(await pref(env, "radar"))) return "dips off";
+  const day = iso(new Date(Date.now() - 4 * 3600e3)), kv = env.LIMITS, hits = [];
+  for (const r of rows) {
+    const levels = r.dips.filter(([, lim]) => !(d.ordenes || []).some(o => String(o.t).toUpperCase() === r.t && Math.abs(Number(o.limite) / lim - 1) < 0.005));   // already has a real order at this level: no alert
+    if (!levels.length) continue;
+    const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${r.t}?interval=1d&range=5d`, { headers: { "user-agent": "Mozilla/5.0" } });
+    if (!res.ok) continue;
+    const m = (await res.json()).chart.result[0].meta, reg = (m.currentTradingPeriod || {}).regular || {}, now = Date.now() / 1000;
+    if (!(now >= reg.start && now <= reg.end)) continue;
+    const px = m.regularMarketPrice;
+    for (const [usd, lim] of levels) {
+      const k = `cron:dip:${r.t}:${lim}:${day}`;
+      if (px <= lim * 1.01 && !(await kv.get(k))) { hits.push({ t: r.t, px, usd, lim }); await kv.put(k, "1", { expirationTtl: 24 * 3600 }); }
+    }
+  }
+  if (hits.length) await push(env, hits.length === 1 ? `${hits[0].t} reached your dip level` : `${hits.length} stocks reached your dip levels`,
+    hits.map(h => `${h.t} US$${h.px.toFixed(2)} (plan: US$${h.usd} at ${h.lim})`).join(" · "), APP + "#stocks", "dips");
+  return "dips sent: " + hits.length;
 }
 
 // "Expected income is late": an expected date (config fijos) passed with no matching payment logged. Once per date, checked every morning with the loan reminders.
