@@ -1298,6 +1298,7 @@ section input,section select{max-width:100%;box-sizing:border-box}
 .st-row small{color:var(--muted);font-size:.8125rem}
 .st-row .st-d{margin-top:8px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--ink) 30%,transparent);font-size:.8125rem;color:var(--muted)}
 .st-row.wait{cursor:default;opacity:.85}
+.st-row.st-ord{opacity:.6;padding-top:6px;padding-bottom:6px}.st-row.st-ord .st-t,.st-row.st-ord .st-v{font-size:.9375rem;font-weight:600}.st-row.st-ord small{font-size:.75rem}
 .st-row .st-top{display:flex;align-items:center;gap:12px}
 .st-logo{width:38px;height:38px;border-radius:8px;flex:none;display:grid;place-items:center;background:#fff;overflow:hidden}
 .st-logo svg{width:26px;height:26px}
@@ -3128,11 +3129,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const r2 = v => Math.round(v*100)/100, lead = r2(r2(me) - r2(sp)); // from the rounded %s shown, so it always adds up
       return `<div class="st-vs ${lead>=0?"ahead":"behind"}"><div><span>You</span><b class="${cl(me)}">${pc(me)}</b></div><div><span>S&amp;P 500</span><b class="${cl(sp)}">${pc(sp)}</b></div><div class="st-lead"><b class="${cl(lead)}">${pc(lead)}</b><span>vs S&amp;P 500</span></div></div>`; })();
     const tAt = c.at ? new Date(c.at).toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}).toLowerCase() : "";
-    const rows = c.pos.map(x => { const pr = Number(x.precio)||x.costo, v = x.sh*pr, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo, d = base ? (pr/base-1)*100 : 0, inv = x.inv, pl = v - x.basis, g = inv ? pl/inv*100 : 0, open = stOpen===x.t;
+    const rows = c.pos.slice().sort((p,q) => q.sh*(Number(q.precio)||q.costo) - p.sh*(Number(p.precio)||p.costo)).map(x => { const pr = Number(x.precio)||x.costo, v = x.sh*pr, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo, d = base ? (pr/base-1)*100 : 0, inv = x.inv, pl = v - x.basis, g = inv ? pl/inv*100 : 0, open = stOpen===x.t;
       return `<button type="button" class="st-row" data-t="${spEsc(x.t)}"><div class="st-top">${stLogo(x.t)}<div class="st-mid"><div class="st-t">${spEsc(x.t)}</div><small>${(+x.sh).toLocaleString("en-US",{maximumFractionDigits:4})} shares</small>${x.regalo||!x.costo?"":`<small class="st-avg">Avg buy ${usd(+x.costo)}</small>`}</div><div class="st-right"><div class="st-p">${usd(pr)}</div><small class="${cl(d)}">${pc(d)} <i class="st-lb">1D</i></small></div></div>
         <div class="st-sub"><span>Value<b>${usd(v)}</b></span><span>Gain<b class="${cl(pl)}">${pl>0.004?"+":""}${usd(pl)}${x.basis ? ` (${pc(g)})` : ""}</b></span></div>${open?`<div class="st-d">${x.regalo ? "Free shares from IBKR, cost US$0" : `Cost ${usd(inv, inv%1 ? 2 : 0)}`}${x.prev?` · Prev close ${usd(+x.prev)}`:""}</div>`:""}</button>`; });
-    const waits = c.ord.map(o => `<div class="st-row wait"><div class="st-l"><span class="st-t">${spEsc(o.t)}</span><span class="st-v">${usd(Number(o.usd)||0,0)}</span></div><small>Waiting · limit ${usd(Number(o.limite)||0)}</small></div>`);
-    $("stList").innerHTML = rows.join("") + waits.join("");
+    const waits = c.ord.slice().sort((p,q) => (Number(q.usd)||0) - (Number(p.usd)||0)).map(o => `<div class="st-row wait st-ord"><div class="st-l"><span class="st-t">${spEsc(o.t)}</span><span class="st-v">${usd(Number(o.usd)||0,0)}</span></div><small>Limit ${usd(Number(o.limite)||0)}</small></div>`);
+    $("stList").innerHTML = rows.join("") + (waits.length ? `<div class="st-h">Orders</div>` + waits.join("") : "");
     (() => {
       // You vs S&P 500: what the shares are worth vs what they cost (free shares at US$0), from the first buy
       const basis = c.pos.reduce((t,x)=>t+x.basis,0), now = c.pos.reduce((t,x)=>t+x.sh*(Number(x.precio)||x.costo),0);
