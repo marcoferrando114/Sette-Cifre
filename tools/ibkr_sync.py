@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Match Pato's invest/ibkr doc to the real IBKR account (read-only on IBKR).
+Input (stdin JSON, copied from the IBKR connector's get_account_positions + get_account_balances):
+  {"cash": 7129.3755, "positions": [{"t":"NVDA","sh":14.4687,"avg":162.416}, ...]}
+Only changes shares, cost, invested and cash. Prices stay with the cron. Never deletes a position
+(sold ones are only reported). Saves a copy first in invest/ibkrBackup. Prints what changed.
+Needs STAKD_BOT_PASSWORD in the environment."""
+import json, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.environ.setdefault("STAKD_EMAIL", "sync-1f6e51ca@stakd-bot.app")
+os.environ["STAKD_PASSWORD"] = os.environ["STAKD_BOT_PASSWORD"]
+import stakd_db as s
+s.token(); s.UID = "e16AkFccPaRJjc5uosBXY5AGXyx1"
+inp = json.load(sys.stdin)
+d = s.get("invest", "ibkr")
+if not d: sys.exit("no invest/ibkr doc")
+d.pop("hist", None)
+pos, log = d.get("posiciones", []), []
+by = {p["t"]: p for p in pos}
+for r in inp["positions"]:
+    t, sh, avg = r["t"], round(float(r["sh"]), 4), float(r["avg"])
+    p = by.get(t)
+    if not p:
+        pos.append({"t": t, "sh": sh, "costo": round(avg, 2), "invertido": round(sh * avg, 2), "fecha": time.strftime("%Y-%m-%d"), "comisionPagada": 0})
+        log.append(f"added {t} {sh} @ {avg:.2f}"); continue
+    if abs(p.get("sh", 0) - sh) > 0.00005:
+        fee = p.get("comisionPagada", 0)
+        log.append(f"{t} shares {p.get('sh')} -> {sh}")
+        p["sh"] = sh
+        if not p.get("regalo"):
+            p["costo"] = round(avg, 2); p["invertido"] = round(sh * avg - fee, 2)
+for t in by:
+    if t not in {r["t"] for r in inp["positions"]}: log.append(f"{t} not in IBKR (sold?) - left alone, tell Marco")
+cash = round(float(inp["cash"]), 2)
+if abs(d.get("cash", 0) - cash) > 0.01:
+    log.append(f"cash {d.get('cash')} -> {cash}")
+if log:
+    s.set_doc("invest", "ibkrBackup", {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "doc": json.dumps(s.get("invest", "ibkr"))[:900000]})
+    s.update_doc("invest", "ibkr", {"posiciones": pos, "cash": cash})
+print("\n".join(log) if log else "already matches")
