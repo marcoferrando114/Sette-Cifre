@@ -35,7 +35,7 @@ for t in by:
 cash = round(float(inp["cash"]), 2)
 if abs(d.get("cash", 0) - cash) > 0.01:
     log.append(f"cash {d.get('cash')} -> {cash}")
-new = {"posiciones": pos, "cash": cash}
+new = {"posiciones": pos, "cash": cash, "syncAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 if "orders" in inp:
     o = [{"t": x["t"], "usd": x["usd"], "limite": x["limite"]} for x in inp["orders"]]
     key = lambda l: sorted((x["t"], round(float(x["usd"]), 2), round(float(x["limite"]), 2)) for x in l)
@@ -44,4 +44,5 @@ if "orders" in inp:
 if log:
     s.set_doc("invest", "ibkrBackup", {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "doc": json.dumps(s.get("invest", "ibkr"))[:900000]})
     s.update_doc("invest", "ibkr", new)
+if not log: s.update_doc("invest", "ibkr", {"syncAt": new["syncAt"]})
 print("\n".join(log) if log else "already matches")

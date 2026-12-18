@@ -2869,7 +2869,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     </details>
   </section>
   <section id="s-stocks">
-    <h2 class="edh">Stocks <button type="button" class="edbtn" id="stkEdit">Edit</button></h2>
+    <h2 class="edh">Stocks <span style="display:flex;gap:8px"><button type="button" class="edbtn" id="stkSync">Sync</button><button type="button" class="edbtn" id="stkEdit">Edit</button></span></h2>
     <div class="st-big num" id="stVal">—</div>
     <div class="st-rd num" id="stRd"></div>
     <div id="stStale" hidden></div>
@@ -7476,6 +7476,14 @@ TRACKER DATA:
         { const fs0 = await db.doc("invest/ibkr").get(), fd = fs0.exists ? fs0.data() : null, fp = (fd && fd.posiciones) || []; /* server copy: if positions differ (a new buy saved elsewhere) leave it alone, never overwrite with an old list */
           if(fp.length !== d.posiciones.length || fp.some((x,i)=>x.t !== d.posiciones[i].t || x.sh !== d.posiciones[i].sh)) return; }
         await db.doc("invest/ibkr").update({posiciones:pos, bench:b, at, hist:h.slice(-400)}); }catch(e){} finally{ stBusy = false; } };
+    /* Sync button (Dec 18): asks the server to start the IBKR sync; the sync stamps invest/ibkr.syncAt when it finishes */
+    { const sb = $("stkSync"); if(sb && !sb.__w){ sb.__w = 1; let busy = false;
+      sb.onclick = async () => { if(busy || !(window.MP_ME && window.MP_ME.owner)) return; busy = true; const t0 = (ibkr && ibkr.syncAt) || "", lab = sb.textContent; sb.textContent = "Syncing…"; sb.disabled = true;
+        const done = () => { busy = false; sb.disabled = false; sb.textContent = lab; };
+        try{ const tok = await window.mpIdToken(), r = await fetch("https://pato-ai.marcoferrando.workers.dev/ibkr-sync", {method:"POST", headers:{"content-type":"application/json", authorization:"Bearer " + tok}, body:"{}"}), j = await r.json().catch(()=>({}));
+          if(!r.ok){ toast(r.status === 429 ? "Just synced" : r.status === 503 ? "Sync not set up yet" : "Sync failed", "", true); done(); return; }
+          const t1 = Date.now(), iv = setInterval(() => { if(ibkr && (ibkr.syncAt||"") !== t0){ clearInterval(iv); toast("Synced", "IBKR"); done(); } else if(Date.now() - t1 > 5*60000){ clearInterval(iv); toast("Still working", "Check back soon", true); done(); } }, 3000);
+        }catch(e){ toast("Sync failed", "", true); done(); } }; } }
     const pricesLive = () => { metalsLive(); stocksLive(); };
     setTimeout(pricesLive, 2500); setInterval(pricesLive, 2*60000); document.addEventListener("visibilitychange", () => { if(!document.hidden) pricesLive(); });
     db.collection("contactos").onSnapshot(snap => {
