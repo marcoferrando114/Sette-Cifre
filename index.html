@@ -1301,6 +1301,7 @@ section input,section select{max-width:100%;box-sizing:border-box}
 .st-row .st-top{display:flex;align-items:center;gap:12px}
 .st-logo{width:38px;height:38px;border-radius:8px;flex:none;display:grid;place-items:center;background:#fff;overflow:hidden}
 .st-logo svg{width:26px;height:26px}
+.st-logo img{width:100%;height:100%;object-fit:contain}
 .st-logo.txt{font-weight:700;font-size:.8125rem;color:#222}
 .st-row .st-mid{flex:1;min-width:0}.st-row .st-mid small{white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
 .st-row .st-right{text-align:right}.st-row .st-right small{display:block}.st-at{color:var(--muted)!important;font-size:.6875rem!important}
@@ -3099,7 +3100,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   };
   ST_LOGOS.GOOG = ST_LOGOS.GOOGL;
   window.ST_LOGOS = ST_LOGOS;   // Pato Daily Breaking uses the same logos
-  const stLogo = t => ST_LOGOS[t] ? `<span class="st-logo">${ST_LOGOS[t]}</span>` : `<span class="st-logo txt">${spEsc(String(t).slice(0,4))}</span>`;
+  const stLogo = t => ST_LOGOS[t] ? `<span class="st-logo">${ST_LOGOS[t]}</span>` : stLogoWeb(t);
+  const stLogoWeb = t => { const tk = String(t||"").toUpperCase().replace(/[^A-Z0-9.\-]/g,""), tx = spEsc(String(t).slice(0,4));   /* any other ticker: real logo from the web, text badge if none is found */
+    return tk ? `<span class="st-logo"><img alt="" loading="lazy" src="https://assets.parqet.com/logos/symbol/${tk}?format=png" onerror="if(!this.dataset.b){this.dataset.b=1;this.src='https://financialmodelingprep.com/image-stock/${tk}.png';}else{this.parentNode.classList.add('txt');this.parentNode.textContent='${tx}';}"></span>` : `<span class="st-logo txt">${tx}</span>`; };
   const mktGain = () => { let g = 0; try{ const c = ibkrCalc(); g = c ? c.gainRd : 0; }catch(e){} try{ g += usdAccRd(); }catch(e){} try{ g += heldGain(); }catch(e){} return g; };
   function renderStocks(){
     const c = ibkrCalc(); if(!c){ $("stVal").textContent = "—"; return; }
