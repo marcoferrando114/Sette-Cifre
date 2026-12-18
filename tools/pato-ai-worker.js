@@ -1400,6 +1400,13 @@ export default {
       }
       return json(cur, 200, origin);
     }
+    if (url.pathname === "/ibkr-sync") {   // Dec 18: the Sync button in Stocks starts the IBKR sync routine (read-only on IBKR). Owner only, one tap per 90 s
+      if (uid !== env.OWNER_UID) return json({ error: { type: "forbidden" } }, 403, origin);
+      if (!env.ROUTINE_ID || !env.ROUTINE_TOKEN) return json({ error: { type: "not_set" } }, 503, origin);
+      if (env.LIMITS) { if (await env.LIMITS.get("ibkr-sync:last")) return json({ error: { type: "too_soon" } }, 429, origin); await env.LIMITS.put("ibkr-sync:last", "1", { expirationTtl: 90 }); }
+      const r = await fetch("https://api.anthropic.com/v1/claude_code/routines/" + env.ROUTINE_ID + "/fire", { method: "POST", headers: { authorization: "Bearer " + env.ROUTINE_TOKEN, "anthropic-version": "2026-10-21", "content-type": "application/json" }, body: JSON.stringify({ text: "Marco tapped Sync in Pato. Run the sync now." }) });
+      return json({ ok: r.ok }, r.ok ? 200 : 502, origin);
+    }
     if (url.pathname === "/insight") { try { return json((await insight(env, uid, body)) || {}, 200, origin); } catch (e) { return json({}, 200, origin); } }
     if (url.pathname === "/daily2") {   // Pato's take on top of the prebuilt edition (demo account first)
       try { const b = await getEdition(env, false, false, ctx); return json({ ...b, take: await take(env, uid, body, b).catch(() => null) }, 200, origin); }
