@@ -323,7 +323,7 @@ async function dipAlerts(env, d) {
     }
   }
   if (hits.length) await push(env, hits.length === 1 ? `${hits[0].t} reached your dip level` : `${hits.length} stocks reached your dip levels`,
-    hits.map(h => `${h.t} US$${h.px.toFixed(2)} (plan: US$${h.usd} at ${h.lim})`).join(" · "), "/", "dips");
+    hits.map(h => `${h.t} US$${h.px.toFixed(2)} (plan: US$${h.usd} at ${h.lim})`).join(" · "), APP + "#stocks", "dips");
   return "dips sent: " + hits.length;
 }
 
