@@ -7473,6 +7473,8 @@ TRACKER DATA:
         const at = new Date(latest*1000).toISOString().replace(/\.\d+Z$/, "Z"), v = Math.round(((Number(d.cash)||0) + pos.reduce((t,p)=>t + (p.sh||0)*p.precio, 0))*100)/100;
         let h = (d.hist||[]).filter(x=>x && typeof x==="object" && "t" in x && "v" in x); if(!h.length || latest > h[h.length-1].t + 600) h.push({t:latest, v}); else if(latest >= h[h.length-1].t) h[h.length-1] = {t:latest, v};
         if(ibkr !== d) return;   // the doc changed while prices loaded (e.g. a new buy): next round uses the new one
+        { const fs0 = await db.doc("invest/ibkr").get(), fd = fs0.exists ? fs0.data() : null, fp = (fd && fd.posiciones) || []; /* server copy: if positions differ (a new buy saved elsewhere) leave it alone, never overwrite with an old list */
+          if(fp.length !== d.posiciones.length || fp.some((x,i)=>x.t !== d.posiciones[i].t || x.sh !== d.posiciones[i].sh)) return; }
         await db.doc("invest/ibkr").update({posiciones:pos, bench:b, at, hist:h.slice(-400)}); }catch(e){} finally{ stBusy = false; } };
     const pricesLive = () => { metalsLive(); stocksLive(); };
     setTimeout(pricesLive, 2500); setInterval(pricesLive, 2*60000); document.addEventListener("visibilitychange", () => { if(!document.hidden) pricesLive(); });
