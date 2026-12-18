@@ -19,3 +19,6 @@ service = "pato-cron"
 [[services]]
 binding = "MAIL"          # pato-mail: every 5 minutes it checks Marco's bank emails and sends instant alerts
 service = "pato-mail"
+
+[vars]
+ROUTINE_ID = "trig_01A2sAJDaAqR2mxzgahXxDRt"   # the IBKR sync routine the Stocks Sync button starts (the token ROUTINE_TOKEN is a secret set in the dashboard)
