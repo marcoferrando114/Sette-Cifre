@@ -116,6 +116,10 @@ async function stocks(env, dry) {
     const au = await q("GC=F", false), ag = await q("SI=F", false);
     out.metales = { oro: { precio: au.precio, prev: au.prev }, plata: { precio: ag.precio, prev: ag.prev }, at: new Date(Math.max(au.time, ag.time) * 1000).toISOString().replace(/\.\d+Z$/, "Z") };
   } catch (e) { console.log("metals", String(e)); }
+  if (!dry) {   // the sync script or the app may have changed positions while prices were loading: keep their version, only copy prices over
+    const fresh = await getDoc(env, "invest", "ibkr"), px = Object.fromEntries(pos.map(p => [p.t, p]));
+    if (fresh && (fresh.posiciones || []).length) out.posiciones = fresh.posiciones.map(f => px[f.t] ? { ...f, precio: px[f.t].precio, prev: px[f.t].prev, open: px[f.t].open } : f);
+  }
   if (!dry) await patchDoc(env, "invest", "ibkr", out);
   if (!dry) await stockAlerts(env, pos).catch(e => console.log("stock alerts", String(e)));
   if (!dry) await radar(env, d).catch(e => console.log("radar", String(e)));
