@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Match Pato's invest/ibkr doc to the real IBKR account (read-only on IBKR).
 Input (stdin JSON, copied from the IBKR connector's get_account_positions + get_account_balances):
-  {"cash": 7129.3755, "positions": [{"t":"NVDA","sh":14.4687,"avg":162.416}, ...]}
+  {"cash": 7129.3755, "positions": [{"t":"NVDA","sh":14.4687,"avg":162.416}, ...],
+   "orders": [{"t":"GOOGL","usd":370,"limite":276.99}, ...]}   ("orders" = working BUY limit orders; optional)
 Only changes shares, cost, invested and cash. Prices stay with the cron. Never deletes a position
 (sold ones are only reported). Saves a copy first in invest/ibkrBackup. Prints what changed.
 Needs STAKD_BOT_PASSWORD in the environment."""
@@ -34,7 +35,13 @@ for t in by:
 cash = round(float(inp["cash"]), 2)
 if abs(d.get("cash", 0) - cash) > 0.01:
     log.append(f"cash {d.get('cash')} -> {cash}")
+new = {"posiciones": pos, "cash": cash}
+if "orders" in inp:
+    o = [{"t": x["t"], "usd": x["usd"], "limite": x["limite"]} for x in inp["orders"]]
+    key = lambda l: sorted((x["t"], round(float(x["usd"]), 2), round(float(x["limite"]), 2)) for x in l)
+    if key(o) != key(d.get("ordenes") or []):
+        new["ordenes"] = o; log.append("orders: " + (", ".join(f"{x['t']} {x['usd']} @ {x['limite']}" for x in o) or "none"))
 if log:
     s.set_doc("invest", "ibkrBackup", {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "doc": json.dumps(s.get("invest", "ibkr"))[:900000]})
-    s.update_doc("invest", "ibkr", {"posiciones": pos, "cash": cash})
+    s.update_doc("invest", "ibkr", new)
 print("\n".join(log) if log else "already matches")
