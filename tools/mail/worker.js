@@ -145,6 +145,9 @@ function parseAlert(from, subject, text) {
     return { bank, kind: "cash", amount: num(x[1]), cur: "DOP", detail: "", status: x[3], date: isoD(x[2]) };
   if (/Dep[oó]sito/i.test(S) && (x = T.match(/RD\s*\$?\s*([\d,]+\.\d\d)\s+(\d{8})\s+(.+?)\s+En caso/i)))
     return { bank, kind: "deposit", amount: num(x[1]), cur: "DOP", detail: /ATM/i.test(S) ? "ATM" : nice(x[3].replace(/_/g, " ")), raw: S, status: "Aprobada", date: isoD(x[2]) };
+  // Dec 19: BHD now emails PayCash payments ("Pago de Servicio", provider PayCash) = Marco's sports bets
+  if (bank === "BHD" && /PayCash/i.test(T) && /pago de (un )?servicio/i.test(S + " " + T) && (x = T.match(/Monto[:|*\s]*(RD|US)\s*\$?\s*([\d,]+(?:\.\d\d)?)/i)))
+    return { bank, kind: "card", amount: num(x[2]), cur: curOf(x[1]), detail: "PayCash", status: "Aprobada", date: isoD((T.match(/(\d\d\/\d\d\/\d{4})/) || [])[1]) };
   if (bank === "BHD" && /Beneficiario/i.test(T) && (x = T.match(/Monto:?\s*(RD|US)\s*\$?\s*([\d,]+\.\d\d)/i))) {
     const b = (T.match(/Beneficiario:?\s*(.+?)\s+N.{1,3}mero de confirmaci/i) || [])[1] || "";
     return { bank, kind: "transfer", amount: num(x[2]), cur: curOf(x[1]), detail: /MARCO/i.test(b) && /FERRANDO/i.test(b) ? "to yourself" : "to " + nice(b), bene: b, status: /rechazad|declinad|no pudo ser procesada/i.test(T) && !/procesada con [eé]xito/i.test(T) ? "Rechazada" : "Aprobada", date: isoD((T.match(/transacci.{1,3}n:?\s*(\d\d\/\d\d\/\d{4})/i) || [])[1]) };

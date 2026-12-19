@@ -114,7 +114,7 @@ async function ingestCore(S, a) {
     const near = (await S.range("entries", "date", addDays(date, -2), addDays(date, 1))).filter(e => e.type === "out" && !e.bhd && !e.popular && !e.auto && !/^fee-/.test(e.id || "") && !/\b(tax|fee)\b|comisi|impuesto/i.test(e.note || "") && Math.abs((Number(e.bankAmt != null ? e.bankAmt : e.amount) || 0) - A.amount) <= tol(a.amount));   // bankAmt: a hand-logged split part that carries the whole bank amount (Dec 6, Oller 29,100 = casino 20k + favor)
     const mine = a.kind === "transfer" && isSelf(a.bene);
     const cand = near.filter(e => mine ? !!e.traslado : !e.traslado).sort((x, y) => Math.abs(x.amount - A.amount) - Math.abs(y.amount - A.amount) || Math.abs(Date.parse(x.date) - Date.parse(date)) - Math.abs(Date.parse(y.date) - Date.parse(date)));
-    if (cand.length && !/modyloft|betcris|wallyt/i.test(name)) {
+    if (cand.length && !/modyloft|betcris|wallyt|paycash/i.test(name)) {
       await S.put("entries", cand[0].id, { bhd: a.id, bhdInfo: info });
       const pre0 = a.kind === "card" ? await findPre(S, date, rdAmt, cur !== "DOP") : null;
       if (pre0) { await linkPreSav(S, pre0, a.id, cand[0].id); return "matched your hand-logged entry + " + pre0.row.source + " row"; }
@@ -126,8 +126,13 @@ async function ingestCore(S, a) {
       if (twin) { await S.put("entries", twin.id, { bhdIds: [...(twin.bhdIds || [twin.bhd]), a.id] }); return "same transfer as " + twin.id; }
     }
     if (a.kind === "card") {
-      if (/modyloft|betcris|wallyt/i.test(name)) {   // sports bets: savings entry only, never a spend row, never combined
-        await S.put("entries", "bhd-" + a.id, { type: "out", source: "Apuestas", motivo: "apuesta", amount: A.amount, date, createdAt: ts, note: "Betcris", bhdInfo: "BHD card · Betcris (Modyloft) · " + rd(A.amount) + " · " + mon(date), bhd: a.id, auto: true });
+      if (/modyloft|betcris|wallyt|paycash/i.test(name)) {   // sports bets: savings entry only, never a spend row, never combined
+        const pc = /paycash/i.test(name);
+        if (pc) {   // Dec 19: a bet Marco already told Pato about (no bank id yet): attach this email to it instead of a second entry
+          const hand = (await S.range("entries", "date", addDays(date, -1), addDays(date, 1))).find(e => e.type === "out" && e.source === "Apuestas" && !e.bhd && Math.abs((Number(e.amount) || 0) - A.amount) < 0.01);
+          if (hand) { await S.put("entries", hand.id, { bhd: a.id, bhdInfo: "BHD PayCash · " + rd(A.amount) + " · " + mon(date) }); return "matched your bet entry"; }
+        }
+        await S.put("entries", "bhd-" + a.id, { type: "out", source: "Apuestas", motivo: "apuesta", amount: A.amount, date, createdAt: ts, note: pc ? "Sports bet (PayCash)" : "Betcris", bhdInfo: pc ? "BHD PayCash · " + rd(A.amount) + " · " + mon(date) : "BHD card · Betcris (Modyloft) · " + rd(A.amount) + " · " + mon(date), bhd: a.id, auto: true });
         return "bet entry";
       }
       const pre1 = await findPre(S, date, rdAmt, cur !== "DOP");   // Apple Pay tap / receipt came first: the savings withdrawal is new, the spend row is not
