@@ -2936,10 +2936,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       <input id="colAmt" class="colamt" inputmode="decimal" autocomplete="off">
       <div class="hint" id="colHint"></div>
       <div class="colbtns">
-        <button type="button" id="colSav">BHD (savings)</button>
-        <button type="button" id="colPop" class="alt">Popular checking</button>
+        <button type="button" id="colSav">Savings account (BHD)</button>
+        <button type="button" id="colPop" class="alt">Checking account (Popular)</button>
         <button type="button" id="colCash" class="alt">Cash</button>
-        <button type="button" id="colOther" class="ghost">Somewhere else (not counted)</button>
         <button type="button" id="colCancel" class="ghost">Cancel</button>
       </div>
     </div>
@@ -3508,7 +3507,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     }catch(e){ warnMsg("Couldn’t undo."); }
   }
   $("colSav").onclick = ()=>finishCollect("ahorro");
-  $("colOther").onclick = ()=>finishCollect("otra");
   $("colPop").onclick = ()=>finishCollect("pop");
   $("colCash").onclick = ()=>finishCollect("cash");
   $("colCancel").onclick = ()=>finishCollect(null);
@@ -3772,7 +3770,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     el.querySelector(".debt-head span").textContent = `Loan of ${fmt(l.monto)} at ${pctTxt(l.interes)}`;
     const r = el.querySelector(".debt-head .num");
     const multi = nCuotas(l)>1, nx = multi ? nextInstallment(l) : null, pl = paidList(l);
-    r.textContent = l.pagado ? "Collected " + fmtDate(l.cobradoEl) + (l.destino==="otra" ? " · other account" : "") : (multi || pl.length) ? fmt(loanRemaining(l)) + " left" : "Pays back " + fmt(tot);
+    r.textContent = l.pagado ? "Collected " + fmtDate(l.cobradoEl) + (({pop:" · Popular", cash:" · cash", otra:" · other account"})[l.destino] || "") : (multi || pl.length) ? fmt(loanRemaining(l)) + " left" : "Pays back " + fmt(tot);
     if(l.pagado) r.classList.add("profit");
     const subs = el.querySelectorAll(".debt-sub span");
     subs[0].textContent = multi ? `${pl.length} payment${pl.length===1?"":"s"} · ${nCuotas(l)} installments · ${FREQ_TXT[l.frecuencia]||"monthly"} · profit ${fmt(tot-l.monto)}` : `Profit ${fmt(tot-l.monto)}` + (pl.length && !l.pagado ? ` · pays back ${fmt(tot)}, ${pl.map(c=>`${fmt(c.monto)} credited${c.nota?" ("+c.nota+")":""}`).join(", ")}` : "");
@@ -4303,7 +4301,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       box.innerHTML = `<div class="grid">
         <div><label>Amount paid</label><input data-k="monto" inputmode="decimal" placeholder="Enter amount" autocomplete="off"></div>
         <div><label>Date</label><input data-k="fecha" type="date"></div>
-        <div class="full"><label>Where did it land?</label><select data-k="destino"><option value="ahorro">BHD (savings)</option><option value="pop">Popular checking</option><option value="cash">Cash</option><option value="otra">Somewhere else (not counted)</option></select></div>
+        <div class="full"><label>Where did it land?</label><select data-k="destino"><option value="ahorro">Savings account (BHD)</option><option value="pop">Checking account (Popular)</option><option value="cash">Cash</option></select></div>
       </div><div class="loan-actions"><button class="mini" type="button" data-save>Save payment</button></div>`;
     } else {
       box.innerHTML = `<div class="grid">
@@ -5564,7 +5562,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         const paid = paidTo(d.nombre), rest = Math.max(0, d.total - paid), pp = Math.min(100, paid/d.total*100);
         const el = document.createElement("div"); el.className = "debt" + (rest===0 ? " paid":"");
         el.innerHTML = `<div class="debt-head"><span></span><span class="num"></span></div><div class="minibar"><i style="width:${pp}%"></i></div><div class="debt-sub num"><span></span><span></span></div>`;
-        el.querySelector(".debt-head span").textContent = "Debt" + (d.nota ? " · " + d.nota : "");
+        el.querySelector(".debt-head span").textContent = "Debt";   /* Dec 20 (Marco): notes stay in the data, not on the card */
         if(d.pausado && rest>0){ const pb=document.createElement("span"); pb.className="badge none hold"; pb.textContent="On hold"; el.querySelector(".debt-head span").appendChild(pb); }
         el.querySelector(".debt-head .num").textContent = rest===0 ? "Paid off" : fmt(rest) + " left";
         const subs = el.querySelectorAll(".debt-sub span"); subs[0].textContent = "Collected " + fmt(paid); subs[1].textContent = "of " + fmt(d.total);
@@ -5572,7 +5570,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
           const act=document.createElement("div"); act.className="loan-actions";
           const mkB=(t,mode)=>{ const b=document.createElement("button"); b.className="mini"; b.type="button";
             b.textContent = debtEdit && debtEdit.nombre===d.nombre && debtEdit.mode===mode ? "Close" : t;
-            b.onclick=()=>{ debtEdit = (debtEdit && debtEdit.nombre===d.nombre && debtEdit.mode===mode) ? null : {nombre:d.nombre, mode, monto:"", fecha:today(), destino:"otra", resto: Math.round(rest).toLocaleString("en-US")}; render(); };
+            b.onclick=()=>{ debtEdit = (debtEdit && debtEdit.nombre===d.nombre && debtEdit.mode===mode) ? null : {nombre:d.nombre, mode, monto:"", fecha:today(), destino:"ahorro", resto: Math.round(rest).toLocaleString("en-US")}; render(); };
             act.appendChild(b); };
           if(rest>0) mkB("Log payment","pago");
           mkB("Edit amount owed","editar");
@@ -8999,7 +8997,7 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     $("tpHead").textContent = open.length ? fmt(owe()) : "";
     L.innerHTML = (open.length ? "" : '<p class="hint">Nothing to pay.</p>') + open.concat(done).map(function(x){
       var l = left(x), late = x.vence && x.vence < today() && l > 0.5;
-      var sub = l <= 0.5 ? "Paid" : (x.vence ? (late ? "Late · was due " : "Due ") + fd(x.vence) : "") + (x.nota ? (x.vence ? " · " : "") + esc(x.nota) : "");
+      var sub = l <= 0.5 ? "Paid" : (x.vence ? (late ? "Late · was due " : "Due ") + fd(x.vence) : "") ;   /* Dec 20: no notes on cards */
       return '<details class="tp'+(l<=0.5?' paid':'')+'" data-id="'+x.id+'"><summary><span>'+esc(x.nombre)+(sub?'<small>'+sub+'</small>':'')+'</span><b class="num">'+fmt(l)+'</b></summary>' +
         '<div class="tpb">' + (l > 0.5 ? '<input type="text" inputmode="decimal" placeholder="'+Math.round(l).toLocaleString("en-US")+'" aria-label="Amount paid"><button class="secondary" data-a="pay">Paid</button>' : '') + '<button class="lnk" data-a="del">Delete</button></div></details>';
     }).join("");
