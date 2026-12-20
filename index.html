@@ -833,12 +833,14 @@ html[data-palette^="goyard"] .sp-lim{font-family:var(--sans)}
 .lsrc{margin:4px 0 12px}
 .lsrc>label{display:block;margin-bottom:6px}
 .sp-subs{display:flex;flex-direction:column}
-.sp-sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}
+.sp-sub{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .sp-sub:first-child{border-top:0;padding-top:2px}
+.sp-sub .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.0625rem;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.sp-sub .tx{min-width:0;display:flex;flex-direction:column;gap:2px}
 .sp-sub .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-sub .v{font-weight:700;text-align:right}
-.sp-sub .d{grid-column:1/-1;color:var(--muted);font-size:.8125rem}
-.sp-sub .d.due{color:var(--mango)}
+.sp-sub .d{color:var(--muted);font-size:.8125rem}
+.sp-sub .d.due{color:var(--mango);font-weight:600}
 .sp-subs-tot{display:flex;justify-content:space-between;margin-top:6px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.8125rem}
 .sp-subs-tot b{color:var(--ink)}
 .sp-crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
@@ -847,7 +849,7 @@ html[data-palette^="goyard"] .sp-lim{font-family:var(--sans)}
 .sp-crow .v small{font-weight:400;color:var(--muted);margin-left:6px}
 .sp-crow .barx{grid-column:1/-1;height:8px;border-radius:4px;background:var(--green-soft);overflow:hidden}
 .sp-crow .barx i{display:block;height:100%;background:var(--green);border-radius:4px}
-.sp-watch{list-style:none;margin:0;padding:0}
+.sp-watch{list-style:none;margin:14px 0 0;padding:0}.sp-crow .v,.sp-sub .v,.sp-places b,.sp-ledger .a{font-variant-numeric:tabular-nums}.sp-subs-tot{align-items:baseline}.sp-subs-tot b{font-size:1rem}
 .sp-watch li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .sp-watch li:first-child{border-top:0}
 .sp-watch .badge{align-self:start;margin:2px 0 0}
@@ -6418,8 +6420,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     rev.forEach(t=>w.push(["none","Returned",`${fmt(spAmt(t))} ATM withdrawal reversed`,`The ATM didn’t dispense it on ${spDay(t.date)}, so the bank returned it. It isn’t counted.`]));
     const dup = S.inM.filter(t=>t.dupe && spLive(t));
     if(dup.length) w.push(["mid","Check",`${dup.length} withdrawal${dup.length>1?"s":""} may be counted twice`,`Two identical alerts arrived seconds apart. If it only happened once, ask Claude to remove the copy.`]);
-    const subs = S.card.filter(t=>t.cat==="subs");
-    if(subs.length) w.push(["none","Monthly",`Subscriptions: ${subs.map(t=>t.merchant).join(", ")}`,`About ${fmt(subs.reduce((a,t)=>a+spAmt(t),0))} a month on this card.`]);
+/* Dec 20 (Marco): subscriptions live only in the Subscriptions card */
     const del = S.card.filter(t=>t.cat==="delivery");
     if(del.length>=3) w.push(["none","Habit",`${del.length} delivery orders · ${fmt(del.reduce((a,t)=>a+spAmt(t),0))}`,`About ${fmt(del.reduce((a,t)=>a+spAmt(t),0)/del.length)} per order.`]);
     $("s-spwatch").hidden = !w.length;
@@ -6505,7 +6506,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     subs.sort((a,b)=>a.next.localeCompare(b.next)); window.__subsList = subs.map(x=>({name:x.name, amt:x.amt, next:x.next}));
     sec.hidden = !subs.length; if(!subs.length){ box.innerHTML = ""; return; }
     const tot = subs.reduce((a,x)=>a+x.amt,0);
-    box.innerHTML = `<div class="sp-subs num">${subs.map(x=>`<div class="sp-sub"><span class="n">${spEsc(x.name)}</span><span class="v">${fmt(x.amt)}</span><span class="d${x.next<=T?" due":""}">${x.next<T ? "Due" : x.next===T ? "Today" : "Next " + spDay(x.next)}</span></div>`).join("")}</div><div class="sp-subs-tot num"><span>A month</span><b>${fmt(tot)}</b></div>`;
+    const SUBC = [[/spotify/,"#1db954","#04210d"],[/netflix/,"#e50914","#fff"],[/claude|anthropic/,"#d97757","#2a1208"],[/apple|icloud/,"#e8e8ea","#111"],[/youtube|google/,"#ff3b30","#fff"],[/disney/,"#1b3fa6","#fff"],[/hbo|max/,"#6a2cd6","#fff"],[/amazon|prime/,"#26a6e6","#04202e"],[/body shop|gym|fit/,"#f2b84b","#2b1d02"]];
+    const sIco = n => { const l = String(n).toLowerCase(), c = (SUBC.find(r=>r[0].test(l))||[0,"#3b6b57","#eafaf1"]); return `<span class="ic" style="background:${c[1]};color:${c[2]}" aria-hidden="true">${spEsc(String(n).trim().charAt(0).toUpperCase())}</span>`; };
+    box.innerHTML = `<div class="sp-subs num">${subs.map(x=>`<div class="sp-sub${x.next<=T?" soon":""}">${sIco(x.name)}<div class="tx"><span class="n">${spEsc(x.name)}</span><span class="d${x.next<=T?" due":""}">${x.next<T ? "Due" : x.next===T ? "Today" : "Next " + spDay(x.next)}</span></div><span class="v">${fmt(x.amt)}</span></div>`).join("")}</div><div class="sp-subs-tot num"><span>A month</span><b>${fmt(tot)}</b></div>`;
   }
 
   /* ---- Dec 14 (Marco): one Edit button per area; pick the line, then change it. No more asking Claude to edit plans. ---- */
