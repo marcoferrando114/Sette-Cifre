@@ -2615,7 +2615,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   <section id="s-prox">
     <h2 class="edh">Expected income <button type="button" class="edbtn" id="upEdit">Edit</button></h2>
     <div class="uptot num" id="upTot"></div>
-    <ul class="up" id="up"><li class="empty">Loading…</li></ul>
+    <ul class="up" id="up"><li class="empty skl" aria-label="Loading"><i></i><i></i><i></i></li></ul>
   </section>
 
   <section id="s-net">
@@ -2673,7 +2673,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
   <section id="s-spcats">
     <h2>Where it went</h2>
-    <div class="sp-cats num" id="spCats"><div class="empty">Loading your purchases…</div></div>
+    <div class="sp-cats num" id="spCats"><div class="empty skl" aria-label="Loading"><i></i><i></i><i></i></div></div>
     <div id="s-spwatch" hidden><ul class="sp-watch" id="spWatch"></ul></div>
     <details class="past" id="s-spplaces" hidden><summary>Top places</summary><ol class="sp-places num" id="spPlaces"></ol></details>
   </section>
@@ -2726,10 +2726,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <button class="primary" id="spTrSave" disabled>Log transfer</button>
   </div>
   <div class="sp-pan" id="s-hist" hidden>
-    <ul class="hist" id="hist"><li class="empty">Loading…</li></ul>
+    <ul class="hist" id="hist"><li class="empty skl" aria-label="Loading"><i></i><i></i><i></i></li></ul>
     <div class="hist-more" id="histMore"></div>
   </div>
-    <ul class="sp-ledger num" id="spLedger"><li class="empty">Loading…</li></ul>
+    <ul class="sp-ledger num" id="spLedger"><li class="empty skl" aria-label="Loading"><i></i><i></i><i></i></li></ul>
     <div class="hint" id="spNote" style="display:none"></div>
   </section>
   </div>
@@ -3546,15 +3546,28 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   // in-page confirm: native confirm()/alert() are blocked inside the app frame
   function sure(msg, ok){
     return new Promise(res=>{
-      /* safe delete (Marco, Nov 12): delete prompts show Cancel first and a red Delete; taps in the first 0.6s and taps outside the card count as Cancel */
+      /* safe delete (Marco, Nov 12): delete prompts show Cancel first and a red Delete. Dec 20: Delete is now hold-to-confirm (let go early and it drains back); other prompts keep the 0.6s tap guard */
       const d=$("sureDlg"); $("sureMsg").textContent=msg;
       const isDel = /^delete/i.test(msg) || /^delete/i.test(ok||""); d.classList.toggle("del", isDel);
-      $("sureOk").textContent = ok || (isDel ? "Delete" : "OK"); const t0 = Date.now();
-      const done=v=>{ d.classList.remove("on"); $("sureOk").onclick=$("sureNo").onclick=d.onclick=null; res(v); };
-      $("sureOk").onclick=ev=>{ ev.stopPropagation(); if(Date.now()-t0 < 600) return; done(true); };
+      const okb=$("sureOk"); let tm=null, held=false; const t0 = Date.now();
+      okb.classList.remove("holding","ok");
+      if(isDel){ okb.innerHTML='<i class="hf"></i><span></span>'; okb.lastChild.textContent="Hold to delete"; } else okb.textContent = ok || "OK";
+      const done=v=>{ clearTimeout(tm); d.classList.remove("on"); okb.classList.remove("holding","ok"); okb.onclick=okb.onpointerdown=okb.onpointerup=okb.onpointercancel=okb.onpointermove=okb.onkeydown=okb.onkeyup=okb.oncontextmenu=$("sureNo").onclick=d.onclick=null; res(v); };
+      const tk=()=>{ try{ if(window.__patoTick) window.__patoTick(); }catch(e){} };
+      if(isDel){
+        const stop=()=>{ if(held) return; clearTimeout(tm); okb.classList.remove("holding"); };
+        const start=()=>{ if(held || okb.classList.contains("holding")) return; okb.classList.add("holding"); tk();
+          tm=setTimeout(()=>{ held=true; okb.classList.remove("holding"); okb.classList.add("ok"); tk(); setTimeout(()=>done(true), 170); }, 700); };
+        okb.onpointerdown=ev=>{ ev.preventDefault(); try{ okb.setPointerCapture(ev.pointerId); }catch(_){} start(); };
+        okb.onpointerup=okb.onpointercancel=stop;
+        okb.onpointermove=ev=>{ const r=okb.getBoundingClientRect(); if(ev.clientX<r.left-30 || ev.clientX>r.right+30 || ev.clientY<r.top-30 || ev.clientY>r.bottom+30) stop(); };
+        okb.onkeydown=ev=>{ if(ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); start(); } };
+        okb.onkeyup=stop; okb.oncontextmenu=ev=>ev.preventDefault();
+        okb.onclick=ev=>ev.stopPropagation();
+      } else okb.onclick=ev=>{ ev.stopPropagation(); if(Date.now()-t0 < 600) return; done(true); };
       $("sureNo").onclick=ev=>{ ev.stopPropagation(); done(false); };
       d.onclick=ev=>{ if(ev.target===d) done(false); };
-      d.classList.add("on"); if(!isDel) $("sureOk").focus();
+      d.classList.add("on"); if(!isDel) okb.focus();
     });
   }
   function warnMsg(msg){ toast(msg, "", true); }
@@ -6486,7 +6499,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       await spWrite(t.id,{uses:{total:tot,left:n}}, n>0 ? `${n} left` : "All used", t.merchant);
       $("toastUndo").hidden=false; $("toastUndo").onclick=async()=>{ $("toastUndo").hidden=true; await spWrite(t.id,{uses:{total:tot,left:was}},"Undone",t.merchant); }; });
     $("spLedger").querySelectorAll("[data-spex]").forEach(b=>b.onclick=()=>{ const t=spend.find(x=>x.id===b.dataset.spex); if(t) spWrite(t.id,{excluded:!t.excluded}, t.excluded?"Counted again":"Removed from the totals", t.merchant); });
-    $("spLedger").querySelectorAll("[data-spdel]").forEach(b=>b.onclick=async()=>{ if(b.dataset.arm!=="1"){ b.dataset.arm="1"; b.textContent="Tap again to delete"; setTimeout(()=>{ b.dataset.arm=""; b.textContent="Delete"; }, 4000); return; } try{ await db.collection("spend").doc(b.dataset.spdel).delete(); toast("Cash entry deleted",""); }catch(e){ toast("Couldn’t delete","Try again",true); } });
+    $("spLedger").querySelectorAll("[data-spdel]").forEach(b=>b.onclick=async()=>{ if(!await sure("Delete this entry?")) return; try{ await db.collection("spend").doc(b.dataset.spdel).delete(); toast("Cash entry deleted",""); }catch(e){ toast("Couldn’t delete","Try again",true); } });
     $("spLedger").querySelectorAll("li[data-sw]").forEach(li => spSwipe(li));
     const fxr = spMeta && spMeta.fx;
     $("spNote").textContent = (spMeta && spMeta.lastSync ? `Card purchases come from your Popular alerts in Gmail, last updated ${spDay(spMeta.lastSync)}. ` : "") + (fxr ? `Dollar and euro charges are converted at about RD$${fxr.USD} and RD$${fxr.EUR}.` : "");
@@ -6769,9 +6782,9 @@ Purchases (id | merchant | amount RD$):
   function spSwipe(li){
     const inner = li.querySelector(".sw-in"), L = li.dataset.swl, Rt = li.dataset.swr;
     if(!inner || (!L && !Rt)) return;
-    let x0=0, y0=0, dx=0, on=false, dir=null;
-    const reset = () => { inner.style.transform = ""; li.classList.remove("sw-l","sw-r","sw-drag"); };
-    inner.addEventListener("pointerdown", e => { if(e.target.closest("button,select,input,a")) return; x0=e.clientX; y0=e.clientY; dx=0; on=true; dir=null; });
+    let x0=0, y0=0, dx=0, on=false, dir=null, lx=0, lt=0, tilt=0, armed=false;
+    const reset = () => { armed=false; li.classList.remove("sw-arm"); inner.style.transform = ""; li.classList.remove("sw-l","sw-r","sw-drag"); };
+    inner.addEventListener("pointerdown", e => { if(e.target.closest("button,select,input,a")) return; x0=e.clientX; y0=e.clientY; dx=0; on=true; dir=null; lx=e.clientX; lt=performance.now(); tilt=0; armed=false; });
     inner.addEventListener("pointermove", e => {
       if(!on) return;
       const mx = e.clientX-x0, my = e.clientY-y0;
@@ -6779,7 +6792,9 @@ Purchases (id | merchant | amount RD$):
       if(dir!=="h") return;
       dx = mx; if(dx<0 && !L) dx = 0; if(dx>0 && !Rt) dx = 0;
       dx = Math.max(-160, Math.min(160, dx));
-      inner.style.transform = `translateX(${dx}px)`;
+      { const now=performance.now(), v=(e.clientX-lx)/Math.max(1,now-lt); lx=e.clientX; lt=now; tilt=tilt*.6+Math.max(-5,Math.min(5,v*2.4))*.4; }   /* Dec 20: row tilts with finger speed, ticks when it passes the point of no return */
+      inner.style.transform = `translateX(${dx}px) skewX(${(-tilt).toFixed(2)}deg)`;
+      { const past=Math.abs(dx)>=90; if(past!==armed){ armed=past; li.classList.toggle("sw-arm", past); if(past && window.__patoTick) window.__patoTick(); } }
       li.classList.toggle("sw-l", dx<0); li.classList.toggle("sw-r", dx>0);
     });
     const end = () => {
@@ -10728,6 +10743,179 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   drag({host: "calcDlg", handle: ".ctop", close: function(){ var x = $("calcX"); if(x) x.click(); }});
   drag({host: "spEdDlg", panel: ".cel-card", close: function(){ var x = $("spEdCancel"); if(x) x.click(); }});
 })();
+</script>
+<style id="pato-craft-css">
+/* Pato craft (Dec 20): motion that follows your finger. Everything respects reduced motion. */
+/* 1. switches: the knob stretches toward where it is going, then lands round */
+label.tg input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px!important;height:28px!important;margin:0;padding:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer;transition:background-color .25s ease;-webkit-tap-highlight-color:transparent}
+label.tg input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .34s cubic-bezier(.3,1.5,.5,1),width .18s ease}
+label.tg input[type=checkbox]:checked{background:var(--mango,var(--green))}
+label.tg input[type=checkbox]:checked::after{transform:translateX(18px)}
+label.tg input[type=checkbox]:active::after{width:31px}
+label.tg input[type=checkbox]:checked:active::after{transform:translateX(9px)}
+label.tg input[type=checkbox]:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+/* 2. hold to delete */
+#sureDlg.del #sureOk{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sureOk .hf{position:absolute;inset:0;background:rgba(0,0,0,.34);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.3,0,.2,1);pointer-events:none}
+#sureOk.holding .hf{transform:scaleX(1);transition:transform .7s linear}
+#sureOk.ok .hf{transform:scaleX(1);transition:none}
+#sureOk span{position:relative}
+#sureOk.holding{scale:.98}#sureOk.ok{animation:craftpop .24s cubic-bezier(.2,1.5,.4,1)}
+@keyframes craftpop{50%{transform:scale(1.06)}}
+/* 3. buttons lean toward your finger (label leans a bit further) */
+.mag-s{transition:translate .5s cubic-bezier(.2,1.6,.4,1),scale .5s cubic-bezier(.2,1.6,.4,1),background-color .2s,color .2s,border-color .2s,opacity .2s}
+.mag{translate:calc(var(--mx,0)*4px) calc(var(--my,0)*3px);scale:.965;transition-duration:.12s,.12s,.2s,.2s,.2s,.2s}
+.mag-h{translate:calc(var(--mx,0)*2px) calc(var(--my,0)*1.5px)}
+.mgl{display:inline-block;transition:translate .5s cubic-bezier(.2,1.6,.4,1)}
+.mag .mgl,.mag-h .mgl{translate:calc(var(--mx,0)*3px) calc(var(--my,0)*2px);transition-duration:.12s}
+/* 4. the pill glides: front edge first, back edge catches up */
+.seg,.chips,.sp-filters,#spMonths{position:relative}
+.glpill{position:absolute;z-index:0;pointer-events:none}
+.gl-on>button,.gl-on button{position:relative;z-index:1;transition:color .3s ease .08s}
+.gl-on button:is(.on,[aria-pressed=true],[aria-selected=true]){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+/* 5. button turns into its own progress bar while it works */
+.bp{position:relative;overflow:hidden}
+.bp .bpf{position:absolute;inset:0;background:currentColor;opacity:.18;transform-origin:left;transform:scaleX(.05);animation:bpgo 7s cubic-bezier(.1,.7,.2,1) forwards;pointer-events:none}
+.bp .bpf.fin{animation:none;opacity:0;transition:transform .22s ease-out,opacity .32s ease .14s}
+@keyframes bpgo{to{transform:scaleX(.92)}}
+.bp.bp-end{animation:craftpop .3s cubic-bezier(.2,1.5,.4,1)}
+/* 6. menus open from their corner, dialogs open from where you tapped */
+#people .ppick{transform-origin:100% 0;animation:ppin .22s cubic-bezier(.2,1.3,.4,1)}
+@keyframes ppin{from{opacity:0;transform:scale(.8) translateY(-6px)}}
+/* 7. skeleton rows, then a shimmer band wipes the real content in */
+.skl{display:grid!important;gap:10px;padding:6px 0!important;list-style:none}
+.skl i{display:block;height:44px;border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 6%,transparent) 30%,color-mix(in srgb,var(--ink) 14%,transparent) 50%,color-mix(in srgb,var(--ink) 6%,transparent) 70%);background-size:300% 100%;animation:sklm 1.3s linear infinite}
+.skl i:nth-child(2){opacity:.75}.skl i:nth-child(3){opacity:.5}
+@keyframes sklm{from{background-position:100% 0}to{background-position:0 0}}
+.rev{-webkit-mask-image:linear-gradient(100deg,#000 0,#000 40%,transparent 60%,transparent 100%);mask-image:linear-gradient(100deg,#000 0,#000 40%,transparent 60%,transparent 100%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:revsweep .7s cubic-bezier(.3,.7,.2,1) both}
+@keyframes revsweep{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+/* 8. spend rows: spring back, bigger label once you pass the point of no return */
+.sp-ledger li>.sw-in{transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+.sp-ledger li.sw-drag>.sw-in{transition:none}
+.sw-bg .sw-e,.sw-bg .sw-d{display:inline-block;transition:transform .22s cubic-bezier(.2,1.6,.4,1)}
+li.sw-arm .sw-e,li.sw-arm .sw-d{transform:scale(1.22)}
+/* 9. progress bars settle like liquid */
+.bar i{transition:width 1.1s cubic-bezier(.2,1.2,.3,1)}
+@media (prefers-reduced-motion: reduce){
+  label.tg input[type=checkbox],label.tg input[type=checkbox]::after,.mag-s,.mgl,.sp-ledger li>.sw-in,.bar i{transition:none!important}
+  .mag,.mag-h,.mag .mgl{translate:none;scale:none}
+  #people .ppick,.rev,.skl i,.bp .bpf,#sureOk.ok,.bp.bp-end{animation:none!important}
+}
+
+</style>
+<script id="pato-craft-js">
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var RM = function(){ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+  var tick = function(){ try{ if(window.__patoTick) window.__patoTick(); }catch(e){} };
+  var safe = function(f){ try{ f(); }catch(e){ try{ console.warn("craft", e); }catch(_){} } };
+  var rect = function(b){ return {l: b.offsetLeft, t: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight}; };
+  var isOn = function(b){ return b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-selected") === "true" || b.classList.contains("on"); };
+
+  /* shared: a pill slides from the old button to the new one. The edge that leads the way moves first, the other catches up. */
+  function glide(c, nb, a, z){
+    if(RM() || !c.isConnected || !nb.offsetWidth) return;
+    var old = c.querySelector(":scope > .glpill"); if(old) old.remove();
+    var cs = getComputedStyle(nb), p = document.createElement("span"); p.className = "glpill"; p.setAttribute("aria-hidden", "true");
+    p.style.backgroundColor = cs.backgroundColor; if(cs.backgroundImage !== "none") p.style.backgroundImage = cs.backgroundImage;
+    if(cs.boxShadow !== "none") p.style.boxShadow = cs.boxShadow; p.style.borderRadius = cs.borderRadius;
+    p.style.top = z.t + "px"; p.style.height = z.h + "px"; p.style.left = z.l + "px"; p.style.width = z.w + "px";
+    var lo = Math.min(a.l, z.l), hi = Math.max(a.l + a.w, z.l + z.w);
+    c.classList.add("gl-on"); c.insertBefore(p, c.firstChild);
+    var fin = function(){ if(p.parentNode) p.remove(); c.classList.remove("gl-on"); };
+    try{
+      var an = p.animate([
+        {left: a.l + "px", width: a.w + "px", top: a.t + "px", height: a.h + "px", offset: 0, easing: "cubic-bezier(.25,.8,.3,1)"},
+        {left: lo + "px", width: (hi - lo) + "px", top: z.t + "px", height: z.h + "px", offset: .42, easing: "cubic-bezier(.3,.7,.3,1)"},
+        {left: z.l + "px", width: z.w + "px", top: z.t + "px", height: z.h + "px", offset: 1}
+      ], {duration: 400});
+      an.onfinish = fin; an.oncancel = fin;
+    }catch(e){ fin(); }
+    setTimeout(fin, 700);
+  }
+
+  /* A. bottom tab bar: pill glides between tabs (works for taps, keys and code) */
+  safe(function(){
+    var nav = document.querySelector("nav.tabs"); if(!nav) return;
+    var sel = function(){ return nav.querySelector('[data-tab][aria-selected="true"]'); };
+    var prev = sel(), q = false;
+    new MutationObserver(function(){ if(q) return; q = true; requestAnimationFrame(function(){ q = false;
+      var b = sel(); if(!b || b === prev){ prev = b; return; }
+      var from = prev; prev = b; if(!from) return;
+      glide(nav, b, rect(from), rect(b));
+      var sv = b.querySelector("svg"); if(sv && !RM()){ try{ sv.animate([{transform: "scale(.78) translateY(3px)"}, {transform: "scale(1.2) translateY(-3px)", offset: .5}, {transform: "none"}], {duration: 460, easing: "cubic-bezier(.2,1.2,.4,1)"}); }catch(e){} }
+    }); }).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]});
+  });
+
+  /* B. filter chips and segmented pickers: same glide. Capture runs before the click handler, so we remember the old spot first. */
+  safe(function(){
+    var SEL = ".seg,.chips,.sp-filters,#spMonths";
+    document.addEventListener("click", function(e){
+      if(RM()) return; var btn = e.target.closest && e.target.closest(SEL.split(",").join(" button,") + " button"); if(!btn) return;
+      var c = btn.closest(SEL); if(!c) return;
+      var bs = [].slice.call(c.querySelectorAll("button")), o = bs.filter(isOn)[0]; if(!o || o === btn) return;
+      var a = rect(o);
+      requestAnimationFrame(function(){
+        if(!c.isConnected) return; var n = [].slice.call(c.querySelectorAll("button")).filter(isOn)[0]; if(!n) return;
+        var z = rect(n); if(Math.abs(z.l - a.l) < 2 && Math.abs(z.t - a.t) < 2) return; glide(c, n, a, z);
+      });
+    }, true);
+  });
+
+  /* C. switches: a tick when they flip */
+  safe(function(){ document.addEventListener("change", function(e){ var t = e.target; if(t && t.matches && t.matches("label.tg input[type=checkbox]")) tick(); }, true); });
+
+  /* D. buttons lean toward your finger (a cursor on a computer); touch has no hover, so the lean happens while pressed */
+  safe(function(){
+    var MAG = ".primary,#snapBtn,.mini,.secondary,.colbtns button,.quick button,.seg button,.chips button", WR = ".primary,#snapBtn,.secondary";
+    var down = null, hov = null;
+    var lean = function(b, x, y){ var r = b.getBoundingClientRect(); var nx = Math.max(-1, Math.min(1, (x - r.left - r.width / 2) / (r.width / 2 || 1))), ny = Math.max(-1, Math.min(1, (y - r.top - r.height / 2) / (r.height / 2 || 1))); b.style.setProperty("--mx", nx.toFixed(2)); b.style.setProperty("--my", ny.toFixed(2)); };
+    var wrap = function(b){ if(b.querySelector("*") || !b.textContent.trim()) return; var s = document.createElement("span"); s.className = "mgl"; while(b.firstChild) s.appendChild(b.firstChild); b.appendChild(s); };
+    document.addEventListener("pointerdown", function(e){
+      if(e.pointerType === "mouse" && e.button !== 0) return; var b = e.target.closest && e.target.closest(MAG); if(!b || b.disabled) return;
+      b.classList.add("mag-s"); if(b.matches(WR)) wrap(b); lean(b, e.clientX, e.clientY); b.classList.add("mag"); down = b;
+    }, {capture: true, passive: true});
+    document.addEventListener("pointermove", function(e){
+      if(down){ lean(down, e.clientX, e.clientY); return; }
+      if(e.pointerType !== "mouse") return; var t = e.target.closest && e.target.closest(MAG);
+      if(hov && hov !== t){ hov.classList.remove("mag-h"); hov = null; }
+      if(t && !t.disabled){ hov = t; t.classList.add("mag-s", "mag-h"); lean(t, e.clientX, e.clientY); }
+    }, {passive: true});
+    var up = function(){ if(down){ down.classList.remove("mag"); down = null; } };
+    document.addEventListener("pointerup", up, {capture: true, passive: true}); document.addEventListener("pointercancel", up, {capture: true, passive: true});
+  });
+
+  /* E. a busy button becomes its own progress bar, then pops back */
+  safe(function(){
+    var fin = function(b){ if(!b.__bp) return; b.__bp = false; var f = b.querySelector(".bpf");
+      if(f){ f.style.transform = getComputedStyle(f).transform; f.style.animation = "none"; void f.offsetWidth; f.classList.add("fin"); f.style.transform = "scaleX(1)"; }
+      b.classList.add("bp-end"); setTimeout(function(){ b.classList.remove("bp", "bp-end"); if(f && f.parentNode) f.remove(); }, 520); };
+    new MutationObserver(function(ms){ ms.forEach(function(m){
+      var b = m.target; if(!b || b.tagName !== "BUTTON" || !b.matches(".mini,.primary,.secondary")) return;
+      if(b.disabled){ if(!b.__bp && /(…|\.\.\.)\s*$/.test(b.textContent) && !RM()){ b.__bp = true; b.classList.add("bp"); var f = document.createElement("i"); f.className = "bpf"; b.appendChild(f); setTimeout(function(){ fin(b); }, 25000); } }
+      else fin(b);
+    }); }).observe(document.body, {attributes: true, subtree: true, attributeFilter: ["disabled"]});
+  });
+
+  /* F. dialogs open from where you tapped */
+  safe(function(){
+    var tap = null; document.addEventListener("pointerdown", function(e){ tap = {x: e.clientX, y: e.clientY, t: Date.now()}; }, {capture: true, passive: true});
+    document.querySelectorAll(".celebrate").forEach(function(h){
+      new MutationObserver(function(){ if(!h.classList.contains("on")) return; var card = h.querySelector(".cel-card"); if(!card) return;
+        if(!tap || Date.now() - tap.t > 2500){ card.style.transformOrigin = ""; return; }
+        card.style.transformOrigin = (tap.x - card.offsetLeft) + "px " + (tap.y - card.offsetTop) + "px"; }).observe(h, {attributes: true, attributeFilter: ["class"]});
+    });
+  });
+
+  /* G. skeleton handoff: when real rows replace the shimmer rows, a shimmer band wipes them in. Same for Daily photos. */
+  safe(function(){
+    var wipe = function(el){ if(RM()) return; el.classList.remove("rev"); void el.offsetWidth; el.classList.add("rev"); setTimeout(function(){ el.classList.remove("rev"); }, 800); };
+    ["up", "spCats", "hist", "spLedger"].forEach(function(id){ var el = $(id); if(!el) return; var had = !!el.querySelector(".skl");
+      new MutationObserver(function(){ var has = !!el.querySelector(".skl"); if(had && !has) wipe(el); had = has; }).observe(el, {childList: true}); });
+    document.addEventListener("load", function(e){ var t = e.target; if(t && t.tagName === "IMG" && t.closest && t.closest(".pd-v")) wipe(t); }, true);
+  });
+})();
+
 </script>
 </body>
 </html>
