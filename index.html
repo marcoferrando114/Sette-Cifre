@@ -2936,8 +2936,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       <input id="colAmt" class="colamt" inputmode="decimal" autocomplete="off">
       <div class="hint" id="colHint"></div>
       <div class="colbtns">
-        <button type="button" id="colSav">Savings account</button>
-        <button type="button" id="colOther" class="alt">Another account</button>
+        <button type="button" id="colSav">BHD (savings)</button>
+        <button type="button" id="colPop" class="alt">Popular checking</button>
+        <button type="button" id="colCash" class="alt">Cash</button>
+        <button type="button" id="colOther" class="ghost">Somewhere else (not counted)</button>
         <button type="button" id="colCancel" class="ghost">Cancel</button>
       </div>
     </div>
@@ -3476,14 +3478,14 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("colDlg").classList.remove("on"); colPending = null;
     try{
       // installments, or any payment short of the full balance, or a loan that already has payments: log it as one payment
-      if(byPay(l) || amt < left - 0.5){
+      if(byPay(l) || amt < left - 0.5 || dest==="pop" || dest==="cash"){
         const nx = nCuotas(l)>1 ? nextInstallment(l) : null;
         const done = amt >= left - 0.5, lbl = nx ? `Payment ${nx.k}/${nx.n} from ${l.nombre}` : `Payment from ${l.nombre}`;
         let entryId = null;
         if(dest==="ahorro"){ const e = await db.collection("entries").add({ amount:amt, type:"in", source:"Préstamo", date:today(), note:lbl, createdAt:Date.now() }); entryId = e.id; }
-        const list = [...paidList(l), {fecha:today(), monto:amt, destino:dest, entryId}];
+        const list = [...paidList(l), {fecha:today(), monto:amt, destino:dest, entryId, ts:Date.now()}];
         await db.collection("prestamos").doc(l.id).update({ cuotasPagadas:list, ...(done ? {pagado:true, cobradoEl:today(), destino:dest} : {}) });
-        sfx("in"); toast(lbl, `${fmt(amt)} · ${dest==="ahorro" ? "added to savings" : "other account"}${done ? " · loan paid off" : ` · ${fmt(left-amt)} left`}`);
+        sfx("in"); toast(lbl, `${fmt(amt)} · ${({ahorro:"added to savings", pop:"in Popular", cash:"in cash"})[dest] || "other account"}${done ? " · loan paid off" : ` · ${fmt(left-amt)} left`}`);
         return;
       }
       const total = loanRemaining(l), cred = paidSum(l);
@@ -3507,6 +3509,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   }
   $("colSav").onclick = ()=>finishCollect("ahorro");
   $("colOther").onclick = ()=>finishCollect("otra");
+  $("colPop").onclick = ()=>finishCollect("pop");
+  $("colCash").onclick = ()=>finishCollect("cash");
   $("colCancel").onclick = ()=>finishCollect(null);
   async function deleteLoan(l){
     if(!db) return;
@@ -3787,7 +3791,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         const paid = pl[k];
         const amt = paid ? paid.monto : (k===n-1 ? Math.max(0, tot - paidSum(l) - each*(n-1-pl.length)) : each);
         const li = document.createElement("li");
-        const st = paid ? `Paid ${fmtDate(paid.fecha,false)} · ${paid.destino==="ahorro" ? "savings" : "other account"}` : dt < today() ? "Overdue" : k===pl.length ? "Next" : "Upcoming";
+        const st = paid ? `Paid ${fmtDate(paid.fecha,false)} · ${({ahorro:"savings", pop:"Popular", cash:"cash"})[paid.destino] || "other account"}` : dt < today() ? "Overdue" : k===pl.length ? "Next" : "Upcoming";
         li.className = paid ? "ok" : dt < today() ? "late" : "";
         li.innerHTML = `<span class="sd num"></span><span class="sa num"></span><span class="ss"></span>`;
         li.querySelector(".sd").textContent = fmtDate(dt,false);
@@ -4299,7 +4303,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       box.innerHTML = `<div class="grid">
         <div><label>Amount paid</label><input data-k="monto" inputmode="decimal" placeholder="Enter amount" autocomplete="off"></div>
         <div><label>Date</label><input data-k="fecha" type="date"></div>
-        <div class="full"><label>Where did it land?</label><select data-k="destino"><option value="otra">Another account (not added to savings)</option><option value="ahorro">Savings account (counts toward goal)</option></select></div>
+        <div class="full"><label>Where did it land?</label><select data-k="destino"><option value="ahorro">BHD (savings)</option><option value="pop">Popular checking</option><option value="cash">Cash</option><option value="otra">Somewhere else (not counted)</option></select></div>
       </div><div class="loan-actions"><button class="mini" type="button" data-save>Save payment</button></div>`;
     } else {
       box.innerHTML = `<div class="grid">
@@ -4314,8 +4318,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
           const m = parseAmt(debtEdit.monto); if(m<=0){ warnMsg("Enter the payment amount."); return; }
           const f = debtEdit.fecha || today();
           if(debtEdit.destino==="ahorro") await db.collection("entries").add({amount:m, type:"in", source:d.nombre, date:f, note:"Debt payment", createdAt:Date.now()});
-          else await db.collection("pagos").add({nombre:d.nombre, monto:m, fecha:f, destino:"otra", createdAt:Date.now()});
-          sfx("in"); toast(`${fmt(m)} from ${d.nombre}`, debtEdit.destino==="ahorro" ? "Added to savings" : "Logged · other account");
+          else await db.collection("pagos").add({nombre:d.nombre, monto:m, fecha:f, destino:(debtEdit.destino==="pop"||debtEdit.destino==="cash") ? debtEdit.destino : "otra", createdAt:Date.now()});
+          sfx("in"); toast(`${fmt(m)} from ${d.nombre}`, ({ahorro:"Added to savings", pop:"In Popular checking", cash:"In cash"})[debtEdit.destino] || "Logged · other account");
         } else {
           const r = parseAmt(debtEdit.resto);
           if(String(debtEdit.resto).trim()===""){ warnMsg("Enter how much they owe you now."); return; }
@@ -4429,7 +4433,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
   // all loan and debt payments are logged from the Loans tab
   function openDebtPay(name, date, amt, toSav){
-    debtEdit = {nombre:name, mode:"pago", monto: amt ? Math.round(amt).toLocaleString("en-US") : "", fecha: date && date<=today() ? date : today(), destino: toSav ? "ahorro" : "otra", resto:""};
+    debtEdit = {nombre:name, mode:"pago", monto: amt ? Math.round(amt).toLocaleString("en-US") : "", fecha: date && date<=today() ? date : today(), destino: toSav ? "ahorro" : "pop", resto:""};
     (window.__openPeople || (window.__openPeople = new Set())).add("D:"+norm(name));
     showTab("loans"); render();
     setTimeout(()=>{ const inp=document.querySelector('#debtPeople .editbox input[data-k="monto"]'); if(inp){ inp.scrollIntoView({behavior:"smooth", block:"center"}); inp.focus({preventScroll:true}); } }, 50);
@@ -5590,7 +5594,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
               const li=document.createElement("li");
               li.innerHTML = `<div><div class="src"></div><div class="meta"></div></div><div class="amt num in"></div><button class="del" aria-label="Delete payment" title="Delete">×</button>`;
               li.querySelector(".src").textContent = fmtDate(h.fecha);
-              li.querySelector(".meta").textContent = h.destino==="ahorro" ? "Landed in savings" : "Landed in another account";
+              li.querySelector(".meta").textContent = h.destino==="ahorro" ? "Landed in savings" : h.destino==="pop" ? "Landed in Popular" : h.destino==="cash" ? "Paid in cash" : "Landed in another account";
               li.querySelector(".amt").textContent = "+" + fmt(h.monto);
               li.querySelector(".del").onclick = async () => {
                 if(!await sure(`Delete this ${fmt(h.monto)} payment? It will be added back to what they owe.`)) return;
@@ -6102,6 +6106,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   }
   // cash in hand: the amount the user last entered, plus cash that came in after it (savings withdrawals with
   // reason "Cash", ATM withdrawals from checking), minus cash spent or deposited after it. null if never entered.
+  /* Dec 20 (Marco): a repayment can land in Popular checking or in cash; both count toward the goal through those balances */
+  function landedIn(dest, after){
+    let s = 0;
+    (typeof pagos!=="undefined" ? pagos : []).forEach(x => { if(x.destino===dest && after(x.fecha, x.createdAt)) s += Number(x.monto)||0; });
+    (typeof loans!=="undefined" ? loans : []).forEach(l => (Array.isArray(l.cuotasPagadas) ? l.cuotasPagadas : []).forEach(c => { if(c.destino===dest && after(c.fecha, c.ts)) s += Number(c.monto)||0; }));
+    return s;
+  }
   function spWalletCalc(){
     if(!spWalletDoc || !Number.isFinite(Number(spWalletDoc.amount))) return null;
     const base = Number(spWalletDoc.amount), wd = spWalletDoc.date || "", wts = Number(spWalletDoc.ts)||0;
@@ -6113,6 +6124,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       else if(spIsManual(t) && !t.fromSav) out += spAmt(t);
       else if(spIsDep(t)) out += spAmt(t);
     });
+    inn += landedIn("cash", after);
     return {base, inn, out, total: Math.max(0, Math.round((base + inn - out)*100)/100)};
   }
   function spWallet(){ const c = spWalletCalc(); return c ? c.total : null; }
@@ -6138,6 +6150,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       else if(spIsTransfer(t)) out += (Number(t.amount)||0);
       else if(spIsIn(t) || spIsDep(t)) inn += spAmt(t);   // cash you deposit at Popular lands in checking (Nov 26)
     });
+    inn += landedIn("pop", (d, ts) => (d||"") > last.date || ((d||"") === last.date && (Number(ts)||0) > (last.createdAt||0)));
     return {est: (Number(last.saldo)||0) - out + inn, out, inn, last};
   }
   function spSummary(k){
