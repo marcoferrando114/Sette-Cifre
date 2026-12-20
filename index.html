@@ -5011,6 +5011,30 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     w.onclick = async ev => { if(ev.target === w){ w.remove(); return; } const k = (ev.target.closest("button")||{}).dataset?.k; if(!k) return; if(k === "x"){ w.remove(); return; }
       try{ const L = (reconL||[]).map(y => y.ts === x.ts && y.bank === x.bank ? Object.assign({}, y, {cause:k}) : y); await db.doc("spendMeta/recon").set({items:L}); w.remove(); toast("Got it", "I’ll remember this"); }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); } };
   }
+  /* Dec 20 (Marco): an ATM/cash deposit email never says where the money came from, so ask: cash on hand, someone paying back, or income */
+  const depPending = () => spend.filter(t => t.kind==="ingreso" && t.source==="email" && !t.from && /dep[oó]sito/i.test(t.raw||"") && spLive(t) && Date.now() - (Number(t.ts)||0) < 14*864e5).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  function depAsk(t){
+    const old = $("whySheet"); if(old) old.remove();
+    const amt = Number(t.rd)||Number(t.amount)||0, w = document.createElement("div"); w.id = "whySheet";
+    const ls = loans.filter(l => !l.pagado && loanRemaining(l) > 0.5).map(l => ({k:"l:"+l.id, n:l.nombre})), ds = (config.deudas||[]).filter(d => (Number(d.total)||0) - paidTo(d.nombre) > 0.5).map(d => ({k:"d:"+d.nombre, n:d.nombre}));
+    const ppl = [...ls, ...ds].filter((x,i,a) => a.findIndex(y=>y.n===x.n)===i).slice(0,8);
+    w.innerHTML = `<div class="ws" role="dialog" aria-label="Where did it come from?"><h3>${fmt(amt)} deposited</h3><p>${fmtDate(t.date,false)} · Popular. Where did this money come from?</p>
+      <div class="wg"><button class="k" data-k="cash">Cash I had</button><button class="k" data-k="inc">Income</button></div>${ppl.length?`<p>Someone paying you back</p><div class="wg">${ppl.map(x=>`<button class="k" data-k="${spEsc(x.k)}">${spEsc(x.n)}</button>`).join("")}</div>`:""}<button class="wx" data-k="x">Later</button></div>`;
+    document.body.appendChild(w);
+    w.onclick = async ev => { if(ev.target === w){ w.remove(); return; } const k = (ev.target.closest("button")||{}).dataset?.k; if(!k) return; if(k === "x"){ w.remove(); return; }
+      try{
+        const ref = db.collection("spend").doc(t.id);
+        if(k === "cash"){ await ref.update({kind:"deposito", cat:"cash", merchant:"Cash to Popular (ATM)", from:"cash"}); w.remove(); toast("Moved from cash", fmt(amt)); return; }
+        if(k === "inc"){ await ref.update({from:"income"}); w.remove(); toast("Saved", "Income"); return; }
+        if(k.indexOf("l:") === 0){ const l = loans.find(x=>x.id===k.slice(2)); if(!l) return; const left = loanRemaining(l), pay = Math.min(amt, left), done = pay >= left - 0.5;
+          await db.collection("prestamos").doc(l.id).update({cuotasPagadas:[...paidList(l), {fecha:t.date||today(), monto:pay, destino:"otra", entryId:null, bankRow:t.id}], ...(done ? {pagado:true, cobradoEl:t.date||today(), destino:"otra"} : {})});
+          await ref.update({from:"loan", merchant:"Repaid · " + l.nombre}); w.remove(); toast(l.nombre + " paid you", fmt(pay) + (done ? " · loan paid off" : " · " + fmt(left-pay) + " left")); return; }
+        if(k.indexOf("d:") === 0){ const n = k.slice(2);
+          await db.collection("pagos").add({nombre:n, monto:amt, fecha:t.date||today(), destino:"otra", createdAt:Date.now(), bankRow:t.id});
+          await ref.update({from:"repay", merchant:"Repaid · " + n}); w.remove(); toast(n + " paid you", fmt(amt)); return; }
+      }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); }
+    };
+  }
   function needSubscribe(){ if(needSub || !db) return; needSub = true;
     db.doc("spendMeta/recon").onSnapshot(s => { reconL = s.exists ? (s.data().items||[]) : []; try{ whyCard(); }catch(_){} }, ()=>{});
     db.doc("spendMeta/learn").onSnapshot(s => { learnD = s.exists ? s.data() : {}; try{ whyCard(); }catch(_){} }, ()=>{});
@@ -5059,10 +5083,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const own = !(window.MP_ME && !window.MP_ME.owner); if(own) needSubscribe();
     const all = own ? whyPending() : [], list = all.filter(e => { const r = (learnD.who||{})[learnKey(whyWho(e))]; return !(r && r.n >= 2 && /^(gift|c:)/.test(r.k||"")); });
     if(own && all.length > list.length) whyAutoRun(all);
-    const dp = own && db ? dupPairs() : [], gp = own && db ? gapPending() : [];
+    const dp = own && db ? dupPairs() : [], gp = own && db ? gapPending() : [], dq = own && db ? depPending() : [];
     const items = [];
     list.slice(0,5).forEach(e => items.push({t:`${fmt(e.amount)} to ${spEsc(whyWho(e).split(" ").slice(0,2).join(" "))}`, s:`${fmtDate(e.date,false)} · What was it?`, c:"Pick ›", f:() => whyAsk(e.id)}));
     dp.slice(0,3).forEach(pr => items.push({t:`${fmt(pr.b.amount)} · same as your ${fmt(pr.m.amount)}?`, s:`${fmtDate(pr.b.date,false)} · Bank email and your entry`, c:"Check ›", f:() => dupAsk(pr)}));
+    dq.slice(0,3).forEach(x => items.push({t:`${fmt(Number(x.rd)||Number(x.amount)||0)} deposited`, s:`${fmtDate(x.date,false)} · Where did it come from?`, c:"Pick ›", f:() => depAsk(x)}));
     gp.slice(0,3).forEach(x => items.push({t:`${({bhd:"BHD",popular:"Popular",cash:"Cash"})[x.bank]||"Account"} was ${x.diff>0?"+":"−"}${fmt(Math.abs(x.diff))} off`, s:`${fmtDate(x.date,false)} · What was it?`, c:"Pick ›", f:() => gapAsk(x)}));
     const draw = (bx, n, head) => { if(!bx) return; bx.hidden = !items.length; bx.innerHTML = ""; if(!items.length) return;
       if(head){ const h = document.createElement("div"); h.className = "nh"; h.textContent = "Needs you · " + items.length; bx.appendChild(h); }
