@@ -5179,7 +5179,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     [["upEdit","__edInc"],["subEdit","__edSubs"],["goalSet","__edGoal"],["stkEdit","__edStocks"],["debtEditBtn","__edDebts"]].forEach(p => { const b = $(p[0]); if(b && !b.__w){ b.__w = 1; b.onclick = () => window[p[1]](); } });
     try{ syncRep(); }catch(e){ console.error(e); }
     const meta = Number(config.meta)||1000000;
-    const total = entries.reduce((s,e)=> s + (e.type==="out" ? -e.amount : e.amount), 0) + mktGain() + ((()=>{ try{ return spWallet()||0; }catch(e){ return 0; } })());   /* Dec 15 (Marco): cash counts toward the 1M */
+    const total = entries.reduce((s,e)=> s + (e.type==="out" ? -e.amount : e.amount), 0) + mktGain() + ((()=>{ try{ return spWallet()||0; }catch(e){ return 0; } })()) + ((()=>{ try{ const c = ccEstimate(); return c.last ? Math.max(0, c.est) : 0; }catch(e){ return 0; } })());   /* Dec 15 (Marco): cash counts toward the 1M; Dec 20: so does Popular checking */
     try{ renderStocks(); }catch(e){ console.error(e); }
     const p = Math.max(0, Math.min(100, total/meta*100));
     const pTxt = (p>=100 ? "100" : (Math.floor(p*10)/10).toFixed(1)) + "%";
@@ -7004,7 +7004,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
         const off = d => {
           let o = usdD ? usdAt(d) : 0;
           /* Dec 15 (Marco): Dad's US$ payback counts in savings at today's rate (heldGain); in Trends from the day the dollar deal was set (usdDesde) */
-          if(d >= t){ try{ o += spWallet()||0; }catch(e){} }   /* Dec 15: cash counts toward the 1M (today only; no cash history) */
+          if(d >= t){ try{ o += spWallet()||0; }catch(e){} try{ const c = ccEstimate(); if(c.last) o += Math.max(0, c.est); }catch(e){} }   /* Dec 20: checking too (today only) */   /* Dec 15: cash counts toward the 1M (today only; no cash history) */
           if(ibStart && d >= ibStart){ if(d >= t) o += live; else { let v = null; for(const k of ibKeys){ if(k <= d) v = ibD[k]; else break; } if(v !== null && costRd) o += Math.round(v*fx) - costRd; } }
           return o;
         };
@@ -7298,7 +7298,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
     if(deu.length) L.push("Deudas por cobrar: " + deu.map(d=>`${d.n} RD$${R(d.r)}`).join(", "));
     const cc = [...corriente].sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
     const ccE = ccEstimate();
-    L.push(`\nCuenta corriente (para gastos, NO cuenta para la meta; todos los gastos con tarjeta, retiros de efectivo y transferencias salen de aquí): ${cc.length ? `último saldo anotado RD$${R(cc[0].saldo)} el ${cc[0].date}; saldo estimado hoy RD$${R(ccE.est)} (salió RD$${R(ccE.out)}, entró RD$${R(ccE.inn)} desde entonces)` : "sin saldo anotado"}. Efectivo en mano (último conteo + retiros en efectivo − gastos en efectivo desde entonces): ${spWallet()===null ? "no anotado" : "RD$"+R(spWallet())}. Gastos mensuales estimados: ${config.gastosMensuales ? "RD$"+R(config.gastosMensuales) : "no definidos"}.`);
+    L.push(`\nCuenta corriente (para gastos, SÍ cuenta para la meta desde el 20 dic; todos los gastos con tarjeta, retiros de efectivo y transferencias salen de aquí): ${cc.length ? `último saldo anotado RD$${R(cc[0].saldo)} el ${cc[0].date}; saldo estimado hoy RD$${R(ccE.est)} (salió RD$${R(ccE.out)}, entró RD$${R(ccE.inn)} desde entonces)` : "sin saldo anotado"}. Efectivo en mano (último conteo + retiros en efectivo − gastos en efectivo desde entonces): ${spWallet()===null ? "no anotado" : "RD$"+R(spWallet())}. Gastos mensuales estimados: ${config.gastosMensuales ? "RD$"+R(config.gastosMensuales) : "no definidos"}.`);
     if(cc.length>1) L.push("Saldos anteriores: " + cc.slice(1,6).map(c=>`${c.date} RD$${R(c.saldo)}`).join(", "));
     try{
       const sk = spMKey(t);
