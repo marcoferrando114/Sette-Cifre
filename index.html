@@ -6791,7 +6791,7 @@ Purchases (id | merchant | amount RD$):
       if(!dir){ if(Math.abs(mx)<8 && Math.abs(my)<8) return; dir = Math.abs(mx) > Math.abs(my) ? "h" : "v"; if(dir==="h"){ li.classList.add("sw-drag"); try{ inner.setPointerCapture(e.pointerId); }catch(_){} } }
       if(dir!=="h") return;
       dx = mx; if(dx<0 && !L) dx = 0; if(dx>0 && !Rt) dx = 0;
-      dx = Math.max(-160, Math.min(160, dx));
+      { const A=Math.abs(dx), sg=dx<0?-1:1; dx = sg*(A<=110 ? A : 110+Math.min(50,(A-110)*.35)); }   /* Dec 20: rubber band past the edge */
       { const now=performance.now(), v=(e.clientX-lx)/Math.max(1,now-lt); lx=e.clientX; lt=now; tilt=tilt*.6+Math.max(-5,Math.min(5,v*2.4))*.4; }   /* Dec 20: row tilts with finger speed, ticks when it passes the point of no return */
       inner.style.transform = `translateX(${dx}px) skewX(${(-tilt).toFixed(2)}deg)`;
       { const past=Math.abs(dx)>=90; if(past!==armed){ armed=past; li.classList.toggle("sw-arm", past); if(past && window.__patoTick) window.__patoTick(); } }
@@ -6801,7 +6801,11 @@ Purchases (id | merchant | amount RD$):
       if(!on) return; on=false; li.classList.remove("sw-drag");
       if(dir!=="h"){ reset(); return; }
       const id = li.dataset.sw;
-      if(dx <= -90){ inner.style.transform = "translateX(-100%)"; setTimeout(()=>{ reset(); spSwipeLeft(id); }, 180); }
+      if(dx <= -90){ inner.style.transform = "translateX(-100%)";
+        const tt = spend.find(x=>x.id===id), hard = L==="Delete" && tt && !(tt.fromSav && tt.savEntry) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(()=>{ if(hard){ li.style.height = li.offsetHeight+"px"; li.style.overflow = "hidden"; li.style.transition = "height .28s cubic-bezier(.3,.7,.2,1), opacity .2s, padding .28s"; void li.offsetHeight; li.style.height = "0px"; li.style.opacity = "0"; li.style.paddingTop = li.style.paddingBottom = "0";
+          setTimeout(()=>{ spSwipeLeft(id); setTimeout(()=>{ if(li.isConnected){ li.style.cssText = ""; reset(); } }, 1500); }, 270); }   /* Dec 20: the row collapses shut after a real delete */
+          else { reset(); spSwipeLeft(id); } }, 180); }
       else if(dx >= 90){ reset(); spEditOpen(id); }
       else reset();
     };
@@ -8002,7 +8006,11 @@ TRACKER DATA:
   function on(){ H.classList.add("pato-discreet"); maskAll(); if(!obs){ obs = new MutationObserver(function(ms){ if(!H.classList.contains("pato-discreet")) return; ms.forEach(function(m){ if(m.type === "characterData") maskNode(m.target); else m.addedNodes.forEach(function(x){ if(x.nodeType === 3) maskNode(x); else if(x.nodeType === 1) maskAll(x); }); }); }); }
     obs.observe(document.body, {subtree:true, childList:true, characterData:true}); }
   function off(){ H.classList.remove("pato-discreet"); if(obs) obs.disconnect(); orig.forEach(function(v, n){ if(n.isConnected) n.nodeValue = v; }); orig.clear(); try{ window.__mpRerender && window.__mpRerender(); }catch(e){} }
-  function paint(){ var b = document.getElementById("discBtn"); if(!b) return; var d = H.classList.contains("pato-discreet"); b.innerHTML = d ? OFF : EYE; b.setAttribute("aria-label", d ? "Show amounts" : "Hide amounts"); b.setAttribute("aria-pressed", d); }
+  function paint(){ var b = document.getElementById("discBtn"); if(!b) return; var d = H.classList.contains("pato-discreet"); var oldI = b.firstElementChild; b.innerHTML = d ? OFF : EYE;
+    try{ if(oldI && oldI.tagName.toLowerCase() === "svg" && !matchMedia("(prefers-reduced-motion: reduce)").matches){ var gh = oldI.cloneNode(true); gh.style.cssText = "position:absolute;inset:0;margin:auto"; b.appendChild(gh);   /* Dec 20: icons crossfade with a blur */
+      gh.animate([{opacity:1, filter:"blur(0)", transform:"scale(1)"}, {opacity:0, filter:"blur(4px)", transform:"scale(.6) rotate(-25deg)"}], {duration:260, easing:"ease-out"}).onfinish = function(){ gh.remove(); };
+      b.firstElementChild.animate([{opacity:0, filter:"blur(4px)", transform:"scale(.6) rotate(25deg)"}, {opacity:1, filter:"blur(0)", transform:"none"}], {duration:320, easing:"cubic-bezier(.2,1.2,.4,1)"}); } }catch(e){}
+    b.setAttribute("aria-label", d ? "Show amounts" : "Hide amounts"); b.setAttribute("aria-pressed", d); }
   function set(d){ d ? on() : off(); try{ localStorage.setItem(KEY, d ? "1" : ""); }catch(e){} paint(); }
   function place(){
     var s = document.getElementById("saved"); if(!s || document.getElementById("discBtn")) return;
@@ -10791,7 +10799,6 @@ label.tg input[type=checkbox]:focus-visible{outline:2px solid var(--green);outli
 @keyframes revsweep{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
 /* 8. spend rows: spring back, bigger label once you pass the point of no return */
 .sp-ledger li>.sw-in{transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
-.sp-ledger li.sw-drag>.sw-in{transition:none}
 .sw-bg .sw-e,.sw-bg .sw-d{display:inline-block;transition:transform .22s cubic-bezier(.2,1.6,.4,1)}
 li.sw-arm .sw-e,li.sw-arm .sw-d{transform:scale(1.22)}
 /* 9. progress bars settle like liquid */
@@ -10802,6 +10809,18 @@ li.sw-arm .sw-e,li.sw-arm .sw-d{transform:scale(1.22)}
   #people .ppick,.rev,.skl i,.bp .bpf,#sureOk.ok,.bp.bp-end{animation:none!important}
 }
 
+
+/* Pato craft 2 (Dec 20) */
+.sp-ledger li.sw-drag{position:relative;z-index:2}
+.sp-ledger li.sw-drag>.sw-in{scale:1.025;box-shadow:0 12px 26px rgba(0,0,0,.3);border-radius:12px;transition:scale .18s ease,box-shadow .18s ease}
+.celebrate.on .cel-card>*:not(.big):not(.foil-eye){animation:stg .4s cubic-bezier(.2,1,.3,1) both}
+.celebrate.on .cel-card>*:nth-child(1){animation-delay:.05s}.celebrate.on .cel-card>*:nth-child(2){animation-delay:.1s}.celebrate.on .cel-card>*:nth-child(3){animation-delay:.15s}.celebrate.on .cel-card>*:nth-child(4){animation-delay:.2s}.celebrate.on .cel-card>*:nth-child(5){animation-delay:.25s}.celebrate.on .cel-card>*:nth-child(n+6){animation-delay:.3s}
+@keyframes stg{from{opacity:0;transform:translateY(10px)}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:vtwipe .65s cubic-bezier(.3,.7,.2,1) both}
+@keyframes vtwipe{from{clip-path:circle(0 at var(--vx,50%) var(--vy,50%))}to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,50%))}}
+.tghost{pointer-events:none}
+@media (prefers-reduced-motion: reduce){.celebrate.on .cel-card>*{animation:none!important}::view-transition-new(root){animation:none}}
 </style>
 <script id="pato-craft-js">
 (function(){
@@ -10916,6 +10935,52 @@ li.sw-arm .sw-e,li.sw-arm .sw-d{transform:scale(1.22)}
   });
 })();
 
+
+(function(){
+  var RM = function(){ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+  var safe = function(f){ try{ f(); }catch(e){ try{ console.warn("craft2", e); }catch(_){} } };
+  /* 1. look change wipes in as a circle from the swatch you tapped */
+  safe(function(){
+    if(!document.startViewTransition) return; var go = false;
+    document.addEventListener("click", function(e){
+      if(go || RM()) return; var b = e.target.closest && e.target.closest("[data-pal]"); if(!b || b.getAttribute("aria-pressed") === "true") return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      var r = b.getBoundingClientRect(), de = document.documentElement; de.style.setProperty("--vx", (r.left + r.width / 2) + "px"); de.style.setProperty("--vy", (r.top + r.height / 2) + "px");
+      var t = document.startViewTransition(function(){ go = true; try{ b.click(); }finally{ go = false; } });
+      t.finished.then(function(){}, function(){}).then(function(){ de.style.removeProperty("--vx"); de.style.removeProperty("--vy"); });
+    }, true);
+  });
+  /* 2. pulse to confirm */
+  safe(function(){
+    document.addEventListener("click", function(e){
+      if(RM()) return; var b = e.target.closest && e.target.closest(".primary,.cel-card .colbtns button:not(.ghost):not(#sureOk)"); if(!b || b.disabled) return;
+      var c = getComputedStyle(b).backgroundColor; if(!c || c === "rgba(0, 0, 0, 0)") return;
+      try{ b.animate([{boxShadow: "0 0 0 0 color-mix(in srgb," + c + " 55%,transparent)"}, {boxShadow: "0 0 0 14px color-mix(in srgb," + c + " 0%,transparent)"}], {duration: 520, easing: "ease-out"}); }catch(_){}
+    }, true);
+  });
+  /* 3. toasts: text decodes in, and the previous toast lifts away behind the new one */
+  safe(function(){
+    var T = document.getElementById("toastT"), box = document.getElementById("toast"); if(!T || !box) return;
+    var last = null, mine = null, tok = 0, GL = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789@#%&";
+    new MutationObserver(function(){
+      if(RM()) return; var txt0 = T.textContent; if(txt0 === mine) return; tok++; var now = Date.now(), txt = txt0, sub = (document.getElementById("toastS") || {}).textContent || "";
+      if(last && now - last.t < 3000 && last.txt !== txt){
+        var g = box.cloneNode(true); g.removeAttribute("id"); g.querySelectorAll("[id]").forEach(function(n){ n.removeAttribute("id"); });
+        var gt = g.querySelector("b"); if(gt) gt.textContent = last.txt; var gs = g.querySelector("small"); if(gs) gs.textContent = last.sub;
+        var u = g.querySelector("button"); if(u) u.hidden = true;
+        g.classList.add("on", "tghost"); g.setAttribute("aria-hidden", "true"); document.body.appendChild(g);
+        var base = getComputedStyle(box).transform; base = base && base !== "none" ? base + " " : "";
+        try{ g.animate([{transform: base, opacity: .9}, {transform: base + "translateY(-64px) scale(.9)", opacity: 0}], {duration: 420, easing: "cubic-bezier(.3,.7,.2,1)"}).onfinish = function(){ g.remove(); }; }catch(e){ g.remove(); }
+        setTimeout(function(){ if(g.parentNode) g.remove(); }, 700);
+      }
+      last = {t: now, txt: txt, sub: sub};
+      if(txt && txt.length <= 28){ var my = tok, fin = txt, t0 = performance.now();
+        (function step(t){ if(my !== tok) return; var k = Math.min(1, (t - t0) / 340), keep = Math.floor(fin.length * k), out = "";
+          for(var i = 0; i < fin.length; i++) out += (i < keep || fin[i] === " ") ? fin[i] : GL[Math.floor(Math.random() * GL.length)];
+          mine = out; T.textContent = out; if(k < 1) requestAnimationFrame(step); else { mine = fin; T.textContent = fin; } })(t0); }
+    }).observe(T, {childList: true, characterData: true});
+  });
+})();
 </script>
 </body>
 </html>
