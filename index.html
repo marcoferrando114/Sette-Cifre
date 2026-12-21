@@ -2336,7 +2336,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261204195026";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261221221217";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3655,6 +3655,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(k<1) requestAnimationFrame(step);
     })(t0);
   }
+  // a steady color per person
+  const FACES = {}, FACEC = ["#FFC46B","#8FD8FF","#FF9FB2","#8FE3B4","#B7A6FF","#FFAB85","#F2E27A","#9FB8FF","#F3A6E6","#A7E0DA"];
+  const faceColor = n => { const k = String(n||"").toLowerCase().trim(); if(!(k in FACES)) FACES[k] = Object.keys(FACES).length; return FACEC[FACES[k] % FACEC.length]; };
   // ---------- tabs ----------
   const TABS = ["savings","spending","stocks","poker","loans","trends"];
   function showTab(t){
@@ -5266,7 +5269,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("proj").innerHTML = "You made it. Everything from here on is extra.";
     } else {
       let txt = rate>0
-        ? !plazo ? `Expected to reach ${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b> at your current pace.` : `At your current pace you’ll reach ${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b>` + (late(projHit[meta]) ? `, after your deadline.` : `, within your deadline.`)
+        ? !plazo ? `${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b> at your current pace` : `At your current pace you’ll reach ${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b>` + (late(projHit[meta]) ? `, after your deadline.` : `, within your deadline.`)
         : `Not enough savings yet to project.`;
       $("proj").innerHTML = txt;
     }
@@ -5276,7 +5279,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     hw.style.gridTemplateColumns = hList.length===4 ? "repeat(2,minmax(0,1fr))" : "";
     hList.forEach(h => {
       const el=document.createElement("div"); const ok = total>=h;
-      el.className = "hito" + (ok?" hit":"");
+      el.className = "hito" + (ok?" hit":""); el.dataset.v = h;
       el.innerHTML = "<b></b><span></span><span class='sub'></span>";
       el.querySelector("b").textContent = kfmt(h);
       const [a,b] = el.querySelectorAll("span");
@@ -5391,8 +5394,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const owedAll = owedDebts+owedLoans;
     const loanPeople = new Set(act.map(l=>norm(l.nombre))).size;
     const openDebts = config.deudas.filter(d=>Math.max(0,d.total-paidTo(d.nombre))>0).length;
-    $("owedSplit").innerHTML = `<a href="#s-loans"><span><i style="background:var(--green)"></i>Loans · with interest</span><b>${fmt(owedLoans)}</b><small>${act.length} active · ${loanPeople} ${loanPeople===1?"person":"people"}</small></a>`
-      + `<a href="#s-debts"><span><i style="background:var(--muted)"></i>Debts · no interest</span><b>${fmt(owedDebts)}</b><small>${openDebts} open</small></a>`;
+    /* Dec 21: one number, and who owes it */
+    { const by = {}; const add = (n,v) => { if(v>0.5){ const k = norm(n); (by[k] = by[k] || {n, v:0}).v += v; } };
+      config.deudas.forEach(d => add(d.nombre, d.total-paidTo(d.nombre))); act.forEach(l => add(l.nombre, loanRemaining(l)));
+      const ps = Object.values(by).sort((a,b)=>b.v-a.v);
+      $("owedSplit").innerHTML = `<div class="owhero"><span class="k">Owed to you</span><span class="v">${fmt(owedAll)}</span>${ps.length ? `<div class="owb" role="img" aria-label="${spEsc(ps.map(p=>`${cap(p.n)} ${fmt(p.v)}`).join(", "))}">${ps.map(p=>`<i style="flex:${p.v.toFixed(2)} 1 0;--cc:${faceColor(p.n)}"></i>`).join("")}</div>` : ""}</div>`;
+      const sl = $("s-loans"), sd = $("s-debts"), dFirst = !act.length && openDebts>0;   // whatever is active comes first
+      if(sl && sd && dFirst !== !!(sd.compareDocumentPosition(sl) & 4)) sl.parentNode.insertBefore(dFirst ? sd : sl, dFirst ? sl : sd); }
     $("loanHead").textContent = ""; $("debtHead").textContent = "";
     const capAll = loans.reduce((t,l)=>t+l.monto,0);
     const avgRate = capAll ? loans.reduce((t,l)=>t+l.monto*(l.interes||0),0)/capAll : 0;
@@ -5553,6 +5561,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("psc").hidden = false;
     })(); }catch(e){ console.error(e); $("psc").hidden = true; }
     // ---- end Pato score ----
+    const faceP = p => { let tot = 0, left = 0; p.deudas.forEach(d => { if(d.liga) return; tot += Number(d.total)||0; left += Math.max(0, d.total-paidTo(d.nombre)); }); p.loans.filter(l=>!l.pagado).forEach(l => { const r = loanRemaining(l); tot += Math.max(r, l.monto*(1+(l.interes||0)/100)); left += r; }); return tot>0 ? Math.round((1-left/tot)*100) : 100; };
     const drawGroup = kind => {
     const isD = kind==="D";
     const map = new Map();
@@ -5580,6 +5589,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const tr = trustFor(p.name);
       det.innerHTML = `<summary><div><span class="pname"></span></div><div class="powed num"></div></summary><div class="pbody"></div>`;
       const nm = det.querySelector(".pname"); nm.textContent = cap(p.name);
+      nm.insertAdjacentHTML("beforebegin", `<span class="avr${p.owe>0 && (p.loans.some(l=>!l.pagado && l.pausado) || p.deudas.some(d=>d.pausado)) ? " hold" : ""}" style="--p:${faceP(p)}" aria-hidden="true"><span class="av" style="--cc:${faceColor(p.name)}">${spEsc(cap(p.name).trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase())}</span></span>`);
       if(isD){ det.classList.add("dsum");
         const dpa = p.deudas.some(d=>d.pausado && d.total-paidTo(d.nombre)>0), dv = p.deudas.map(d=>d.vence).filter(Boolean).sort()[0];
         const nt = dpa ? "On hold" : p.deudas.some(d=>d.liga) ? "Paid weekly" : dv ? "Due " + fmtDate(dv,false) : "";
@@ -6120,6 +6130,27 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     subs:"Subscriptions", rides:"Rides", health:"Pharmacy & health", family:"Family", needs:"Essentials", shopping:"Wants", gifts:"Gifts", errands:"Errands", fees:"Fees", other:"Other"};
   window.__SP = SP_CATS;
   const spCat = k => k==="cash" ? "Cash" : (k==="groceries"||k==="delivery") ? SP_CATS.food : k==="gaming" ? SP_CATS.shopping : (SP_CATS[k] || "Other");
+  /* Dec 21: one color + icon per category, used in the donut, the list and every purchase */
+  const SP_LOOK = {
+    food:["#FF9F5A",'<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 12.5V21M17 21v-7c-2 0-3-1.500-3-5 0-3.500 1.300-6 3-6z"/>'],
+    gas:["#7FB2FF",'<path d="M5 16v2.500M19 16v2.500M3.500 16v-4l2-5.500h13l2 5.500v4zM3.500 12h17M7 14h.01M17 14h.01"/>'],
+    sport:["#CBE35C",'<circle cx="12" cy="12" r="9"/><path d="M5.500 5.700c3.300 3.300 3.300 9.300 0 12.600M18.500 5.700c-3.300 3.300-3.300 9.300 0 12.600"/>'],
+    out:["#FF86AE",'<path d="M4 4h16l-8 9zM12 13v7M8 20.500h8"/>'],
+    subs:["#AE97FF",'<path d="M4 11a8 8 0 0 1 14-4.500L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.500L4 15M4 20v-5h5"/>'],
+    rides:["#4FD6C8",'<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'],
+    health:["#5CCBFF",'<path d="M9.500 3h5v6.500H21v5h-6.500V21h-5v-6.500H3v-5h6.500z"/>'],
+    family:["#FFCB5C",'<path d="M12 20.500S3.500 15.500 3.500 9.300A4.500 4.500 0 0 1 12 7.200a4.500 4.500 0 0 1 8.500 2.100c0 6.200-8.500 11.200-8.500 11.200z"/>'],
+    needs:["#93C7B0",'<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>'],
+    shopping:["#F08FDC",'<path d="M5 8h14l1 13H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/>'],
+    gifts:["#FF7D72",'<path d="M4 11.500h16V21H4zM3 7.500h18v4H3zM12 7.500V21M12 7.500S11 3 8.500 3a2.200 2.200 0 0 0 0 4.500zM12 7.500S13 3 15.500 3a2.200 2.200 0 0 1 0 4.500z"/>'],
+    errands:["#DDB88C",'<path d="M9 4H5.500v17h13V4H15M9 2.500h6v4H9zM8.500 13l2.300 2.300 4.700-4.800"/>'],
+    fees:["#A9B8B1",'<path d="M5 3v18l2.300-1.500L9.700 21l2.300-1.500 2.300 1.500 2.400-1.500L19 21V3zM9 8h6M9 12h6"/>'],
+    cash:["#84D68F",'<path d="M3 6.500h18v11H3z"/><circle cx="12" cy="12" r="2.500"/><path d="M6.500 12h.01M17.500 12h.01"/>'],
+    inn:["#8FE3B4",'<path d="M12 4v14M6 12.500l6 6 6-6"/>'],
+    other:["#8CAAA0",'<path d="M6 12h.01M12 12h.01M18 12h.01"/>']};
+  const spLook = k => SP_LOOK[k==="cash"||k==="inn" ? k : spKey(k)] || SP_LOOK.other;
+  const spIco = k => `<span class="ci" style="--cc:${spLook(k)[0]}" aria-hidden="true"><svg viewBox="0 0 24 24">${spLook(k)[1]}</svg></span>`;
+  const spDayH = d => { const n = daysBetween(d, today()); return n===0 ? "Today" : n===1 ? "Yesterday" : new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"}); };
   const spKey = k => (k==="groceries"||k==="delivery") ? "food" : k==="gaming" ? "shopping" : k; // old keys share one category
   let usdAcc = null; const usdAccRd = () => { try{ return usdAcc ? Math.round((Number(usdAcc.amount)||0) * (fxToday() || Number(ibkr&&ibkr.tasa) || Number(spMeta&&spMeta.fx&&spMeta.fx.USD) || 60)) : 0; }catch(e){ return 0; } };
   let spend = [], spMeta = null, spWalletDoc = null, spMonth = null, spFilter = "all", spPendWd = null;
@@ -6384,10 +6415,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const catSum = rows.reduce((a,r)=>a+r[1],0);
     const pctOf = v => catSum ? Math.round(v/catSum*100) : 0;
     // donut: the 5 biggest categories get their own color; with more than 6, the rest share one grey slice
-    const grouped = rows.length > 6;
-    const colorOf = i => grouped && i >= 5 ? "var(--d0)" : `var(--d${i+1})`;
+    const grouped = rows.length > 8;
+    const colorOf = i => spLook(rows[i][0])[0];
     const slices = grouped
-      ? [...rows.slice(0,5).map(([k,v],i)=>({name:spCat(k), v, c:colorOf(i), ids:[i]})), {name:`${rows.length-5} smaller categories`, v: rows.slice(5).reduce((a,r)=>a+r[1],0), c:"var(--d0)", ids: rows.slice(5).map((_,j)=>j+5)}]
+      ? [...rows.slice(0,7).map(([k,v],i)=>({name:spCat(k), v, c:colorOf(i), ids:[i]})), {name:`${rows.length-7} smaller categories`, v: rows.slice(7).reduce((a,r)=>a+r[1],0), c:SP_LOOK.other[0], ids: rows.slice(7).map((_,j)=>j+7)}]
       : rows.map(([k,v],i)=>({name:spCat(k), v, c:colorOf(i), ids:[i]}));
     const sliceOfRow = i => slices.findIndex(s=>s.ids.includes(i));
     const centerDefault = `<b>${fmt(catSum)}</b><span>${isNow ? "spent so far" : "spent"}</span>`;
@@ -6399,13 +6430,15 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       off += p; return el;
     }).join("");
     $("spCats").innerHTML = rows.length
-      ? `<div class="sp-donut" id="spDonut">
+      ? `<div class="sp-donut${window.__spAllCats?" all":""}" id="spDonut">
           <div class="dwrap"><svg viewBox="0 0 100 100" role="img" aria-label="Spending by category: ${spEsc(slices.map(s=>`${s.name} ${pctOf(s.v)}%`).join(", "))}"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="14" opacity=".5"/>${segs}</svg><div class="dcenter num" id="spDc">${centerDefault}</div></div>
-          <div class="sp-cats">${rows.map(([k,v],i)=>`<div class="sp-crow" data-ri="${i}"><span class="n"><span class="dot" style="background:${colorOf(i)}"></span>${spEsc(spCat(k))}</span><span class="v">${fmt(v)}<small>${pctOf(v)}%</small></span><div class="barx"><i style="width:${(v/max*100).toFixed(1)}%;background:${colorOf(i)}"></i></div></div>`).join("")}</div>
+          <div class="sp-cats">${rows.map(([k,v],i)=>`<div class="sp-crow${i>5 && rows.length>7?" xtra":""}" data-ri="${i}">${spIco(k)}<span class="n">${spEsc(spCat(k))}</span><span class="v">${fmt(v)}<small>${pctOf(v)}%</small></span><div class="barx"><i style="width:${(v/max*100).toFixed(1)}%;background:${colorOf(i)}"></i></div></div>`).join("")}</div>
+          ${rows.length>7 ? `<button type="button" class="mini sp-allb" id="spAllB">${window.__spAllCats ? "Show less" : `${rows.length-6} more`}</button>` : ""}
         </div>`
       : `<div class="empty">${spend.length ? "Nothing spent this month yet." : "No purchases loaded yet."}</div>`;
     if(rows.length){
       const dn = $("spDonut"); let pinned = null;
+      { const ab = $("spAllB"); if(ab) ab.onclick = e => { e.stopPropagation(); window.__spAllCats = dn.classList.toggle("all"); ab.textContent = window.__spAllCats ? "Show less" : `${rows.length-6} more`; }; }
       const light = si => {
         dn.classList.toggle("hl", si!==null);
         dn.querySelectorAll(".dseg").forEach(c=>c.classList.toggle("on", +c.dataset.si===si));
@@ -6478,6 +6511,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("spLedger").hidden = spFilter==="sav";
     list.sort((a,b)=> b.date.localeCompare(a.date) || (b.ts||0)-(a.ts||0));
     const canEdit = !!db;
+    const dayTot = {}; list.forEach(t => { if(spLive(t) && !t.own && !t.past && (spIsCard(t)||spIsManual(t)||spIsTransfer(t))) dayTot[t.date] = (dayTot[t.date]||0) + spAmt(t); }); let dayWas = "";
     const spAll = spFilter==="sav" ? 0 : list.length, spN = window.__spShow || 5; list = list.slice(0, spN);
     { let m = $("spMore"); if(!m){ m = document.createElement("div"); m.id = "spMore"; m.className = "hist-more"; $("spLedger").after(m); }
       m.innerHTML = ""; if(spAll > spN){ const b = document.createElement("button"); b.type = "button"; b.textContent = `View more (${spAll-spN})`; b.onclick = () => { window.__spShow = spN + 5; renderSpend(); }; m.appendChild(b); }
@@ -6492,7 +6526,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const pre = t.uses && Number.isFinite(+t.uses.left) ? (+t.uses.left>0 ? (canEdit ? `<button type="button" class="sp-use" data-spuse="${spEsc(t.id)}">Use 1 · ${+t.uses.left} left</button>` : `<span class="tag">${+t.uses.left} left</span>`) : `<span class="tag">All used</span>`) : "";
       const swL = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? "Delete" : t.excluded ? "Count again" : "Remove") : "";
       const swR = canEdit && t.status==="Aprobada" && (spIsManual(t)||spIsCard(t)||spIsTransfer(t)) ? "Edit" : "";
-      return `<li class="${off?"off":""}${wallet?" wallet":""}${window.__spBase && !window.__spBase.ids.has(t.id)?" nw":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in"><span class="d">${spDay(t.date)}</span><div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span></div></li>`;
+      const dayH = t.date!==dayWas ? `<li class="dayh"><span>${spDayH(t.date)}</span>${dayTot[t.date]>0.5 ? `<b>${fmt(dayTot[t.date])}</b>` : ""}</li>` : ""; dayWas = t.date;
+      return dayH + `<li class="${off?"off":""}${wallet?" wallet":""}${window.__spBase && !window.__spBase.ids.has(t.id)?" nw":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in">${spIco(inc ? "inn" : wallet || spIsDep(t) || (spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other")) ? "cash" : t.cat)}<div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span></div></li>`;
     }).join("") : `<li class="empty">${spend.length ? "No transactions here." : db ? "No purchases loaded yet." : "No connection to data."}</li>`;
     $("spLedger").querySelectorAll("[data-spcat]").forEach(s=>s.onchange=()=>spSetCat(s.dataset.spcat, s.value));
     $("spLedger").querySelectorAll("[data-spuse]").forEach(b=>b.onclick=async()=>{ const t=spend.find(x=>x.id===b.dataset.spuse); if(!t||!t.uses) return; const n=Math.max(0,(+t.uses.left||0)-1), was=+t.uses.left||0, tot=t.uses.total;
@@ -10616,9 +10651,10 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   var fm = function(n){ try{ return "RD$" + Math.round(n).toLocaleString("en-US"); }catch(e){ return "RD$" + Math.round(n); } };
   var pick = function(a){ return a[Math.floor(Math.random()*a.length)]; };
   var el = document.createElement("div"); el.className = "pk-react"; el.setAttribute("aria-hidden","true"); document.body.appendChild(el);
-  function react(gain, days, rate){
-    var r = Math.random(), per = rate > 0 ? gain/rate : 0, tier = per >= 3 || gain >= 25000 ? "big" : per >= 0.7 ? "mid" : "small", cls = "", t = "";
-    if(r < 0.1){ cls = "rare"; t = pick(["Golden deposit","That one counts double in spirit","Pato is doing a victory lap"]); }
+  function react(gain, days, rate, total){
+    /* Dec 21: the gold one used to be a 1 in 10 lottery; now it only shows when a deposit crosses a 50k mark */
+    var step = Math.floor(total/50000), gold = step > Math.floor((total - gain)/50000), per = rate > 0 ? gain/rate : 0, tier = per >= 3 || gain >= 25000 ? "big" : per >= 0.7 ? "mid" : "small", cls = "", t = "";
+    if(gold){ cls = "rare"; t = step*50 >= 1000 ? (step/20) + "M. You made it." : "You passed " + step*50 + "k"; }
     else if(tier === "big"){ cls = "big"; t = pick(["Big one. The goal just moved.","That's a real chunk","Now we're talking"]); }
     else if(tier === "mid"){ t = pick(["Solid","That adds up","Right on track"]); }
     else { t = pick(["Every peso counts","Small and steady","Noted"]); }
@@ -10647,7 +10683,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     chip(st.delta ? {delta: st.delta, d: st.d} : null);
     if(last != null && gp.total > last + 0.5 && window.__patoLive && pane && !pane.hidden){
       var days = st.delta < 0 && st.ts && Date.now() - st.ts < 5000 ? -st.delta : 0;
-      react(gp.total - last, days, gp.rate);
+      react(gp.total - last, days, gp.rate, gp.total);
     }
     last = gp.total;
   }
@@ -11071,6 +11107,284 @@ li.sw-l .sw-d{visibility:hidden}
     };
     ["cSvg", "bSvg"].forEach(function(id){ var b = document.getElementById(id); if(b) new MutationObserver(function(){ draw(b); }).observe(b, {childList: true}); });
   }catch(e){ try{ console.warn("craft3", e); }catch(_){} }
+})();
+</script>
+<style id="pato-mood-css">
+/* Moods (Dec 21): every tab has its own light. The layers only fade, so switching stays cheap. */
+#amb{position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;contain:strict}
+#amb i{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
+#amb i.on{opacity:1}
+#amb i{background:radial-gradient(120% 70% at 85% 0%,var(--a) 0%,var(--b) 52%,var(--z) 100%)}
+#amb [data-t=savings]{--a:#24503D;--b:#132B21;--z:#08160F}#amb [data-t=poker]{--a:#2B3B35;--b:#17221E;--z:#0A110E}
+#amb [data-t=stocks]{--a:#175468;--b:#0F2B36;--z:#07151B}#amb [data-t=spending]{--a:#6E2F3E;--b:#331A22;--z:#170B10}
+#amb [data-t=loans]{--a:#35468C;--b:#1A2344;--z:#0B1020}#amb [data-t=trends]{--a:#573479;--b:#291C3C;--z:#120C1C}
+html[data-palette="goyardt"] #amb{opacity:.6}
+html:not([data-palette="goyards"]):not([data-palette="goyardt"]) #amb{display:none}
+html:root[data-palette="goyards"]{--mb:#112A1F}html:root[data-palette="goyards"][data-ptab=stocks]{--mb:#11303B}html:root[data-palette="goyards"][data-ptab=spending]{--mb:#341C24}html:root[data-palette="goyards"][data-ptab=loans]{--mb:#1C2647}html:root[data-palette="goyards"][data-ptab=trends]{--mb:#2B1F40}html:root[data-palette="goyards"][data-ptab=poker]{--mb:#19251F}
+html:root[data-palette="goyards"]:not([data-ptab=savings]) .tabp :is(section,.hero){background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012)),var(--mb)!important}
+html:root[data-palette="goyards"]:not([data-ptab=savings]){--muted:#B9BEC4;--line:color-mix(in srgb,var(--mb) 72%,#fff);--green-soft:color-mix(in srgb,var(--mb) 80%,#fff);--card:var(--mb)}
+html:root[data-palette="goyards"] body::after,html:root[data-palette="goyards"] #sbCover{transition:background-color .7s ease}
+html:root[data-palette="goyards"][data-ptab=stocks] body::after,html:root[data-palette="goyards"][data-ptab=stocks] #sbCover{background:#123643}html:root[data-palette="goyards"][data-ptab=spending] body::after,html:root[data-palette="goyards"][data-ptab=spending] #sbCover{background:#421F2A}html:root[data-palette="goyards"][data-ptab=loans] body::after,html:root[data-palette="goyards"][data-ptab=loans] #sbCover{background:#222D58}html:root[data-palette="goyards"][data-ptab=trends] body::after,html:root[data-palette="goyards"][data-ptab=trends] #sbCover{background:#38234E}html:root[data-palette="goyards"][data-ptab=poker] body::after,html:root[data-palette="goyards"][data-ptab=poker] #sbCover{background:#1C2924}
+.sp-ledger li>.sw-in{background:transparent}.sp-ledger li:is(.sw-drag,.sw-l,.sw-r)>.sw-in{background:var(--card)}
+html:root[data-palette="goyards"]:not([data-ptab=savings]) :is(input:not([type=checkbox]),select,textarea){background:color-mix(in srgb,var(--mb) 62%,#000);border-color:var(--line)}
+html:root #netSplit .nw-r{grid-template-columns:22px minmax(0,1fr) auto 2.7em!important}
+/* Spend: one color and one icon per category, everywhere */
+.ci{--s:36px;width:var(--s);height:var(--s);border-radius:11px;display:grid;place-items:center;flex:none;color:var(--cc);background:color-mix(in srgb,var(--cc) 19%,transparent)}
+.ci svg{width:54%!important;height:54%!important;transform:none!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-palette="goyardl"] .ci{color:color-mix(in srgb,var(--cc) 58%,#1c1206);background:color-mix(in srgb,var(--cc) 32%,transparent)}
+.sp-donut .sp-crow{grid-template-columns:36px minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.sp-donut .sp-crow .ci{grid-row:1 / span 2}
+.sp-donut .sp-crow .barx{grid-column:2/-1;height:5px;background:rgba(128,150,140,.16)}
+.sp-donut .sp-crow.xtra{display:none}.sp-donut.all .sp-crow.xtra{display:grid;animation:stg .4s cubic-bezier(.2,1,.3,1) both}
+.sp-donut .dseg{transition:opacity .25s,stroke-width .35s cubic-bezier(.2,1.6,.4,1)}.sp-donut .dseg.on{stroke-width:18}
+.sp-allb{display:block;margin:8px auto 0}
+.sp-ledger li>.sw-in{grid-template-columns:36px minmax(0,1fr) auto!important;gap:12px!important}
+.sp-ledger li.dayh{display:flex!important;justify-content:space-between;align-items:baseline;padding:16px 0 6px!important;border-top:0!important;font-size:.8125rem;font-weight:700;color:var(--muted)}
+.sp-ledger li.dayh:first-child{padding-top:8px!important}
+.sp-ledger li.dayh+li{border-top:0}
+.sp-ledger li.dayh b{font-weight:600;color:var(--muted)}
+.sp-ledger .sp-cattag{border:0!important;padding:0!important;color:var(--muted)!important}
+.sp-ledger .m{font-size:1rem}
+/* Loans: faces, and a ring that fills as they pay you back */
+.av{--s:40px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:.8125rem;color:#10201a;background:var(--cc);box-shadow:0 0 0 3px var(--avb,#17301f)}
+.avr{--p:0;flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#8FE3B4 calc(var(--p)*1%),rgba(255,255,255,.13) 0)}
+html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p)*1%),rgba(60,40,10,.14) 0)}
+.avr{--avb:color-mix(in srgb,var(--card) 92%,#fff)}
+.avr.hold{filter:saturate(.25);opacity:.75}
+.person>summary>div:first-child:has(>.avr),#people .person>summary>div:first-child:has(>.avr){position:relative;padding-left:62px;min-height:50px;display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px}
+.person>summary>div:first-child>.avr{position:absolute;left:0;top:50%;margin-top:-25px}
+.person>summary>div:first-child:has(>.avr)>.badge{margin-left:0}
+.owhero{display:block}.owhero .k{font-size:1rem;font-weight:600;color:var(--muted)}.owhero .v{display:block;font-family:var(--serif,inherit);font-weight:700;font-variant-numeric:lining-nums tabular-nums;font-size:clamp(2.2rem,9vw,3.2rem);line-height:1.1;letter-spacing:-.01em}
+.owhero .owb{display:flex;gap:3px;height:12px;margin-top:14px}.owhero .owb i{display:block;border-radius:4px;background:var(--cc);min-width:6px;transform-origin:left}
+.owhero .owb i:first-child{border-radius:99px 4px 4px 99px}.owhero .owb i:last-child{border-radius:4px 99px 99px 4px}.owhero .owb i:only-child{border-radius:99px}
+#s-cobrar .owsplit{display:block}
+@media (prefers-reduced-motion:reduce){#amb i,.sp-donut .dseg{transition:none}.sp-donut.all .sp-crow.xtra{animation:none}}
+</style>
+<script id="pato-mood-js">
+(function(){
+  var a = document.createElement("div"); a.id = "amb"; a.setAttribute("aria-hidden", "true");
+  a.innerHTML = ["savings","spending","stocks","poker","loans","trends"].map(function(t){ return '<i data-t="' + t + '"></i>'; }).join(""); document.body.insertBefore(a, document.body.firstChild);
+  var nav = document.querySelector("nav.tabs"); if(!nav) return;
+  function set(){ var s = nav.querySelector('[data-tab][aria-selected="true"]'), t = s ? s.dataset.tab : "savings"; [].forEach.call(a.children, function(i){ i.classList.toggle("on", i.dataset.t === t); }); document.documentElement.setAttribute("data-ptab", t); }
+  new MutationObserver(set).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]}); set();
+})();
+</script>
+<style id="pato-pond-css">
+/* The pond (Dec 21): the goal bar became a living scene. The sky follows the real sun and moon, the duck swims at your %, each milestone is a lotus. */
+#s-goal{display:flex;flex-direction:column;align-items:stretch;position:relative;overflow:hidden;isolation:isolate}
+#s-goal>*{position:relative;z-index:1}
+#s-goal>#pondCv{position:absolute;z-index:0;left:0;top:0;width:100%;display:block;pointer-events:none;
+ -webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#s-goal>#palBtn.in-card{position:absolute!important;background:rgba(0,0,0,.2)!important;color:#fff!important}
+#s-goal>.pk-dl{position:absolute}
+#s-goal>h1{order:0;color:rgba(255,255,255,.86)!important;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+#s-goal>.pct{order:1;align-self:flex-start;color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.28)}
+#s-goal>.pct .fill{display:none!important}
+#s-goal>.totals{order:2;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+#s-goal>.totals small,#s-goal>.totals small *{color:rgba(255,255,255,.86)!important}
+#s-goal>.totals #discBtn{color:#fff!important}
+#s-goal>.since{order:3;align-self:flex-start;background:rgba(4,20,15,.5)!important}
+#s-goal>#pond{order:4;height:198px;margin:0 -22px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#s-goal>#left{order:5;margin-top:6px;font-size:1rem}
+#s-goal>#proj{order:6;background:none!important;border:0!important;padding:0!important;margin:2px 0 0!important;font-size:.875rem;color:var(--muted)}
+#s-goal>#proj b{color:var(--ink);font-weight:600}
+#s-goal>#pkGd{order:7;align-self:flex-start}
+#s-goal>#needsCard{order:8}
+#s-goal>#savSplit{order:9;margin:16px 0 0!important}
+html #s-goal.hero{padding-bottom:20px!important}
+#s-goal>#pot{order:10}#s-goal>#done{order:4}
+#s-goal>#hitos,#s-goal>#bar{display:none!important}
+#savSplit>div>span{white-space:nowrap;letter-spacing:.01em!important;text-transform:none!important;font-size:.6875rem!important;gap:4px!important}
+/* the swimming duck */
+#pondDuck{position:absolute;left:0;top:0;width:78px;height:56px;margin:-46px 0 0 -72px;will-change:transform;pointer-events:none;z-index:2}
+#pondDuck svg{display:block;width:100%;height:100%;overflow:visible}
+#pondDuck .pd-b{transform-origin:50% 85%;transform-box:fill-box}
+#pondDuck .pd-h{transform-origin:40% 95%;transform-box:fill-box;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+#pondDuck .pd-e{transform-origin:center;transform-box:fill-box}
+#pondDuck.blink .pd-e{animation:pkBlink .2s ease-in-out}
+#pondDuck.nod .pd-h{animation:pkNod .6s ease}
+#pondDuck.hop .pd-b{animation:pondHop .75s cubic-bezier(.3,1.3,.5,1)}
+#pondDuck .pd-lo{transform-origin:0 0;transform-box:fill-box}
+#pondDuck.quack .pd-lo{animation:pondQ .5s ease}
+@keyframes pondHop{0%{transform:none}28%{transform:translateY(-17px) rotate(-9deg)}58%{transform:translateY(3px) rotate(3deg) scale(1.05,.92)}100%{transform:none}}
+@keyframes pondQ{25%,65%{transform:rotate(15deg)}45%{transform:rotate(4deg)}}
+#pondTip{position:absolute;left:0;top:0;z-index:3;padding:7px 12px;border-radius:12px;background:rgba(6,24,18,.9);color:#fff;font-size:.8125rem;font-weight:600;white-space:nowrap;opacity:0;transform:translateY(6px) scale(.94);transition:opacity .2s,transform .34s cubic-bezier(.2,1.5,.4,1);pointer-events:none;border:0}
+#pondTip.on{opacity:1;transform:none;pointer-events:auto}
+#pondTip small{font-weight:500;opacity:.75;margin-left:6px;font-size:.8125rem}
+@media (prefers-reduced-motion:reduce){#pondDuck.hop .pd-b,#pondDuck.nod .pd-h,#pondDuck.quack .pd-lo{animation:none}#pondTip{transition:none}}
+</style>
+<script id="pato-pond-js">
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var hero = $("s-goal"), pane = $("p-savings"), fillEl = $("barFill"), hit = $("hitos");
+  if(!hero || !pane || !fillEl || !hit) return;
+  var RM = false; try{ RM = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  var uid = function(){ return ((window.MP_ME || {}).uid) || "x"; };
+
+  var cv = document.createElement("canvas"); cv.id = "pondCv"; cv.setAttribute("aria-hidden", "true"); hero.insertBefore(cv, hero.firstChild);
+  var pond = document.createElement("div"); pond.id = "pond"; pond.setAttribute("role", "img"); pond.setAttribute("aria-label", "Your pond: the duck swims toward your goal");
+  pond.innerHTML = '<div id="pondDuck"><svg viewBox="0 0 120 86" aria-hidden="true"><defs>' +
+    '<linearGradient id="pdB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F1EA"/><stop offset="1" stop-color="#A9B0AB"/></linearGradient>' +
+    '<linearGradient id="pdW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9DAD2"/><stop offset="1" stop-color="#8E968F"/></linearGradient>' +
+    '<radialGradient id="pdC" cx=".4" cy=".2" r="1"><stop offset="0" stop-color="#C98B5C"/><stop offset="1" stop-color="#7A4526"/></radialGradient>' +
+    '<radialGradient id="pdH" cx=".45" cy=".25" r=".85"><stop offset="0" stop-color="#5CC292"/><stop offset=".45" stop-color="#249062"/><stop offset="1" stop-color="#0C4A31"/></radialGradient>' +
+    '<linearGradient id="pdK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDA75"/><stop offset="1" stop-color="#F29A2C"/></linearGradient></defs>' +
+    '<g class="pd-b"><path d="M3 38 C9 41 14 44 22 43 C30 36 46 33 60 36 C74 38 86 44 92 52 C98 62 91 73 76 74 L32 74 C14 74 5 60 3 38Z" fill="url(#pdB)"/>' +
+    '<path d="M3 38 C9 41 14 44 22 43 C18 50 14 54 9 57 C5 51 3 45 3 38Z" fill="#2B2F2C"/>' +
+    '<path d="M64 39 C80 38 95 48 95 60 C95 69 87 74 76 74 C66 66 61 52 64 39Z" fill="url(#pdC)"/>' +
+    '<path d="M24 50 C36 40 56 42 66 52 C60 63 42 67 30 62 C27 59 24 55 24 50Z" fill="url(#pdW)"/>' +
+    '<path d="M32 53 C41 49 52 51 60 55 M34 58 C41 56 49 57 55 60" stroke="#6E756F" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".6"/>' +
+    '<path d="M36 62 C42 65 50 65 56 61 L52 66 C46 68 40 67 36 62Z" fill="#3E6FC4"/>' +
+    '<g class="pd-h"><path d="M71 26 C70 36 70 43 68 48 C76 53 86 53 92 48 C91 41 92 34 93 26Z" fill="#146243"/><path d="M68.5 44.5 C76 49.5 86 49.5 92 45 L92.6 49 C85 54 75 53.5 67.6 48.6Z" fill="#F8F5EC"/>' +
+    '<path class="pd-lo" d="M97 28 C104 30 110 30.5 115 29.5 C114 33.5 104 35.5 96 32.5Z" fill="#D67A1E"/>' +
+    '<path d="M96 18.5 C102 19.5 112 23 117 26.5 C118.5 28.5 117.5 30 115 30 C108 30.5 101 29.8 95 28.5Z" fill="url(#pdK)"/>' +
+    '<circle cx="82" cy="20" r="17.5" fill="url(#pdH)"/><ellipse cx="78" cy="9.5" rx="7" ry="3.2" fill="#fff" opacity=".16" transform="rotate(-14 78 9.5)"/>' +
+    '<g class="pd-e"><circle cx="89" cy="16.5" r="3.4" fill="#0B0D0C"/><circle cx="90.2" cy="15.3" r="1.2" fill="#fff"/></g></g></g></svg></div><button type="button" id="pondTip" tabindex="-1"></button>';
+  hero.appendChild(pond);
+  var duck = $("pondDuck"), tip = $("pondTip"), c = cv.getContext("2d"); if(!c) return;
+
+  // ---------- the real sky: sunrise, sunset and moon phase for today (Santo Domingo latitude) ----------
+  var RGB = function(h){ return [parseInt(h.substr(1,2),16), parseInt(h.substr(3,2),16), parseInt(h.substr(5,2),16)]; };
+  var P = { // sky top, sky middle, horizon, water top, water deep, hills
+    night: ["#04110F","#0A2A28","#1E574B","#15463C","#071C17","#06201A"],
+    dawn:  ["#1B2B4D","#674C70","#F2A983","#8D6B76","#1C3038","#2B2C42"],
+    day:   ["#0C4553","#1B7479","#A5DCC4","#358F86","#0D3E3C","#14534C"],
+    dusk:  ["#1A2150","#7E3A61","#F9A860","#A4604F","#1F273B","#2A1F3C"] };
+  Object.keys(P).forEach(function(k){ P[k] = P[k].map(RGB); });
+  var mix = function(a, b, t){ return a.map(function(x, i){ return x.map(function(v, j){ return Math.round(v + (b[i][j] - v) * t); }); }); };
+  var css = function(x, a){ return "rgba(" + x[0] + "," + x[1] + "," + x[2] + "," + (a == null ? 1 : a) + ")"; };
+  function sun(d){ var n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), dec = -23.44 * Math.cos(2 * Math.PI / 365 * (n + 10)) * Math.PI / 180, B = 2 * Math.PI * (n - 81) / 364,
+      eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), noon = 12.66 - eot / 60, H = Math.acos(-Math.tan(18.5 * Math.PI / 180) * Math.tan(dec)) * 12 / Math.PI;
+    return {up: noon - H, down: noon + H}; }
+  function sky(){ var d = window.__pondNow ? new Date(window.__pondNow) : new Date(), h = d.getHours() + d.getMinutes() / 60, s = sun(d), KF = [[s.up - 1.1, "night"], [s.up - .1, "dawn"], [s.up + 1.4, "day"], [s.down - 1.5, "day"], [s.down - .1, "dusk"], [s.down + 1, "night"]];
+    var cols = P.night, day = h > s.up && h < s.down;
+    for(var i = 0; i < KF.length - 1; i++) if(h >= KF[i][0] && h < KF[i + 1][0]) cols = mix(P[KF[i][1]], P[KF[i + 1][1]], (h - KF[i][0]) / (KF[i + 1][0] - KF[i][0]));
+    var nl = 24 - (s.down - s.up), t = day ? (h - s.up) / (s.down - s.up) : ((h - s.down + 24) % 24) / nl;
+    var dark = day ? 0 : Math.min(1, Math.min((h - s.down + 24) % 24, (s.up - h + 24) % 24) / .9);
+    var ph = (((d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530588) / 29.530588;
+    return {c: cols, day: day, t: t, dark: dark, ph: ph, xmas: (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() < 7), key: Math.floor(d.getTime() / 12e4)}; }
+
+  // ---------- layout ----------
+  var W = 0, H = 0, WY = 0, L = 24, R = 0, dpr = Math.min(3, window.devicePixelRatio || 1), S = null, bg = null, pads = [], goal = "1M", meta = 1e6;
+  var want = 0, at = 0, seenAt = 0, first = true, amp = 0, calmAt = 0, rip = [], raf = 0, lastF = 0, onScreen = true, T = 0;
+  var X = function(p){ return L + (R - L) * p / 100; }, laneY = function(){ return WY + 58; };
+  function seed(n){ var x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
+  var K = function(s){ s = String(s || "").trim(); var m = s.match(/^([\d.]+)\s*([kM])/i); return m ? parseFloat(m[1]) * (/m/i.test(m[2]) ? 1e6 : 1e3) : 0; };
+  function read(){ var gp = window.__goalProj; if(gp && gp.meta) meta = gp.meta; goal = (hero.querySelector(".goalK") || {}).textContent || "1M";
+    var tot = gp ? gp.total : meta * (parseFloat(fillEl.style.width) || 0) / 100, prev = 0;
+    pads = [].map.call(hit.children, function(e){ var b = e.querySelector("b"), n = b ? b.textContent : "", v = Number(e.dataset.v) || K(n), ok = e.classList.contains("hit"), s = e.querySelector("span"), o = ok ? 1 : Math.max(0, Math.min(.9, (tot - prev) / Math.max(1, v - prev))); prev = v;
+      return {v: v, n: n, ok: ok, open: o, el: e, when: s ? s.textContent.replace(/^(Reached|Projected) /, "") : "", x: X(v / meta * 100)}; }).filter(function(p){ return p.v > 0; });
+    if(!pads.length) pads = [.25, .5, .75].map(function(f){ var v = meta * f, ok = tot >= v; return {v: v, n: v >= 1e6 ? +(v / 1e6).toFixed(2) + "M" : Math.round(v / 1e3) + "k", ok: ok, open: ok ? 1 : Math.max(0, Math.min(.9, (tot - v + meta * .25) / (meta * .25))), el: null, when: "", x: X(f * 100)}; });
+    pads.forEach(function(p, i){ var hx = X(want); p.y = WY + (i % 2 || (p.x > hx - 88 && p.x < hx + 22) ? 90 : 24); if(p.old == null) p.b = p.ok ? 1 : p.open; }); }
+  function size(){ var w = hero.clientWidth, h = pond.offsetTop + pond.offsetHeight; if(!w || !pond.offsetHeight) return false; if(w === W && h === H && bg) return true;
+    W = w; H = h; R = W - 34; WY = H - 142; cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px"; bg = null; read(); return true; }
+
+  // ---------- still parts (drawn once every couple of minutes) ----------
+  function palm(g, x, y, s, col, lean){ g.strokeStyle = col; g.lineCap = "round"; g.lineWidth = 3.4 * s; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + lean * 6 * s, y - 28 * s, x + lean * 17 * s, y - 52 * s); g.stroke();
+    var tx = x + lean * 17 * s, ty = y - 52 * s; g.lineWidth = 2.8 * s; g.fillStyle = col; [[-27,7],[-25,-6],[-13,-17],[4,-20],[19,-12],[27,0],[22,12],[-17,15]].forEach(function(f){ var ex = tx + f[0] * s, ey = ty + f[1] * s, mx = tx + f[0] * .5 * s, my = ty + f[1] * .5 * s - 9 * s; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(mx, my - 2.5 * s, ex, ey); g.quadraticCurveTo(mx + 1.5 * s, my + 6.5 * s, tx, ty); g.fill(); }); }
+  function still(){ S = sky(); var o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height; var g = o.getContext("2d"); g.scale(dpr, dpr); var C = S.c, i, q;
+    q = g.createLinearGradient(0, 0, 0, WY); q.addColorStop(0, css(C[0])); q.addColorStop(.62, css(C[1])); q.addColorStop(1, css(C[2])); g.fillStyle = q; g.fillRect(0, 0, W, WY + 1);
+    if(S.dark > 0) for(i = 0; i < 70; i++){ g.fillStyle = "rgba(255,250,230," + (S.dark * (.18 + seed(i) * .6)).toFixed(2) + ")"; g.beginPath(); g.arc(seed(i + 9) * W, seed(i + 40) * (WY - 40), .45 + seed(i + 70) * .8, 0, 7); g.fill(); }
+    // sun or moon, on its real arc
+    var sx = W * (.81 + .12 * Math.sin((S.t - .5) * Math.PI)), sy = WY - 8 - Math.sin(S.t * Math.PI) * (WY - 58); S.sx = sx;
+    if(S.day){ q = g.createRadialGradient(sx, sy, 0, sx, sy, 90); q.addColorStop(0, "rgba(255,236,190,.55)"); q.addColorStop(1, "rgba(255,236,190,0)"); g.fillStyle = q; g.fillRect(0, 0, W, WY); g.fillStyle = "#FFF3D2"; g.beginPath(); g.arc(sx, sy, 13, 0, 7); g.fill(); }
+    else { q = g.createRadialGradient(sx, sy, 0, sx, sy, 70); q.addColorStop(0, "rgba(230,240,225," + .28 * S.dark + ")"); q.addColorStop(1, "rgba(230,240,225,0)"); g.fillStyle = q; g.fillRect(0, 0, W, WY);
+      var r = 12, k = Math.cos(S.ph * 2 * Math.PI), wax = S.ph < .5; g.save(); g.globalAlpha = .35 + .65 * S.dark; g.fillStyle = "rgba(240,238,220,.13)"; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill();
+      g.fillStyle = "#F4F0DC"; g.beginPath(); g.arc(sx, sy, r, -Math.PI / 2, Math.PI / 2, !wax); g.ellipse(sx, sy, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, wax ? k > 0 : k < 0); g.fill(); g.restore(); }
+    // hills
+    var hill = function(a, base, h1, h2, f){ g.fillStyle = a; g.beginPath(); g.moveTo(0, WY); for(var x = 0; x <= W; x += 6) g.lineTo(x, WY - base - Math.sin(x / W * f + h1) * h2 - Math.sin(x / W * f * 2.3 + h1) * h2 * .35); g.lineTo(W, WY); g.fill(); };
+    var hc = C[5], far = hc.map(function(v, j){ return Math.round(v * .45 + C[2][j] * .55); }), mid = hc.map(function(v, j){ return Math.round(v * .8 + C[2][j] * .2); }); hill(css(far), 18, .6, 12, 6.2); hill(css(mid), 8, 2.4, 7, 8);
+    // water
+    q = g.createLinearGradient(0, WY, 0, H); q.addColorStop(0, css(C[3])); q.addColorStop(1, css(C[4])); g.fillStyle = q; g.fillRect(0, WY, W, H - WY);
+    q = g.createLinearGradient(0, WY, 0, WY + 26); q.addColorStop(0, css(C[2], .5)); q.addColorStop(1, css(C[2], 0)); g.fillStyle = q; g.fillRect(0, WY, W, 26);
+    // what you have earned so far: reeds, a palm, a dock with a lantern, a cabin
+    var n = pads.filter(function(p){ return p.ok; }).length, ink = css(hc.map(function(v){ return Math.round(v * .55); }));
+    if(n > 3 || (pads.length && n === pads.length)){ g.fillStyle = ink; g.fillRect(W * .66, WY - 20, 24, 15); g.beginPath(); g.moveTo(W * .66 - 4, WY - 19); g.lineTo(W * .66 + 12, WY - 31); g.lineTo(W * .66 + 28, WY - 19); g.fill(); g.fillStyle = S.day ? "rgba(255,240,200,.5)" : "#FFD98A"; g.fillRect(W * .66 + 5, WY - 15, 5, 5); g.fillRect(W * .66 + 14, WY - 15, 5, 5); }
+    if(n > 1) palm(g, 13, WY + 14, .95, ink, 1); if(n > 2) palm(g, 30, WY + 8, .62, ink, 1);
+    if(n > 0){ g.strokeStyle = ink; g.lineWidth = 1.7; for(i = 0; i < 9; i++){ var rx = 2 + i * 3.6, rh = 13 + seed(i + 3) * 15; g.beginPath(); g.moveTo(rx, WY + 30); g.quadraticCurveTo(rx + 1, WY + 30 - rh * .6, rx + (seed(i) - .4) * 7, WY + 30 - rh); g.stroke(); } }
+    // the dock and the goal flag
+    var dx = R - 6, dy = laneY() - 14; g.fillStyle = ink; g.fillRect(dx, dy, W - dx, 5); g.fillRect(dx + 5, dy, 3, 20); g.fillRect(dx + 24, dy, 3, 20);
+    S.flag = [dx + 14, dy];
+    if(n > 2 || S.xmas){ g.fillRect(dx + 32, dy - 30, 2, 30); S.lamp = [dx + 33, dy - 32]; } else S.lamp = null;
+    bg = o; }
+
+  // ---------- moving parts ----------
+  function lotus(x, y, b, lit){ var g = c; g.save(); g.translate(x, y);
+    g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(0, 3, 17, 5.2, 0, 0, 7); g.fill();
+    g.fillStyle = lit ? "#3E9A63" : "#2C6B4E"; g.beginPath(); g.moveTo(0, 0); g.ellipse(0, 0, 16, 5.2, 0, .32, Math.PI * 2 - .1); g.fill(); g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = .8; g.stroke();
+    if(lit){ var q = g.createRadialGradient(0, -7, 0, 0, -7, 24); q.addColorStop(0, "rgba(255,222,150,.42)"); q.addColorStop(1, "rgba(255,222,150,0)"); g.fillStyle = q; g.fillRect(-26, -32, 52, 44); }
+    var pet = function(a, len, w, col){ g.save(); g.translate(0, -1.5); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-w, -len * .45, -w * .7, -len * .85, 0, -len); g.bezierCurveTo(w * .7, -len * .85, w, -len * .45, 0, 0); g.fill(); g.restore(); };
+    var A = lit ? ["#F3C35F","#FFE3A0","#FFF6DF"] : ["#B98FA0","#D9B3BF","#EFD6DC"], s = .55 + .45 * b;
+    [-1.28,1.28].forEach(function(a){ pet(a * b, 12.5 * s, 4, A[0]); }); [-.84,.84].forEach(function(a){ pet(a * b, 14 * s, 4.4, A[0]); }); [-.42,.42].forEach(function(a){ pet(a * b, 15.5 * s, 4.6, A[1]); }); pet(0, 16 * s, 4.6, A[2]);
+    g.restore(); }
+  function frame(now){ raf = 0; if(!size() || pane.hidden) return; if(now - lastF < 28){ raf = requestAnimationFrame(frame); return; } var dt = Math.min(.06, (now - lastF) / 1000 || .03); lastF = now; T += dt;
+    if(!bg || !S || S.key !== sky().key) still();
+    // the duck swims to where you are
+    var dist = want - at, sp = Math.max(-34, Math.min(34, dist * 1.7)); if(Math.abs(dist) > .02) at += sp * dt; else at = want; var moving = Math.abs(dist) > .3;
+    amp += ((now < calmAt || moving ? 1 : 0) - amp) * Math.min(1, dt * 1.6);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(bg, 0, 0, W, H); var i, y, C = S.c, ly = laneY();
+    // light on the water, under the sun or the moon
+    for(i = 0; i < 26; i++){ y = WY + 3 + i * i * .17; var tw = Math.sin(T * 1.6 + i * 1.9) * (.25 + .75 * amp), lw = (9 + i * 1.1) * (.6 + .5 * seed(i)) + tw * 5; c.fillStyle = (S.day ? "rgba(255,240,205," : "rgba(225,240,225,") + ((S.day ? .3 : .26) * (1 - i / 28) * (.7 + .3 * tw)).toFixed(3) + ")"; c.fillRect(S.sx - lw / 2 + Math.sin(i * 2.4 + T) * 3 * amp, y, lw, 1.3); }
+    for(i = 0; i < 22; i++){ y = WY + 12 + seed(i) * (H - WY - 34); var wx = (seed(i + 5) * W + T * 5 * (.4 + seed(i + 8))) % (W + 40) - 20, wl = 9 + (y - WY) * .16; c.fillStyle = "rgba(255,255,255," + (.05 + .06 * (.5 + .5 * Math.sin(T * 1.3 + i))).toFixed(3) + ")"; c.fillRect(wx, y, wl, 1); }
+    // the gold wake = what you have saved
+    var hx = X(at), tail = Math.max(0, hx - 58), wy = function(x){ return ly + 1.2 + Math.sin(x * .055 - T * 2.2) * 1.8 * (.25 + .75 * amp); };
+    if(at > .4 && tail > 2){ var lay = function(w, a){ var q = c.createLinearGradient(0, 0, tail, 0); q.addColorStop(0, "rgba(226,182,95," + a * .25 + ")"); q.addColorStop(1, "rgba(250,220,145," + a + ")"); c.strokeStyle = q; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); for(var x = 0; x <= tail; x += 5) x ? c.lineTo(x, wy(x)) : c.moveTo(x, wy(x)); c.stroke(); }; lay(13, .14); lay(5, .75); lay(1.6, .95); }
+    // the next stop: a small gold buoy just ahead
+    var ng = window.__nearGoal, isPad = ng && pads.some(function(p){ return p.v === ng.h; });
+    if(ng && !isPad && ng.h < meta){ var bx = Math.max(X(ng.h / meta * 100), hx + 9), bob = Math.sin(T * 1.8) * 1.4 * (.3 + .7 * amp); c.fillStyle = "rgba(250,220,145,.18)"; c.beginPath(); c.ellipse(bx, ly + 4, 9 + bob, 3, 0, 0, 7); c.fill(); c.fillStyle = "#E2B65F"; c.beginPath(); c.arc(bx, ly - 1 + bob, 4.2, 0, 7); c.fill(); c.fillStyle = "#FFF6DF"; c.fillRect(bx - 4, ly - 2 + bob, 8, 1.8); }
+    // lotuses: open when reached, opening as you get close
+    c.textAlign = "center"; c.font = "600 11px Inter,-apple-system,system-ui,sans-serif";
+    pads.forEach(function(p, j){ p.b += ((p.ok ? 1 : p.open * .55) - p.b) * Math.min(1, dt * 2); var bo = Math.sin(T * 1.1 + j * 2) * 1.1 * (.3 + .7 * amp) + (p.k ? Math.sin(p.k * 9) * p.k * 5 : 0); if(p.k) p.k = Math.max(0, p.k - dt * 1.6); lotus(p.x, p.y + bo, p.b, p.ok); c.fillStyle = "rgba(255,255,255," + (p.ok ? .92 : .66) + ")"; c.fillText(p.n, p.x, p.y + 18); });
+    // goal flag
+    var f = S.flag, fw = Math.sin(T * 2.6) * 2.2 * (.3 + .7 * amp); c.fillStyle = "#EADFC6"; c.fillRect(f[0], f[1] - 38, 1.8, 38); c.fillStyle = "#E2B65F"; c.beginPath(); c.moveTo(f[0], f[1] - 38); c.quadraticCurveTo(f[0] - 13, f[1] - 40 + fw, f[0] - 27, f[1] - 36 + fw); c.lineTo(f[0] - 27, f[1] - 22 + fw); c.quadraticCurveTo(f[0] - 13, f[1] - 26 + fw, f[0], f[1] - 23); c.fill(); c.fillStyle = "#1A1405"; c.font = "700 " + (goal.length > 3 ? 8.5 : 10) + "px Inter,-apple-system,system-ui,sans-serif"; c.fillText(goal, f[0] - 14, f[1] - 27.5 + fw);
+    if(S.lamp){ var lp = S.lamp, gl = S.day ? .25 : .8 + .1 * Math.sin(T * 3); var q2 = c.createRadialGradient(lp[0], lp[1], 0, lp[0], lp[1], 26); q2.addColorStop(0, "rgba(255,214,130," + gl * .6 + ")"); q2.addColorStop(1, "rgba(255,214,130,0)"); c.fillStyle = q2; c.fillRect(lp[0] - 26, lp[1] - 26, 52, 52); c.fillStyle = "#FFE2A0"; c.beginPath(); c.arc(lp[0], lp[1], 3, 0, 7); c.fill(); }
+    if(S.xmas && S.lamp){ var XC = ["#FF6B5E","#FFD56B","#6FE0A0","#7FB8FF"]; for(i = 0; i < 6; i++){ var u = i / 5, ax = f[0] + (S.lamp[0] - f[0]) * u, ay = f[1] - 36 + (S.lamp[1] - f[1] + 36) * u + Math.sin(u * Math.PI) * 9; c.globalAlpha = .55 + .45 * Math.sin(T * 2 + i * 1.7) ; c.fillStyle = XC[i % 4]; c.beginPath(); c.arc(ax, ay, 1.8, 0, 7); c.fill(); } c.globalAlpha = 1; }
+    // fireflies after dark
+    if(S.dark > .5) for(i = 0; i < 7; i++){ var fx = (seed(i + 21) * W + Math.sin(T * .5 + i * 2) * 26), fy = WY - 6 + Math.sin(T * .7 + i * 3) * 15 + seed(i) * 34, fa = Math.max(0, Math.sin(T * 1.5 + i * 2.2)) * S.dark; c.fillStyle = "rgba(255,236,150," + (fa * .9).toFixed(2) + ")"; c.beginPath(); c.arc(fx, fy, 1.5, 0, 7); c.fill(); c.fillStyle = "rgba(255,236,150," + (fa * .16).toFixed(2) + ")"; c.beginPath(); c.arc(fx, fy, 6, 0, 7); c.fill(); }
+    // ripples from your finger and from the duck
+    if(moving && (!frame.r || T - frame.r > .34)){ frame.r = T; rip.push({x: hx - 34, y: ly + 5, t: 0, s: .7}); }
+    rip = rip.filter(function(r){ r.t += dt; return r.t < 1.7; }); rip.forEach(function(r){ var e = r.t / 1.7, a = (1 - e) * (1 - e) * .6 * r.s; for(var j = 0; j < 2; j++){ var rr = (e * 58 - j * 11) * r.s; if(rr <= 0) continue; c.strokeStyle = "rgba(255,255,255," + a.toFixed(3) + ")"; c.lineWidth = 1.3; c.beginPath(); c.ellipse(r.x, r.y, rr, rr * .32, 0, 0, 7); c.stroke(); } });
+    // duck shadow, then the duck itself (a sharp drawing on top)
+    if(document.documentElement.classList.contains("pato-discreet")) hx = W / 2 + 36;   // amounts hidden: the duck doesn't give the % away
+    c.fillStyle = css(C[4], .5); c.beginPath(); c.ellipse(hx - 36, ly + 6, 30, 4.6, 0, 0, 7); c.fill();
+    var by = Math.sin(T * 2.1) * 1.3 * (.25 + .75 * amp), rot = Math.sin(T * 1.7) * 1.6 * (.2 + .8 * amp) - (moving ? 3 : 0);
+    duck.style.transform = "translate3d(" + hx.toFixed(1) + "px," + (ly - pondTop() + by).toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)";
+    if((amp > .02 || moving || rip.length || now < calmAt) && onScreen && !document.hidden && !RM) raf = requestAnimationFrame(frame); }
+  function pondTop(){ return H - pond.offsetHeight; }
+  // moves for a while after you open it or touch it, then rests (kind to the battery)
+  function wake(s){ if(RM){ at = want; calmAt = 0; lastF = 0; T = 1; if(!raf) raf = requestAnimationFrame(frame); return; } calmAt = Math.max(calmAt, performance.now() + (s || 12) * 1000); if(!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame); }
+  function play(cl, ms){ duck.classList.remove(cl); void duck.offsetWidth; duck.classList.add(cl); setTimeout(function(){ duck.classList.remove(cl); }, ms); }
+  (function blink(){ setTimeout(function(){ if(!document.hidden && !pane.hidden) play("blink", 220); blink(); }, 2800 + Math.random() * 4200); })();
+
+  // until your real numbers are in, the duck waits where you left it; then it swims to today
+  function target(){ var p = Math.max(0, Math.min(100, parseFloat(fillEl.style.width) || 0)), k = "pato-pond-" + uid(), o = 0; try{ o = parseFloat(localStorage.getItem(k)) || 0; }catch(e){}
+    if(!window.__patoLive){ at = want = o; duck.style.opacity = o > 0 ? 1 : 0; clearTimeout(target.t); target.t = setTimeout(target, 250); if(W) read(); bg = null; wake(2); return; }
+    duck.style.opacity = 1;
+    if(first){ first = false; at = RM ? p : o > 0 && Math.abs(o - p) > .05 ? o : Math.max(0, p - 16); }
+    else if(p > want + .02 && !pane.hidden) play("hop", 760);
+    var moved = p !== want; want = p; if(p > 0) try{ localStorage.setItem(k, String(p)); }catch(e){}
+    if(W) read(); bg = null; wake(moved ? 14 : 3); }
+  new MutationObserver(target).observe(fillEl, {attributes: true, attributeFilter: ["style"]});
+  new MutationObserver(function(){ if(W){ read(); bg = null; wake(3); } }).observe(hit, {childList: true});
+  new MutationObserver(function(){ if(!pane.hidden){ if(!RM && want > 0 && !first) at = Math.max(0, want - 9); wake(12); } }).observe(pane, {attributes: true, attributeFilter: ["hidden"]});
+  if(window.ResizeObserver) new ResizeObserver(function(){ if(size()) wake(4); }).observe(hero);
+  if("IntersectionObserver" in window) new IntersectionObserver(function(es){ onScreen = es[es.length - 1].isIntersecting; if(onScreen) wake(6); }).observe(cv);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ bg = null; wake(12); } });
+
+  // ---------- touch: ripples follow your finger, lotuses and the duck answer ----------
+  var tt = 0; function say(x, y, h, el){ tip.innerHTML = h; tip._el = el || null; tip.style.left = "0px"; tip.style.top = Math.max(-24, y - pondTop() - 62) + "px"; var w = tip.offsetWidth; tip.style.left = Math.max(12, Math.min(W - w - 12, x - w / 2)) + "px"; tip.classList.add("on"); clearTimeout(tt); tt = setTimeout(function(){ tip.classList.remove("on"); }, 2600); }
+  tip.addEventListener("click", function(e){ e.stopPropagation(); tip.classList.remove("on"); if(tip._el && tip._el.onclick) tip._el.click(); });
+  var pos = function(e){ var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, lastR = 0, tick = function(){ try{ window.__patoTick && window.__patoTick(); }catch(_){} };
+  pond.addEventListener("pointerdown", function(e){ if(e.target === tip) return; var p = pos(e); if(p[1] > WY) rip.push({x: p[0], y: p[1], t: 0, s: 1}); wake(9); }, {passive: true});
+  pond.addEventListener("pointermove", function(e){ if(!e.pressure && e.pointerType !== "mouse") return; var n = performance.now(); if(n - lastR < 110) return; lastR = n; var p = pos(e); if(p[1] > WY) rip.push({x: p[0], y: p[1], t: 0, s: .6}); wake(6); }, {passive: true});
+  pond.addEventListener("click", function(e){ if(e.target === tip) return; var p = pos(e), hx = X(at), ly = laneY();
+    var near = pads.map(function(q){ return [Math.hypot((q.x - p[0]), (q.y - 4 - p[1]) * 1.1), q]; }).sort(function(a, b){ return a[0] - b[0]; })[0];
+    if(p[0] > hx - 78 && p[0] < hx + 8 && p[1] > ly - 52 && p[1] < ly + 12 && !(near && near[0] < 16)){ play("hop", 760); play("quack", 520); rip.push({x: hx - 36, y: ly + 5, t: -.3, s: 1.1}); tick(); return; }
+    if(near && near[0] < 30){ var q = near[1]; q.k = 1; q.b = Math.max(0, q.b - .5); tick(); say(q.x, q.y, q.n + "<small>" + (q.when ? (q.ok ? "Reached " : "Around ") + q.when : q.ok ? "Reached" : "Next up") + "</small>", q.ok ? q.el : null); return; }
+    play("nod", 620); });
+  new MutationObserver(function(){ wake(2); }).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
+  window.__pondWake = wake;
+  size(); target();
 })();
 </script>
 </body>
