@@ -2336,7 +2336,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261221221217";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261221222428";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3966,17 +3966,15 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     try{ const ps = (ibkr && Array.isArray(ibkr.posiciones)) ? ibkr.posiciones.filter(x=>Number(x.prev)>0 && Number(x.precio)>0 && Number(x.sh)>0).map(x=>({t:x.t, d:Number(x.sh)*(Number(x.precio)-Number(x.prev))})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0] : null;
       if(ps && Math.abs(ps.d) >= 40) out.push({h: `${ps.t} ${ps.d>0?"made":"lost"} you US$${Math.round(Math.abs(ps.d))} today.`, go: "stocks"}); }catch(e){}
     return out; };
-  // Dec 7: the Calculator (split a bill, loan calc) reads loans, numbers and the WhatsApp message helpers from here
+  // Dec 7: the Split and Lend screens read loans, numbers and the WhatsApp message helpers from here
   window.__calcCtx = {
     db: () => db, owner: () => !(window.MP_ME && !window.MP_ME.owner), toast: (a,b) => toast(a,b),
     names: () => [...new Set([...loans.map(l=>l.nombre), ...(config.deudas||[]).map(d=>d.nombre), ...Object.values(contactos).map(c=>c.nombre)].map(n=>cap(String(n||"").trim())).filter(Boolean))].sort(),
     canon: n => { const k = norm(n), all = [...loans.map(l=>l.nombre), ...(config.deudas||[]).map(d=>d.nombre), ...Object.values(contactos).map(c=>c.nombre)].filter(Boolean); const hit = all.find(a => norm(a)===k) || all.find(a => norm(a).startsWith(k+" ") || k.startsWith(norm(a)+" ")); return hit ? cap(String(hit).trim()) : cap(String(n).trim()); },
     owed: n => owedBy(n), tel: n => telOf(n), saveTel: (n,t) => saveTel(n,t), wa: (t,m) => waLink(t,m),
     sent: (n,m) => warmSent(n,m),
-    goal: () => Number(config.meta)||0,
     popOut: async (monto, nombre) => { const last = [...corriente].sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0))[0], cc0 = last ? Number(last.saldo)||0 : 0;
       await db.collection("corriente").add({saldo: Math.max(0, cc0 - monto), date: today() > (last&&last.date||"") ? today() : (last.date||today()), createdAt: Date.now(), move: -monto, note: "Loan to " + nombre}); },
-    hourly: () => { const f = (config.fijos||[]).find(x => !x.pausado && Number(x.monto) > 0 && /newlink|sueldo|salari|salary|n[oó]mina|payroll|quincena/i.test(x.fuente||"")); if(!f) return 0; const mo = Number(f.monto) * (f.semanal ? 4.33 : Math.max(1, (f.dias||[]).length)); return mo / 173.3; },
     msg: (name, what, total, share, people, due) => { const R = x => "RD$" + Math.round(x).toLocaleString("en-US");
       const w = /^la cuenta$/i.test(what) ? "La cuenta" : cap1(what), dd = due ? new Date(due+"T12:00").toLocaleDateString("es-DO", {weekday:"short", day:"numeric", month:"short"}).replace(/\./g, "").replace(",", "") : "";
       return `${w}: ${R(total)} entre ${people}. Te toca ${R(share)}` + (dd ? `, para el ${dd}.` : "."); }
@@ -8091,7 +8089,7 @@ TRACKER DATA:
 <script id="pato-bar-js">
 (function(){
   var H = document.documentElement, typing = function(e){ var t = e && e.target; return t && (t.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/i.test(t.type) || t.tagName === "TEXTAREA" || t.tagName === "SELECT"); };
-  // Dec 7 fix: on iPhone, closing a sheet (Calculator, Snap) while a field had focus fires no focusout, so kb-open stuck and the tab bar stayed hidden on every tab.
+  // Dec 7 fix: on iPhone, closing a sheet (Lend, Snap) while a field had focus fires no focusout, so kb-open stuck and the tab bar stayed hidden on every tab.
   // Now the bar only hides while a VISIBLE field really has focus; anything else drops the class and blurs the stale field.
   var live = function(){ var a = document.activeElement; if(!typing({target: a}) || !a.isConnected) return false; if(a.closest("[hidden]")) return false; var r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   var check = function(){ if(!H.classList.contains("kb-open")) return; if(live()) return; H.classList.remove("kb-open"); var a = document.activeElement; if(a && a !== document.body && typing({target: a})) try{ a.blur(); }catch(e){} window.scrollBy(0,0); };
@@ -8113,53 +8111,17 @@ TRACKER DATA:
   animation:cIn .32s cubic-bezier(.2,.9,.3,1);font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
 #calcDlg[hidden]{display:none}
 @keyframes cIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-@keyframes cPop{0%{transform:scale(.92);opacity:.4}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
 @keyframes cUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes cShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @keyframes cDraw{to{stroke-dashoffset:0}}
 #calcDlg .ctop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 6px}
-#calcDlg .cseg{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
-#calcDlg .cseg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--card);box-shadow:var(--sh1);transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
+#calcDlg .cseg{position:relative;flex:1;display:grid;grid-template-columns:repeat(2,1fr);padding:4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#calcDlg .cseg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/2);border-radius:999px;background:var(--card);box-shadow:var(--sh1);transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
 #calcDlg .cseg button{position:relative;z-index:1;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:.95rem;padding:9px 0;cursor:pointer;transition:color .25s}
 #calcDlg .cseg button[aria-selected="true"]{color:var(--ink)}
 #calcDlg .cx{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);cursor:pointer}
 #calcDlg .cpane{flex:1;min-height:0;display:flex;flex-direction:column}
-/* ---- Calc */
-#calcDlg .cdisp{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 24px 6px;text-align:right;overflow:hidden}
-#calcDlg .cdisp > *{flex-shrink:0}
-#calcDlg .ctape{flex-shrink:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;margin-bottom:auto;padding-top:6px;-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%)}
-#calcDlg .ctape button{border:0;background:none;padding:0;text-align:right;color:var(--muted);font:inherit;font-size:.95rem;cursor:pointer;opacity:.75}
-#calcDlg .ctape button b{color:var(--ink);font-weight:700;margin-left:6px}
-#calcDlg .cexpr{min-height:1.6em;font-size:1.3rem;color:var(--muted);word-break:break-all;line-height:1.3}
-#calcDlg .cexpr .o{color:var(--mango-ink);font-weight:700;margin:0 .18em}
-#calcDlg .cexpr .u{font-size:.72em;font-weight:700;color:var(--green);margin-right:1px}
-#calcDlg .cbig{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;margin-top:2px;line-height:1.05;white-space:nowrap}
-#calcDlg .cbig small{font-size:1.15rem;font-weight:700;color:var(--muted)}
-#calcDlg .cbig b{font-size:4.1rem;font-weight:700;letter-spacing:-.035em;transition:font-size .15s}
-#calcDlg .cbig.live b{color:color-mix(in srgb,var(--ink) 55%,transparent)}
-#calcDlg .cbig.pop b{animation:cPop .38s cubic-bezier(.2,1.2,.4,1)}
-html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-spacing:-.01em}
-#calcDlg .csub{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;min-height:32px}
-#calcDlg .cfx{border:0;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
-#calcDlg .cins{font-size:.85rem;color:var(--muted);width:100%;min-height:1.2em}
-#calcDlg .cins b{color:var(--ink)}
-#calcDlg .cacts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;min-height:40px}
-#calcDlg .cacts button{border:0;padding:10px 16px;border-radius:999px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent);animation:cUp .3s both}
-#calcDlg .cacts button:nth-child(2){animation-delay:.04s}#calcDlg .cacts button:nth-child(3){animation-delay:.08s}
-#calcDlg .cacts button.hot{background:var(--mango);color:#1b1306}
-#calcDlg .ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
-#calcDlg .ckeys button{height:min(74px,9.4vh);border:0;border-radius:24px;font:inherit;font-size:1.75rem;font-weight:600;cursor:pointer;color:var(--ink);
-  background:color-mix(in srgb,var(--ink) 7%,var(--card));box-shadow:inset 0 -2px 0 color-mix(in srgb,#000 12%,transparent);transition:transform .15s,filter .15s,background .25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#calcDlg .ckeys button:active,#calcDlg .ckeys button.dn{transform:scale(.93);filter:brightness(1.15)}
-#calcDlg .ckeys .op{background:var(--green-soft);color:var(--green);font-size:1.9rem}
-#calcDlg .ckeys .op.on{background:var(--green);color:var(--on-green)}
-#calcDlg .ckeys .fn{color:var(--muted);font-size:1.25rem;font-weight:700}
-#calcDlg .ckeys .ac{color:var(--red)}
-#calcDlg .ckeys .usd{font-size:1.05rem;font-weight:700;color:var(--green)}
-#calcDlg .ckeys .usd.on{background:var(--green);color:var(--on-green)}
-#calcDlg .ckeys .eq{background:var(--mango);color:#1b1306;font-size:2rem;font-weight:700}
-#calcDlg .shake{animation:cShake .3s}
-/* ---- Split / Loan */
+/* ---- Split / Lend */
+html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-spacing:-.01em}
 #calcDlg .cscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px 24px;-webkit-user-select:text;user-select:text}
 #calcDlg .chero{text-align:center;padding:18px 0 8px}
 #calcDlg .chero input.what{border:0;background:none;text-align:center;font:inherit;font-size:1rem;font-weight:700;color:var(--muted);width:100%;padding:4px;outline:none}
@@ -8235,8 +8197,8 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
 #calcDlg .wgo svg{width:20px;height:20px}
 </style>
 <label id="calcHap" aria-hidden="true" style="position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden"><input type="checkbox" switch tabindex="-1"></label>
-<div id="calcDlg" hidden role="dialog" aria-modal="true" aria-label="Calculator">
-  <div class="ctop"><div class="cseg" role="tablist"><i></i><button type="button" data-m="calc" aria-selected="true">Calc</button><button type="button" data-m="split" aria-selected="false">Split</button><button type="button" data-m="loan" aria-selected="false">Lend</button></div>
+<div id="calcDlg" hidden role="dialog" aria-modal="true" aria-label="Lend or split">
+  <div class="ctop"><div class="cseg" role="tablist"><i></i><button type="button" data-m="split" aria-selected="false">Split</button><button type="button" data-m="loan" aria-selected="false">Lend</button></div>
     <button type="button" class="cx" id="calcX" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="cpane" id="calcBody"></div>
 </div>
@@ -8267,122 +8229,16 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     if(!isFinite(from) || Math.abs(to - from) < 0.005){ el.textContent = fmt(to); return; }
     (function f(t){ var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if(k < 1) el._r = requestAnimationFrame(f); })(t0); }
 
-  // ---- the expression reader: no eval. "12,500/3", "4 x 850", "200 usd + 3,000", "15% of 3200", "3200 + 10%"
-  function calc(src, r){
-    var s = " " + String(src||"").toLowerCase() + " ";
-    s = s.replace(/rd\s*\$?|pesos?|dop/g, " ").replace(/us\s*\$|\busd\b|d[oó]lares?|dollars?|bucks/g, " u ").replace(/\$/g, " ")
-      .replace(/×|✕/g, "*").replace(/÷/g, "/").replace(/[−–—]/g, "-").replace(/,/g, "").replace(/(\d)\s*x\s*(?=[\d(.])/g, "$1*").replace(/\bx\b/g, "*")
-      .replace(/\b(of|de)\b/g, "@").replace(/\bu\s*(\d+(?:\.\d+)?)/g, "$1u");
-    var re = /\s*(?:(\d+(?:\.\d+)?|\.\d+)\.?\s*(k|mil|m)?\s*(u)?|([()+\-*\/%@])|(u))/y, toks = [], m, used = false;
-    re.lastIndex = 0;
-    while(re.lastIndex < s.length){
-      if(/^\s*$/.test(s.slice(re.lastIndex))) break;
-      m = re.exec(s); if(!m) return null;
-      if(m[1] != null){ var v = Number(m[1]); if(m[2]) v *= m[2] === "m" ? 1e6 : 1e3; if(m[3]){ v *= r; used = true; } toks.push({n: v}); }
-      else if(m[4]) toks.push({o: m[4]});
-      else if(m[5]){ if(toks.length && toks[toks.length-1].n != null && !toks[toks.length-1].u){ toks[toks.length-1].n *= r; toks[toks.length-1].u = 1; used = true; } else return null; }
-    }
-    if(!toks.length) return null;
-    var p = 0, bad = false;
-    var peek = function(){ return toks[p]; };
-    function atom(){ var t = toks[p]; if(!t){ bad = true; return {v:0}; } if(t.n != null){ p++; return {v: t.n}; } if(t.o === "("){ p++; var e = expr(); if(!toks[p] || toks[p].o !== ")"){ bad = true; } else p++; return e; } bad = true; return {v:0}; }
-    function factor(){ var t = peek(); if(t && t.o === "-"){ p++; var f = factor(); return {v: -f.v, pct: f.pct}; } if(t && t.o === "+"){ p++; return factor(); } var a = atom(); while(peek() && peek().o === "%"){ p++; a = {v: a.v / 100, pct: true}; } return a; }
-    function term(){ var a = factor(); for(;;){ var t = peek(); if(!t || ["*", "/", "@"].indexOf(t.o) < 0) break; p++; var b = factor();
-      if(t.o === "/"){ if(b.v === 0){ bad = true; return {v:0}; } a = {v: a.v / b.v}; } else a = {v: a.v * b.v}; } return a; }
-    function expr(){ var a = term(); for(;;){ var t = peek(); if(!t || (t.o !== "+" && t.o !== "-")) break; p++; var b = term(); var bv = b.pct ? a.v * b.v : b.v; a = {v: t.o === "+" ? a.v + bv : a.v - bv}; } return a; }
-    var res = expr(); if(bad || p < toks.length || !isFinite(res.v)) return null;
-    return {v: res.v, usd: used};
-  }
-  window.__calcEval = calc;
+  var dlg = $("calcDlg"), body = $("calcBody"), mode = "loan", saving = false;
+  var st = {total:"", what:"", tip:false, ppl:[{name:"", share:""}], due:7, lAmt:"", lBack:"", lN:1, lFreq:"mensual", lName:"", lDue:30, lSrc:"bhd", lTel:""};
+  try{ localStorage.removeItem("pato-calc-tape"); }catch(e){}   // Dec 21: Marco removed the calculator; Split and Lend stay
 
-  var dlg = $("calcDlg"), body = $("calcBody"), mode = "calc", saving = false;
-  var st = {expr:"", done:false, cur:"RD", total:"", what:"", tip:false, ppl:[{name:"", share:""}], due:7, lAmt:"", lBack:"", lN:1, lFreq:"mensual", lName:"", lDue:30, lSrc:"bhd", lTel:""};
-  var tape = []; try{ tape = JSON.parse(localStorage.getItem("pato-calc-tape") || "[]").slice(0, 6); }catch(e){}
-
-  function setMode(m){ mode = m; var i = ["calc", "split", "loan"].indexOf(m);
+  function setMode(m){ mode = m; var i = ["split", "loan"].indexOf(m);
     dlg.querySelector(".cseg i").style.transform = "translateX(" + (i * 100) + "%)";
     dlg.querySelectorAll(".cseg button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.m === m ? "true" : "false"); }); render(); }
-  dlg.querySelectorAll(".cseg button").forEach(function(b){ b.onclick = function(){ if(b.dataset.m === mode) return; tick(); carry(b.dataset.m); setMode(b.dataset.m); }; });
+  dlg.querySelectorAll(".cseg button").forEach(function(b){ b.onclick = function(){ if(b.dataset.m === mode) return; tick(); setMode(b.dataset.m); }; });
   $("calcX").onclick = function(){ dlg.hidden = true; };
-  // Dec 7 (Marco): like converter apps, what you type stays the big number in the currency you type in; the other currency shows below
-  function ev(x){ return calc(x, st.cur === "US" ? 1 / rate() : rate()); }
-  function rdOf(v){ return st.cur === "US" ? v * rate() : v; }
-  function curVal(){ var e = ev(st.expr); return e && e.v > 0 ? Math.round(rdOf(e.v) * 100) / 100 : 0; }
-  function carry(to){ if(mode !== "calc") return; var v = curVal(); if(!v) return; if(to === "split" && !pnum(st.total)) st.total = String(v); if(to === "loan" && !pnum(st.lAmt)) st.lAmt = String(v); }
-  function render(){ saving = false; if(mode === "calc") rCalc(); else if(mode === "split") rSplit(); else rLoan(); }
-
-  // ================= Calc =================
-  function pretty(x){
-    return String(x).replace(/(\d+\.?\d*)(u?)|([+\-*\/%])/g, function(m, n, u, o){
-      if(o) return o === "%" ? '<span class="o">%</span>' : '<span class="o">' + ({"+":"+","-":"−","*":"×","/":"÷"})[o] + '</span>';
-      var parts = n.split("."), int = Number(parts[0]).toLocaleString("en-US"); return (u ? '<span class="u">' + (st.cur === "US" ? "RD$" : "US$") + '</span>' : "") + int + (parts.length > 1 ? "." + parts[1] : ""); });
-  }
-  function insight(v){
-    var c = C(), bits = []; if(!c || !(v > 0)) return "";
-    var hr = c.hourly(); if(hr > 0){ var h = v / hr; bits.push(h < 1 ? "<b>" + Math.max(1, Math.round(h * 60)) + " min</b> of work" : h < 40 ? "<b>" + num(h, 1) + " h</b> of work" : "<b>" + num(h / 8, 1) + " days</b> of work"); }
-    var g = c.goal(); if(g > 0 && v >= g * 0.0005) bits.push("<b>" + num(v / g * 100, v / g < 0.01 ? 2 : 1) + "%</b> of your " + (g >= 1e6 ? num(g / 1e6, 1).replace(/\.0$/, "") + "M" : rd0(g)) + " goal");
-    return bits.join(" · ");
-  }
-  function rCalc(){
-    body.innerHTML = '<div class="cdisp"><div class="ctape" id="cTape"></div><div class="cexpr" id="cExpr"></div><div class="cbig" id="cBig"><small id="cCur">RD$</small><b id="cVal">0</b></div>' +
-      '<div class="csub"><button type="button" class="cfx" id="cFx" hidden></button><div class="cins" id="cIns"></div></div><div class="cacts" id="cActs"></div></div>' +
-      '<div class="ckeys" id="cKeys">' + [["AC","fn ac"],["⌫","fn"],["%","op"],["/","op"],["7"],["8"],["9"],["*","op"],["4"],["5"],["6"],["-","op"],["1"],["2"],["3"],["+","op"],["US$","usd"],["0"],["."],["=","eq"]].map(function(k){
-        var lab = ({"/":"÷","*":"×","-":"−","⌫":'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg>'})[k[0]] || k[0];
-        return '<button type="button" data-k="' + k[0] + '" class="' + (k[1]||"") + '" aria-label="' + ({"/":"divide","*":"times","-":"minus","+":"plus","⌫":"delete","=":"equals"})[k[0]] + '">' + lab + '</button>'; }).join("").replace(/ aria-label="undefined"/g, "") + '</div>';
-    body.querySelectorAll("[data-k]").forEach(function(b){
-      b.addEventListener("pointerdown", function(){ b.classList.add("dn"); });
-      ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ b.addEventListener(ev, function(){ b.classList.remove("dn"); }); });
-      b.onclick = function(){ tick(); key(b.dataset.k); };
-    });
-    upd(false);
-  }
-  function lastNum(){ var m = st.expr.match(/(\d+\.?\d*)(u?)$/); return m; }
-  function key(k){
-    var e = st.expr, last = e.slice(-1);
-    if(k === "AC"){ st.expr = ""; st.done = false; return upd(false); }
-    if(k === "⌫"){ st.done = false; st.expr = e.slice(0, -1); return upd(false); }
-    if(/^\d$/.test(k)){ if(st.done){ e = ""; st.done = false; } if(last === "u" || last === "%"){ e += "*"; }
-      var ln = (e.match(/(\d+\.?\d*)$/) || [""])[0]; if(ln === "0") e = e.slice(0, -1); if(ln.replace(".", "").length >= 12) return shake();
-      st.expr = e + k; return upd(false); }
-    if(k === "."){ if(st.done){ e = ""; st.done = false; } var l2 = (e.match(/(\d+\.?\d*)$/) || [""])[0]; if(l2.indexOf(".") >= 0) return shake(); if(last === "u" || last === "%") return shake(); st.expr = e + (l2 ? "." : "0."); return upd(false); }
-    if(k === "US$"){ st.done = false; if(last === "u"){ st.expr = e.slice(0, -1); return upd(false); } if(/[\d.]/.test(last)){ st.expr = e.replace(/\.$/, "") + "u"; return upd(false); } return shake(); }
-    if(k === "%"){ st.done = false; if(/[\du]/.test(last)){ st.expr = e + "%"; return upd(false); } return shake(); }
-    if(/[+\-*\/]/.test(k)){ st.done = false; if(!e){ if(k === "-"){ st.expr = "-"; return upd(false); } return shake(); }
-      e = e.replace(/\.$/, ""); if(/[+\-*\/]$/.test(e)) e = e.slice(0, -1); if(!e) return upd(false); st.expr = e + k; return upd(false); }
-    if(k === "="){ var r = ev(st.expr); if(!r || /^-?\d+\.?\d*$/.test(st.expr)) return r ? null : shake();
-      var v = Math.round(r.v * 100) / 100; tape.unshift({e: st.expr, v: v, c: st.cur}); tape = tape.slice(0, 6); try{ localStorage.setItem("pato-calc-tape", JSON.stringify(tape)); }catch(x){}
-      st.expr = String(v); st.done = true; upd(true); }
-  }
-  function shake(){ var b = $("cBig"); if(!b) return; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
-  function upd(final){
-    var X = $("cExpr"), V = $("cVal"), B = $("cBig"); if(!V) return;
-    var r = ev(st.expr.replace(/[+\-*\/.]$/, "")), plain = /^-?\d+\.?\d*$/.test(st.expr);
-    X.innerHTML = st.done || plain || !st.expr ? (st.done && tape[0] ? pretty(tape[0].e) + ' <span class="o">=</span>' : "&nbsp;") : pretty(st.expr);
-    var v = r ? r.v : (st.expr ? null : 0), us$ = st.cur === "US";
-    if(v === null){ B.classList.add("live"); }
-    else { var shown = v, txt = num(shown, 2); V.textContent = plain && !st.done ? prettyPlain(st.expr) : txt; V.dataset.v = shown; B.classList.toggle("live", !plain && !st.done && !!st.expr); }
-    $("cCur").textContent = us$ ? "US$" : "RD$";
-    var len = V.textContent.length; V.style.fontSize = len <= 7 ? "4.1rem" : len <= 9 ? "3.4rem" : len <= 11 ? "2.8rem" : "2.3rem";
-    if(final){ B.classList.remove("pop"); void B.offsetWidth; B.classList.add("pop"); }
-    var ok = v > 0, fx = $("cFx");
-    fx.hidden = !ok; if(ok) fx.innerHTML = (us$ ? "≈ " + rd0(v * rate()) : "≈ " + us(v / rate())) + ' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
-    fx.onclick = function(){ tick(); var cv = us$ ? v * rate() : v / rate(); st.cur = us$ ? "RD" : "US"; st.expr = String(Math.round(cv * 100) / 100); st.done = true; upd(true); };
-    $("cIns").innerHTML = ok ? insight(rdOf(v)) : "";
-    var A = $("cActs"), sig = ok ? "y" : "n"; if(A.dataset.s !== sig){ A.dataset.s = sig;
-      A.innerHTML = ok ? '<button type="button" class="hot" data-a="log">Log it</button><button type="button" data-a="split">Split it</button><button type="button" data-a="loan">Lend it</button>' : "";
-      A.querySelectorAll("[data-a]").forEach(function(b){ b.onclick = function(){ tick(); var val = curVal(); if(!val) return;
-        if(b.dataset.a === "log"){ var txt = st.cur === "US" ? String(Math.round(val / rate() * 100) / 100) + " usd " : String(val) + " "; dlg.hidden = true; if(window.__snapOpen) window.__snapOpen(txt); }
-        else { carry(b.dataset.a); if(b.dataset.a === "split") st.total = String(val); else st.lAmt = String(val); setMode(b.dataset.a); } }; }); }
-    keysState(); tapeRender();
-  }
-  function prettyPlain(x){ var neg = x[0] === "-", s = neg ? x.slice(1) : x, parts = s.split("."); return (neg ? "-" : "") + (parts[0] ? Number(parts[0]).toLocaleString("en-US") : "0") + (parts.length > 1 ? "." + parts[1] : ""); }
-  function keysState(){ var K = $("cKeys"); if(!K) return; var last = st.expr.slice(-1);
-    K.querySelectorAll(".op").forEach(function(b){ b.classList.toggle("on", !st.done && b.dataset.k === last && b.dataset.k !== "%"); });
-    K.querySelector(".usd").classList.toggle("on", last === "u"); K.querySelector(".usd").textContent = st.cur === "US" ? "RD$" : "US$";
-    K.querySelector(".ac").textContent = st.expr ? "C" : "AC"; }
-  function tapeRender(){ var T = $("cTape"); if(!T) return; var list = tape.slice(st.done ? 1 : 0, (st.done ? 1 : 0) + 3).reverse();
-    T.innerHTML = list.map(function(t){ return '<button type="button" data-v="' + t.v + '">' + pretty(t.e) + ' =<b>' + (t.c === "US" ? "US$" : "") + num(t.v, 2) + '</b></button>'; }).join("");
-    T.querySelectorAll("[data-v]").forEach(function(b){ b.onclick = function(){ tick(); var e = st.expr, last = e.slice(-1); if(!e || st.done) st.expr = b.dataset.v; else if(/[+\-*\/]/.test(last)) st.expr = e + b.dataset.v; else st.expr = b.dataset.v; st.done = false; upd(true); }; }); }
+  function render(){ saving = false; if(mode === "split") rSplit(); else rLoan(); }
 
   // ================= Split =================
   function dchip(id, v){ return '<label class="dchip" id="' + id + '" aria-pressed="' + (!!v) + '"><span>' + (v ? dlab(v) : "Pick a date") + '</span><input type="date" min="' + todayStr() + '" value="' + esc(v) + '"></label>'; }
@@ -8587,19 +8443,13 @@ html[data-palette^="goyard"] #calcDlg .cbig b,html[data-palette^="goyard"] #calc
     usdNote = ""; queue = [];
     open('<h3>Add to Pato</h3><p class="sub">Snap a receipt, transfer, investment or bet.</p><div class="bt"><button type="button" class="primary" id="snapPhoto">Take a photo</button></div>' +
       '<div class="snap-type"><input id="snapText" placeholder="Or type anything to log" autocomplete="off" enterkeyhint="send"><button type="button" class="secondary" id="snapSend" aria-label="Log it">Log</button></div>' +
-      '<button type="button" class="secondary" id="snapCalc" style="width:100%;margin-top:8px">Calculator</button><button type="button" class="snap-x" id="snapCancel">Cancel</button>');
-    $("snapCalc").onclick = function(){ close(); if(window.mpCalc) window.mpCalc.open({}); };
+      '<button type="button" class="snap-x" id="snapCancel">Cancel</button>');
     $("snapPhoto").onclick = function(){ close(); $("snapFile").click(); };
     var send = function(){ var t = $("snapText").value.trim(); if(t.length < 2){ $("snapText").focus(); return; } close(); read({text:t}); };
     $("snapSend").onclick = send; $("snapText").onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); send(); } };
     $("snapCancel").onclick = close;
   }
-  window.__snapOpen = function(txt){ $("snapBtn").onclick(); setTimeout(function(){ var t = $("snapText"); if(t && txt){ t.value = txt; t.focus(); } }, 30); };
-  (function(){ var b = $("snapBtn"), t = null, fired = false;   // Dec 7 (Marco, #8): hold the camera button to open the Calculator
-    b.addEventListener("pointerdown", function(){ fired = false; clearTimeout(t); t = setTimeout(function(){ fired = true; if(window.__patoTick) window.__patoTick(); if(window.mpCalc) window.mpCalc.open({mode: "calc"}); }, 420); });
-    ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){ b.addEventListener(ev, function(){ clearTimeout(t); }); });
-    b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
-    b.addEventListener("click", function(e){ if(fired){ e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true); })();
+  $("snapBtn").addEventListener("contextmenu", function(e){ e.preventDefault(); });
   $("snapBtn").onclick = function(){ if(!(window.mpClaudeKey && window.mpClaudeKey.get())){ keySheet(chooser); return; } chooser(); };
   $("snapFile").addEventListener("change", function(){
     file = $("snapFile").files && $("snapFile").files[0]; $("snapFile").value = ""; if(file) read({file:file});
@@ -11121,6 +10971,7 @@ li.sw-l .sw-d{visibility:hidden}
 html[data-palette="goyardt"] #amb{opacity:.6}
 html:not([data-palette="goyards"]):not([data-palette="goyardt"]) #amb{display:none}
 html:root[data-palette="goyards"]{--mb:#112A1F}html:root[data-palette="goyards"][data-ptab=stocks]{--mb:#11303B}html:root[data-palette="goyards"][data-ptab=spending]{--mb:#341C24}html:root[data-palette="goyards"][data-ptab=loans]{--mb:#1C2647}html:root[data-palette="goyards"][data-ptab=trends]{--mb:#2B1F40}html:root[data-palette="goyards"][data-ptab=poker]{--mb:#19251F}
+html:root[data-palette="goyards"]:not([data-ptab=savings]) #calcDlg{--paper:color-mix(in srgb,var(--mb) 48%,#000);background:radial-gradient(130% 55% at 50% -5%,color-mix(in srgb,var(--mb) 88%,#fff) 0%,var(--paper) 62%)}
 html:root[data-palette="goyards"]:not([data-ptab=savings]) .tabp :is(section,.hero){background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012)),var(--mb)!important}
 html:root[data-palette="goyards"]:not([data-ptab=savings]){--muted:#B9BEC4;--line:color-mix(in srgb,var(--mb) 72%,#fff);--green-soft:color-mix(in srgb,var(--mb) 80%,#fff);--card:var(--mb)}
 html:root[data-palette="goyards"] body::after,html:root[data-palette="goyards"] #sbCover{transition:background-color .7s ease}
