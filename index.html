@@ -6778,36 +6778,68 @@ Purchases (id | merchant | amount RD$):
     finally{ spAutoBusy = false; }
   }
 
-  // ---- swipe a spending row: left deletes (or removes from totals), right edits ----
+  // ---- swipe a spending row (Dec 20, iOS style): swipe left and the row stays open with Edit and Trash buttons on the right (swipe all the way to delete); swipe right edits ----
+  let swOpen = null;
+  document.addEventListener("pointerdown", ev => { if(swOpen && !swOpen.li.contains(ev.target)) swOpen.close(); }, {capture:true, passive:true});
+  const SW_ICO = {
+    Edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    Delete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+    Remove:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+    Again:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
+  };
   function spSwipe(li){
-    const inner = li.querySelector(".sw-in"), L = li.dataset.swl, Rt = li.dataset.swr;
+    const inner = li.querySelector(".sw-in"), L = li.dataset.swl, Rt = li.dataset.swr, id = li.dataset.sw;
     if(!inner || (!L && !Rt)) return;
-    let x0=0, y0=0, dx=0, on=false, dir=null, lx=0, lt=0, tilt=0, armed=false;
-    const reset = () => { armed=false; li.classList.remove("sw-arm"); inner.style.transform = ""; li.classList.remove("sw-l","sw-r","sw-drag"); };
-    inner.addEventListener("pointerdown", e => { if(e.target.closest("button,select,input,a")) return; x0=e.clientX; y0=e.clientY; dx=0; on=true; dir=null; lx=e.clientX; lt=performance.now(); tilt=0; armed=false; });
+    const OPEN = (Rt ? 72 : 0) + (L ? 72 : 0), RMo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let tray = null;
+    if(L || Rt){
+      tray = document.createElement("div"); tray.className = "sw-tray";
+      tray.innerHTML = (Rt ? `<button type="button" class="sw-b e" aria-label="Edit">${SW_ICO.Edit}<span>Edit</span></button>` : "") + (L ? `<button type="button" class="sw-b d" aria-label="${L}">${SW_ICO[L==="Count again"?"Again":L]||SW_ICO.Remove}<span>${L==="Count again"?"Count":L}</span></button>` : "");
+      li.insertBefore(tray, li.firstChild);
+    }
+    let x0=0, y0=0, dx=0, base=0, on=false, dir=null, lx=0, lt=0, tilt=0, armed=false, snapped=false, isOpen=false, v=0, tok=0;
+    const setTray = w => { if(tray) tray.style.width = Math.max(OPEN, w) + "px"; };
+    const closeNow = () => { tok++; isOpen=false; armed=false; snapped=false; if(swOpen && swOpen.li===li) swOpen=null; inner.style.transform=""; li.classList.remove("sw-r","sw-drag","sw-arm"); const k=tok; setTimeout(()=>{ if(k===tok && !isOpen){ li.classList.remove("sw-l"); setTray(OPEN); } }, 360); };
+    const openNow = () => { tok++; if(swOpen && swOpen.li!==li) swOpen.close(); isOpen=true; swOpen={li, close:closeNow}; li.classList.add("sw-l"); li.classList.remove("sw-r","sw-drag","sw-arm"); setTray(OPEN); inner.style.transform = `translateX(${-OPEN}px)`; };
+    const commit = () => {
+      const tt = spend.find(x=>x.id===id), hard = L==="Delete" && tt && !(tt.fromSav && tt.savEntry) && !RMo();
+      inner.style.transform = "translateX(-100%)"; isOpen=false; if(swOpen && swOpen.li===li) swOpen=null;
+      setTimeout(()=>{
+        if(hard){ li.style.height = li.offsetHeight+"px"; li.style.overflow = "hidden"; li.style.transition = "height .28s cubic-bezier(.3,.7,.2,1), opacity .2s, padding .28s"; void li.offsetHeight; li.style.height = "0px"; li.style.opacity = "0"; li.style.paddingTop = li.style.paddingBottom = "0";
+          setTimeout(()=>{ spSwipeLeft(id); setTimeout(()=>{ if(li.isConnected){ li.style.cssText = ""; closeNow(); } }, 1500); }, 270); }
+        else { closeNow(); spSwipeLeft(id); }
+      }, 170);
+    };
+    if(tray){
+      const be = tray.querySelector(".e"), bd = tray.querySelector(".d");
+      if(be) be.onclick = ev => { ev.stopPropagation(); closeNow(); spEditOpen(id); };
+      if(bd) bd.onclick = ev => { ev.stopPropagation(); commit(); };
+    }
+    inner.addEventListener("pointerdown", e => { if(e.target.closest("button,select,input,a")) return; x0=e.clientX; y0=e.clientY; dx=isOpen?-OPEN:0; base=dx; on=true; dir=null; lx=e.clientX; lt=performance.now(); tilt=0; v=0; armed=false; snapped=false; });
     inner.addEventListener("pointermove", e => {
       if(!on) return;
       const mx = e.clientX-x0, my = e.clientY-y0;
-      if(!dir){ if(Math.abs(mx)<8 && Math.abs(my)<8) return; dir = Math.abs(mx) > Math.abs(my) ? "h" : "v"; if(dir==="h"){ li.classList.add("sw-drag"); try{ inner.setPointerCapture(e.pointerId); }catch(_){} } }
+      if(!dir){ if(Math.abs(mx)<8 && Math.abs(my)<8) return; dir = Math.abs(mx) > Math.abs(my) ? "h" : "v"; if(dir==="h"){ tok++; li.classList.add("sw-drag"); try{ inner.setPointerCapture(e.pointerId); }catch(_){} } }
       if(dir!=="h") return;
-      dx = mx; if(dx<0 && !L) dx = 0; if(dx>0 && !Rt) dx = 0;
-      { const A=Math.abs(dx), sg=dx<0?-1:1; dx = sg*(A<=110 ? A : 110+Math.min(50,(A-110)*.35)); }   /* Dec 20: rubber band past the edge */
-      { const now=performance.now(), v=(e.clientX-lx)/Math.max(1,now-lt); lx=e.clientX; lt=now; tilt=tilt*.6+Math.max(-5,Math.min(5,v*2.4))*.4; }   /* Dec 20: row tilts with finger speed, ticks when it passes the point of no return */
+      const W = li.offsetWidth || 360;
+      dx = base + mx; if(dx<0 && !L) dx = 0; if(dx>0 && !Rt) dx = 0;
+      if(dx>0){ const A=dx; dx = A<=110 ? A : 110+Math.min(50,(A-110)*.35); }   /* rubber band on the edit side */
+      dx = Math.max(-W, dx);
+      { const now=performance.now(); v=(e.clientX-lx)/Math.max(1,now-lt); lx=e.clientX; lt=now; tilt=tilt*.6+Math.max(-4,Math.min(4,v*2))*.4; }   /* tilts with finger speed */
       inner.style.transform = `translateX(${dx}px) skewX(${(-tilt).toFixed(2)}deg)`;
-      { const past=Math.abs(dx)>=90; if(past!==armed){ armed=past; li.classList.toggle("sw-arm", past); if(past && window.__patoTick) window.__patoTick(); } }
       li.classList.toggle("sw-l", dx<0); li.classList.toggle("sw-r", dx>0);
+      if(dx<0) setTray(-dx);
+      { const sn = dx<=-OPEN*.6; if(sn!==snapped){ snapped=sn; if(sn && window.__patoTick) window.__patoTick(); } }
+      { const past = dx <= -W*.55; if(past!==armed){ armed=past; li.classList.toggle("sw-arm", past); if(past && window.__patoTick) window.__patoTick(); } }
     });
     const end = () => {
       if(!on) return; on=false; li.classList.remove("sw-drag");
-      if(dir!=="h"){ reset(); return; }
-      const id = li.dataset.sw;
-      if(dx <= -90){ inner.style.transform = "translateX(-100%)";
-        const tt = spend.find(x=>x.id===id), hard = L==="Delete" && tt && !(tt.fromSav && tt.savEntry) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-        setTimeout(()=>{ if(hard){ li.style.height = li.offsetHeight+"px"; li.style.overflow = "hidden"; li.style.transition = "height .28s cubic-bezier(.3,.7,.2,1), opacity .2s, padding .28s"; void li.offsetHeight; li.style.height = "0px"; li.style.opacity = "0"; li.style.paddingTop = li.style.paddingBottom = "0";
-          setTimeout(()=>{ spSwipeLeft(id); setTimeout(()=>{ if(li.isConnected){ li.style.cssText = ""; reset(); } }, 1500); }, 270); }   /* Dec 20: the row collapses shut after a real delete */
-          else { reset(); spSwipeLeft(id); } }, 180); }
-      else if(dx >= 90){ reset(); spEditOpen(id); }
-      else reset();
+      if(dir!=="h"){ if(isOpen && dir===null){ closeNow(); } return; }
+      const W = li.offsetWidth || 360;
+      if(L && dx <= -W*.55) { commit(); return; }
+      if(L && (dx <= -OPEN*.6 || (!isOpen && v < -.6) ) && !(isOpen && v > .6)) { openNow(); return; }
+      if(Rt && dx >= 90 && !isOpen){ closeNow(); spEditOpen(id); return; }
+      closeNow();
     };
     inner.addEventListener("pointerup", end); inner.addEventListener("pointercancel", end);
   }
@@ -10821,6 +10853,28 @@ li.sw-arm .sw-e,li.sw-arm .sw-d{transform:scale(1.22)}
 @keyframes vtwipe{from{clip-path:circle(0 at var(--vx,50%) var(--vy,50%))}to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,50%))}}
 .tghost{pointer-events:none}
 @media (prefers-reduced-motion: reduce){.celebrate.on .cel-card>*{animation:none!important}::view-transition-new(root){animation:none}}
+
+/* Pato craft 3 (Dec 20): rows cascade in when a tab opens */
+html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(-n+9){animation:stg .5s cubic-bezier(.2,1,.3,1) both}
+html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(1){animation-delay:.12s}
+html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(2){animation-delay:.16s}
+html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(3){animation-delay:.2s}
+html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(4){animation-delay:.24s}
+html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(5){animation-delay:.28s}
+html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(n+6){animation-delay:.32s}
+@media (prefers-reduced-motion: reduce){html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li{animation:none!important}}
+
+/* swipe tray (Dec 20): Edit and Trash stay open on the right, like iOS */
+.sw-tray{position:absolute;top:0;bottom:0;right:0;display:flex;width:144px;z-index:1;opacity:0;pointer-events:none}
+li.sw-l .sw-tray{opacity:1;pointer-events:auto}
+.sw-b{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;font-size:.6875rem;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.sw-b.e{width:72px;flex:none;background:#4B6B8A}
+.sw-b.d{flex:1;min-width:72px;background:#B3402C}
+.sw-b svg{width:22px;height:22px;transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
+.sw-b:active{filter:brightness(.88)}
+li.sw-arm .sw-b.d svg{transform:scale(1.3)}
+li.sw-l .sw-bg{background:transparent}
+li.sw-l .sw-d{visibility:hidden}
 </style>
 <script id="pato-craft-js">
 (function(){
@@ -10984,7 +11038,7 @@ li.sw-arm .sw-e,li.sw-arm .sw-d{transform:scale(1.22)}
 
 (function(){
   try{
-    window.PATO_BUILD = "20261221011417";
+    window.PATO_BUILD = "20261221012224";
     var b = document.getElementById("upBtn"); if(!b) return;
     b.textContent = "App version " + window.PATO_BUILD.slice(4, 12) + " · Update";
     b.onclick = async function(){
@@ -10994,6 +11048,29 @@ li.sw-arm .sw-e,li.sw-arm .sw-d{transform:scale(1.22)}
       location.replace(location.pathname + "?v=" + Date.now());
     };
   }catch(e){}
+})();
+
+(function(){
+  var RM = function(){ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+  /* charts draw themselves in (line draws, area fades, bars grow, dots pop) when a tab opens or you change the range; not on every data tick */
+  try{
+    var armed = Date.now(), seen = {};
+    var arm = function(){ armed = Date.now(); };
+    var nav = document.querySelector("nav.tabs"); if(nav) new MutationObserver(arm).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]});
+    document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#p-savings,#p-trends")) arm(); }, true);
+    var draw = function(box){
+      var sv = box.querySelector("svg"); if(!sv || RM()) return;
+      if(seen[box.id] && Date.now() - armed > 1200) return; seen[box.id] = 1;
+      var ease = "cubic-bezier(.3,.7,.2,1)";
+      sv.querySelectorAll('path[stroke-width="2.5"],polyline[stroke-width="2"]').forEach(function(l){
+        try{ var len = l.getTotalLength ? l.getTotalLength() : 0; if(!len) return; l.style.strokeDasharray = len; l.animate([{strokeDashoffset: len}, {strokeDashoffset: 0}], {duration: 900, easing: ease}).onfinish = function(){ l.style.strokeDasharray = ""; }; }catch(e){} });
+      sv.querySelectorAll('path[fill="var(--green-soft)"]').forEach(function(a){ try{ a.animate([{opacity: 0}, {opacity: .7}], {duration: 900, delay: 250, easing: "ease-out", fill: "backwards"}); }catch(e){} });
+      sv.querySelectorAll("rect:not(.bhit):not(#cHit)").forEach(function(r, i){ if(r.getAttribute("fill") === "transparent") return;
+        try{ r.style.transformBox = "fill-box"; r.style.transformOrigin = "50% 100%"; r.animate([{transform: "scaleY(0)"}, {transform: "scaleY(1)"}], {duration: 520, delay: Math.min(i, 14) * 30, easing: "cubic-bezier(.2,1.2,.4,1)", fill: "backwards"}); }catch(e){} });
+      sv.querySelectorAll("circle:not(#cHc)").forEach(function(c, i){ try{ c.style.transformBox = "fill-box"; c.style.transformOrigin = "center"; c.animate([{transform: "scale(0)"}, {transform: "scale(1)"}], {duration: 380, delay: 700 + Math.min(i, 8) * 40, easing: "cubic-bezier(.2,1.6,.4,1)", fill: "backwards"}); }catch(e){} });
+    };
+    ["cSvg", "bSvg"].forEach(function(id){ var b = document.getElementById(id); if(b) new MutationObserver(function(){ draw(b); }).observe(b, {childList: true}); });
+  }catch(e){ try{ console.warn("craft3", e); }catch(_){} }
 })();
 </script>
 </body>
