@@ -3027,7 +3027,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   <div class="toast" id="toast" role="status" aria-live="polite"><span class="tk" aria-hidden="true">✓</span><div><b id="toastT"></b><small id="toastS"></small></div><button type="button" class="tundo" id="toastUndo" hidden>Undo</button></div>
 
   <button type="button" class="palbtn" id="palBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <div class="palette palsheet" id="palSheet" hidden><span>Look</span><div class="seg" role="group" aria-label="Colors"><button type="button" data-pal="goyards" aria-pressed="false">Green</button><button type="button" data-pal="goyardt" aria-pressed="false">Brown</button><button type="button" data-pal="goyardl" aria-pressed="false">Cream</button></div><button type="button" class="mini" id="sfToggle" hidden>Face ID lock: Off</button><button type="button" class="mini" id="goalSet">Goal and monthly limit</button><div id="curRow"><span>Show amounts in</span><div class="seg" role="group" aria-label="Currency"><button type="button" data-cur="DOP" aria-pressed="false">RD$</button><button type="button" data-cur="USD" aria-pressed="false">US$</button></div><div class="hint" id="curNote"></div></div></div>
+  <div class="palette palsheet" id="palSheet" hidden><span>Look</span><div class="seg" role="group" aria-label="Colors"><button type="button" data-pal="goyards" aria-pressed="false">Green</button><button type="button" data-pal="goyardt" aria-pressed="false">Brown</button><button type="button" data-pal="goyardl" aria-pressed="false">Cream</button></div><button type="button" class="mini" id="sfToggle" hidden>Face ID lock: Off</button><button type="button" class="mini" id="goalSet">Goal and monthly limit</button><button type="button" class="mini" id="upBtn">App version</button><div id="curRow"><span>Show amounts in</span><div class="seg" role="group" aria-label="Currency"><button type="button" data-cur="DOP" aria-pressed="false">RD$</button><button type="button" data-cur="USD" aria-pressed="false">US$</button></div><div class="hint" id="curNote"></div></div></div>
 
   <div class="notice" id="notice">This view can’t save data. Open the tracker from your Claude account to log transactions.</div>
 </main>
@@ -10980,6 +10980,20 @@ li.sw-arm .sw-e,li.sw-arm .sw-d{transform:scale(1.22)}
           mine = out; T.textContent = out; if(k < 1) requestAnimationFrame(step); else { mine = fin; T.textContent = fin; } })(t0); }
     }).observe(T, {childList: true, characterData: true});
   });
+})();
+
+(function(){
+  try{
+    window.PATO_BUILD = "20261221011417";
+    var b = document.getElementById("upBtn"); if(!b) return;
+    b.textContent = "App version " + window.PATO_BUILD.slice(4, 12) + " · Update";
+    b.onclick = async function(){
+      b.textContent = "Updating…";
+      try{ var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r){ return r.unregister(); })); }catch(e){}
+      try{ var ks = await caches.keys(); await Promise.all(ks.map(function(k){ return caches.delete(k); })); }catch(e){}
+      location.replace(location.pathname + "?v=" + Date.now());
+    };
+  }catch(e){}
 })();
 </script>
 </body>
