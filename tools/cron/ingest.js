@@ -14,15 +14,19 @@ const addDays = (iso, n) => new Date(Date.parse(iso + "T12:00:00Z") + n * 864e5)
 const tol = a => Math.max(50, a * 0.01);
 
 // Category keys are the app's (SP_CATS). Never "errands" (Marco's private one). Unknown stays "other": the app asks its own categorizer when it opens.
+// Keep this list the same as SP_STORES in index.html. First match wins. Names arrive in lowercase, without accents, digits or punctuation.
 const KEYS = [
-  ["rides", /\buber(?![\s*_.\-]*eats)|taxi|indrive|cabify/],
-  ["food", /vili|taconazo|pizzarelli|mcdonald|burger|rolling steak|pollos|green bowl|domino|barra junior|wendy|kfc|subway|pizza|cafe|coffee|panader|bakery|restaur|grill|sushi|helado|yogen|starbucks|supermerc|colmado|nacional|jumbo|asian market|total food|pedidosya|uber[\s*_.\-]*eats|glovo|dragon de or/],
-  ["gas", /\btotal\b|sigma|\bshell\b|texaco|\bnext\b|parqueo|estacionam|peaje|lavad|car wash|taller|gasolin|combustible|bomba/],
-  ["sport", /country club|padel|tenis|tennis|gimnasio|\bgym\b|body shop|sportline/],
-  ["out", /\bbar\b|casino|cerveceria|hotel|brewery|\bpub\b|lounge|discoteca|cinema|cine\b/],
-  ["shopping", /fortnite|epic games|playstation|steam|nintendo|apple|amazon|zara|nike|adidas|reloj|watch/],
-  ["subs", /spotify|netflix|disney|hbo|deliveroo|youtube|icloud|google one|openai|claude/],
-  ["health", /farmacia|pharm|carol|\bgbc\b|clinica|laboratorio|medic/],
+  ["rides", /\buber(?![\s*_.\-]*eats)|\btaxi|indrive|cabify/],
+  ["health", /farmacia|pharm|carol\b|\bgbc\b|hidalgos|clinica|laboratorio|medic|dental|hospital|optica/],
+  ["fees", /\bfees?\b|comision|impuesto|\bdgii\b|cargo bancario/],
+  ["needs", /\bprint\b|imprenta|fotosistema|notari|pasaporte|\bseguros?\b|\bclaro\b|\baltice\b|edesur|edeeste|edenorte|\bcaasd\b/],
+  ["gifts", /florister|\bregalos?\b|\bgifts?\b/],
+  ["subs", /spotify|netflix|disney|\bhbo|deliveroo|youtube|icloud|apple ?com.bill|google one|openai|claude/],
+  ["food", /vili|taco|taquer|\bpayan\b|pizz|mcdonald|burger|steak|pollo|green bowl|\bdomino|barra junior|wendy|\bkfc\b|subway|popeyes|cafe|coffee|panader|bakery|repost|restaur|trattoria|asadero|grill|sushi|\bwok\b|helad|ice cream|gelat|yogen|cookies|donut|hot ?dog|starbucks|supermerc|\bmarket\b|mercado(?! ?libre)|mini ?market|colmado|comedor|\bsirena\b|\bbravo\b|carrefour|pricesmart|\bnacional\b|jumbo|\bfood\b|pedidosya|uber[\s*_.\-]*eats|glovo|dragon de or/],
+  ["gas", /\btotal\b|totalenerg|sigma|\bshell\b|texaco|\besso\b|sunix|\bnext\b|parqueo|parking|estacionam|peaje|\btoll\b|lavad|car wash|taller|\btires?\b|repuesto|gasolin|gasopolis|combustible|\bbomba\b/],
+  ["sport", /country club|padel|tenis|tennis|\bgolf\b|gimnasio|\bgym\b|body shop|sportline|decathlon/],
+  ["out", /\bbar(es)?\b|casino|cerveceria|\bhotel|resort|brewery|\bpub\b|lounge|rooftop|discoteca|night ?club|cinema|\bcine\b|teatro|concert|karting|bowling|boliche|tuboleta|\btickets?\b|aquapark|airbnb|airline|jetblue|arajet/],
+  ["shopping", /fortnite|epic games|mercado ?libre|playstation|steam|nintendo|xbox|\bapple\b|amazon|\bzara|bershka|\bnike\b|adidas|lacoste|ralph lauren|\bcasio\b|reloj|watch|\bikea\b|\bshein\b|\btemu\b|\bebay\b|aliexpress/],
 ];
 // the bank spells one store many ways (branch, city, cut-off names): same first two words, or the same single long word, is the same store (same rule as the app)
 const STOP = /^(s ?a|srl|sas|the|de|del|la|el|los|las|dr|rd|santo|domingo|sto|dgo|www|com)$/;
@@ -34,16 +38,23 @@ function learnFor(L, merchant) {
     if ((n >= 2 || (n === 1 && (w.length === 1 || lw.length === 1) && w[0].length >= 5)) && n >= bl) { bl = n; best = L[lk]; } }
   return best;
 }
-function catOf(merchant, learned) {
-  const n = nrm(merchant);
-  if (/uber[\s*_.\-]*eats/.test(n) && !(learned && learned[spMerch(merchant)])) return "food";   // Uber Eats is food, never a ride (bank spells it Dlo*uber*eats)
-  const c = learnFor(learned, merchant); if (c) return c; for (const [c, re] of KEYS) if (re.test(n)) return c;
+// What Marco picked for the store, then the category that store already has, then the keywords.
+function catOf(merchant, L) {
+  const n = spMerch(merchant), picked = L && L.picked, seen = L && L.seen;
+  if (/uber[\s*_.\-]*eats/.test(nrm(merchant)) && !(picked && picked[n])) return "food";   // Uber Eats is food, never a ride (bank spells it Dlo*uber*eats)
+  const c = learnFor(picked, merchant) || learnFor(seen, merchant); if (c) return c;
+  for (const [c, re] of KEYS) if (re.test(n)) return c;
   return "other";
 }
-async function learnedCats(S) {   // what Marco picked himself for each merchant (same rule as the app: newest pick wins, transfers excluded)
-  const m = {}; (await S.eq("spend", "userCat", true)).filter(t => t.cat && t.kind !== "transfer").sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(t => { m[spMerch(t.merchant)] = t.cat; if (t.raw) m[spMerch(t.raw)] = t.cat; });   // the bank's own spelling too (it truncates names)
-  return m;
+async function learnedCats(S) {
+  const picked = {}, seen = {}, today = drDay(Date.now()), byTs = (a, b) => (a.ts || 0) - (b.ts || 0);
+  const put = (m, t) => { m[spMerch(t.merchant)] = t.cat; if (t.raw) m[spMerch(t.raw)] = t.cat; };   // the bank's own spelling too (it truncates names)
+  (await S.eq("spend", "userCat", true)).filter(t => t.cat && t.kind !== "transfer").sort(byTs).forEach(t => put(picked, t));   // newest pick wins
+  (await S.range("spend", "date", addDays(today, -120), today)).filter(t => t.cat && !["other", "errands", "cash"].includes(t.cat) && isStore(t)).sort(byTs).forEach(t => put(seen, t));
+  return { picked, seen };
 }
+// a purchase at a store: a Popular card charge, or a BHD card charge (not a transfer to a person, a fee or something typed by hand)
+const isStore = t => t.kind === "consumo" || (t.kind === "manual" && t.fromSav && t.raw && !/^transfer/i.test(t.raw));
 const isSelf = b => /marco/i.test(b || "") && /ferrando/i.test(b || "");
 const natural = b => { const p = String(b || "").split(","); if (p.length < 2) return nice(b); const sur = p[0].trim().split(/\s+/)[0], first = p.slice(1).join(" ").trim(); return nice(first + " " + sur); };
 const nice = s => String(s || "").toLowerCase().replace(/(^|[\s,.'-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()).trim();
