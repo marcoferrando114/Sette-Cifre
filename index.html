@@ -2336,7 +2336,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261221232241";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261221233245";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2708,7 +2708,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="hint" id="spForWd" hidden></div>
     <button class="primary" id="spSave" disabled>Log cash expense</button>
   </div>
-  <div class="sp-pan" id="s-sptr" hidden>
+  <div class="sp-pan" id="s-sptr" hidden><details class="newloan"><summary>Log a transfer</summary>
     <div id="spTrPhotoBox" hidden>
       <label class="secondary" for="spTrPhoto" style="display:block;text-align:center;margin:0;cursor:pointer">Upload receipt</label>
       <input id="spTrPhoto" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Transfer receipt photo">
@@ -2724,7 +2724,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <label class="check"><input type="checkbox" id="spTrOwn"> It went to another account of mine (not spending)</label>
     <div class="hint" id="spTrPrev"></div>
     <button class="primary" id="spTrSave" disabled>Log transfer</button>
-  </div>
+  </details></div>
   <div class="sp-pan" id="s-hist" hidden>
     <ul class="hist" id="hist"><li class="empty skl" aria-label="Loading"><i></i><i></i><i></i></li></ul>
     <div class="hist-more" id="histMore"></div>
@@ -4985,7 +4985,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       }catch(e){ warnMsg("Couldn’t save. Try again."); }
     };
   }
-  const HIST_STEP = 6; let histShown = HIST_STEP;
+  const HIST_STEP = 6; let histShown = HIST_STEP, renderHist = null;
   window.__mpRerender = () => { try{ render(); }catch(e){} };
 
   // Dec 5 (Marco): a BHD transfer to a person has no reason until he says what it was, so it never reached Spending.
@@ -6005,26 +6005,31 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
     // history
     // only the latest HIST_STEP entries show; "View more" adds another HIST_STEP each tap
-    const h = $("hist"), hm = $("histMore"); h.innerHTML = ""; hm.innerHTML = "";
+    renderHist = () => {
+    const h = $("hist"), hm = $("histMore"); h.innerHTML = ""; hm.innerHTML = ""; let dayWas = "";
+    const bySav = new Map(spend.filter(t=>t.savEntry).map(t=>[t.savEntry, t]));
     if(!entries.length){ h.innerHTML = '<li class="empty">No transactions yet. Log the first one above.</li>'; return; }
     const sorted = [...entries].sort((a,b)=> (b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0));
     const shown = sorted.slice(0, histShown), rest = sorted.length - shown.length;
     if(rest>0){ const b=document.createElement("button"); b.type="button"; b.textContent=`View more (${rest})`; b.onclick=()=>{ histShown += HIST_STEP; render(); }; hm.appendChild(b); }
     if(histShown>HIST_STEP){ const b=document.createElement("button"); b.type="button"; b.textContent="Show less"; b.onclick=()=>{ histShown = HIST_STEP; render(); $("s-hist").scrollIntoView({block:"start"}); }; hm.appendChild(b); }
     shown.forEach(e=>{
-      const li=document.createElement("li"); li.dataset.eid = e.id;
+      if(e.date!==dayWas){ dayWas = e.date; const dh=document.createElement("li"); dh.className="dayh"; dh.innerHTML = `<span>${spDayH(e.date)}</span>`; h.appendChild(dh); }
+      const li=document.createElement("li"); li.dataset.eid = e.id; const sr = bySav.get(e.id);
       li.innerHTML = `<div><div class="src"></div><div class="meta"></div></div><div class="amt num"></div><button class="del" aria-label="Delete entry" title="Delete">×</button>`;
       const why = e.type==="out" && e.motivo ? whyLbl(e.motivo) : e.type==="out" && e.source!=="Préstamo" ? "Withdrawal" : lbl(e.source);
       // a short note (like "Car wash") reads better than the reason; long notes stay in the details
       const nt = (e.note||"").trim(), pm = nt.match(/^([^()]*?)\s\([^()]*\)$/), sn = pm ? pm[1] : nt, useNote = e.type==="out" && sn && sn.length<=26;
-      li.querySelector(".src").textContent = useNote ? sn : why;
+      li.querySelector(".src").textContent = useNote ? sn : sr && sr.merchant ? sr.merchant : why;
       const rp = isSpend(e) ? repuestoDe(e.id) : 0, rw = e.source===REP && e.repone ? entries.find(x=>x.id===e.repone) : null;
       // row shows only the label, the short date and the amount; the details open on tap
-      li.querySelector(".meta").textContent = fmtDate(e.date,false);
-      if(!(window.MP_ME && !window.MP_ME.owner)){ const bk = document.createElement("span"); bk.className = "bk"; bk.innerHTML = window.BK_LOGO.bhd; li.querySelector(".meta").appendChild(bk); }
-      const extra = [useNote ? why : "", useNote && sn===e.note ? "" : (e.note || ""), rw ? `Puts back the ${fmtDate(rw.date,false)} ${rw.motivo ? whyLbl(rw.motivo).toLowerCase() : "withdrawal"}` : "",
+      const tag = sr && !sr.own && sr.kind!=="transfer" ? spCat(sr.cat) : useNote || (sr && sr.merchant) ? why : "";
+      li.querySelector(".meta").textContent = tag===li.querySelector(".src").textContent ? "" : tag;
+      li.insertAdjacentHTML("afterbegin", spIco(e.type!=="out" ? "inn" : e.motivo==="efectivo" ? "cash" : sr ? sr.cat : /^(Préstamo|Transfer)/.test(e.source||"") || /^(prestamo|traslado|repago)$/.test(e.motivo||"") ? "move" : /^(Apuestas|Premio casino)$/.test(e.source||"") || /^Póker/.test(e.source||"") ? "play" : "other"));
+      const body = li.querySelector(".src").parentNode;
+      const extra = [useNote && tag!==why && !sr ? why : "", useNote && sn===e.note ? "" : (e.note || ""), rw ? `Puts back the ${fmtDate(rw.date,false)} ${rw.motivo ? whyLbl(rw.motivo).toLowerCase() : "withdrawal"}` : "",
         e.cubierto ? "Covered" : rp>0 ? (rp>=e.amount-0.5 ? "Put back in full" : `${fmt(rp)} put back`) : ""].filter(Boolean).join(" · ");
-      if(extra){ const dx=document.createElement("div"); dx.className="hdet"; dx.hidden=true; dx.textContent=extra; li.firstElementChild.appendChild(dx);
+      if(extra){ const dx=document.createElement("div"); dx.className="hdet"; dx.hidden=true; dx.textContent=extra; body.appendChild(dx);
         li.classList.add("hx"); }
       if(db && isSpend(e) && !e.motivo){
         const sel=document.createElement("select"); sel.className="why-sel"; sel.id="why-"+e.id; sel.setAttribute("aria-label","Reason for this withdrawal");
@@ -6037,7 +6042,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
             if(hit){ const pay = Math.min(Number(e.amount)||0, left(hit)); await db.collection("topay").doc(hit.id).update({pagado:(Number(hit.pagado)||0)+pay, pagos:(hit.pagos||[]).concat([{fecha:e.date||today(), monto:pay}])}); toast("Repayment saved", hit.nombre + (left(hit)-pay>0.5 ? " · " + fmt(left(hit)-pay) + " left" : " · paid off")); return; }
           }
           toast("Reason saved", whyLbl(sel.value)); }catch(err){ sel.value=""; toast("Couldn’t save the reason", "Try again", true); } };
-        li.firstElementChild.appendChild(sel);
+        body.appendChild(sel);
       }
       const a = li.querySelector(".amt"); a.textContent = (e.type==="out"?"−":"+") + fmt(e.raw ?? e.amount); a.classList.add(e.type==="out"?"out":"in");
       const del = li.querySelector(".del");
@@ -6051,6 +6056,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       };
       h.appendChild(li);
     });
+    };
+    renderHist();
   }
 
   $("ccIn").addEventListener("input", ()=>{ $("ccSave").disabled = !db || $("ccIn").value.trim()===""; });
@@ -6140,8 +6147,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     fees:["#A9B8B1",'<path d="M5 3v18l2.300-1.500L9.700 21l2.300-1.500 2.300 1.500 2.400-1.500L19 21V3zM9 8h6M9 12h6"/>'],
     cash:["#84D68F",'<path d="M3 6.500h18v11H3z"/><circle cx="12" cy="12" r="2.500"/><path d="M6.500 12h.01M17.500 12h.01"/>'],
     inn:["#8FE3B4",'<path d="M12 4v14M6 12.500l6 6 6-6"/>'],
+    move:["#8FA8FF",'<path d="M4 8.500h15M15 4.500l4 4-4 4M20 15.500H5M9 11.500l-4 4 4 4"/>'],
+    play:["#A9B8B1",'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.500"/><path d="M12 3v5.500M12 15.500V21M3 12h5.500M15.500 12H21"/>'],
     other:["#8CAAA0",'<path d="M6 12h.01M12 12h.01M18 12h.01"/>']};
-  const spLook = k => SP_LOOK[k==="cash"||k==="inn" ? k : spKey(k)] || SP_LOOK.other;
+  const spLook = k => SP_LOOK[/^(cash|inn|move|play)$/.test(k) ? k : spKey(k)] || SP_LOOK.other;
   const spIco = k => `<span class="ci" style="--cc:${spLook(k)[0]}" aria-hidden="true"><svg viewBox="0 0 24 24">${spLook(k)[1]}</svg></span>`;
   const spDayH = d => { const n = daysBetween(d, today()); return n===0 ? "Today" : n===1 ? "Yesterday" : new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"}); };
   const spKey = k => (k==="groceries"||k==="delivery") ? "food" : k==="gaming" ? "shopping" : k; // old keys share one category
@@ -6496,15 +6505,17 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("spPlaces").innerHTML = top.map(([m,p],i)=>`<li><span class="r">${i+1}</span><span class="t">${spEsc(m)}<span class="c">${p.n}×</span></span><b>${fmt(p.v)}</b></li>`).join("");
 
     // ledger
-    const F = [["all","All"],["card","Card"],["cash",ask.length?"Cash •":"Cash"],["tr","Transfers"],["sav","Savings"],["flag","Flagged"]];
+    // Dec 21 (Marco): too many filters. One per place the money sits, so they fit on one row; flagged rows keep their label in All
+    const mine = !(window.MP_ME && !window.MP_ME.owner), isSav = t => t.fromSav || t.bank==="bhd", isCash = t => !isSav(t) && (spIsManual(t)||spIsCashIn(t));
+    const F = [["all","All"],["pop",mine?"Popular":"Checking"],["sav",mine?"BHD":"Savings"],["cash",ask.length?"Cash •":"Cash"]];
+    if(!F.some(f=>f[0]===spFilter)) spFilter = "all";
     $("spFilters").innerHTML = F.map(([k,l])=>`<button type="button" class="mini${spFilter===k?" on":""}" data-spf="${k}">${l}</button>`).join("");
     $("spFilters").querySelectorAll("[data-spf]").forEach(b=>b.onclick=()=>{ spFilter=b.dataset.spf; renderSpend(); });
     let list = S.inM.slice();
-    if(spFilter==="card") list = list.filter(spIsCard);
-    if(spFilter==="cash") list = list.filter(t=>spIsCashOut(t)||spIsManual(t)||spIsCashIn(t)||spIsDep(t));
-    if(spFilter==="tr") list = list.filter(spIsTransfer);
-    if(spFilter==="flag") list = list.filter(t=>t.dupe||t.status!=="Aprobada"||t.excluded);
-    $("s-spcash").hidden = spFilter!=="cash"; $("s-sptr").hidden = spFilter!=="tr"; $("s-hist").hidden = spFilter!=="sav";
+    if(spFilter==="pop") list = list.filter(t=>!isSav(t) && !isCash(t));
+    if(spFilter==="cash") list = list.filter(t=>isCash(t)||spIsCashOut(t)||spIsDep(t));
+    $("s-spcash").hidden = spFilter!=="cash"; $("s-sptr").hidden = spFilter!=="pop"; $("s-hist").hidden = spFilter!=="sav";
+    if(spFilter==="sav" && renderHist) try{ renderHist(); }catch(e){ console.error(e); }
     $("spLedger").hidden = spFilter==="sav";
     list.sort((a,b)=> b.date.localeCompare(a.date) || (b.ts||0)-(a.ts||0));
     const canEdit = !!db;
@@ -11005,7 +11016,9 @@ html[data-palette="goyardl"] .ci{color:color-mix(in srgb,var(--cc) 58%,#1c1206);
 .sp-donut .dseg{transition:opacity .25s,stroke-width .35s cubic-bezier(.2,1.6,.4,1)}.sp-donut .dseg.on{stroke-width:18}
 .sp-allb{display:block;margin:8px auto 0}
 .sp-ledger li>.sw-in{grid-template-columns:36px minmax(0,1fr) auto!important;gap:12px!important}
-.sp-ledger li.dayh{display:flex!important;justify-content:space-between;align-items:baseline;padding:16px 0 6px!important;border-top:0!important;font-size:.8125rem;font-weight:700;color:var(--muted)}
+.sp-ledger li.dayh,#hist li.dayh{display:flex!important;justify-content:space-between;align-items:baseline;padding:16px 0 6px!important;border-top:0!important;font-size:.8125rem;font-weight:700;color:var(--muted);cursor:default}
+#hist li:not(.dayh):not(.empty){grid-template-columns:36px minmax(0,1fr) auto auto;gap:12px}#hist li.dayh+li{border-top:0}#hist .src{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hist li.open .src{white-space:normal}
+#spFilters{flex-wrap:nowrap}
 .sp-ledger li.dayh:first-child{padding-top:8px!important}
 .sp-ledger li.dayh+li{border-top:0}
 .sp-ledger li.dayh b{font-weight:600;color:var(--muted)}
