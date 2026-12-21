@@ -2336,7 +2336,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261221224749";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261221224749";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -6153,6 +6153,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const spAmt = t => t.kind==="transfer" ? (t.own ? 0 : (Number(t.amount)||0)) : t.currency==="USD" ? Math.round((Number(t.amount)||0)*SP_USD_RATE*100)/100 : (Number(t.rd)||0);
   const spIsCard = t => t.kind==="consumo", spIsCashOut = t => t.kind==="retiro", spIsManual = t => t.kind==="manual", spIsCashIn = t => t.kind==="cashin", spIsDep = t => t.kind==="deposito", spIsTransfer = t => t.kind==="transfer";
   const spMKey = s => String(s||"").slice(0,7);
+  /* Dec 21: "Close your day" asks about purchases you chose. Not fees, gifts, family, errands, own transfers, refunds or possible doubles; bets never show up here. The 11 PM push (tools/cron/worker.js closeDay) uses the same rule. */
+  window.__closeApi = {
+    list: () => spend.filter(t => spLive(t) && (spIsCard(t)||spIsManual(t)||spIsTransfer(t)) && !t.own && !t.past && !t.dupe && !t.refundPending && !["fees","gifts","family","errands"].includes(t.cat) && !/errand/i.test(t.merchant||"") && spAmt(t) > 0),
+    amt: t => spAmt(t), cat: t => spCat(t.cat), ico: t => spIco(t.cat), color: t => spLook(t.cat)[0], money: n => fmt(n), today: () => today(), ready: () => !!window.__spBase };
   const spDay = s => new Date(s+"T12:00").toLocaleDateString("en-US",{day:"numeric",month:"short"});
   const spEsc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function spMonths(){
@@ -7707,7 +7711,7 @@ TRACKER DATA:
 <script id="stakd-alerts-js">
 (function(){
   var PUB = "BAg0woHIxVYnMieYNkLUB-H_aID7XGPWxXMsWw0EhkhdcJvqnX36l4LsXkt-KZf7-fVb50HkP5ee3GsIOzB-wis";
-  var LIST = [["limit","A stock hits your limit price"],["move","A stock moves 5% or has earnings tomorrow"],["loan","A loan is due tomorrow"],["paid","A payment comes in"],["budget","You reach 85% of your monthly limit"],["rake","Rakeback arrives"],["drop","Pato drops"],["late","Expected income is late"],["hl","A stock hits a new high or drops 10% from your buy price"]];
+  var LIST = [["limit","A stock hits your limit price"],["move","A stock moves 5% or has earnings tomorrow"],["loan","A loan is due tomorrow"],["paid","A payment comes in"],["budget","You reach 85% of your monthly limit"],["rake","Rakeback arrives"],["drop","Pato drops"],["close","Close your day, at 11 PM"],["late","Expected income is late"],["hl","A stock hits a new high or drops 10% from your buy price"]];
   var $ = function(id){ return document.getElementById(id); };
   var db = null, prefs = {}, subs = [];
   var ok = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -11164,11 +11168,36 @@ html #s-goal.hero{padding-bottom:20px!important}
     if(n > 3 || (pads.length && n === pads.length)){ g.fillStyle = ink; g.fillRect(W * .66, WY - 20, 24, 15); g.beginPath(); g.moveTo(W * .66 - 4, WY - 19); g.lineTo(W * .66 + 12, WY - 31); g.lineTo(W * .66 + 28, WY - 19); g.fill(); g.fillStyle = S.day ? "rgba(255,240,200,.5)" : "#FFD98A"; g.fillRect(W * .66 + 5, WY - 15, 5, 5); g.fillRect(W * .66 + 14, WY - 15, 5, 5); }
     if(n > 1) palm(g, 13, WY + 14, .95, ink, 1); if(n > 2) palm(g, 30, WY + 8, .62, ink, 1);
     if(n > 0){ g.strokeStyle = ink; g.lineWidth = 1.7; for(i = 0; i < 9; i++){ var rx = 2 + i * 3.6, rh = 13 + seed(i + 3) * 15; g.beginPath(); g.moveTo(rx, WY + 30); g.quadraticCurveTo(rx + 1, WY + 30 - rh * .6, rx + (seed(i) - .4) * 7, WY + 30 - rh); g.stroke(); } }
+    grow(); plants.forEach(function(p){ if(!p.live && p !== fresh) drawPlant(g, p, 1, 0); });
     // the dock and the goal flag
     var dx = R - 6, dy = laneY() - 14; g.fillStyle = ink; g.fillRect(dx, dy, W - dx, 5); g.fillRect(dx + 5, dy, 3, 20); g.fillRect(dx + 24, dy, 3, 20);
     S.flag = [dx + 14, dy];
     if(n > 2 || S.xmas){ g.fillRect(dx + 32, dy - 30, 2, 30); S.lamp = [dx + 33, dy - 32]; } else S.lamp = null;
     bg = o; }
+
+  // ---------- one thing for every day you closed (Dec 21): always in this order, never at random, and nothing is ever taken away ----------
+  var KIND = ["reed", "lily", "dragonfly", "cattail", "iris", "koi", "lantern"], plants = [], grown = "", fresh = null, freshAt = 0;
+  function grow(){ var L0 = window.__pondDays || [], key = L0.length + ":" + W + ":" + H; if(key === grown) return; grown = key; plants = []; var n = {};
+    L0.forEach(function(day, i){ var k = KIND[i % 7], j = n[k] = (n[k] || 0) + 1, p = {k: k, d: day, i: i, live: k === "dragonfly" || k === "koi" || k === "lantern"}, best = null, far = -1, u, s;
+      if(k === "reed"){ p.x = 44 + seed(i * 3.1 + 2) * (W * .56 - 44); p.y = WY + 6; }
+      else if(k === "cattail"){ p.x = j % 2 ? 8 + seed(i * 2.7 + 5) * W * .2 : W * .8 + seed(i * 2.7 + 5) * (W * .2 - 8); p.y = H - 12; }
+      else if(k === "dragonfly"){ p.x = 40 + seed(i * 1.9 + 3) * (W - 110); p.y = WY - 10 + seed(i + 6) * 34; }
+      else if(k === "koi"){ p.x = 50 + seed(i * 2.3 + 1) * (W - 130); p.y = WY + 76 + seed(i + 4) * 26; }
+      else { for(u = 0; u < 14; u++){ s = i * 17 + u; var x = 22 + seed(s + .3) * (W - 74), y = seed(s + .7) < .5 ? WY + 15 + seed(s + .9) * 24 : WY + 76 + seed(s + .9) * 26, dd = 1e9;
+          pads.forEach(function(q){ dd = Math.min(dd, Math.hypot(q.x - x, (q.y + 6 - y) * 1.3) - 16); }); plants.forEach(function(q){ if(q.k !== "reed" && q.k !== "cattail") dd = Math.min(dd, Math.hypot(q.x - x, (q.y - y) * 1.6)); });
+          if(dd > far){ far = dd; best = [x, y]; } } p.x = best[0]; p.y = best[1]; }
+      plants.push(p); }); }
+  function drawPlant(g, p, z, tm){ var i, q, a, s = p.i * 5.3; g.save(); g.translate(p.x, p.y); if(plants.length > 21 && p.d !== undefined || p.many) z *= plants.length > 60 ? .66 : .82; g.scale(z, z); g.lineCap = "round";
+    if(p.k === "reed"){ g.strokeStyle = "#7FC48F"; g.lineWidth = 1.7; for(i = 0; i < 5; i++){ a = 13 + seed(s + i) * 10; g.beginPath(); g.moveTo(i * 3 - 6, 0); g.quadraticCurveTo(i * 3 - 6, -a * .6, i * 3 - 6 + (i - 2) * 1.8, -a); g.stroke(); } }
+    else if(p.k === "cattail"){ [[-5, 30], [0, 42], [6, 35]].forEach(function(c, j){ g.strokeStyle = "#86BF7A"; g.lineWidth = 1.7; g.beginPath(); g.moveTo(c[0], 0); g.quadraticCurveTo(c[0], -c[1] * .5, c[0] + (j - 1) * 2, -c[1]); g.stroke(); g.strokeStyle = "#A9683C"; g.lineWidth = 4.6; g.beginPath(); g.moveTo(c[0] + (j - 1) * 1.8, -c[1] + 3); g.lineTo(c[0] + (j - 1) * 1.5, -c[1] + 12); g.stroke(); }); }
+    else if(p.k === "lily"){ g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(0, 2, 12, 4, 0, 0, 7); g.fill(); g.fillStyle = "#58B27C"; a = seed(s) * 5; g.beginPath(); g.moveTo(0, 0); g.ellipse(0, 0, 12, 4.2, 0, a + .35, a + Math.PI * 2 - .15); g.fill(); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = .8; g.stroke(); }
+    else if(p.k === "iris"){ g.strokeStyle = "#7FC48F"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, 3); g.lineTo(0, -12); g.moveTo(0, 2); g.quadraticCurveTo(5, -3, 7, -8); g.stroke(); g.fillStyle = "#8FA6FF"; [[-3.6, -14, -.7], [3.6, -14, .7], [0, -17, 0]].forEach(function(c){ g.beginPath(); g.ellipse(c[0], c[1], 2.5, 4.6, c[2], 0, 7); g.fill(); }); g.fillStyle = "#FFE08A"; g.beginPath(); g.arc(0, -13, 1.6, 0, 7); g.fill(); }
+    else if(p.k === "koi"){ if(p.dir < 0) g.scale(-1, 1); a = Math.sin((tm || 0) * 4 + p.i) * 2.2; g.fillStyle = "#FF9A5C"; g.beginPath(); g.ellipse(0, 0, 9, 3.4, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(-7, 0); g.lineTo(-14, -3.6 + a); g.lineTo(-12, a * .5); g.lineTo(-14, 3.6 + a); g.fill(); g.fillStyle = "#FFF1DE"; g.beginPath(); g.ellipse(1.5, -.8, 3, 1.7, 0, 0, 7); g.fill(); g.fillStyle = "#14231D"; g.beginPath(); g.arc(6, -.8, .8, 0, 7); g.fill(); }
+    else if(p.k === "dragonfly"){ a = .75 + .25 * Math.sin((tm || 0) * 30 + p.i); g.fillStyle = "rgba(214,246,255,.75)"; [[-3, -4.4, .5], [3, -4.4, -.5], [-2.6, 3.8, -.5], [2.6, 3.8, .5]].forEach(function(c){ g.beginPath(); g.ellipse(c[0], c[1], 1.8, 5.4 * a, c[2], 0, 7); g.fill(); }); g.strokeStyle = "#59D6E8"; g.lineWidth = 2; g.beginPath(); g.moveTo(-9, 1); g.lineTo(4, 0); g.stroke(); g.fillStyle = "#59D6E8"; g.beginPath(); g.arc(5, 0, 2, 0, 7); g.fill(); }
+    else if(p.k === "lantern"){ q = g.createRadialGradient(0, -8, 0, 0, -8, 26); q.addColorStop(0, "rgba(255,196,110,.6)"); q.addColorStop(1, "rgba(255,196,110,0)"); g.fillStyle = q; g.fillRect(-26, -34, 52, 52); g.fillStyle = "#7A4526"; g.fillRect(-8, -1, 16, 2.6); g.fillStyle = "#FFC46E"; g.beginPath(); g.moveTo(-6.5, -1); g.lineTo(-5, -15); g.lineTo(5, -15); g.lineTo(6.5, -1); g.fill(); g.fillStyle = "#FFF1CC"; g.beginPath(); g.ellipse(0, -6.5, 2.6, 4, 0, 0, 7); g.fill(); }
+    g.restore(); }
+  window.__pondArt = {kinds: KIND, draw: function(g, k, z){ drawPlant(g, {k: k, x: 0, y: 0, i: 1, dir: 1}, z, 1); }};
+  window.__pondGrow = function(isNew){ grown = ""; if(!size()) return; grow(); fresh = isNew ? plants[plants.length - 1] || null : null; freshAt = 0; bg = null; wake(isNew ? 9 : 3); };
 
   // ---------- moving parts ----------
   function lotus(x, y, b, lit){ var g = c; g.save(); g.translate(x, y);
@@ -11197,6 +11226,9 @@ html #s-goal.hero{padding-bottom:20px!important}
     // lotuses: open when reached, opening as you get close
     c.textAlign = "center"; c.font = "600 11px Inter,-apple-system,system-ui,sans-serif";
     pads.forEach(function(p, j){ p.b += ((p.ok ? 1 : p.open * .55) - p.b) * Math.min(1, dt * 2); var bo = Math.sin(T * 1.1 + j * 2) * 1.1 * (.3 + .7 * amp) + (p.k ? Math.sin(p.k * 9) * p.k * 5 : 0); if(p.k) p.k = Math.max(0, p.k - dt * 1.6); lotus(p.x, p.y + bo, p.b, p.ok); c.fillStyle = "rgba(255,255,255," + (p.ok ? .92 : .66) + ")"; c.fillText(p.n, p.x, p.y + 18); });
+    // what your closed days added
+    var mv = .3 + .7 * amp; plants.forEach(function(p){ if(!p.live) return; var o = p.k === "koi" ? {x: p.x + Math.sin(T * .32 + p.i) * 34, y: p.y + Math.sin(T * .7 + p.i) * 3, dir: Math.cos(T * .32 + p.i) < 0 ? -1 : 1} : p.k === "dragonfly" ? {x: p.x + Math.sin(T * .9 + p.i * 2) * 15 * mv, y: p.y + Math.sin(T * 1.7 + p.i) * 6 * mv} : {x: p.x, y: p.y + Math.sin(T * 1.2 + p.i) * 1.3 * mv}; o.k = p.k; o.i = p.i; o.many = plants.length > 21; if(p !== fresh) drawPlant(c, o, 1, T); });
+    if(fresh){ freshAt += dt; var fz = Math.min(1, freshAt / .9), fe = 1 + 2.7 * Math.pow(fz - 1, 3) + 1.7 * Math.pow(fz - 1, 2), fr = Math.min(1, freshAt / 2.4), fg = c.createRadialGradient(fresh.x, fresh.y - 8, 0, fresh.x, fresh.y - 8, 44); fg.addColorStop(0, "rgba(255,232,168," + (.65 * (1 - fr)).toFixed(3) + ")"); fg.addColorStop(1, "rgba(255,232,168,0)"); c.fillStyle = fg; c.fillRect(fresh.x - 44, fresh.y - 52, 88, 88); drawPlant(c, fresh, Math.max(.01, RM ? 1 : fe), T); if(freshAt > 2.4 || RM){ fresh = null; bg = null; } }
     // goal flag
     var f = S.flag, fw = Math.sin(T * 2.6) * 2.2 * (.3 + .7 * amp); c.fillStyle = "#EADFC6"; c.fillRect(f[0], f[1] - 38, 1.8, 38); c.fillStyle = "#E2B65F"; c.beginPath(); c.moveTo(f[0], f[1] - 38); c.quadraticCurveTo(f[0] - 13, f[1] - 40 + fw, f[0] - 27, f[1] - 36 + fw); c.lineTo(f[0] - 27, f[1] - 22 + fw); c.quadraticCurveTo(f[0] - 13, f[1] - 26 + fw, f[0], f[1] - 23); c.fill(); c.fillStyle = "#1A1405"; c.font = "700 " + (goal.length > 3 ? 8.5 : 10) + "px Inter,-apple-system,system-ui,sans-serif"; c.fillText(goal, f[0] - 14, f[1] - 27.5 + fw);
     if(S.lamp){ var lp = S.lamp, gl = S.day ? .25 : .8 + .1 * Math.sin(T * 3); var q2 = c.createRadialGradient(lp[0], lp[1], 0, lp[0], lp[1], 26); q2.addColorStop(0, "rgba(255,214,130," + gl * .6 + ")"); q2.addColorStop(1, "rgba(255,214,130,0)"); c.fillStyle = q2; c.fillRect(lp[0] - 26, lp[1] - 26, 52, 52); c.fillStyle = "#FFE2A0"; c.beginPath(); c.arc(lp[0], lp[1], 3, 0, 7); c.fill(); }
@@ -11243,6 +11275,8 @@ html #s-goal.hero{padding-bottom:20px!important}
     var near = pads.map(function(q){ return [Math.hypot((q.x - p[0]), (q.y - 4 - p[1]) * 1.1), q]; }).sort(function(a, b){ return a[0] - b[0]; })[0];
     if(p[0] > hx - 78 && p[0] < hx + 8 && p[1] > ly - 52 && p[1] < ly + 12 && !(near && near[0] < 16)){ play("hop", 760); play("quack", 520); rip.push({x: hx - 36, y: ly + 5, t: -.3, s: 1.1}); tick(); return; }
     if(near && near[0] < 30){ var q = near[1]; q.k = 1; q.b = Math.max(0, q.b - .5); tick(); say(q.x, q.y, q.n + "<small>" + (q.when ? (q.ok ? "Reached " : "Around ") + q.when : q.ok ? "Reached" : "Next up") + "</small>", q.ok ? q.el : null); return; }
+    var pl = plants.map(function(o){ return [Math.hypot(o.x - p[0], (o.y - (o.k === "koi" || o.k === "dragonfly" ? 0 : 9) - p[1])), o]; }).sort(function(a, b){ return a[0] - b[0]; })[0];
+    if(pl && pl[0] < 24){ tick(); say(pl[1].x, pl[1].y - 6, new Date(pl[1].d + "T12:00").toLocaleDateString("en-US", {month: "short", day: "numeric"}) + "<small>Day closed</small>"); return; }
     play("nod", 620); });
   new MutationObserver(function(){ wake(2); }).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
   window.__pondWake = wake;
@@ -11346,6 +11380,131 @@ html #s-goal.hero{padding-bottom:20px!important}
   function drop(){ live.forEach(function(o){ if(o.g){ off(o); o.held = 0; o.base = o.el.textContent; } }); }
   new MutationObserver(function(){ if(document.documentElement.classList.contains("pato-discreet")) drop(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
   window.addEventListener("resize", drop); document.addEventListener("visibilitychange", function(){ if(document.hidden) drop(); });
+})();
+</script>
+<style id="pato-close-css">
+/* Close your day (Dec 21): swipe today's purchases, watch the sun set, add something to the pond */
+#s-goal>#cdBtn{order:4;align-self:stretch;margin:12px 0 4px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border:0;border-radius:16px;background:linear-gradient(100deg,#F9A860,#E2788A);color:#2A1020;font:inherit;font-size:1rem;font-weight:700;cursor:pointer}
+#s-goal>#cdBtn[hidden]{display:none}
+#cdBtn small{font-size:.875rem;font-weight:600}
+#cdDlg{position:fixed;inset:0;z-index:9000;color:#fff;overflow:hidden;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));background:#1A2150;touch-action:none;-webkit-user-select:none;user-select:none;opacity:0;transition:opacity .28s}
+#cdDlg[hidden]{display:none}#cdDlg.on{opacity:1}
+#cdDlg>*{position:relative;z-index:1}
+#cdDlg .cd-sky,#cdDlg .cd-night,#cdDlg .cd-sun,#cdDlg .cd-water{position:absolute;z-index:0;left:0;right:0}
+#cdDlg .cd-sky{top:0;height:72%;background:linear-gradient(#1A2150,#7E3A61 55%,#F9A860)}
+#cdDlg .cd-night{top:0;height:72%;opacity:0;transition:opacity 2.6s ease-in;background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 31% 42%,#fff,transparent),radial-gradient(1px 1px at 48% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 67% 30%,#fff,transparent),radial-gradient(1px 1px at 82% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 48%,#fff,transparent),radial-gradient(1px 1px at 22% 62%,#fff,transparent),linear-gradient(#04110F,#0A2A28 55%,#1E574B)}
+#cdDlg .cd-sun{left:50%;right:auto;top:42%;width:320px;height:320px;margin-left:-160px;background:radial-gradient(#FFE3A8 51px,rgba(255,220,150,.42) 53px,rgba(255,214,140,0) 158px);transition:transform 2.6s cubic-bezier(.5,0,.75,.6)}
+#cdDlg .cd-water{top:72%;bottom:0;background:linear-gradient(#A4604F,#1F273B 60%);transition:background-color 2s}
+#cdDlg .cd-water::after{content:"";position:absolute;inset:0;background:linear-gradient(#15463C,#071C17);opacity:0;transition:opacity 2.6s ease-in}
+#cdDlg.set .cd-night,#cdDlg.set .cd-water::after{opacity:1}#cdDlg.set .cd-sun{transform:translateY(48vh)}
+#cdDlg .cd-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+#cdDlg .cd-top button{min-width:64px;min-height:44px;border:0;background:none;color:#fff;font:inherit;font-size:1rem;font-weight:600;cursor:pointer;padding:0;text-align:left}
+#cdDlg .cd-top button:last-child{text-align:right}#cdDlg .cd-top button[disabled]{visibility:hidden}
+#cdDlg .cd-top b{font-size:1.0625rem}
+#cdDlg .cd-dots{display:flex;gap:5px;margin:8px 0 0}#cdDlg .cd-dots i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28)}#cdDlg .cd-dots i.ok{background:#8FE3B4}#cdDlg .cd-dots i.no{background:#FF9C8F}
+#cdDlg .cd-body{flex:1;display:grid;place-items:center;min-height:0}
+#cdDlg .cd-card{grid-area:1/1;width:min(100%,330px);height:min(380px,48vh);box-sizing:border-box;border-radius:30px;background:#12251D;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(8,8,30,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;will-change:transform;cursor:grab}
+#cdDlg .cd-card.back{transform:translateY(14px) scale(.94);background:#0D1C16;pointer-events:none}#cdDlg .cd-card.back>*{opacity:.45}
+#cdDlg .cd-card .ci{width:76px!important;height:76px!important;border-radius:26px!important;margin-bottom:12px;display:grid;place-items:center}
+#cdDlg .cd-card .ci svg{width:38px!important;height:38px!important}
+#cdDlg .cd-card strong{font-size:1.375rem;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cdDlg .cd-card .am{font-size:2.125rem;font-weight:700;line-height:1.15}
+#cdDlg .cd-card em{font-style:normal;color:#A9C4B7;font-size:.9375rem}
+#cdDlg .cd-tag{position:absolute;top:22px;padding:7px 13px;border-radius:12px;font-weight:700;font-size:.9375rem;opacity:0;color:#0D1F17}
+#cdDlg .cd-tag.y{left:22px;background:#8FE3B4}#cdDlg .cd-tag.n{right:22px;background:#FF9C8F}
+#cdDlg .cd-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#cdDlg .cd-two button,#cdDlg .cd-go{min-height:56px;border:0;border-radius:18px;font:inherit;font-size:1.0625rem;font-weight:700;cursor:pointer;color:#0D1F17;background:#8FE3B4}
+#cdDlg .cd-two button:first-child{background:#FF9C8F}#cdDlg .cd-go{width:100%;background:#FFE3A8}
+#cdDlg .cd-msg{width:min(100%,340px);text-align:center}#cdDlg .cd-msg h2{margin:0 0 8px;font-size:1.75rem;line-height:1.2;color:#fff}#cdDlg .cd-msg p{margin:0;font-size:1.0625rem;line-height:1.4;color:rgba(255,255,255,.88)}
+#cdDlg .cd-msg canvas{display:block;margin:0 auto 14px;width:180px;height:150px}
+#cdDlg .cd-msg ul{list-style:none;margin:22px 0 0;padding:0 18px;border-radius:22px;background:#12251D;text-align:left}
+#cdDlg .cd-msg li{display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-top:1px solid rgba(255,255,255,.1)}#cdDlg .cd-msg li:first-child{border:0}
+#cdDlg .cd-msg li b{display:block;overflow-wrap:anywhere}#cdDlg .cd-msg li small{font-size:.875rem;color:#A9C4B7}#cdDlg .cd-msg li span:last-child{font-weight:700;white-space:nowrap}
+#cdDlg .cd-late{opacity:0;transform:translateY(12px);transition:opacity .6s,transform .6s}#cdDlg .cd-late.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#cdDlg *{transition:none!important}}
+</style>
+<script id="pato-close-js">
+(function(){
+  var START = "2026-12-21", $ = function(i){ return document.getElementById(i); }, hero = $("s-goal"), root = document.documentElement;
+  if(!hero || !window.claude || !window.claude.use) return;
+  var db = null, closed = null, dlg = null, st = null, RM = false; try{ RM = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  var NAME = {reed: "some reeds", lily: "a lily pad", dragonfly: "a dragonfly", cattail: "some cattails", iris: "a blue iris", koi: "a koi", lantern: "a lantern"};
+  var api = function(){ return window.__closeApi; }, tick = function(){ try{ window.__patoTick && window.__patoTick(); }catch(e){} };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+  var now = function(){ return window.__closeNow ? new Date(window.__closeNow) : new Date(); };
+  var iso = function(d){ var p = function(n){ return ("0" + n).slice(-2); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
+  var plus = function(s, n){ var d = new Date(s + "T12:00"); d.setDate(d.getDate() + n); return iso(d); };
+  var wday = function(s){ return new Date(s + "T12:00").toLocaleDateString("en-US", {weekday: "long"}); };
+  /* 9 PM to midnight closes today; until noon the next day you can still close last night */
+  function dayToClose(){ var d = now(), h = d.getHours(), t = iso(d), x = h >= 21 ? t : h < 12 ? plus(t, -1) : ""; return x >= START ? x : ""; }
+  function rated(){ var o = {}; Object.keys(closed || {}).forEach(function(d){ var w = closed[d].w || {}; Object.keys(w).forEach(function(id){ o[id] = w[id]; }); }); return o; }
+  /* the day's purchases, plus any from the day before that arrived late */
+  function todo(day){ var r = rated(), from = plus(day, -1); if(from < START) from = START; return api().list().filter(function(t){ return t.date >= from && t.date <= day && !(t.id in r); }).sort(function(a, b){ return a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0); }); }
+
+  var btn = document.createElement("button"); btn.type = "button"; btn.id = "cdBtn"; btn.hidden = true; btn.onclick = function(){ open(); }; hero.appendChild(btn);
+  function paint(){ var d = closed && api() && api().ready() ? dayToClose() : "", show = !!d && !closed[d]; if(show){ var n = todo(d).length, h = "<span>Close " + wday(d) + "</span><small>" + (n ? n + " purchase" + (n > 1 ? "s" : "") : "One tap") + "</small>"; if(btn.dataset.h !== h){ btn.dataset.h = h; btn.innerHTML = h; } } btn.hidden = !show; }
+
+  function build(){ dlg = document.createElement("div"); dlg.id = "cdDlg"; dlg.hidden = true; dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-label", "Close your day");
+    dlg.innerHTML = '<div class="cd-sky"></div><div class="cd-night"></div><div class="cd-sun"></div><div class="cd-water"></div><div class="cd-top"><button type="button" class="cd-undo">Undo</button><b></b><button type="button" class="cd-x">Later</button></div><div class="cd-dots"></div><div class="cd-body"></div><div class="cd-foot"></div>';
+    document.body.appendChild(dlg);
+    ["touchstart", "touchmove", "touchend", "pointerdown"].forEach(function(e){ dlg.addEventListener(e, function(ev){ ev.stopPropagation(); }, {passive: true}); });
+    dlg.querySelector(".cd-x").onclick = shut; dlg.querySelector(".cd-undo").onclick = function(){ if(!st || !st.i || st.busy) return; st.i--; delete st.w[st.list[st.i].id]; keep(); tick(); card(); }; }
+  var q = function(s){ return dlg.querySelector(s); }, K = function(d){ return "pato-close-" + (((window.MP_ME || {}).uid) || "x") + "-" + d; };
+  function keep(){ try{ localStorage.setItem(K(st.day), JSON.stringify(st.w)); }catch(e){} }
+  function open(){ var day = dayToClose(); if(!day || !closed || closed[day] || (dlg && !dlg.hidden)) return; if(!dlg) build();
+    var w = {}; try{ w = JSON.parse(localStorage.getItem(K(day)) || "{}") || {}; }catch(e){}
+    var all = todo(day), done = all.filter(function(t){ return t.id in w; }), rest = all.filter(function(t){ return !(t.id in w); }), keepW = {}; done.forEach(function(t){ keepW[t.id] = w[t.id]; });
+    st = {day: day, list: done.concat(rest), i: done.length, w: keepW}; dlg.className = ""; dlg.hidden = false; document.body.style.overflow = "hidden"; q(".cd-top b").textContent = wday(day); q(".cd-x").disabled = false; void dlg.offsetWidth; dlg.classList.add("on");
+    if(!st.list.length) none(); else if(st.i >= st.list.length) after(); else card(); }
+  function shut(){ if(!dlg || dlg.hidden) return; dlg.classList.remove("on"); document.body.style.overflow = ""; setTimeout(function(){ dlg.hidden = true; q(".cd-body").innerHTML = ""; }, RM ? 0 : 280); paint(); }
+  function dots(){ q(".cd-dots").innerHTML = st.list.map(function(t){ return '<i class="' + (t.id in st.w ? (st.w[t.id] ? "ok" : "no") : "") + '"></i>'; }).join(""); q(".cd-undo").disabled = !st.i; }
+  function foot(h){ q(".cd-foot").innerHTML = h; return q(".cd-foot"); }
+  function none(){ dots(); q(".cd-body").innerHTML = '<div class="cd-msg"><h2>Nothing to look back at</h2><p>No purchases ' + (dayToClose() === iso(now()) ? "today" : "that day") + '.</p></div>'; foot('<button type="button" class="cd-go">Close ' + wday(st.day) + '</button>').firstChild.onclick = after; }
+  function face(t, back){ return '<div class="cd-card' + (back ? " back" : "") + '">' + (back ? "" : '<span class="cd-tag y">Worth it</span><span class="cd-tag n">Not worth it</span>') + api().ico(t) + "<strong>" + esc(t.merchant || "Purchase") + '</strong><span class="am num">' + esc(api().money(api().amt(t))) + "</span><em>" + esc(api().cat(t)) + (t.date < st.day ? " · " + wday(t.date) : "") + "</em></div>"; }
+  function card(){ st.busy = false; dots(); var t = st.list[st.i], nx = st.list[st.i + 1]; if(!t) return after();
+    q(".cd-body").innerHTML = (nx ? face(nx, 1) : "") + face(t);
+    var f = foot('<div class="cd-two"><button type="button">Not worth it</button><button type="button">Worth it</button></div>').querySelectorAll("button"); f[0].onclick = function(){ go(0); }; f[1].onclick = function(){ go(1); };
+    var el = q(".cd-card:not(.back)"), y = el.querySelector(".y"), n = el.querySelector(".n"), x0 = 0, y0 = 0, t0 = 0, dx = 0, on = false;
+    el.addEventListener("pointerdown", function(e){ if(st.busy) return; on = true; x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; dx = 0; el.style.transition = "none"; try{ el.setPointerCapture(e.pointerId); }catch(_){} });
+    el.addEventListener("pointermove", function(e){ if(!on) return; dx = e.clientX - x0; el.style.transform = "translate(" + dx + "px," + (e.clientY - y0) * .25 + "px) rotate(" + dx * .05 + "deg)"; y.style.opacity = Math.max(0, Math.min(1, dx / 80)); n.style.opacity = Math.max(0, Math.min(1, -dx / 80)); });
+    var up = function(e){ if(!on) return; on = false; var v = dx / Math.max(1, e.timeStamp - t0); if(e.type !== "pointercancel" && (Math.abs(dx) > 90 || (Math.abs(dx) > 30 && Math.abs(v) > .5))) return go(dx > 0 ? 1 : 0); el.style.transition = "transform .4s cubic-bezier(.2,1.4,.4,1)"; el.style.transform = ""; y.style.opacity = n.style.opacity = 0; };
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    function go(v){ if(st.busy) return; st.busy = true; st.w[t.id] = v; st.i++; keep(); tick(); (v ? y : n).style.opacity = 1; el.style.transition = "transform .3s ease-in,opacity .3s"; el.style.transform = "translate(" + (v ? 1 : -1) * 460 + "px,-10px) rotate(" + (v ? 18 : -18) + "deg)"; el.style.opacity = 0; var s = st; setTimeout(function(){ if(st === s && !dlg.hidden) card(); }, RM ? 0 : 240); } }
+  function after(){ dots(); if(new Date(st.day + "T12:00").getDay() === 0){ var w = week(); if(w) return sunday(w); } seal(); }
+
+  /* Sunday: what you keep regretting. This week's total, and the last 4 weeks for the pattern */
+  function week(){ var r = rated(), by = {}, cnt = {}, L = [], n7 = 0, bad7 = 0, from7 = plus(st.day, -6), from28 = plus(st.day, -27); Object.keys(st.w).forEach(function(id){ r[id] = st.w[id]; });
+    api().list().forEach(function(t){ if(!(t.id in r) || t.date < from28 || t.date > st.day) return; L.push(t); cnt[t.merchant] = (cnt[t.merchant] || 0) + 1; if(t.date >= from7){ n7++; if(!r[t.id]) bad7 += api().amt(t); } });
+    if(n7 < 3) return null;
+    L.forEach(function(t){ var k = /pedidos ?ya|uber ?\*? ?eats|delivery/i.test((t.merchant || "") + " " + (t.cat || "")) ? "Delivery" : cnt[t.merchant] >= 3 ? t.merchant : api().cat(t), g = by[k] || (by[k] = {k: k, n: 0, bad: 0, v: 0}); g.n++; if(!r[t.id]){ g.bad++; g.v += api().amt(t); } });
+    return {bad: bad7, top: Object.keys(by).map(function(k){ return by[k]; }).filter(function(g){ return g.bad >= 2; }).sort(function(a, b){ return b.v - a.v; }).slice(0, 3)}; }
+  function sunday(w){ q(".cd-undo").disabled = true; q(".cd-body").innerHTML = '<div class="cd-msg"><h2>' + (w.bad > 0 ? '<span class="num">' + esc(api().money(w.bad)) + "</span> you wouldn’t spend again" : "Everything was worth it") + "</h2><p>This week</p>" + (w.top.length ? "<ul>" + w.top.map(function(g){ return "<li><span><b>" + esc(g.k) + "</b><small>" + g.bad + " of " + g.n + ' weren’t worth it</small></span><span class="num">' + esc(api().money(g.v)) + "</span></li>"; }).join("") + "</ul>" : "") + "</div>";
+    foot('<button type="button" class="cd-go">Close the week</button>').firstChild.onclick = seal; }
+
+  function seal(){ if(st.sealed) return; st.sealed = true; var day = st.day, w = st.w, doc = {at: Date.now(), n: Object.keys(w).length, w: w};
+    closed[day] = doc; days(false, true);
+    db.doc("closed/" + day).set(doc).then(function(){ try{ localStorage.removeItem(K(day)); }catch(e){} }).catch(function(e){ console.error(e); delete closed[day]; days(); paint(); if(window.mpToast) window.mpToast("Couldn’t save your day", "Your answers are kept. Try again", true); });
+    var kinds = window.__pondArt ? window.__pondArt.kinds : ["reed"], k = kinds[(Object.keys(closed).length - 1) % kinds.length], nk = kinds[Object.keys(closed).length % kinds.length], N = Object.keys(closed).length;
+    q(".cd-undo").disabled = true; q(".cd-x").disabled = true; q(".cd-dots").innerHTML = ""; q(".cd-top b").textContent = "";
+    q(".cd-body").innerHTML = '<div class="cd-msg cd-late"><canvas width="540" height="450" aria-hidden="true"></canvas><h2>' + wday(day) + " is closed</h2><p>You added " + NAME[k] + " to your pond.<br>Next: " + NAME[nk] + ".</p></div>";
+    foot('<button type="button" class="cd-go cd-late">See your pond</button>').firstChild.onclick = function(){ shut(); try{ document.getElementById("tab-savings").click(); }catch(e){} window.scrollTo(0, 0); setTimeout(function(){ if(window.__pondGrow) window.__pondGrow(true); }, RM ? 0 : 320); };
+    try{ var g = q("canvas").getContext("2d"); g.translate(270, k === "koi" || k === "dragonfly" ? 260 : 400); window.__pondArt.draw(g, k, k === "cattail" ? 8 : k === "reed" || k === "iris" ? 13 : 12); }catch(e){ console.error(e); }
+    dlg.classList.add("set"); try{ window.__patoSound && window.__patoSound("save"); }catch(e){}
+    setTimeout(function(){ if(dlg) dlg.querySelectorAll(".cd-late").forEach(function(e){ e.classList.add("on"); }); }, RM ? 0 : 2300); }
+
+  /* the pond shows days in the order they were closed */
+  function days(isNew, hold){ window.__pondDays = Object.keys(closed || {}).sort(function(a, b){ return (closed[a].at || 0) - (closed[b].at || 0) || a.localeCompare(b); }); if(!hold && window.__pondGrow) window.__pondGrow(!!isNew); }
+
+  /* from the 11 PM alert: wait for Face ID and your numbers, then open */
+  var want = 0; function ask(){ want = Date.now(); (function w(){ if(!want || Date.now() - want > 180000) return; if(!closed || !api() || !api().ready() || !window.__patoLive || root.classList.contains("mp-locked") || root.classList.contains("sf-locked")) return setTimeout(w, 300);
+    want = 0; try{ if(/^#close/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }catch(e){} var d = dayToClose(); if(d && closed[d]){ if(window.mpToast) window.mpToast(wday(d) + " is already closed", ""); return; } open(); })(); }
+
+  window.claude.use("db").then(function(d){ if(!d || !(window.MP_ME || {}).owner) return; db = d;
+    var last = -1; db.collection("closed").onSnapshot(function(s){ var o = {}; s.docs.forEach(function(x){ if(/^\d{4}-\d\d-\d\d$/.test(x.id)) o[x.id] = x.data(); }); if(st && st.sealed && closed && closed[st.day] && !o[st.day]) o[st.day] = closed[st.day]; closed = o; var n = Object.keys(o).length; if(n !== last){ last = n; days(false, !!(dlg && !dlg.hidden)); } paint(); }, function(){});
+    setInterval(paint, 20000); setTimeout(paint, 1500); setTimeout(paint, 5000); document.addEventListener("visibilitychange", function(){ if(!document.hidden) paint(); });
+    if(/^#close/.test(location.hash)) ask();
+    try{ navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", function(e){ if(e.data && e.data.go === "close") ask(); }); }catch(e){} });
+  window.__closeDay = {open: open, paint: paint};
 })();
 </script>
 </body>
