@@ -28,7 +28,7 @@ self.addEventListener("notificationclick", e => {
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const u = (e.notification.data && e.notification.data.url) || "./";
-    for (const c of all) { if ("focus" in c) { if (/remind/.test(u)) c.postMessage({ go: "remind" }); const w = /#why=([\w-]+)/.exec(u); if (w) c.postMessage({ why: w[1] }); return c.focus(); } }
+    for (const c of all) { if ("focus" in c) { if (/remind/.test(u)) c.postMessage({ go: "remind" }); const w = /#why=([\w-]+)/.exec(u); if (w) c.postMessage({ why: w[1] }); if (/#close/.test(u)) c.postMessage({ go: "close" }); return c.focus(); } }
     return self.clients.openWindow((e.notification.data && e.notification.data.url) || "./");
   })());
 });

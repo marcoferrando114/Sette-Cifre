@@ -422,7 +422,23 @@ async function editionHealth(env) {
   await env.LIMITS.put(sent, "1", { expirationTtl: 2 * 86400 });
   return "not clean (no push; Nov 30: users never get a push about a failed drop): " + body;
 }
-export { flexSync, flexParse, stocks, loans, daily, lateIncome, stockAlerts, dueOf, dueDates, editionHealth };
+// "Close your day" (Marco Dec 21: "at 11 pm"): one push a night, at 11 PM DR. pato-ai's 5-minute cron calls it (the free plan has no cron trigger left).
+// It stays quiet if the day is already closed or the alert is off. The purchase rule is the same as window.__closeApi in index.html.
+const CLOSE_SKIP = ["fees", "gifts", "family", "errands"];
+const closeCounts = t => t.status === "Aprobada" && !t.excluded && !t.own && !t.past && !t.dupe && !t.refundPending && ["consumo", "manual", "transfer"].includes(t.kind) && !CLOSE_SKIP.includes(t.cat) && !/errand/i.test(t.merchant || "") && (Number(t.rd) || Number(t.amount) || 0) > 0;
+async function closeDay(env, now = Date.now()) {
+  const dr = new Date(now - 4 * 3600e3), day = iso(dr);
+  if (dr.getUTCHours() !== 23) return "not 11 PM";
+  const key = "cron:close:" + day;
+  if (await env.LIMITS.get(key)) return "already sent";
+  if (!(await pref(env, "close"))) return "close off";
+  if (await getDoc(env, "closed", day)) return "already closed";
+  const n = (await listCol(env, "spend")).filter(t => t.date === day && closeCounts(t)).length;
+  const ok = await push(env, "Close your day", n ? `${n} purchase${n > 1 ? "s" : ""} to look back at.` : "Nothing to look back at. One tap closes it.", APP + "#close", "close-day");
+  if (ok) await env.LIMITS.put(key, "1", { expirationTtl: 2 * 86400 });   // no phone reached: the next 5-minute run tries again
+  return `close push sent to ${ok} phone(s), ${n} purchase(s)`;
+}
+export { closeDay, flexSync, flexParse, stocks, loans, daily, lateIncome, stockAlerts, dueOf, dueDates, editionHealth };
 export default {
   async scheduled(ev, env, ctx) {
     const job = ev.cron === "42 12 * * *" ? daily : stocks;
@@ -431,6 +447,7 @@ export default {
   async fetch(req, env) {
     // called by the pato-ai worker (service binding) 35 minutes after each Pato Daily drop; the free plan allows only 5 cron triggers, so pato-ai's 5-minute cron does the timing
     if (new URL(req.url).pathname === "/health" && req.headers.get("x-edition-check") === "1") return new Response(await editionHealth(env).catch(e => "error " + String(e).slice(0, 100)), { status: 200 });
+    if (new URL(req.url).pathname === "/closeday" && req.headers.get("x-close-day") === "1") return new Response(await closeDay(env).then(m => { console.log(m); return m; }).catch(e => { console.log("close ERROR", String(e)); return "error"; }), { status: 200 });
     const u = new URL(req.url);
     if (u.pathname === "/pay" && (req.method === "POST" || req.method === "GET")) {   // Apple Pay tap from the iPhone Shortcut (Nov 24): ?t=<token from Pato > Settings > Apple Pay>, body {amount, merchant, card}
       // Nov 28: every hit leaves a trace in spendMeta/applepay (when, what came in, what happened) so a missing tap can be told apart from a failed one
