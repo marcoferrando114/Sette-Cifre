@@ -2336,7 +2336,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261221222428";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261221224749";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3155,7 +3155,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const tAt = c.at ? new Date(c.at).toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}).toLowerCase() : "";
     const rows = c.pos.slice().sort((p,q) => q.sh*(Number(q.precio)||q.costo) - p.sh*(Number(p.precio)||p.costo)).map(x => { const pr = Number(x.precio)||x.costo, v = x.sh*pr, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo, d = base ? (pr/base-1)*100 : 0, inv = x.inv, pl = v - x.basis, g = inv ? pl/inv*100 : 0, open = stOpen===x.t;
       return `<button type="button" class="st-row" data-t="${spEsc(x.t)}"><div class="st-top">${stLogo(x.t)}<div class="st-mid"><div class="st-t">${spEsc(x.t)}</div><small>${(+x.sh).toLocaleString("en-US",{maximumFractionDigits:4})} shares</small>${x.regalo||!x.costo?"":`<small class="st-avg">Avg buy ${usd(+x.costo)}</small>`}</div><div class="st-right"><div class="st-p">${usd(pr)}</div><small class="${cl(d)}">${pc(d)} <i class="st-lb">1D</i></small></div></div>
-        <div class="st-sub"><span>Value<b>${usd(v)}</b></span><span>Gain<b class="${cl(pl)}">${pl>0.004?"+":""}${usd(pl)}${x.basis ? ` (${pc(g)})` : ""}</b></span></div>${open?`<div class="st-d">${x.regalo ? "Free shares from IBKR, cost US$0" : `Cost ${usd(inv, inv%1 ? 2 : 0)}`}${x.prev?` · Prev close ${usd(+x.prev)}`:""}</div>`:""}</button>`; });
+        <div class="st-sub"><span>Value<b>${usd(v)}</b></span><span>Gain<b class="${cl(pl)}">${pl>0.004?"+":""}${usd(pl)}${x.basis ? ` (${pc(g)})` : ""}</b></span></div><div class="st-d"${open?"":" hidden"}><div class="gx-cells"><div><span>${dayLbl}</span><b class="${cl(x.sh*(pr-base))}">${sg(x.sh*(pr-base))}</b></div><div><span>Cost</span><b>${x.regalo ? "Free" : usd(inv, inv%1 ? 2 : 0)}</b></div><div><span>Prev close</span><b>${x.prev ? usd(+x.prev) : "–"}</b></div></div></div></button>`; });
     const waits = c.ord.slice().sort((p,q) => (Number(q.usd)||0) - (Number(p.usd)||0)).map(o => `<div class="st-row wait st-ord"><div class="st-l"><span class="st-t">${spEsc(o.t)}</span><span class="st-v">${usd(Number(o.usd)||0,0)}</span></div><small>Limit ${usd(Number(o.limite)||0)}</small></div>`);
     $("stList").innerHTML = rows.join("") + (waits.length ? `<div class="st-h">Orders</div>` + waits.join("") : "");
     (() => {
@@ -3176,7 +3176,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         </div>
         ${evs.length ? `<div class="st-h">Coming up</div><div class="st-ev">${evs.map(e=>`<div>${stLogo(e.t)}<b>${e.est?"~":""}${fmtDate(e.fecha,false)}</b><span>${spEsc(e.txt)}<small>${evAmt(e)}</small></span></div>`).join("")}</div>` : ""}`;
     })();
-    $("stList").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { stOpen = stOpen===b.dataset.t ? null : b.dataset.t; renderStocks(); });
+    $("stList").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const L = $("stList"), was = L.querySelector(".st-d:not([hidden])"), d = b.querySelector(".st-d"); stOpen = stOpen===b.dataset.t ? null : b.dataset.t; if(was && was!==d) window.__grow(was, false); window.__grow(d, !!stOpen); });
     { const el = $("stStale"), atMs = c.at ? Date.parse(c.at) : 0, old = atMs && Date.now() - atMs > 75*60000;
       el.hidden = !old; if(old) el.textContent = "Last trade " + new Date(atMs).toLocaleString("en-US",{weekday:"short", hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}).replace(",","").replace(/ (AM|PM)$/, m=>m.toLowerCase()); }
     $("stAt").textContent = c.at ? "Updated " + new Date(c.at).toLocaleString("en-US",{weekday:"short", hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}) : "";
@@ -3611,27 +3611,22 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   let shownTotal = null;
   function animateTotal(to){
     try{ if(!loaded.entries) return; }catch(_){}   /* pato-lag-fix2: wait for real data, keep what is shown */
-    const from = shownTotal; shownTotal = to;
-    const el = $("saved");
-    if(from===null || from===to || reduceMotion()){ el.textContent = fmt(to); return; }
-    const t0 = performance.now(), dur = 900;
-    (function step(now){
-      const k = Math.max(0, Math.min(1, (now-t0)/dur)), e = 1-Math.pow(1-k,3);
-      el.textContent = fmt(from + (to-from)*e);
-      if(k<1) requestAnimationFrame(step);
-    })(t0);
-    const box = el.closest(".totals"); box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump");
+    shownTotal = to; $("saved").textContent = fmt(to);   /* Dec 21: #saved rolls its digits (pato-grow-js) when this changes */
   }
 
   let upAll = false;
   // rows: tap to open details and the delete button
   ["hist","pkWeeks","pkWeeksH"].forEach(id => $(id).addEventListener("click", ev => {
     const li = ev.target.closest("li"); if(!li || li.classList.contains("empty") || ev.target.closest("button,select,a")) return;
-    const open = li.classList.toggle("open"); const dx = li.querySelector(".hdet"); if(dx) dx.hidden = !open;
+    const open = li.classList.toggle("open"); const dx = li.querySelector(".hdet"); if(dx) window.__grow ? window.__grow(dx, open) : (dx.hidden = !open);
   }));
   $("spLedger").addEventListener("click", ev => {
     const li = ev.target.closest("li[data-sw]"); if(!li || ev.target.closest("button,select,a")) return;
-    li.classList.toggle("open");
+    if(li.matches(".sw-l,.sw-r,.sw-drag") || Date.now() - (li._swT||0) < 350 || ev.target.closest(".spx")) return;   /* a swipe, not a tap */
+    const inner = li.querySelector(".sw-in"), t = spend.find(x => x.id === li.dataset.sw), was = $("spLedger").querySelector(".spx:not([data-shut])"); if(!t || !inner) return;
+    const shut = d => { d.dataset.shut = "1"; window.__grow(d, false, () => d.remove()); };
+    const same = was && li.contains(was); if(was) shut(was); window.__spOpen = same ? null : t.id; if(same) return;
+    li.querySelectorAll(".spx").forEach(x => x.remove()); inner.insertAdjacentHTML("beforeend", spDet(t)); const d = inner.lastElementChild; d.hidden = true; window.__grow(d, true);
   });
   { const pb = $("palBtn"), ps = $("palSheet");
     const close = () => { ps.hidden = true; pb.setAttribute("aria-expanded","false"); };
@@ -3670,7 +3665,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     });
     document.body.classList.toggle("rm-on", t==="savings" || t==="loans");   // Dec 7: reminder line only here (a class, not a body-wide :has(), which made iPhone repaint glitch)
     try{ localStorage.setItem("mp-tab", t); }catch(e){}
-    try{ document.querySelectorAll("#p-"+t+" :is("+CU[t]+")").forEach(countUp); }catch(e){}
+    try{ if(!window.__tabFresh || window.__tabFresh("p-"+t)) document.querySelectorAll("#p-"+t+" :is("+CU[t]+")").forEach(countUp); }catch(e){}
   }
   document.querySelectorAll(".tabs [data-tab]").forEach(b => {
     b.onclick = () => { showTab(b.dataset.tab); window.scrollTo({top:0}); };
@@ -6525,7 +6520,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const swL = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? "Delete" : t.excluded ? "Count again" : "Remove") : "";
       const swR = canEdit && t.status==="Aprobada" && (spIsManual(t)||spIsCard(t)||spIsTransfer(t)) ? "Edit" : "";
       const dayH = t.date!==dayWas ? `<li class="dayh"><span>${spDayH(t.date)}</span>${dayTot[t.date]>0.5 ? `<b>${fmt(dayTot[t.date])}</b>` : ""}</li>` : ""; dayWas = t.date;
-      return dayH + `<li class="${off?"off":""}${wallet?" wallet":""}${window.__spBase && !window.__spBase.ids.has(t.id)?" nw":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in">${spIco(inc ? "inn" : wallet || spIsDep(t) || (spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other")) ? "cash" : t.cat)}<div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span></div></li>`;
+      return dayH + `<li class="${off?"off":""}${wallet?" wallet":""}${window.__spBase && !window.__spBase.ids.has(t.id)?" nw":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in">${spIco(inc ? "inn" : wallet || spIsDep(t) || (spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other")) ? "cash" : t.cat)}<div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span>${window.__spOpen===t.id ? spDet(t) : ""}</div></li>`;
     }).join("") : `<li class="empty">${spend.length ? "No transactions here." : db ? "No purchases loaded yet." : "No connection to data."}</li>`;
     $("spLedger").querySelectorAll("[data-spcat]").forEach(s=>s.onchange=()=>spSetCat(s.dataset.spcat, s.value));
     $("spLedger").querySelectorAll("[data-spuse]").forEach(b=>b.onclick=async()=>{ const t=spend.find(x=>x.id===b.dataset.spuse); if(!t||!t.uses) return; const n=Math.max(0,(+t.uses.left||0)-1), was=+t.uses.left||0, tot=t.uses.total;
@@ -6813,6 +6808,17 @@ Purchases (id | merchant | amount RD$):
 
   // ---- swipe a spending row (Dec 20, iOS style): swipe left and the row stays open with Edit and Trash buttons on the right (swipe all the way to delete); swipe right edits ----
   let swOpen = null;
+  // what an expense row shows when it grows open: when, how it was paid, and what this place adds up to this month
+  function spDet(t){
+    const c = [], own = !(window.MP_ME && !window.MP_ME.owner), at = t.ts ? new Date(t.ts) : null;
+    const tm = at && /^(email|applepay)$/.test(t.source||"") && iso(at)===t.date ? " · " + at.toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit"}) : "";
+    c.push(["w2","When", new Date(t.date+"T12:00").toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"}) + tm]);
+    c.push(["","Account", t.fromSav || t.bank==="bhd" ? (own ? "BHD" : "Savings") : spIsManual(t) || spIsCashIn(t) ? "Cash" : own ? "Popular" : "Checking"]);
+    const k = norm(t.merchant), same = spend.filter(x => spLive(x) && !spIsIn(x) && !spIsCashOut(x) && !spIsCashIn(x) && !spIsDep(x) && norm(x.merchant)===k && (x.date||"").slice(0,7)===(t.date||"").slice(0,7));
+    if(same.length>1 && same.some(x=>x.id===t.id)) c.push(["w3","Here this month", `${same.length} times · ${fmt(same.reduce((a,x)=>a+spAmt(x),0))}`]);
+    if(String(t.merchant||"").length>22) c.push(["w3","Full name", t.merchant]);
+    return `<div class="spx"><div class="gx-cells">${c.map(([w,l,v])=>`<div class="${w}"><span>${l}</span><b>${spEsc(v)}</b></div>`).join("")}</div></div>`;
+  }
   document.addEventListener("pointerdown", ev => { if(swOpen && !swOpen.li.contains(ev.target)) swOpen.close(); }, {capture:true, passive:true});
   const SW_ICO = {
     Edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
@@ -6867,7 +6873,7 @@ Purchases (id | merchant | amount RD$):
     });
     const end = () => {
       if(!on) return; on=false; li.classList.remove("sw-drag");
-      if(dir!=="h"){ if(isOpen && dir===null){ closeNow(); } return; }
+      if(dir!=="h"){ if(isOpen && dir===null){ li._swT = Date.now(); closeNow(); } return; } li._swT = Date.now();
       const W = li.offsetWidth || 360;
       if(L && dx <= -W*.55) { commit(); return; }
       if(L && (dx <= -OPEN*.6 || (!isOpen && v < -.6) ) && !(isOpen && v > .6)) { openNow(); return; }
@@ -10251,7 +10257,10 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
       bars(c, 120, true); }); });
     GIO = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && !gDone){ gDone = true; gauge(); } }); }, {threshold: .6});
   }
-  function enter(p){ if(!p) return; T0 = performance.now();
+  // Dec 21: what you use most should move least. A tab makes its entrance the first time you open it; after that it is just there (again after 10 min away)
+  var been = {}, awayAt = 0; window.__tabFresh = function(id){ return !been[id]; };
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) awayAt = Date.now(); else if(awayAt && Date.now() - awayAt > 6e5) been = {}; });
+  function enter(p){ if(!p) return; var first = !been[p.id]; been[p.id] = 1; if(!first){ if(IO){ IO.disconnect(); } return; } T0 = performance.now();
     if(IO){ IO.disconnect(); [].forEach.call(p.children, function(c){ c._pkRev = false; IO.observe(c); }); }
     if(GIO && !gDone){ GIO.disconnect(); var g = p.querySelector("#pscG"); if(g) GIO.observe(g); }
     p.classList.remove("pk-enter"); p.getBoundingClientRect(); p.classList.add("pk-enter"); clearTimeout(p._en); p._en = setTimeout(function(){ p.classList.remove("pk-enter"); }, 900);
@@ -10280,7 +10289,7 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
   window.addEventListener("scroll", function(){ if(pr){ pr.classList.remove("pk-pr"); pr = null; } }, {passive: true});
 
   // ---------- big numbers: when a save changes them, they roll to the new value and glow ----------
-  var NUMS = ["pctBase", "pctFill", "left", "spTotal", "stVal", "pkAll", "pscNum"];
+  var NUMS = ["pctFill", "left", "pkAll", "pscNum"];   // Dec 21: the main totals roll digit by digit instead (pato-grow-js)
   function numOf(s){ var m = String(s).match(/-?\d[\d,]*(\.\d+)?/); return m ? parseFloat(m[0].replace(/,/g, "")) : null; }
   // Nov 26: each roll has a token (a newer one stops the older), and if the "RD$" shrink splits the text node, keep animating the number part
   function roll(el, from, to, text){ var node = el.firstChild; if(!node || node.nodeType !== 3 || el.childNodes.length !== 1) return;
@@ -10315,7 +10324,7 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
         c.animate([{opacity: 0, transform: "translateX(" + (back ? -22 : 22) + "px)"}, {opacity: 1, transform: "none"}], {duration: 320, easing: "cubic-bezier(.22,1,.36,1)"}); }); });
     }).observe(sh, {attributes: true, attributeFilter: ["data-sec"]}); })();
   // folded sections: what opens slides down softly
-  document.addEventListener("toggle", function(e){ var d = e.target; if(!d || d.tagName !== "DETAILS" || !d.open || !seen(d)) return;
+  document.addEventListener("toggle", function(e){ var d = e.target; if(!d || d.tagName !== "DETAILS" || !d.open || !seen(d) || d._gxBy) return;
     [].forEach.call(d.children, function(c){ if(c.tagName === "SUMMARY" || !c.animate) return; c.animate([{opacity: 0, transform: "translateY(-6px)"}, {opacity: 1, transform: "none"}], {duration: 300, easing: "cubic-bezier(.22,1,.36,1)"}); }); }, true);
 
   // swap duck pictures as they appear
@@ -10481,6 +10490,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
 .pk-gd{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 11px;border-radius:999px;font-size:.8125rem;font-weight:600;letter-spacing:.01em;background:rgba(120,200,140,.14);color:#8fd6a0;border:1px solid rgba(120,200,140,.28);animation:pkGdIn .7s cubic-bezier(.2,1.4,.4,1)}
 .pk-gd.late{background:rgba(200,170,110,.12);color:#cdb98a;border-color:rgba(200,170,110,.25)}
 .pk-gd i{font-style:normal;display:inline-block;animation:pkGdNudge 1.1s ease-out .3s 1}
+.pk-gd[data-still],.pk-gd[data-still] i{animation:none}
 @keyframes pkGdIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes pkGdNudge{0%{transform:translateX(0)}40%{transform:translateX(-5px)}100%{transform:none}}
 .pk-react{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:60;transform:translate(-50%,-12px) scale(.92);opacity:0;pointer-events:none;padding:11px 18px;border-radius:16px;background:rgba(18,26,22,.94);color:#f3efe3;border:1px solid rgba(255,255,255,.14);font-size:1rem;font-weight:600;text-align:center;max-width:86vw;box-shadow:var(--sh2);transition:transform .4s cubic-bezier(.2,1.5,.4,1),opacity .25s}
@@ -10516,7 +10526,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   function rare(c){ return c.indexOf("rare") >= 0 || c.indexOf("big") >= 0; }
   function chip(c){
     var g = $("pkGd"); if(!c || !c.delta){ if(g) g.remove(); return; }
-    if(!g){ g = document.createElement("div"); g.id = "pkGd"; proj.parentNode.insertBefore(g, proj.nextSibling); }
+    if(!g){ g = document.createElement("div"); g.id = "pkGd"; proj.parentNode.insertBefore(g, proj.nextSibling); setTimeout(function(){ g.setAttribute("data-still", ""); }, 1700); }   /* its entrance plays once, not on every visit to the tab */
     var n = Math.abs(c.delta), sooner = c.delta < 0;
     var key = c.delta + ":" + c.d; if(g.dataset.k === key) return; g.dataset.k = key;
     g.className = "pk-gd num" + (sooner ? "" : " late");
@@ -10924,7 +10934,7 @@ li.sw-l .sw-d{visibility:hidden}
 
 (function(){
   try{
-    window.PATO_BUILD = "20261221012224";
+    window.PATO_BUILD = String(window.STAKD_V || "");
     var b = document.getElementById("upBtn"); if(!b) return;
     b.textContent = "App version " + window.PATO_BUILD.slice(4, 12) + " · Update";
     b.onclick = async function(){
@@ -10941,8 +10951,9 @@ li.sw-l .sw-d{visibility:hidden}
   /* charts draw themselves in (line draws, area fades, bars grow, dots pop) when a tab opens or you change the range; not on every data tick */
   try{
     var armed = Date.now(), seen = {};
-    var arm = function(){ armed = Date.now(); };
-    var nav = document.querySelector("nav.tabs"); if(nav) new MutationObserver(arm).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]});
+    var arm = function(){ armed = Date.now(); }, went = {};
+    var armTab = function(){ var b = nav.querySelector('[data-tab][aria-selected="true"]'), t = b && b.dataset.tab; if(!t || went[t]) return; went[t] = 1; arm(); };
+    var nav = document.querySelector("nav.tabs"); if(nav) new MutationObserver(armTab).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]});
     document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#p-savings,#p-trends")) arm(); }, true);
     var draw = function(box){
       var sv = box.querySelector("svg"); if(!sv || RM()) return;
@@ -11236,6 +11247,105 @@ html #s-goal.hero{padding-bottom:20px!important}
   new MutationObserver(function(){ wake(2); }).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
   window.__pondWake = wake;
   size(); target();
+})();
+</script>
+<style id="pato-grow-css">
+/* Dec 21: a tapped row grows into its own details, and money rolls digit by digit */
+.gx-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;text-align:left}
+.gx-cells>div{padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);min-width:0}
+.gx-cells span{display:block;font-size:.75rem;font-weight:500;color:var(--muted)}
+.gx-cells b{display:block;margin-top:2px;font-size:.875rem;font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);font-variant-numeric:lining-nums tabular-nums;overflow-wrap:anywhere}
+.gx-cells .w2{grid-column:span 2}.gx-cells .w3{grid-column:1/-1}
+.st-row .st-d{margin:0;padding:0 0 2px;border:0}.st-row .gx-cells>div{padding:9px 8px}.st-row .gx-cells b{font-size:.8125rem;letter-spacing:-.01em;white-space:nowrap;color:var(--ink)}.st-row .gx-cells b:is(.st-up,.st-dn){color:inherit}
+.sp-ledger li>.sw-in>.spx{grid-column:1/-1;margin-top:-12px;cursor:default}
+.sp-ledger li[data-sw]>.sw-in{cursor:pointer}
+.odo-src{opacity:0!important}
+.odo{position:absolute!important;margin:0!important;white-space:nowrap;pointer-events:none;z-index:1}
+.odo .od{position:relative;display:inline-block}
+.odo .od>i{visibility:hidden;font-style:normal}
+.odo .od>s{position:absolute;left:-.3em;right:-.3em;top:-.12em;bottom:-.12em;overflow:hidden;text-decoration:none;-webkit-mask-image:linear-gradient(transparent,#000 .12em,#000 calc(100% - .12em),transparent);mask-image:linear-gradient(transparent,#000 .12em,#000 calc(100% - .12em),transparent)}
+.odo .od>s>u{position:absolute;left:0;right:0;top:.12em;text-decoration:none;text-align:center;will-change:transform}
+.odo .od>s>u>em{display:block;font-style:normal}
+</style>
+<script id="pato-grow-js">
+(function(){
+  var RM = function(){ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+  var OPEN = "cubic-bezier(.22,1.12,.36,1)", SHUT = "cubic-bezier(.3,.7,.2,1)";
+  function rise(els){ [].forEach.call(els, function(c, i){ if(!c.animate || !c.getClientRects().length) return; c.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 300, delay: 50 + Math.min(i, 6) * 30, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards"}); }); }
+  /* one element grows from h0 to h1; a second tap while it moves picks up from where it is */
+  function size(el, h0, h1, open, done){ if(el._gx) el._gx.cancel(); el.style.overflow = "hidden"; el.style.boxSizing = "border-box";
+    var a = el._gx = el.animate([{height: h0 + "px"}, {height: h1 + "px"}], {duration: open ? 360 : 240, easing: open ? OPEN : SHUT});
+    a.onfinish = function(){ el._gx = null; el.style.overflow = ""; el.style.boxSizing = ""; if(done) done(); };
+    a.oncancel = function(){ if(el._gx === a) el._gx = null; el.style.overflow = ""; el.style.boxSizing = ""; }; }
+  /* a plain block that is hidden or shown */
+  window.__grow = function(el, open, done){
+    if(!el) return; if(RM() || !el.animate){ el.hidden = !open; if(done) done(); return; }
+    var h0 = el.hidden ? 0 : el.getBoundingClientRect().height; if(el._gx) el._gx.cancel(); el.hidden = false;
+    var full = el.getBoundingClientRect().height; if(open) rise(el.querySelector(".gx-cells") ? el.querySelector(".gx-cells").children : [el]);
+    size(el, h0, open ? full : 0, open, function(){ if(!open) el.hidden = true; if(done) done(); }); };
+  /* folding cards (people, past loans, records) grow and shrink as one piece */
+  document.addEventListener("click", function(e){
+    var s = e.target.closest && e.target.closest("summary"); if(!s || e.defaultPrevented || RM()) return;
+    var d = s.parentElement; if(!d || d.tagName !== "DETAILS" || !d.animate || !d.closest(".tabp") || e.target.closest("button,a,input,select")) return;
+    e.preventDefault(); var h0 = d.getBoundingClientRect().height, open = d._gxTo == null ? !d.open : !d._gxTo; if(d._gx) d._gx.cancel(); d._gxTo = open; d._gxBy = 1;
+    if(open){ d.open = true; var h1 = d.getBoundingClientRect().height; size(d, h0, h1, true, function(){ d._gxTo = null; }); rise([].filter.call(d.children, function(c){ return c !== s; })); }
+    else { d.open = false; var h2 = d.getBoundingClientRect().height; d.open = true; size(d, h0, h2, false, function(){ d._gxTo = null; d.open = false; }); } });
+
+  /* ---------- rolling digits: only when an amount really changes, once, then still ---------- */
+  var NUM = /\d[\d,]*(\.\d+)?/, live = [];
+  function val(t){ var m = String(t).match(NUM); return m ? parseFloat(m[0].replace(/,/g, "")) : null; }
+  function shape(t){ return String(t).replace(NUM, "#").replace(/\s+/g, " ").trim(); }
+  function off(o){ if(!o) return; clearTimeout(o.t); if(o.g) o.g.remove(); o.g = null; o.el.classList.remove("odo-src"); }
+  function build(o, from, to){
+    var el = o.el, g = el.cloneNode(true), a = [el].concat([].slice.call(el.querySelectorAll("*"))), b = [g].concat([].slice.call(g.querySelectorAll("*")));
+    a.forEach(function(n, i){ var c = getComputedStyle(n), t = b[i].style; b[i].removeAttribute("id"); ["fontFamily","fontSize","fontWeight","letterSpacing","lineHeight","color","textShadow","fontVariantNumeric","fontFeatureSettings","verticalAlign","marginRight","marginLeft"].forEach(function(k){ t[k] = c[k]; }); });
+    g.className = "odo"; g.setAttribute("aria-hidden", "true"); g.style.margin = "0";
+    var w = document.createTreeWalker(g, NodeFilter.SHOW_TEXT), n, nodes = []; while((n = w.nextNode())) nodes.push(n);
+    var om = from.match(NUM)[0].replace(/,/g, ""), nm = to.match(NUM)[0], od = om.replace(".", ""), nd = nm.replace(/[,.]/g, ""), k = 0, up = val(to) > val(from), cols = [];
+    nodes.forEach(function(x){ if(k >= nd.length || !/\d/.test(x.nodeValue)) return; var f = document.createDocumentFragment();
+      x.nodeValue.split("").forEach(function(ch){ if(!/\d/.test(ch) || k >= nd.length){ f.appendChild(document.createTextNode(ch)); return; }
+        var p = od.length - nd.length + k, was = p >= 0 ? od[p] : null; k++;
+        var s = document.createElement("span"); s.className = "od"; s.innerHTML = "<i>" + ch + "</i>";
+        if(was !== ch){ var L = [was == null ? "" : was], c = was == null ? (up ? -1 : 10) : +was, guard = 0; while(c !== +ch && guard++ < 10){ c = up ? (c + 1) % 10 : (c + 9) % 10; L.push(String(c)); }
+          if(!up) L.reverse(); s.innerHTML += "<s><u>" + L.map(function(q){ return "<em>" + (q || "&nbsp;") + "</em>"; }).join("") + "</u></s>"; s.firstChild.style.visibility = "hidden"; cols.push([s, L.length, k]); }
+        else s.firstChild.style.visibility = "visible";
+        f.appendChild(s); });
+      x.parentNode.replaceChild(f, x); });
+    el.after(g); g.style.left = "0"; g.style.top = "0";
+    /* lay it exactly over the real number */
+    var R = function(q){ var r = document.createRange(); r.selectNodeContents(q); return r.getBoundingClientRect(); }, r1 = el.getBoundingClientRect(), t1 = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), last, x1; while((x1 = t1.nextNode())) if(/\d/.test(x1.nodeValue)){ last = x1; break; }
+    var rr = document.createRange(), ix = last.nodeValue.search(/\d/); rr.setStart(last, ix); rr.setEnd(last, ix + 1); var A = rr.getBoundingClientRect(), B = R(g.querySelector(".od>i"));
+    g.style.left = (A.left - B.left) + "px"; g.style.top = (A.top - B.top) + "px";
+    cols.forEach(function(c){ var h = c[0].getBoundingClientRect().height, u = c[0].querySelector("u"); c[3] = h; [].forEach.call(u.children, function(e){ e.style.height = e.style.lineHeight = h + "px"; }); u.style.transform = "translateY(" + (up ? 0 : -(c[1] - 1) * h) + "px)"; });
+    o.g = g; o.cols = cols; o.up = up; el.classList.add("odo-src");
+  }
+  function run(o){
+    var to = o.el.textContent, from = o.base; if(!o.g){ o.base = to; return; }
+    o.base = to; o.held = 0; var n = o.cols.length, end = 0;
+    o.cols.forEach(function(c, i){ var h = c[3], u = c[0].querySelector("u"), a = o.up ? 0 : -(c[1] - 1) * h, b = o.up ? -(c[1] - 1) * h : 0, d = 620 + i * 90; end = Math.max(end, d);
+      u.animate([{transform: "translateY(" + a + "px)"}, {transform: "translateY(" + b + "px)"}], {duration: d, easing: "cubic-bezier(.25,.9,.25,1)", fill: "forwards"}); });
+    if(window.__patoTick && n && o.tick) try{ window.__patoTick(); }catch(e){}
+    o.t = setTimeout(function(){ off(o); }, end + 40);
+  }
+  function changed(o){
+    var el = o.el, now = el.textContent; if(now === o.base){ if(o.held){ off(o); o.held = 0; } return; }
+    var a = val(o.base), b = val(now), hid = document.documentElement.classList.contains("pato-discreet");
+    if(!a || b == null || a === b || shape(o.base) !== shape(now) || hid || RM() || !el.isConnected || !el.getClientRects().length || document.hidden || (o.skip && o.skip())){ off(o); o.held = 0; o.base = now; return; }
+    off(o); try{ build(o, o.base, now); }catch(e){ off(o); o.base = now; return; }
+    /* figures arrive in pieces when the app opens: hold the old number until they settle, then roll once */
+    if(!o.held) o.held = Date.now(); (function wait(){ o.t = setTimeout(function(){ if(!window.__patoLive && Date.now() - o.held < 4000) return wait(); run(o); }, 240); })();
+  }
+  function watch(host, pick, opt){ if(!host) return; var o = opt || {}; o.el = pick(); o.base = o.el ? o.el.textContent : ""; live.push(o);
+    new MutationObserver(function(){ var e = pick(); if(!e) return; if(e !== o.el){ off(o); o.el = e; } changed(o); }).observe(host, {childList: true}); }
+  var $ = function(i){ return document.getElementById(i); }, self = function(i){ return function(){ return $(i); }; };
+  watch($("saved"), self("saved"), {tick: 1}); watch($("pctBase"), self("pctBase")); watch($("stVal"), self("stVal"));
+  var monthAt = 0; document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#spMonths")) monthAt = Date.now(); }, true);
+  watch($("spTotal"), self("spTotal"), {skip: function(){ return Date.now() - monthAt < 600; }});
+  watch($("owedSplit"), function(){ return document.querySelector("#owedSplit .owhero .v"); });
+  /* amounts hidden, screen turned or tab changed mid-roll: drop straight to the real number */
+  function drop(){ live.forEach(function(o){ if(o.g){ off(o); o.held = 0; o.base = o.el.textContent; } }); }
+  new MutationObserver(function(){ if(document.documentElement.classList.contains("pato-discreet")) drop(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
+  window.addEventListener("resize", drop); document.addEventListener("visibilitychange", function(){ if(document.hidden) drop(); });
 })();
 </script>
 </body>
