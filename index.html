@@ -2336,7 +2336,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261221233245";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261221233901";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -4672,7 +4672,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const r = rateFor(k);
     // spending by category (card, cash, from savings, transfers), merged by name
     const S = spSummary(k), by = {};
-    [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(t=>{ const key = spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other") ? "cash" : t.cat; const n = spCat(key); by[n]=(by[n]||0)+spAmt(t); });
+    [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(t=>{ const key = spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other") ? "cash" : spCatOf(t); const n = spCat(key); by[n]=(by[n]||0)+spAmt(t); });
     const cats = Object.entries(by).filter(x=>x[1]>0.5).sort((a,b)=>b[1]-a[1]);
     // savings balance at the start and end of the month
     const bal = upTo => entries.filter(e=>e.date && e.date<=upTo).reduce((t,e)=>t+(e.type==="out"?-e.amount:e.amount),0);
@@ -6023,9 +6023,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       li.querySelector(".src").textContent = useNote ? sn : sr && sr.merchant ? sr.merchant : why;
       const rp = isSpend(e) ? repuestoDe(e.id) : 0, rw = e.source===REP && e.repone ? entries.find(x=>x.id===e.repone) : null;
       // row shows only the label, the short date and the amount; the details open on tap
-      const tag = sr && !sr.own && sr.kind!=="transfer" ? spCat(sr.cat) : useNote || (sr && sr.merchant) ? why : "";
+      const tag = sr && !sr.own && sr.kind!=="transfer" ? spCat(spCatOf(sr)) : useNote || (sr && sr.merchant) ? why : "";
       li.querySelector(".meta").textContent = tag===li.querySelector(".src").textContent ? "" : tag;
-      li.insertAdjacentHTML("afterbegin", spIco(e.type!=="out" ? "inn" : e.motivo==="efectivo" ? "cash" : sr ? sr.cat : /^(Préstamo|Transfer)/.test(e.source||"") || /^(prestamo|traslado|repago)$/.test(e.motivo||"") ? "move" : /^(Apuestas|Premio casino)$/.test(e.source||"") || /^Póker/.test(e.source||"") ? "play" : "other"));
+      li.insertAdjacentHTML("afterbegin", spIco(e.type!=="out" ? "inn" : e.motivo==="efectivo" ? "cash" : sr ? spCatOf(sr) : /^(Préstamo|Transfer)/.test(e.source||"") || /^(prestamo|traslado|repago)$/.test(e.motivo||"") ? "move" : /^(Apuestas|Premio casino)$/.test(e.source||"") || /^Póker/.test(e.source||"") ? "play" : "other"));
       const body = li.querySelector(".src").parentNode;
       const extra = [useNote && tag!==why && !sr ? why : "", useNote && sn===e.note ? "" : (e.note || ""), rw ? `Puts back the ${fmtDate(rw.date,false)} ${rw.motivo ? whyLbl(rw.motivo).toLowerCase() : "withdrawal"}` : "",
         e.cubierto ? "Covered" : rp>0 ? (rp>=e.amount-0.5 ? "Put back in full" : `${fmt(rp)} put back`) : ""].filter(Boolean).join(" · ");
@@ -6165,7 +6165,35 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   /* Dec 21: "Close your day" asks about purchases you chose. Not fees, gifts, family, errands, own transfers, refunds or possible doubles; bets never show up here. The 11 PM push (tools/cron/worker.js closeDay) uses the same rule. */
   window.__closeApi = {
     list: () => spend.filter(t => spLive(t) && (spIsCard(t)||spIsManual(t)||spIsTransfer(t)) && !t.own && !t.past && !t.dupe && !t.refundPending && !["fees","gifts","family","errands"].includes(t.cat) && !/errand/i.test(t.merchant||"") && spAmt(t) > 0),
-    amt: t => spAmt(t), cat: t => spCat(t.cat), ico: t => spIco(t.cat), color: t => spLook(t.cat)[0], money: n => fmt(n), today: () => today(), ready: () => !!window.__spBase };
+    amt: t => spAmt(t), cat: t => spCat(spCatOf(t)), ico: t => spIco(spCatOf(t)), color: t => spLook(spCatOf(t))[0], money: n => fmt(n), today: () => today(), ready: () => !!window.__spBase };
+  /* Dec 21 (Marco): what the Subscriptions card lists counts as Subscriptions everywhere (Body Shop was under Tennis & club).
+     One place decides which stores are subscriptions; the card and every category total read it. sub:false = you gave that charge another category yourself. */
+  const spStoreKey = t => spWords(spMerch(t.merchant)).slice(0,2).join(" ") || spMerch(t.merchant);
+  const spSubNice = m => String(m||"").replace(/\.(com|net|io)\b|\bwww\./gi," ").replace(/[\d#*•.]+/g," ").replace(/(^|\s)\S(?=\s|$)/g," ").replace(/\s+/g," ").trim().toLowerCase().replace(/(^|[\s.'-])([a-zà-ÿ])/g,(x,a,b)=>a+b.toUpperCase()) || "Subscription";
+  const spGap = (a,b) => Math.round((new Date(b+"T12:00") - new Date(a+"T12:00"))/864e5);
+  const spCanSub = t => spLive(t) && !t.pend && !t.refundPending && t.date && spAmt(t)>0 && (spIsCard(t) || (spIsManual(t) && (t.fromSav || spKey(t.cat)==="subs")));
+  let spSubMemo = null; const SP_NOHIDE = [];
+  function spSubStores(){
+    const hideL = spMeta && Array.isArray(spMeta.subsHide) ? spMeta.subsHide : SP_NOHIDE;
+    if(spSubMemo && spSubMemo.spend===spend && spSubMemo.n===spend.length && spSubMemo.hide===hideL) return spSubMemo.map;
+    const NOT = ["food","rides","gas","out","family","fees","errands","health","cash"], hide = hideL.map(x=>String(x).toLowerCase()), G = {}, map = new Map();
+    spend.filter(spCanSub).forEach(t=>{ const k = spStoreKey(t); if(k) (G[k] = G[k] || []).push(t); });
+    /* a charge being refunded means the subscription was cancelled: drop the whole store from the list */
+    spend.filter(t=>t.refundPending && spLive(t)).forEach(t=>{ delete G[spStoreKey(t)]; });
+    Object.entries(G).forEach(([k,g])=>{
+      g.sort((a,b)=>a.date.localeCompare(b.date) || (a.ts||0)-(b.ts||0));
+      const last = g[g.length-1], tagged = spKey(last.cat)==="subs" || g.some(t=>t.sub);   /* sub:true = marked as a subscription by hand (gym, Marco Nov 25) */
+      if(last.sub===false || hide.includes(spSubNice(last.merchant).toLowerCase())) return;
+      if(!tagged && NOT.includes(spKey(last.cat))) return;
+      let regular = false;
+      if(g.length >= 2){ const per = {}; g.forEach(t=>{ const m = spMKey(t.date); per[m] = (per[m]||0)+1; });
+        const amts = g.map(spAmt).sort((a,b)=>a-b), med = amts[Math.floor(amts.length/2)];
+        regular = Object.values(per).every(n=>n===1) && g.slice(1).every((t,i)=>{ const d = spGap(g[i].date, t.date); return d>=25 && d<=35; }) && amts.every(a=>Math.abs(a-med) <= med*.25); }
+      if(tagged || regular) map.set(k, last);
+    });
+    spSubMemo = {spend, n:spend.length, hide:hideL, map}; return map;
+  }
+  const spCatOf = t => t.sub!==false && spCanSub(t) && spSubStores().has(spStoreKey(t)) ? "subs" : t.cat;
   const spDay = s => new Date(s+"T12:00").toLocaleDateString("en-US",{day:"numeric",month:"short"});
   const spEsc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function spMonths(){
@@ -6416,7 +6444,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
     // categories: card purchases + logged cash, same categories
     const by = {};
-    [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(t=>{ const k = spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other") ? "cash" : spKey(t.cat); /* Dec 12: BHD-card rows without a category are not cash */ by[k]=(by[k]||0)+spAmt(t); });
+    [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(t=>{ const k = spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other") ? "cash" : spKey(spCatOf(t)); /* Dec 12: BHD-card rows without a category are not cash */ by[k]=(by[k]||0)+spAmt(t); });
     const rows = Object.entries(by).filter(r=>r[1]>0.5).sort((a,b)=>b[1]-a[1]), max = Math.max(1, ...rows.map(r=>r[1]));
     const catSum = rows.reduce((a,r)=>a+r[1],0);
     const pctOf = v => catSum ? Math.round(v/catSum*100) : 0;
@@ -6499,14 +6527,14 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
     // top places
     const pl = {};
-    [...S.card].forEach(t=>{ const p=pl[t.merchant]||(pl[t.merchant]={v:0,n:0}); p.v+=spAmt(t); p.n++; });
+    S.card.filter(t=>t.cat!=="fees").forEach(t=>{ const p=pl[t.merchant]||(pl[t.merchant]={v:0,n:0}); p.v+=spAmt(t); p.n++; });
     const top = Object.entries(pl).sort((a,b)=>b[1].v-a[1].v).slice(0,6);
     $("s-spplaces").hidden = !top.length;
     $("spPlaces").innerHTML = top.map(([m,p],i)=>`<li><span class="r">${i+1}</span><span class="t">${spEsc(m)}<span class="c">${p.n}×</span></span><b>${fmt(p.v)}</b></li>`).join("");
 
     // ledger
     // Dec 21 (Marco): too many filters. One per place the money sits, so they fit on one row; flagged rows keep their label in All
-    const mine = !(window.MP_ME && !window.MP_ME.owner), isSav = t => t.fromSav || t.bank==="bhd", isCash = t => !isSav(t) && (spIsManual(t)||spIsCashIn(t));
+    const mine = !(window.MP_ME && !window.MP_ME.owner), isSav = t => (t.fromSav && t.bank!=="usd") || t.bank==="bhd", isCash = t => !isSav(t) && t.bank!=="usd" && (spIsManual(t)||spIsCashIn(t));
     const F = [["all","All"],["pop",mine?"Popular":"Checking"],["sav",mine?"BHD":"Savings"],["cash",ask.length?"Cash •":"Cash"]];
     if(!F.some(f=>f[0]===spFilter)) spFilter = "all";
     $("spFilters").innerHTML = F.map(([k,l])=>`<button type="button" class="mini${spFilter===k?" on":""}" data-spf="${k}">${l}</button>`).join("");
@@ -6524,18 +6552,18 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     { let m = $("spMore"); if(!m){ m = document.createElement("div"); m.id = "spMore"; m.className = "hist-more"; $("spLedger").after(m); }
       m.innerHTML = ""; if(spAll > spN){ const b = document.createElement("button"); b.type = "button"; b.textContent = `View more (${spAll-spN})`; b.onclick = () => { window.__spShow = spN + 5; renderSpend(); }; m.appendChild(b); }
       if(spN > 5){ const b = document.createElement("button"); b.type = "button"; b.textContent = "Show less"; b.onclick = () => { window.__spShow = 5; renderSpend(); $("s-spledger").scrollIntoView({block:"start"}); }; m.appendChild(b); } }
-    const bankChip = t => { if(window.MP_ME && !window.MP_ME.owner) return ""; const b = t.fromSav || t.source==="bhd" || t.bank==="bhd" ? "bhd" : (t.kind==="manual" && !t.fromSav) || t.kind==="cashin" || t.kind==="deposito" ? "" : "pop"; return b ? `<span class="bk">${window.BK_LOGO[b]}</span>` : ""; };
+    const bankChip = t => { if(window.MP_ME && !window.MP_ME.owner) return ""; const b = t.bank==="usd" ? "pop" : t.fromSav || t.source==="bhd" || t.bank==="bhd" ? "bhd" : (t.kind==="manual" && !t.fromSav) || t.kind==="cashin" || t.kind==="deposito" ? "" : "pop"; return b ? `<span class="bk">${window.BK_LOGO[b]}</span>` : ""; };
     $("spLedger").innerHTML = list.length ? list.map(t=>{
       const wallet = spIsCashOut(t)||spIsCashIn(t), inc = spIsIn(t), off = !spLive(t);
       const tag = t.status!=="Aprobada" ? t.status : t.refundPending ? "Refund pending" : t.past ? "Past expense · not in this month" : t.excluded ? "Not counted" : t.dupe ? "Possible double" : t.pend ? "Charge pending" : spIsManual(t) ? (t.fromSav ? "Paid from savings" : "Paid in cash") : spIsCashOut(t) ? (t.kept ? "ATM · you kept it" : "ATM · not counted as spent") : spIsCashIn(t) ? "Cash count" : spIsDep(t) ? "Cash deposited · not spending" : spIsTransfer(t) ? (t.own ? "To your own account" : "Transfer from checking") : inc ? "Money in" : "";
-      const sel = (spIsCard(t)||spIsManual(t)||spIsTransfer(t)) ? `<span class="tag sp-cattag">${spEsc(spCat(t.cat))}</span>` : "";
+      const sel = (spIsCard(t)||spIsManual(t)||spIsTransfer(t)) ? `<span class="tag sp-cattag">${spEsc(spCat(spCatOf(t)))}</span>` : "";
       const fx = t.currency && t.currency!=="DOP" ? `<small>${t.currency} ${Number(t.amount).toFixed(2)} · approx.</small>` : "";
       const act = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? `<button type="button" class="x" data-spdel="${spEsc(t.id)}">Delete</button>` : "") : "";
       const pre = t.uses && Number.isFinite(+t.uses.left) ? (+t.uses.left>0 ? (canEdit ? `<button type="button" class="sp-use" data-spuse="${spEsc(t.id)}">Use 1 · ${+t.uses.left} left</button>` : `<span class="tag">${+t.uses.left} left</span>`) : `<span class="tag">All used</span>`) : "";
       const swL = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? "Delete" : t.excluded ? "Count again" : "Remove") : "";
       const swR = canEdit && t.status==="Aprobada" && (spIsManual(t)||spIsCard(t)||spIsTransfer(t)) ? "Edit" : "";
       const dayH = t.date!==dayWas ? `<li class="dayh"><span>${spDayH(t.date)}</span>${dayTot[t.date]>0.5 ? `<b>${fmt(dayTot[t.date])}</b>` : ""}</li>` : ""; dayWas = t.date;
-      return dayH + `<li class="${off?"off":""}${wallet?" wallet":""}${window.__spBase && !window.__spBase.ids.has(t.id)?" nw":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in">${spIco(inc ? "inn" : wallet || spIsDep(t) || (spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other")) ? "cash" : t.cat)}<div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span>${window.__spOpen===t.id ? spDet(t) : ""}</div></li>`;
+      return dayH + `<li class="${off?"off":""}${wallet?" wallet":""}${window.__spBase && !window.__spBase.ids.has(t.id)?" nw":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in">${spIco(inc ? "inn" : wallet || spIsDep(t) || (spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other")) ? "cash" : spCatOf(t))}<div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span>${window.__spOpen===t.id ? spDet(t) : ""}</div></li>`;
     }).join("") : `<li class="empty">${spend.length ? "No transactions here." : db ? "No purchases loaded yet." : "No connection to data."}</li>`;
     $("spLedger").querySelectorAll("[data-spcat]").forEach(s=>s.onchange=()=>spSetCat(s.dataset.spcat, s.value));
     $("spLedger").querySelectorAll("[data-spuse]").forEach(b=>b.onclick=async()=>{ const t=spend.find(x=>x.id===b.dataset.spuse); if(!t||!t.uses) return; const n=Math.max(0,(+t.uses.left||0)-1), was=+t.uses.left||0, tot=t.uses.total;
@@ -6553,27 +6581,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   // ---- subscriptions: charges marked Subscriptions, or the same store charging about the same amount about once a month ----
   function renderSubs(){
     const box = $("spSubs"), sec = $("s-spsubs"); if(!box || !sec) return;
-    const T = today(), NOT = ["food","rides","gas","out","family","fees","errands","health","cash"];
+    const T = today();
     const addM = d => { const x = new Date(d+"T12:00"), day = x.getDate(); x.setDate(1); x.setMonth(x.getMonth()+1); x.setDate(Math.min(day, new Date(x.getFullYear(), x.getMonth()+1, 0).getDate())); return x.toISOString().slice(0,10); };
-    const gap = (a,b) => Math.round((new Date(b+"T12:00") - new Date(a+"T12:00"))/864e5);
-    const nice = m => String(m||"").replace(/\.(com|net|io)\b|\bwww\./gi," ").replace(/[\d#*•.]+/g," ").replace(/(^|\s)\S(?=\s|$)/g," ").replace(/\s+/g," ").trim().toLowerCase().replace(/(^|[\s.'-])([a-zà-ÿ])/g,(x,a,b)=>a+b.toUpperCase()) || "Subscription";
-    const G = {};
-    spend.filter(t=>spLive(t) && !t.pend && !t.refundPending && t.date && spAmt(t)>0 && (spIsCard(t) || (spIsManual(t) && (t.fromSav || spKey(t.cat)==="subs")))).forEach(t=>{ const k = spWords(spMerch(t.merchant)).slice(0,2).join(" ") || spMerch(t.merchant); if(k) (G[k] = G[k] || []).push(t); });
-    /* a charge being refunded means the subscription was cancelled: drop the whole store from the list */
-    spend.filter(t=>t.refundPending && spLive(t)).forEach(t=>{ const k = spWords(spMerch(t.merchant)).slice(0,2).join(" ") || spMerch(t.merchant); delete G[k]; });
     const subs = [];
-    Object.values(G).forEach(g=>{
-      g.sort((a,b)=>a.date.localeCompare(b.date) || (a.ts||0)-(b.ts||0));
-      const last = g[g.length-1], tagged = spKey(last.cat)==="subs" || g.some(t=>t.sub);   /* sub:true = a subscription that keeps its own category (gym, Marco Nov 25) */
-      if(!tagged && NOT.includes(spKey(last.cat))) return;
-      let regular = false;
-      if(g.length >= 2){ const per = {}; g.forEach(t=>{ const m = spMKey(t.date); per[m] = (per[m]||0)+1; });
-        const amts = g.map(spAmt).sort((a,b)=>a-b), med = amts[Math.floor(amts.length/2)];
-        regular = Object.values(per).every(n=>n===1) && g.slice(1).every((t,i)=>{ const d = gap(g[i].date, t.date); return d>=25 && d<=35; }) && amts.every(a=>Math.abs(a-med) <= med*.25); }
-      if(!tagged && !regular) return;
-      if(gap(last.date, T) > 40) return;   // stopped: no charge for over a month
-      let next = addM(last.date); subs.push({name: nice(last.merchant), amt: spAmt(last), next});
-    });
+    spSubStores().forEach(last=>{ if(spGap(last.date, T) > 40) return;   // stopped: no charge for over a month
+      subs.push({name: spSubNice(last.merchant), amt: spAmt(last), next: addM(last.date)}); });
     // subscriptions paid outside his accounts (2nd Claude plan on Mom's card, Marco Nov 25): spendMeta/sync.subsExtra [{name, amt, day}]
     ((spMeta && Array.isArray(spMeta.subsExtra)) ? spMeta.subsExtra : []).forEach(x => { const amt = Number(x && x.amt) || 0, day = Math.min(28, Math.max(1, Number(x && x.day) || 1)); if(!x || !x.name || !(amt > 0)) return;
       let n = T.slice(0,8) + String(day).padStart(2,"0"); if(n < T) n = addM(n); subs.push({name: String(x.name), amt, next: n}); });
@@ -6828,7 +6840,7 @@ Purchases (id | merchant | amount RD$):
     const c = [], own = !(window.MP_ME && !window.MP_ME.owner), at = t.ts ? new Date(t.ts) : null;
     const tm = at && /^(email|applepay)$/.test(t.source||"") && iso(at)===t.date ? " · " + at.toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit"}) : "";
     c.push(["w2","When", new Date(t.date+"T12:00").toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"}) + tm]);
-    c.push(["","Account", t.fromSav || t.bank==="bhd" ? (own ? "BHD" : "Savings") : spIsManual(t) || spIsCashIn(t) ? "Cash" : own ? "Popular" : "Checking"]);
+    c.push(["","Account", t.bank==="usd" ? (own ? "Popular USD" : "USD account") : t.fromSav || t.bank==="bhd" ? (own ? "BHD" : "Savings") : spIsManual(t) || spIsCashIn(t) ? "Cash" : own ? "Popular" : "Checking"]);
     const k = norm(t.merchant), same = spend.filter(x => spLive(x) && !spIsIn(x) && !spIsCashOut(x) && !spIsCashIn(x) && !spIsDep(x) && norm(x.merchant)===k && (x.date||"").slice(0,7)===(t.date||"").slice(0,7));
     if(same.length>1 && same.some(x=>x.id===t.id)) c.push(["w3","Here this month", `${same.length} times · ${fmt(same.reduce((a,x)=>a+spAmt(x),0))}`]);
     if(String(t.merchant||"").length>22) c.push(["w3","Full name", t.merchant]);
@@ -6942,7 +6954,7 @@ Purchases (id | merchant | amount RD$):
   function spEditOpen(id){
     const t = spend.find(x=>x.id===id); if(!t) return;
     spEdId = id;
-    const opts = Object.keys(SP_CATS).map(k=>`<option value="${k}"${(t.cat||"other")===k?" selected":""}>${SP_CATS[k]}</option>`).join("");
+    const catNow = spCatOf(t) || "other", opts = Object.keys(SP_CATS).map(k=>`<option value="${k}"${catNow===k?" selected":""}>${SP_CATS[k]}</option>`).join("");
     const man = spIsManual(t);
     $("spEdTitle").textContent = man ? "Edit cash expense" : "Change category";
     $("spEdBody").innerHTML = (man ? `<div><label for="spEdAmt">Amount (RD$)</label><input id="spEdAmt" inputmode="decimal" value="${spAmt(t)}"></div>
@@ -6956,7 +6968,7 @@ Purchases (id | merchant | amount RD$):
   $("spEdCancel").onclick = () => { $("spEdDlg").classList.remove("on"); spEdId = null; };
   $("spEdSave").onclick = async () => {
     const t = spend.find(x=>x.id===spEdId); $("spEdDlg").classList.remove("on"); if(!t || !db) return;
-    const cat = $("spEdCat").value;
+    const cat = $("spEdCat").value, was = spCatOf(t) || "other", subP = cat===was ? {} : cat==="subs" ? {sub:true} : was==="subs" ? {sub:false} : {};
     { const raw = $("spEdUses").value.trim(), had = t.uses && Number.isFinite(+t.uses.left) ? +t.uses.left : null;
       const nu = raw==="" ? null : Math.max(0, Math.floor(parseAmt(raw)||0));
       if(raw!=="" && nu!==had){ const tot = t.uses && Number.isFinite(+t.uses.total) ? Math.max(+t.uses.total, nu) : nu; await spWrite(t.id, {uses:{total:tot, left:nu}}, `${nu} left`, t.merchant); }
@@ -6964,16 +6976,16 @@ Purchases (id | merchant | amount RD$):
     if(spIsManual(t)){
       const amt = parseAmt($("spEdAmt").value), what = $("spEdWhat").value.trim(), date = $("spEdDate").value || t.date;
       if(!(amt>0)){ toast("Enter an amount", "", true); return; }
-      const before = {amount:t.amount, rd:t.rd, merchant:t.merchant, date:t.date, cat:t.cat};
-      await spWrite(t.id, {amount:amt, rd:amt, merchant:what||t.merchant, date, cat}, "Saved", what||t.merchant);
+      const before = {amount:t.amount, rd:t.rd, merchant:t.merchant, date:t.date, cat:t.cat, ...("sub" in subP ? {sub:t.sub===undefined ? null : t.sub} : {})};
+      await spWrite(t.id, {amount:amt, rd:amt, merchant:what||t.merchant, date, cat: cat===was ? (t.cat||"other") : cat, ...subP}, "Saved", what||t.merchant);
       $("toastUndo").hidden = false; $("toastUndo").onclick = async () => { $("toastUndo").hidden = true; await spWrite(t.id, before, "Undone", t.merchant); };
-    } else if(cat !== t.cat){ await spSetCat(t.id, cat); }
+    } else if(cat !== was){ await spSetCat(t.id, cat, subP); }
     spEdId = null;
   };
-  async function spSetCat(id, cat){
+  async function spSetCat(id, cat, more){
     const t = spend.find(x=>x.id===id); if(!db || !t) return;
     try{
-      await db.collection("spend").doc(id).update({cat, userCat:true});
+      await db.collection("spend").doc(id).update({cat, userCat:true, ...(more||{})});
       const key = spMerch(t.merchant), one = {[key]: cat};
       const same = key && !spIsTransfer(t) ? spend.filter(x=>x.id!==id && !x.userCat && x.cat!==cat && (spIsCard(x) || (spIsManual(x) && x.fromSav)) && spLearnFor(one, x.merchant)===cat) : []; // transfers to people: a pick stays on that one transfer
       for(const x of same) await db.collection("spend").doc(x.id).update({cat, autoCat:true});
@@ -7442,7 +7454,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
       const sk = spMKey(t);
       if(sk>=SP_START && spend.length){
         const S = spSummary(sk), by = {};
-        [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(x=>{ by[spKey(x.cat)]=(by[spKey(x.cat)]||0)+spAmt(x); });
+        [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(x=>{ const k = spKey(spCatOf(x)); by[k]=(by[k]||0)+spAmt(x); });
         L.push(`\nGastos de ${sk} (tarjeta de débito de la cuenta corriente + efectivo anotado; los retiros de efectivo NO son gasto hasta que se anota en qué se usó): total RD$${R(S.total)} (tarjeta RD$${R(S.sCard)}, efectivo RD$${R(S.sCash)}, pagado directo del ahorro RD$${R(S.sSav)}, transferencias RD$${R(S.sTr)}). Efectivo retirado este mes RD$${R(S.sWd)}.`);
         L.push("Por categoría: " + Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${spCat(k)} RD$${R(v)}`).join(", ") + ".");
         L.push("Compras recientes: " + S.inM.filter(x=>spLive(x) && (spIsCard(x)||spIsManual(x)||spIsTransfer(x))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,25).map(x=>`${x.date} ${x.merchant} RD$${R(spAmt(x))}`).join("; ") + ".");
