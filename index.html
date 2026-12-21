@@ -2336,7 +2336,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261221233901";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261221235604";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -6556,14 +6556,14 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("spLedger").innerHTML = list.length ? list.map(t=>{
       const wallet = spIsCashOut(t)||spIsCashIn(t), inc = spIsIn(t), off = !spLive(t);
       const tag = t.status!=="Aprobada" ? t.status : t.refundPending ? "Refund pending" : t.past ? "Past expense · not in this month" : t.excluded ? "Not counted" : t.dupe ? "Possible double" : t.pend ? "Charge pending" : spIsManual(t) ? (t.fromSav ? "Paid from savings" : "Paid in cash") : spIsCashOut(t) ? (t.kept ? "ATM · you kept it" : "ATM · not counted as spent") : spIsCashIn(t) ? "Cash count" : spIsDep(t) ? "Cash deposited · not spending" : spIsTransfer(t) ? (t.own ? "To your own account" : "Transfer from checking") : inc ? "Money in" : "";
-      const sel = (spIsCard(t)||spIsManual(t)||spIsTransfer(t)) ? `<span class="tag sp-cattag">${spEsc(spCat(spCatOf(t)))}</span>` : "";
+      const sel = (spIsCard(t)||spIsManual(t)||spIsTransfer(t)) && !(spIsTransfer(t) && t.own) ? `<span class="tag sp-cattag">${spEsc(spCat(spCatOf(t)))}</span>` : "";
       const fx = t.currency && t.currency!=="DOP" ? `<small>${t.currency} ${Number(t.amount).toFixed(2)} · approx.</small>` : "";
       const act = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? `<button type="button" class="x" data-spdel="${spEsc(t.id)}">Delete</button>` : "") : "";
       const pre = t.uses && Number.isFinite(+t.uses.left) ? (+t.uses.left>0 ? (canEdit ? `<button type="button" class="sp-use" data-spuse="${spEsc(t.id)}">Use 1 · ${+t.uses.left} left</button>` : `<span class="tag">${+t.uses.left} left</span>`) : `<span class="tag">All used</span>`) : "";
       const swL = canEdit && t.status==="Aprobada" ? (spIsManual(t)||spIsCashIn(t)||spIsDep(t) ? "Delete" : t.excluded ? "Count again" : "Remove") : "";
       const swR = canEdit && t.status==="Aprobada" && (spIsManual(t)||spIsCard(t)||spIsTransfer(t)) ? "Edit" : "";
       const dayH = t.date!==dayWas ? `<li class="dayh"><span>${spDayH(t.date)}</span>${dayTot[t.date]>0.5 ? `<b>${fmt(dayTot[t.date])}</b>` : ""}</li>` : ""; dayWas = t.date;
-      return dayH + `<li class="${off?"off":""}${wallet?" wallet":""}${window.__spBase && !window.__spBase.ids.has(t.id)?" nw":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in">${spIco(inc ? "inn" : wallet || spIsDep(t) || (spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other")) ? "cash" : spCatOf(t))}<div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span>${window.__spOpen===t.id ? spDet(t) : ""}</div></li>`;
+      return dayH + `<li class="${off?"off":""}${wallet?" wallet":""}${window.__spBase && !window.__spBase.ids.has(t.id)?" nw":""}" data-sw="${spEsc(t.id)}" data-swl="${swL}" data-swr="${swR}"><div class="sw-bg" aria-hidden="true"><span class="sw-e">${swR}</span><span class="sw-d">${swL}</span></div><div class="sw-in">${spIco(inc ? "inn" : wallet || spIsDep(t) || (spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other")) ? "cash" : spIsTransfer(t) && (t.own || spNoCat(t)) ? "move" : spCatOf(t))}<div style="min-width:0"><div class="m">${spEsc(t.merchant)}${t.detail?`<small class="dt">${spEsc(t.detail)}</small>`:""}</div><div class="meta">${bankChip(t)}${sel}${tag?`<span class="tag${/^Paid (from savings|in cash)$/.test(tag)?" soft":""}">${spEsc(tag)}</span>`:""}${act}${pre}</div></div><span class="a"${inc?' style="color:var(--green)"':""}>${wallet?"":inc?"+":"−"}${fmt(spAmt(t))}${fx}</span>${window.__spOpen===t.id ? spDet(t) : ""}</div></li>`;
     }).join("") : `<li class="empty">${spend.length ? "No transactions here." : db ? "No purchases loaded yet." : "No connection to data."}</li>`;
     $("spLedger").querySelectorAll("[data-spcat]").forEach(s=>s.onchange=()=>spSetCat(s.dataset.spcat, s.value));
     $("spLedger").querySelectorAll("[data-spuse]").forEach(b=>b.onclick=async()=>{ const t=spend.find(x=>x.id===b.dataset.spuse); if(!t||!t.uses) return; const n=Math.max(0,(+t.uses.left||0)-1), was=+t.uses.left||0, tot=t.uses.total;
@@ -6783,6 +6783,25 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if((n>=2 || (n===1 && (w.length===1 || lw.length===1) && w[0].length>=5)) && n>=bl){ bl = n; best = L[lk]; } }
     return best; }
   window.__spLearnFor = spLearnFor;
+  /* Dec 21 (Marco): the store name says the category, so nothing clear stays in Other. Keep this list the same as KEYS in tools/cron/ingest.js. First match wins. */
+  const SP_STORES = [
+    ["rides", /\buber(?![\s*_.\-]*eats)|\btaxi|indrive|cabify/],
+    ["health", /farmacia|pharm|carol\b|\bgbc\b|hidalgos|clinica|laboratorio|medic|dental|hospital|optica/],
+    ["fees", /\bfees?\b|comision|impuesto|\bdgii\b|cargo bancario/],
+    ["needs", /\bprint\b|imprenta|fotosistema|notari|pasaporte|\bseguros?\b|\bclaro\b|\baltice\b|edesur|edeeste|edenorte|\bcaasd\b/],
+    ["gifts", /florister|\bregalos?\b|\bgifts?\b/],
+    ["subs", /spotify|netflix|disney|\bhbo|deliveroo|youtube|icloud|apple ?com.bill|google one|openai|claude/],
+    ["food", /vili|taco|taquer|\bpayan\b|pizz|mcdonald|burger|steak|pollo|green bowl|\bdomino|barra junior|wendy|\bkfc\b|subway|popeyes|cafe|coffee|panader|bakery|repost|restaur|trattoria|asadero|grill|sushi|\bwok\b|helad|ice cream|gelat|yogen|cookies|donut|hot ?dog|starbucks|supermerc|\bmarket\b|mercado(?! ?libre)|mini ?market|colmado|comedor|\bsirena\b|\bbravo\b|carrefour|pricesmart|\bnacional\b|jumbo|\bfood\b|pedidosya|uber[\s*_.\-]*eats|glovo|dragon de or/],
+    ["gas", /\btotal\b|totalenerg|sigma|\bshell\b|texaco|\besso\b|sunix|\bnext\b|parqueo|parking|estacionam|peaje|\btoll\b|lavad|car wash|taller|\btires?\b|repuesto|gasolin|gasopolis|combustible|\bbomba\b/],
+    ["sport", /country club|padel|tenis|tennis|\bgolf\b|gimnasio|\bgym\b|body shop|sportline|decathlon/],
+    ["out", /\bbar(es)?\b|casino|cerveceria|\bhotel|resort|brewery|\bpub\b|lounge|rooftop|discoteca|night ?club|cinema|\bcine\b|teatro|concert|karting|bowling|boliche|tuboleta|\btickets?\b|aquapark|airbnb|airline|jetblue|arajet/],
+    ["shopping", /fortnite|epic games|mercado ?libre|playstation|steam|nintendo|xbox|\bapple\b|amazon|\bzara|bershka|\bnike\b|adidas|lacoste|ralph lauren|\bcasio\b|reloj|watch|\bikea\b|\bshein\b|\btemu\b|\bebay\b|aliexpress/],
+  ];
+  const spIsStore = t => spIsCard(t) || (spIsManual(t) && t.fromSav && t.raw && !/^transfer/i.test(t.raw));   // a card charge on Popular or BHD, not a transfer to a person
+  const spNoCat = t => !t.cat || t.cat==="other" || !(SP_CATS[t.cat] || SP_CATS[spKey(t.cat)]);
+  const spByName = name => { const n = spMerch(name), k = SP_STORES.find(([,re])=>re.test(n)); return k ? k[0] : null; };
+  /* the category this store already has in your other purchases (same store, same category) */
+  function spSeen(){ const m = {}; spend.filter(t=>spIsStore(t) && !spNoCat(t) && !["errands","cash"].includes(t.cat)).sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(t=>{ m[spMerch(t.merchant)] = t.cat; if(t.raw) m[spMerch(t.raw)] = t.cat; }); return m; }
   const spNeedsCat = t => spLive(t) && (spIsCard(t) || (spIsTransfer(t) && !t.own)) && !t.userCat && !t.autoCat && (!t.cat || t.cat==="other" || !SP_CATS[t.cat]) && !SP_AUTO_SEEN.has(t.id);
   async function spAutoCat(){
     if(!db || spAutoBusy) return;
@@ -6792,7 +6811,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     /* Uber Eats is food, never a ride (the bank spells it Dlo*uber*eats) */
     const UE = /uber[\s*_.\-]*eats/i, ue = spend.filter(t=>spLive(t) && !t.userCat && t.cat==="rides" && UE.test(String(t.merchant||"")+" "+String(t.raw||"")) && !SP_AUTO_SEEN.has("E"+t.id));
     ue.forEach(t=>SP_AUTO_SEEN.add("E"+t.id));
-    const todo = spend.filter(spNeedsCat); if(!todo.length && !fix.length && !ue.length) return;
+    /* Dec 21: purchases still in Other take the category their store already has, or the one its name says. Your own picks are never changed. */
+    const fixed = new Set(fix.map(x=>x[0].id)), left = spend.filter(t=>spLive(t) && spIsStore(t) && !t.userCat && spNoCat(t) && !fixed.has(t.id) && !SP_AUTO_SEEN.has("S"+t.id));
+    if(left.length){ const seen = spSeen(); left.forEach(t=>{ SP_AUTO_SEEN.add("S"+t.id);
+      const c = spLearnFor(learned0, t.merchant) || (t.raw && spLearnFor(learned0, t.raw)) || spLearnFor(seen, t.merchant) || (t.raw && spLearnFor(seen, t.raw)) || spByName(t.merchant) || spByName(t.raw);
+      if(c && c!=="other" && c!=="errands"){ fix.push([t, c]); fixed.add(t.id); } }); }
+    const todo = spend.filter(t=>!fixed.has(t.id) && spNeedsCat(t)); if(!todo.length && !fix.length && !ue.length) return;
     spAutoBusy = true;
     try{
       for(const t of ue) await db.collection("spend").doc(t.id).update({cat:"food", autoCat:true});
@@ -7010,7 +7034,7 @@ Purchases (id | merchant | amount RD$):
     const q = String(txt||"").trim().toLowerCase(); if(!q) return null;
     const prev = spend.filter(t=>t.kind==="manual" && t.cat && SP_CATS[t.cat] && String(t.merchant||"").trim().toLowerCase()===q).sort((x,y)=>(y.ts||0)-(x.ts||0))[0];
     if(prev) return prev.cat;
-    const k = SP_KEYWORDS.find(([re])=>re.test(q)); return k ? k[1] : null;
+    const k = SP_KEYWORDS.find(([re])=>re.test(q)); return k ? k[1] : spByName(txt);
   }
   $("spCat").addEventListener("change", ()=>{ spCatTouched = true; });
   $("spWhat").addEventListener("input", ()=>{ if(spCatTouched) return; $("spCat").value = spGuessCat($("spWhat").value) || "food"; });
