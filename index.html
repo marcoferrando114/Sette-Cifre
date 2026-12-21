@@ -2312,6 +2312,7 @@ html:not(.mp-guest) #s-gst{display:none!important}
 #pdFab.shine svg{animation:none;filter:drop-shadow(0 0 7px rgba(243,211,143,.75))}
 #pdFab.shine::after{content:"";position:absolute;left:50%;top:44%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:radial-gradient(circle,rgba(243,211,143,.8) 0%,rgba(243,211,143,.35) 38%,rgba(243,211,143,0) 68%);pointer-events:none;z-index:-1;animation:pdHalo 1.8s ease-in-out infinite;will-change:opacity,transform}
 @keyframes pdHalo{0%,100%{opacity:.25;transform:scale(.88)}50%{opacity:1;transform:scale(1.06)}}
+html #pdPeek{overflow:visible;-webkit-clip-path:inset(-60px -60px 0 -60px);clip-path:inset(-60px -60px 0 -60px)}
 #pdPeek.dive #pdFab.shine::after,#pdPeek.dive #pdFab.shine::before,#pdFab[hidden]::after{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#pdFab.shine::after{animation:none;opacity:.6}}
 </style>
@@ -2336,7 +2337,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261221235604";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261221235838";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -6268,10 +6269,14 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     // investments (e.g. IBKR) are part of savings: no entry moved them out, so they're inside sav; shown as their own line
     const invs = (config.inversiones||[]).filter(x=>Number(x.rd)>0).map(x=>{ if(!/ibkr/i.test(x.nombre||"")) return x; const c = ibkrCalc(); return c ? {...x, usd:Math.round(c.live*100)/100, rd:Math.round(c.liveRd)} : x; }), inv = invs.reduce((t,x)=>t+Number(x.rd),0);
     window.__patoBhdNow = sav-inv-heldT-usdRd; window.__patoPopNow = ccE.last ? ccE.est : null;   /* Dec 7: balance screenshot compares with these */
-    $("savSplit").hidden = !(inv || heldT || usdRd);
-    $("savSplit").classList.toggle("n3", 1 + invs.length + held.length + (usdRd>0?1:0) >= 3);
-    $("savSplit").classList.toggle("n4", 1 + invs.length + held.length + (usdRd>0?1:0) >= 4);
-    if(inv || heldT || usdRd) $("savSplit").innerHTML = `<div><span>${window.__bkT?window.__bkT((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD"):((window.MP_ME&&!window.MP_ME.owner)?"Savings":"BHD")}</span><b>${fmt(sav-inv-heldT-usdRd)}</b></div>` + held.map(x=>`<div><span>${spEsc(x.nombre)}</span><b>${fmt(x.rd)}</b>${x.usdBack?`<small>US$${Number(x.usdBack).toLocaleString("en-US")} back${x.vence?" "+fmtDate(x.vence,false):""}</small>${x.full>x.rd?`<small>+${fmt(x.full-x.rd)} when paid</small>`:""}`:x.vence?`<small>back ${fmtDate(x.vence,false)}</small>`:""}</div>`).join("") + invs.map(x=>`<div><span>${window.__bkT?window.__bkT(x.nombre):spEsc(x.nombre)}</span><b>${fmt(x.rd)}</b>${x.usd?`<small>US$${Number(x.usd).toLocaleString("en-US")}</small>`:""}</div>`).join("") + (usdRd>0 ? `<div><span>${window.__bkT?window.__bkT((/^usd account$/i.test(usdAcc.label||"")?"":usdAcc.label)||"Popular USD"):spEsc((/^usd account$/i.test(usdAcc.label||"")?"":usdAcc.label)||"Popular USD")}</span><b>${fmt(usdRd)}</b><small>US$${Number(usdAcc.amount).toLocaleString("en-US")}</small></div>` : "");
+    /* Dec 21 (Marco): these tiles add up to the big number (BHD + checking + cash + dollars + investments), all in RD$. Everyday pesos on the first row, dollars and investments on the second. */
+    { const own = !(window.MP_ME && !window.MP_ME.owner), nm = n => window.__bkT ? window.__bkT(n) : spEsc(n), usdNm = usdAcc && usdAcc.label && !/^usd account$/i.test(usdAcc.label) ? usdAcc.label : "Popular USD";
+      const cashNm = `<i class="bk cashb"><svg viewBox="0 0 24 24">${SP_LOOK.cash[1]}</svg></i>Cash`;
+      const day = [[nm(own ? "BHD" : "Savings"), sav-inv-heldT-usdRd], ...(cc>0.5 ? [[nm("Checking"), cc]] : []), ...(cash>0.5 ? [[cashNm, cash]] : [])];
+      const far = [...invs.map(x=>[nm(x.nombre), x.rd]), ...(usdRd>0 ? [[nm(usdNm), usdRd]] : []), ...held.map(x=>[spEsc(x.nombre), x.rd, (x.vence ? `<small>back ${fmtDate(x.vence,false)}</small>` : "") + (x.full>x.rd ? `<small>+${fmt(x.full-x.rd)} when paid</small>` : "")])];
+      const row = L => L.map(([n,v,x])=>`<div style="grid-column:span ${L.length===1 ? 6 : L.length===2 || L.length===4 ? 3 : 2}"><span>${n}</span><b>${fmt(v)}</b>${x||""}</div>`).join("");
+      $("savSplit").hidden = day.length + far.length < 2;
+      if(day.length + far.length > 1) $("savSplit").innerHTML = row(day) + row(far); }
     $("netTotal").innerHTML = `<b>${fmt(all)}</b>in your accounts plus what you’re owed`;
     const parts = [["Savings",sav-inv-heldT-usdRd,"--c-sav"], ...held.map(x=>["Lent: "+x.nombre, x.rd, "--c-owe"]), ...invs.map(x=>[x.nombre, Number(x.rd), "--c-al"]), ...(usdRd>0?[[((usdAcc&&/^usd account$/i.test(usdAcc.label||""))?"":(usdAcc&&usdAcc.label))||"Popular USD",usdRd,"--c-pk"]]:[]),["Checking",cc,"--c-cc"],["Cash",cash,"--c-int"],["Owed to you",owed,"--c-owe"]];
     $("netBar").innerHTML = all>0 ? parts.map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
@@ -11109,6 +11114,10 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
 html #s-goal.hero{padding-bottom:20px!important}
 #s-goal>#pot{order:10}#s-goal>#done{order:4}
 #s-goal>#hitos,#s-goal>#bar{display:none!important}
+#s-goal>#savSplit{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#s-goal>#savSplit>div{padding:11px 4px}
+#s-goal>#savSplit b{font-size:.9375rem;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+#savSplit .cashb{background:#2E7D4F;display:inline-flex;align-items:center;justify-content:center}#savSplit .cashb svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #savSplit>div>span{white-space:nowrap;letter-spacing:.01em!important;text-transform:none!important;font-size:.6875rem!important;gap:4px!important}
 /* the swimming duck */
 #pondDuck{position:absolute;left:0;top:0;width:78px;height:56px;margin:-46px 0 0 -72px;will-change:transform;pointer-events:none;z-index:2}
@@ -11197,11 +11206,13 @@ html #s-goal.hero{padding-bottom:20px!important}
   // ---------- still parts (drawn once every couple of minutes) ----------
   function palm(g, x, y, s, col, lean){ g.strokeStyle = col; g.lineCap = "round"; g.lineWidth = 3.4 * s; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + lean * 6 * s, y - 28 * s, x + lean * 17 * s, y - 52 * s); g.stroke();
     var tx = x + lean * 17 * s, ty = y - 52 * s; g.lineWidth = 2.8 * s; g.fillStyle = col; [[-27,7],[-25,-6],[-13,-17],[4,-20],[19,-12],[27,0],[22,12],[-17,15]].forEach(function(f){ var ex = tx + f[0] * s, ey = ty + f[1] * s, mx = tx + f[0] * .5 * s, my = ty + f[1] * .5 * s - 9 * s; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(mx, my - 2.5 * s, ex, ey); g.quadraticCurveTo(mx + 1.5 * s, my + 6.5 * s, tx, ty); g.fill(); }); }
+  function textRight(){ var L = cv.getBoundingClientRect().left, m = 0; hero.querySelectorAll(":scope>.pct,:scope>.totals").forEach(function(e){ var q = document.createRange(); q.selectNodeContents(e); [].forEach.call(q.getClientRects(), function(b){ if(b.width && b.width < W * .9) m = Math.max(m, b.right - L); }); }); return m; }
   function still(){ S = sky(); var o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height; var g = o.getContext("2d"); g.scale(dpr, dpr); var C = S.c, i, q;
     q = g.createLinearGradient(0, 0, 0, WY); q.addColorStop(0, css(C[0])); q.addColorStop(.62, css(C[1])); q.addColorStop(1, css(C[2])); g.fillStyle = q; g.fillRect(0, 0, W, WY + 1);
     if(S.dark > 0) for(i = 0; i < 70; i++){ g.fillStyle = "rgba(255,250,230," + (S.dark * (.18 + seed(i) * .6)).toFixed(2) + ")"; g.beginPath(); g.arc(seed(i + 9) * W, seed(i + 40) * (WY - 40), .45 + seed(i + 70) * .8, 0, 7); g.fill(); }
     // sun or moon, on its real arc
-    var sx = W * (.81 + .12 * Math.sin((S.t - .5) * Math.PI)), sy = WY - 8 - Math.sin(S.t * Math.PI) * (WY - 58); S.sx = sx;
+    // always to the right of the numbers, never behind them (Marco, Dec 21)
+    var lo = Math.min(W - 18, Math.max(W * .72, textRight() + 24)), sx = lo + (W - 18 - lo) * (.5 + .5 * Math.sin((S.t - .5) * Math.PI)), sy = WY - 8 - Math.sin(S.t * Math.PI) * (WY - 74); S.sx = sx;
     if(S.day){ q = g.createRadialGradient(sx, sy, 0, sx, sy, 90); q.addColorStop(0, "rgba(255,236,190,.55)"); q.addColorStop(1, "rgba(255,236,190,0)"); g.fillStyle = q; g.fillRect(0, 0, W, WY); g.fillStyle = "#FFF3D2"; g.beginPath(); g.arc(sx, sy, 13, 0, 7); g.fill(); }
     else { q = g.createRadialGradient(sx, sy, 0, sx, sy, 70); q.addColorStop(0, "rgba(230,240,225," + .28 * S.dark + ")"); q.addColorStop(1, "rgba(230,240,225,0)"); g.fillStyle = q; g.fillRect(0, 0, W, WY);
       var r = 12, k = Math.cos(S.ph * 2 * Math.PI), wax = S.ph < .5; g.save(); g.globalAlpha = .35 + .65 * S.dark; g.fillStyle = "rgba(240,238,220,.13)"; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill();
@@ -11310,6 +11321,7 @@ html #s-goal.hero{padding-bottom:20px!important}
   new MutationObserver(target).observe(fillEl, {attributes: true, attributeFilter: ["style"]});
   new MutationObserver(function(){ if(W){ read(); bg = null; wake(3); } }).observe(hit, {childList: true});
   new MutationObserver(function(){ if(!pane.hidden){ if(!RM && want > 0 && !first) at = Math.max(0, want - 9); wake(12); } }).observe(pane, {attributes: true, attributeFilter: ["hidden"]});
+  var tot = hero.querySelector(".totals"), tw = 0, tq = 0; if(tot) new MutationObserver(function(){ clearTimeout(tq); tq = setTimeout(function(){ if(!W || pane.hidden) return; var n = Math.round(textRight()); if(Math.abs(n - tw) > 3){ tw = n; bg = null; wake(2); } }, 900); }).observe(tot, {childList: true, subtree: true, characterData: true});
   if(window.ResizeObserver) new ResizeObserver(function(){ if(size()) wake(4); }).observe(hero);
   if("IntersectionObserver" in window) new IntersectionObserver(function(es){ onScreen = es[es.length - 1].isIntersecting; if(onScreen) wake(6); }).observe(cv);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden){ bg = null; wake(12); } });
