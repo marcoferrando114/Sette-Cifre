@@ -2352,7 +2352,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222050105";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222051425";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2470,6 +2470,47 @@ html .hito:not(.hit){opacity:.78}
     return d; }); };
 })();
 </script>
+<style id="pato-btn-css">
+/* Dec 22 (Marco): Save shows a spinner, then a check; a button that can't save yet says what's missing */
+.b-go,.b-ok{position:relative!important;color:transparent!important;pointer-events:none;opacity:1!important}
+.b-go>*,.b-ok>*{visibility:hidden}
+.b-go::after,.b-ok::after{content:"";position:absolute;inset:calc(50% - 9px) auto auto calc(50% - 9px)!important;width:18px!important;height:18px!important;margin:0!important;box-sizing:border-box}
+.b-go::after{border:2.5px solid var(--bi,currentColor);border-right-color:transparent;border-radius:50%;animation:bSpin .7s linear infinite}
+.b-ok::after{background:var(--bi,currentColor);-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat;animation:bPop .22s ease-out;--ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E")}
+/* questions and messages always sit on top of an open sheet (they were hidden behind it) */
+#sureDlg{z-index:10010!important}#toast{z-index:10020!important}
+.b-need{opacity:.55}.b-need.b-say{opacity:1}
+.b-shake{animation:bShake .36s ease-in-out}
+@keyframes bSpin{to{transform:rotate(1turn)}}@keyframes bPop{from{transform:scale(.4);opacity:0}}
+@keyframes bShake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.b-shake,.b-ok::after{animation:none}.b-go::after{animation-duration:1.6s}}
+</style>
+<script id="pato-btn-js">
+(function(){
+  var SAVE = "#save,#lSave,#dSave,#spSave,#spTrSave,#eSave,#tpSave,#gstSave,#gstKeySave,#accFixGo,#accMvGo,#sGo,#lGo,[data-save]", cur = null, slow = 0;
+  function go(b){ if(!b) return; cur = b; b._busy = true; b.style.setProperty("--bi", getComputedStyle(b).color); b.classList.add("b-go"); b.setAttribute("aria-busy", "true");
+    clearTimeout(slow); slow = setTimeout(function(){ if(b._busy && window.mpToast) window.mpToast("Still saving", "Check your connection"); }, 9000); }
+  function stop(b){ if(!b) return; b._busy = false; if(cur === b) cur = null; clearTimeout(slow); b.classList.remove("b-go", "b-ok"); b.style.removeProperty("--bi"); b.removeAttribute("aria-busy"); }
+  /* the save went through: show the check, then carry on */
+  function ok(){ var b = cur; clearTimeout(slow); if(!b || !b.isConnected || !b.getClientRects().length) return Promise.resolve();
+    b.classList.remove("b-go"); b.classList.add("b-ok"); return new Promise(function(r){ setTimeout(r, 450); }); }
+  function shake(b){ b.classList.remove("b-shake"); void b.offsetWidth; b.classList.add("b-shake"); setTimeout(function(){ b.classList.remove("b-shake"); }, 400); }
+  /* something is wrong while a save button is working (a missing field, no connection): it stops and shakes */
+  function bad(){ var b = cur; if(!b) return; stop(b); if(b.isConnected) shake(b); }
+  function unsay(b){ if(b._say){ clearTimeout(b._st); if(b.textContent === b._say) b.innerHTML = b._was; b._say = null; b.classList.remove("b-say"); } }
+  /* why(button, what is missing or "", the field to fill) */
+  function why(b, msg, field){ if(!b || b._busy) return; b.disabled = false; b._why = msg || ""; b._fld = field || null; b.classList.toggle("b-need", !!msg); if(msg) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); if(b._say && b._say !== msg) unsay(b); }
+  function say(b){ shake(b); if(!b._say){ b._was = b.innerHTML; b._say = b._why; b.textContent = b._why; b.classList.add("b-say"); b._st = setTimeout(function(){ unsay(b); }, 1800); }
+    try{ if(b._fld) b._fld.focus({preventScroll: false}); }catch(e){} }
+  function wrap(b){ var h = b.onclick; if(!h || h === b._w) return;
+    b._w = b.onclick = function(e){ if(b._busy) return; go(b); var p; try{ p = h.call(b, e); }catch(x){ stop(b); throw x; }
+      if(p && p.then){ var end = function(){ stop(b); }; p.then(end, end); } else stop(b); return p; }; }
+  window.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("button"); if(!b) return;
+    if(b._busy || b._why){ e.preventDefault(); e.stopImmediatePropagation(); if(!b._busy) say(b); return; }
+    if(b.matches(SAVE)) wrap(b); }, true);
+  window.PBtn = {go: go, stop: stop, ok: ok, bad: bad, why: why};
+})();
+</script>
 <script src="faceid.js?v=2" defer></script>
 <script src="sync.js?v=8" defer></script>
 <script src="gmail.js?v=5" defer></script>
@@ -2497,6 +2538,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 .toast b{font-weight:700}
 .toast small{font-size:.6875rem!important;margin-top:0!important}
 .toast .tundo{padding:3px 10px!important;border-radius:999px!important}
+/* Dec 22: taps went through the message to what was behind it, so Undo did nothing where it covered the score */
+.toast.on .tundo:not([hidden]){pointer-events:auto;position:relative;padding:7px 14px!important}.toast.on .tundo::after{content:"";position:absolute;inset:-8px -10px}
+.toast:has(.tundo:not([hidden])) #toastT{white-space:nowrap}
 </style>
 <script id="stakd-dockfix">(function(){
   var st = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
@@ -2626,7 +2670,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       <div class="hint" id="weekHint">Change it if this money belongs to an earlier week, for example a player who paid late.</div>
     </div>
     <div class="impact" id="retImpact"></div>
-    <button class="primary" id="save" disabled>Log deposit</button>
+    <button class="primary" id="save">Log deposit</button>
   </section>
 
   <section id="s-prox">
@@ -3275,7 +3319,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   $("rep").addEventListener("change", () => { const o = repOptions().find(x=>x.e.id===$("rep").value); if(o && parseAmt($("amount").value)<=0) $("amount").value = Math.round(o.left).toLocaleString("en-US"); syncSave(); });
   buildSources();
   $("date").value = today();
-  function syncSave(){ $("save").disabled = !db || parseAmt($("amount").value)<=0 || (type==="out" && !$("why").value) || (type!=="out" && $("source").value===REP && !$("rep").value); }
+  function syncSave(){ if(!db){ $("save").disabled = true; return; }
+    const n = parseAmt($("amount").value)<=0 ? ["Add the amount","amount"] : type==="out" && !$("why").value ? ["Pick a reason","why"] : type!=="out" && $("source").value===REP && !$("rep").value ? ["Pick the withdrawal","rep"] : null;
+    window.PBtn.why($("save"), n && n[0], n && $(n[1])); }
   function prefill(src, amt, date){
     showTab("savings"); $("s-anotar").classList.add("open");
     setType("in");
@@ -3354,18 +3400,18 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(isPoker && amount-toSav>0) await db.collection("pokerOtra").add({ source:src, monto:type==="out" ? -(amount-toSav) : amount-toSav, fecha:date, total:type==="out" ? -amount : amount, ...(type==="out" ? {motivo:why} : {}), ...wkExtra, createdAt:Date.now() });
       // league rakeback logged here also pays down what the league owes for that week on Loans
       if(type==="in" && src==="Rakeback de la liga"){ const weeks = ligaWeeks(ligaDebt()), x = weeks.find(y=>y.semana===semana); if(x && x.monto>0){ x.monto = Math.max(0, x.monto - amount); await saveLigaWeeks(weeks); } }
+      await window.PBtn.ok(); 
       weekTouched = false;
       const wasType = type;
       $("amount").value=""; $("note").value=""; $("toSav").value=""; $("why").value=""; $("rep").value=""; $("date").value=today(); setType("in"); syncSplit(); $("s-anotar").classList.remove("open");
       const metaT = Number(config.meta)||1000000;
-      const newTot = entries.reduce((t,e)=>t+(e.type==="out"?-e.amount:e.amount),0);
+      const newTot = (window.__goalProj||{}).total || entries.reduce((t,e)=>t+(e.type==="out"?-e.amount:e.amount),0);
       sfx(wasType==="out" ? "out" : "in");
       if(repId){ const w = entries.find(x=>x.id===repId); toast(`${fmt(amount)} put back`, `Cancels the ${w ? fmtDate(w.date,false)+" " : ""}withdrawal · not counted as income`); }
       else if(wasType==="out") toast(`${fmt(amount)} withdrawal logged`, `${whyLbl(why)} · savings now ${fmt(newTot)}`, true);
       else if(toSav>0) toast(`${fmt(toSav)} added to savings`, `${lbl(src)}${toSav<amount ? ` · ${fmt(amount-toSav)} to another account` : ""} · ${(newTot/metaT*100).toFixed(1)}% of your goal`);
       else toast(`${fmt(amount)} logged`, `${lbl(src)} · went to another account`);
-      const sb = $("save"); sb.classList.add("done"); sb.textContent = "Logged ✓";
-      setTimeout(()=>{ sb.classList.remove("done"); sb.textContent = type==="in" ? "Log deposit" : "Log withdrawal"; syncSave(); }, 1500);
+      setTimeout(syncSave, 0);
     }catch(err){
       warnMsg(err.code==="permission_denied" ? "You don’t have permission to log in this tracker." : "Couldn’t save. Try again.");
       $("save").disabled = false;
@@ -3394,7 +3440,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     try{ loanHint(); }catch(e){}
     const m=parseAmt($("lAmt").value), i=pctFrom(parseAmt($("lAmt").value), parseAmt($("lInt").value)), n=Math.max(1, Math.round(parseAmt($("lN").value))||1);
     $("lPreview").textContent = m>0 ? `You’ll get back ${fmt(loanTotal(m,i))} (${fmt(m*i/100)} profit)` + (n>1 ? ` in ${n} payments of ${fmt(loanTotal(m,i)/n)}, ${FREQ_TXT[$("lFreq").value]}.` : ".") : "You’ll get back RD$0.";
-    $("lSave").disabled = !db || m<=0 || !$("lName").value.trim() || !$("lDate").value;
+    if(!db) $("lSave").disabled = true; else { const q = !$("lName").value.trim() ? ["Add a name","lName"] : m<=0 ? ["Add the amount","lAmt"] : !$("lDate").value ? ["Pick a date","lDate"] : null; window.PBtn.why($("lSave"), q && q[0], q && $(q[1])); }
     updLoanImpact();
   }
   $("lFromSav").addEventListener("change", syncLoan);
@@ -3422,14 +3468,15 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const cuotas = Math.max(1, Math.round(parseAmt($("lN").value))||1);
       await db.collection("prestamos").add({ nombre, monto, interes, fecha, pagado:false, retiroId, cuotas, frecuencia:$("lFreq").value, cuotasPagadas:[], createdAt:Date.now() });
       if($("lTel").value.trim()) await saveTel(nombre, $("lTel").value);
+      await window.PBtn.ok(); 
       ["lName","lAmt","lInt","lDate","lN","lTel"].forEach(id=>$(id).value="");
-      setLSrc("bhd");
+      setLSrc("bhd"); setTimeout(syncLoan, 0); toast("Loan added", nombre);
     }catch(err){ warnMsg("Couldn’t save the loan. Try again."); syncLoan(); }
   };
   // ---------- new debt (owed to you, not a loan) ----------
   function syncDebt(){
     const n = $("dName").value.trim(), m = parseAmt($("dAmt").value), box = $("dRecord");
-    $("dSave").disabled = !db || m<=0 || !n;
+    if(!db) $("dSave").disabled = true; else window.PBtn.why($("dSave"), !n ? "Add a name" : m<=0 ? "Add the amount" : "", $(!n ? "dName" : "dAmt"));
     const lg = n.length>1 && isLigaName(n);
     $("dWeekBox").style.display = lg ? "block" : "none";
     $("dFromSavWrap").style.display = lg ? "none" : "";
@@ -3458,10 +3505,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       try{
         const wk = mondayOf($("dWeek").value || today()), weeks = ligaWeeks(ligaDebt()), have = weeks.find(w=>w.semana===wk);
         if(have) have.monto += monto; else weeks.push({semana:wk, monto});
-        await saveLigaWeeks(weeks);
+        await saveLigaWeeks(weeks); await window.PBtn.ok(); 
         ["dName","dAmt","dNote","dTel","dWeek"].forEach(id=>{ $(id).value=""; $(id).dataset.touched=""; });
         toast(`League owes you ${fmt(have ? have.monto : monto)}`, `Week of Monday ${fmtDate(wk,false)}`);
-        syncDebt();
+        setTimeout(syncDebt, 0);
       }catch(err){ warnMsg("Couldn’t save. Try again."); syncDebt(); }
       return;
     }
@@ -3475,10 +3522,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if($("dFromSav").checked) await db.collection("entries").add({ amount:monto, type:"out", source:"Retiro", motivo:"favor", date:today(), note:`Debt: ${nombre}${nota?" · "+nota:""}`, createdAt:Date.now() });
       await db.doc("config/main").update({deudas});
       if($("dTel").value.trim()) await saveTel(nombre, $("dTel").value);
+      await window.PBtn.ok(); 
       ["dName","dAmt","dNote","dTel"].forEach(id=>{ $(id).value=""; $(id).dataset.touched=""; });
       $("dFromSav").checked = false;
       toast(ex ? `Added to ${nombre}’s debt` : `${nombre} owes you ${fmt(monto)}`, ex ? `${fmt(monto)} more` : (nota || "Debt added"));
-      syncDebt();
+      setTimeout(syncDebt, 0);
     }catch(err){ warnMsg("Couldn’t save the debt. Try again."); syncDebt(); }
   };
   // ---------- installments ----------
@@ -3551,8 +3599,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const last = list[list.length-1];
     if(!await sure(`Undo the last payment of ${fmt(last.monto)}?`)) return;
     try{
-      if(last.entryId) await db.collection("entries").doc(last.entryId).delete();
-      await db.collection("prestamos").doc(l.id).update({ cuotasPagadas:list.slice(0,-1), pagado:false, cobradoEl:null, destino:null });
+      await undoable("Payment removed", `${l.nombre} · ${fmt(last.monto)}`, [...(last.entryId ? [["del", db.collection("entries").doc(last.entryId)]] : []), ["upd", db.collection("prestamos").doc(l.id), { cuotasPagadas:list.slice(0,-1), pagado:false, cobradoEl:null, destino:null }]]);
     }catch(e){ warnMsg("Couldn’t undo."); }
   }
   $("colSav").onclick = ()=>finishCollect("ahorro");
@@ -3564,8 +3611,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const msg = l.retiroId && !l.pagado ? "Delete this loan? The withdrawal logged when you made it will be deleted too." : "Delete this loan?";
     if(!await sure(msg)) return;
     try{
-      if(l.retiroId && !l.pagado) await db.collection("entries").doc(l.retiroId).delete();
-      await db.collection("prestamos").doc(l.id).delete();
+      await undoable("Loan deleted", l.nombre, [...(l.retiroId && !l.pagado ? [["del", db.collection("entries").doc(l.retiroId)]] : []), ["del", db.collection("prestamos").doc(l.id)]]);
     }catch(err){ warnMsg("Couldn’t delete."); }
   }
 
@@ -3601,13 +3647,27 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   function warnMsg(msg){ toast(msg, "", true); }
   window.mpSure = sure; window.mpWarn = warnMsg;
   window.mpToast = toast;
+  /* Dec 22 (Marco): every delete can be undone. Each row is copied before it changes, and Undo puts all of it back together (loan, its withdrawal, its payments).
+     ops: ["del", ref] or ["upd", ref, patch]. If the copy can't be made, nothing is deleted. */
+  async function undoable(title, sub, ops, again){
+    const keep = [];
+    for(const [k, ref, patch] of ops){ const x = await ref.get(); if(!x.exists) continue; const d = x.data(); keep.push([k, ref, k==="del" ? d : Object.fromEntries(Object.keys(patch).map(f => [f, d[f]===undefined ? {__delete__:true} : d[f]])), patch]); }
+    const back = async () => { const u = db.batch(); keep.forEach(([k, ref, old]) => k==="del" ? u.set(ref, old) : u.update(ref, old)); await u.commit(); };
+    try{ const b = db.batch(); keep.forEach(([k, ref, old, patch]) => k==="del" ? b.delete(ref) : b.update(ref, patch)); await b.commit(); }
+    catch(e){ try{ await back(); }catch(_){} throw e; }
+    toast(title, sub, false, async () => { await back(); toast("Restored", sub); if(again) again(); });
+  }
+  window.mpUndoable = undoable;
+  /* one line of a list kept inside a document: it goes back into the list as it is by then */
+  const undoLine = (title, name, now, i, item, save, again) => toast(title, name, false, async () => { const l = [...(now()||[])]; l.splice(Math.min(i, l.length), 0, item); await save(l); toast("Restored", name); if(again) again(); });
   function toast(title, sub, warn, undo){
+    if(warn) try{ window.PBtn.bad(); }catch(e){}
     $("toastT").textContent = title; $("toastS").textContent = sub || "";
     const t = $("toast"); t.classList.toggle("warn", !!warn);
     const u = $("toastUndo"); u.hidden = !undo;
     u.onclick = undo ? async () => { u.hidden = true; t.classList.remove("on"); try{ await undo(); }catch(e){ toast("Couldn’t undo", "Try again", true); } } : null;
     t.classList.remove("on"); void t.offsetWidth; t.classList.add("on");
-    clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("on"), undo ? 6000 : 3200);
+    clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("on"), undo ? 8000 : 3200);
     try{ if(navigator.vibrate) navigator.vibrate(warn ? 30 : [12,40,12]); }catch(e){}
   }
   // ---- sounds: chip clink when money comes in, a soft low tone when it goes out (Web Audio, no files) ----
@@ -3811,14 +3871,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       }
       await db.collection("prestamos").doc(l.id).update(patch);
       if(loanDraft.tel !== undefined) await saveTel(nombre, loanDraft.tel);
-      editingLoan=null; render();
+      await window.PBtn.ok(); editingLoan=null; render(); toast("Saved", nombre);
     }catch(err){ warnMsg("Couldn’t save the changes."); }
   }
   async function undoCollect(l){
     if(!await sure("Mark this loan as not collected? The collection entry will be removed from savings.")) return;
     try{
-      if(l.entryId) await db.collection("entries").doc(l.entryId).delete();
-      await db.collection("prestamos").doc(l.id).update({pagado:false, cobradoEl:null, entryId:null, destino:null});
+      await undoable("Marked as not collected", l.nombre, [...(l.entryId ? [["del", db.collection("entries").doc(l.entryId)]] : []), ["upd", db.collection("prestamos").doc(l.id), {pagado:false, cobradoEl:null, entryId:null, destino:null}]]);
       editingLoan=null; render();
     }catch(err){ warnMsg("Couldn’t undo."); }
   }
@@ -4174,7 +4233,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const ok = rows.filter(r => r.date && r.amt > 0); if(!ok.length || ok.some(r => r.date < today())){ toast("Pick a date for each amount", "", true); return; }
       const tot = ok.reduce((t, r) => t + r.amt, 0); if(Math.abs(tot - left) > 1){ toast("Amounts add up to " + fmt(tot), "They need to add up to " + fmt(left), true); return; }
       await db.collection("prestamos").doc(l.id).update({plan: ok.map(r => ({fecha:r.date, monto:Math.round(r.amt*100)/100})).sort((x, y) => x.fecha.localeCompare(y.fecha))});
-      w.remove(); toast("New dates saved", cap(l.nombre) + " · counts as late"); });
+      await window.PBtn.ok(); w.remove(); toast("New dates saved", cap(l.nombre) + " · counts as late"); });
     draw(w); }
 
   // ---------- monday check-in ----------
@@ -4381,9 +4440,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
           const r = parseAmt(debtEdit.resto);
           if(String(debtEdit.resto).trim()===""){ warnMsg("Enter how much they owe you now."); return; }
           const deudas = (config.deudas||[]).map(x => x.nombre===d.nombre ? {...x, total: paid + r} : x);
-          await db.doc("config/main").update({deudas});
+          await db.doc("config/main").update({deudas}); toast("Saved", d.nombre);
         }
-        debtEdit = null; render();
+        await window.PBtn.ok(); debtEdit = null; render();
       }catch(e){ warnMsg("Couldn’t save."); }
     };
     return box;
@@ -4417,7 +4476,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       act.appendChild(ad);
       const dx=document.createElement("button"); dx.className="mini danger"; dx.type="button"; dx.textContent="Delete";
       dx.onclick = async () => { if(!await sure("Delete the Poker league debt? Rakeback already marked paid stays in your poker stats.")) return;
-        try{ await db.doc("config/main").update({deudas:(config.deudas||[]).filter(x=>x!==d)}); debtEdit=null; }catch(e){ warnMsg("Couldn’t delete."); } };
+        try{ const at = (config.deudas||[]).indexOf(d); await db.doc("config/main").update({deudas:(config.deudas||[]).filter(x=>x!==d)}); debtEdit=null; undoLine("Deleted", d.nombre, () => config.deudas, at, d, l => db.doc("config/main").update({deudas:l})); }catch(e){ warnMsg("Couldn’t delete."); } };
       act.appendChild(dx); el.appendChild(act);
       if(adding) el.appendChild(ligaAddBox());
     }
@@ -4445,7 +4504,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         if(have){ have.monto += m; have.accion = (have.accion||0) + a; } else weeks.push({semana:wk, monto:m, accion:a});
         await saveLigaWeeks(weeks);
         toast(`League owes you ${fmt(have ? wkOwed(have) : m+a)}`, `Week of Monday ${fmtDate(wk,false)}`);
-        debtEdit = null; render();
+        await window.PBtn.ok(); debtEdit = null; render();
       }catch(e){ warnMsg("Couldn’t save. Try again."); }
     };
     return box;
@@ -4482,7 +4541,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         if(x){ x.monto = Math.max(0, x.monto - rb); x.accion = Math.max(0, (x.accion||0) - ac); }
         await saveLigaWeeks(weeks);
         sfx("in"); toast(`${fmt(m)} from the league`, `Week of Monday ${fmtDate(w.semana,false)}${sv>0 ? ` · ${fmt(sv)} to savings` : " · other account"}`);
-        debtEdit = null; render();
+        await window.PBtn.ok(); debtEdit = null; render();
       }catch(e){ warnMsg("Couldn’t save. Try again."); }
     };
     return box;
@@ -4997,7 +5056,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
           const data = {nombre, precio, minimo, foto};
           if(bet) await db.collection("apuestas").doc(bet.id).update(data);
           else await db.collection("apuestas").add({...data, estado:"activa", creada:today(), createdAt:Date.now()});
-          earnEdit = null; box.dataset.mode = ""; renderEarn(); toast(bet ? "Saved" : "Game on", `${nombre} unlocks at ${fmt(minimo+precio)} saved`);
+          await window.PBtn.ok(); earnEdit = null; box.dataset.mode = ""; renderEarn(); toast(bet ? "Saved" : "Game on", `${nombre} unlocks at ${fmt(minimo+precio)} saved`);
         }catch(e){ $("eSave").disabled = false; warnMsg("Couldn’t save. Try again."); }
       };
       return;
@@ -5020,7 +5079,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     box.querySelector(".earn-price").textContent = fmt(bet.precio);
     $("eEdit").onclick = () => { earnEdit = {...bet}; renderEarn(); };
     $("eDel").onclick = async () => { if(!db || !await sure(`Remove ${bet.nombre}? Your savings don’t change.`, "Remove")) return;
-      try{ await db.collection("apuestas").doc(bet.id).delete(); }catch(e){ warnMsg("Couldn’t remove. Try again."); } };
+      try{ await undoable("Removed", bet.nombre, [["del", db.collection("apuestas").doc(bet.id)]]); }catch(e){ warnMsg("Couldn’t remove. Try again."); } };
     if(won) $("eBuy").onclick = async () => {
       if(!db || !await sure(`Log ${fmt(bet.precio)} out of savings for ${bet.nombre}?`, "Log it")) return;
       try{
@@ -5424,7 +5483,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       li.querySelector(".amt").textContent = fmt(c.saldo);
       const del = li.querySelector(".del");
       if(!db) del.style.display="none";
-      del.onclick = async () => { if(!await sure("Delete this balance?")) return; try{ await db.collection("corriente").doc(c.id).delete(); }catch(e){ warnMsg("Couldn’t delete."); } };
+      del.onclick = async () => { if(!await sure("Delete this balance?")) return; try{ await undoable("Balance deleted", fmt(c.saldo), [["del", db.collection("corriente").doc(c.id)]]); }catch(e){ warnMsg("Couldn’t delete."); } };
       ch.appendChild(li);
     });
 
@@ -5668,7 +5727,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
               li.querySelector(".amt").textContent = "+" + fmt(h.monto);
               li.querySelector(".del").onclick = async () => {
                 if(!await sure(`Delete this ${fmt(h.monto)} payment? It will be added back to what they owe.`)) return;
-                try{ await db.collection(h.kind==="entry"?"entries":"pagos").doc(h.id).delete(); }catch(e){ warnMsg("Couldn’t delete."); }
+                try{ await undoable("Payment deleted", fmt(h.monto), [["del", db.collection(h.kind==="entry"?"entries":"pagos").doc(h.id)]]); }catch(e){ warnMsg("Couldn’t delete."); }
               };
               ul.appendChild(li);
             });
@@ -5836,7 +5895,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(db && w.otraIds.length){
         const del=document.createElement("button"); del.className="del"; del.title="Delete other-account part"; del.setAttribute("aria-label","Delete other-account part"); del.textContent="×";
         del.onclick = async () => { if(!await sure(`Delete the ${fmt(Math.abs(w.oth))} ${w.oth<0 ? "from" : "that went to"} another account? The savings part stays in your history.`)) return;
-          try{ for(const id of w.otraIds) await db.collection("pokerOtra").doc(id).delete(); }catch(e){ warnMsg("Couldn’t delete."); } };
+          try{ await undoable("Deleted", fmt(Math.abs(w.oth)), w.otraIds.map(id => ["del", db.collection("pokerOtra").doc(id)])); }catch(e){ warnMsg("Couldn’t delete."); } };
         li.appendChild(del);
       } else li.style.gridTemplateColumns="1fr auto";
       wl.appendChild(li);
@@ -6095,9 +6154,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(!db) del.style.display="none";
       del.onclick = async () => {
         if(!await sure("Delete this " + fmt(e.amount) + " entry?")) return;
-        const ref = db.collection("entries").doc(e.id);
-        try{ let keep = null; try{ const snap = await ref.get(); keep = snap.exists ? snap.data() : null; }catch(_){} await ref.delete();
-          if(keep) toast("Entry deleted", fmt(e.amount), false, () => ref.set(keep)); /* Undo for 6s */
+        try{ await undoable("Entry deleted", fmt(e.amount), [["del", db.collection("entries").doc(e.id)]]);
         }catch(err){ warnMsg("Couldn’t delete."); }
       };
       h.appendChild(li);
@@ -6111,7 +6168,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     if(!db) return;
     const v = parseAmt($("ccIn").value);
     $("ccSave").disabled = true;
-    try{ await db.collection("corriente").add({saldo:v, date:today(), createdAt:Date.now()}); $("ccIn").value=""; toast("Balance updated", `Checking account: ${fmt(v)}`); }
+    try{ await db.collection("corriente").add({saldo:v, date:today(), createdAt:Date.now()}); await window.PBtn.ok(); $("ccIn").value=""; toast("Balance updated", `Checking account: ${fmt(v)}`); }
     catch(e){ warnMsg("Couldn’t save the balance."); $("ccSave").disabled=false; }
   };
 
@@ -6144,7 +6201,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
           else { batch.set(sRef, {date, merchant:"Cash to Popular", amount:amt, currency:"DOP", rd:amt, kind:"deposito", status:"Aprobada", cat:"cash", source:"manual", excluded:false, ts:now}); undo.push(sRef, cRef); }
           var hitRef = hit ? hit.id : null;
         }
-        await batch.commit();
+        await batch.commit(); await window.PBtn.ok(); 
         $("mvAmt").value = ""; $("mvBox").hidden = true;
         toast("Cash deposited", `${fmt(amt)} · Cash → ${dir==="cb" ? "BHD" : "Popular"}`, false, async () => { const u = db.batch(); undo.forEach(r=>u.delete(r)); if(hitRef) u.update(db.collection("spend").doc(hitRef), {kind:"ingreso", cat:"income", merchant:"ATM deposit"}); await u.commit(); });
       }catch(e){ warnMsg("Couldn’t save the deposit."); $("mvSave").disabled = false; }
@@ -6160,7 +6217,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         ? {type:"in", source:"Otro", amount:amt, date, createdAt:now, note:"Moved from Popular checking", traslado:true, ccRef:cRef.id}
         : {type:"out", source:"Retiro", motivo:"corriente", amount:amt, date, createdAt:now, note:"Moved to Popular checking", traslado:true, ccRef:cRef.id});
       batch.set(cRef, {saldo: Math.max(0, cc0 + (toBhd ? -amt : amt)), date: date > (last&&last.date||"") ? date : today(), createdAt: now, move: (toBhd?-amt:amt), entryRef: eRef.id});
-      await batch.commit();
+      await batch.commit(); await window.PBtn.ok(); 
       $("mvAmt").value = ""; $("mvBox").hidden = true;
       toast("Money moved", `${fmt(amt)} · ${toBhd ? "Popular → BHD" : "BHD → Popular"}`, false, async () => { const u = db.batch(); u.delete(eRef); u.delete(cRef); await u.commit(); });
     }catch(e){ warnMsg("Couldn’t save the move."); $("mvSave").disabled = false; }
@@ -6376,8 +6433,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("accX").onclick = closeAcc;
       if(!fixable) return;
       const fx = $("accFix"), go = $("accFixGo"), am = $("accAmt"), mv = $("accMvGo");
-      fx.addEventListener("input", () => { go.disabled = fx.value.trim()===""; });
-      am.addEventListener("input", () => { mv.disabled = !(parseAmt(am.value) > 0); });
+      const need = () => { window.PBtn.why(go, fx.value.trim()==="" ? "Add the balance" : "", fx); window.PBtn.why(mv, parseAmt(am.value) > 0 ? "" : "Add the amount", am); };
+      fx.addEventListener("input", need); am.addEventListener("input", need); need();
       go.onclick = async () => {
         if(!db) return; const v = parseAmt(fx.value); go.disabled = true;
         try{
@@ -6390,14 +6447,16 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
             while(used[id]) id = "ajuste-" + dt.replace(/-/g,"") + "-" + (++n);
             const note = `Adjustment to match the bank (BHD ${fmt(v)})`;
             await db.collection("entries").doc(id).set(diff > 0 ? {type:"in", source:"Otro", motivo:"ajuste", amount:diff, date:dt, createdAt:now, note} : {type:"out", source:"Retiro", motivo:"ajuste", amount:-diff, date:dt, createdAt:now, note});
-            toast("BHD is now " + fmt(v), (diff>0?"+":"−") + fmt(Math.abs(diff)));
+            await window.PBtn.ok(); toast("BHD is now " + fmt(v), (diff>0?"+":"−") + fmt(Math.abs(diff)));
           }
+          if((k==="popular" && $("ccIn").value) || (k==="cash" && $("spCount2").value)){ go.disabled = false; return; }   /* not saved: the sheet stays open */
           closeAcc();
         }catch(e){ console.error(e); warnMsg("Couldn’t save the balance."); go.disabled = false; }
       };
       mv.onclick = async () => {
         mv.disabled = true; $("mvDir").value = $("accDir").value; $("mvAmt").value = am.value; $("mvDate").value = today(); $("mvSave").disabled = false;
         try{ await $("mvSave").onclick(); }catch(e){ console.error(e); }
+        if($("mvAmt").value){ mv.disabled = false; return; }   /* not moved: the sheet stays open */
         closeAcc();
       };
     }
@@ -6660,7 +6719,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       await spWrite(t.id,{uses:{total:tot,left:n}}, n>0 ? `${n} left` : "All used", t.merchant);
       $("toastUndo").hidden=false; $("toastUndo").onclick=async()=>{ $("toastUndo").hidden=true; await spWrite(t.id,{uses:{total:tot,left:was}},"Undone",t.merchant); }; });
     $("spLedger").querySelectorAll("[data-spex]").forEach(b=>b.onclick=()=>{ const t=spend.find(x=>x.id===b.dataset.spex); if(t) spWrite(t.id,{excluded:!t.excluded}, t.excluded?"Counted again":"Removed from the totals", t.merchant); });
-    $("spLedger").querySelectorAll("[data-spdel]").forEach(b=>b.onclick=async()=>{ if(!await sure("Delete this entry?")) return; try{ await db.collection("spend").doc(b.dataset.spdel).delete(); toast("Cash entry deleted",""); }catch(e){ toast("Couldn’t delete","Try again",true); } });
+    $("spLedger").querySelectorAll("[data-spdel]").forEach(b=>b.onclick=async()=>{ if(!await sure("Delete this entry?")) return; try{ await undoable("Cash entry deleted", "", [["del", db.collection("spend").doc(b.dataset.spdel)]]); }catch(e){ toast("Couldn’t delete","Try again",true); } });
     $("spLedger").querySelectorAll("li[data-sw]").forEach(li => spSwipe(li));
     const fxr = spMeta && spMeta.fx;
     $("spNote").textContent = (spMeta && spMeta.lastSync ? `Card purchases come from your Popular alerts in Gmail, last updated ${spDay(spMeta.lastSync)}. ` : "") + (fxr ? `Dollar and euro charges are converted at about RD$${fxr.USD} and RD$${fxr.EUR}.` : "");
@@ -6692,7 +6751,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const edClose = () => { const o = $("whySheet"); if(o) o.remove(); };
   function edSheet(html, onClick){ edClose(); const w = document.createElement("div"); w.id = "whySheet"; w.innerHTML = `<div class="ws we">${html}</div>`; document.body.appendChild(w);
     w.onclick = async ev => { if(ev.target === w){ w.remove(); return; } const b = ev.target.closest("button"); if(!b || !b.dataset.a) return; if(b.dataset.a === "x"){ w.remove(); return; }
-      try{ await onClick(b.dataset.a, b.dataset.i, w); }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); } }; return w; }
+      if(b._busy) return; const sv = b.dataset.a === "save"; if(sv) window.PBtn.go(b);
+      try{ await onClick(b.dataset.a, b.dataset.i, w); }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); } finally{ if(sv) window.PBtn.stop(b); } }; return w; }
   /* Dec 15 (Marco): mark an expected payment as received. Savings = an entry (counts toward the goal); other account = a pagos row (same as Debts > Payment). Both fill the expected date. */
   window.__upRecv = (o, li) => { if(!db) return; const who = lbl(o.fuente), isU = Number(o.usd) > 0, def = isU ? Number(o.usd) : Number(o.monto) > 0 ? Math.round(o.monto*100)/100 : "";
     let dest = isU ? "usd" : o.ahorro ? "ahorro" : "otra"; const hint = () => dest === "usd" ? "Added to your Popular USD account" : dest === "ahorro" ? "Added to savings and counts toward your goal" : "Logged only, not added to savings";
@@ -6700,7 +6760,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       ${isU ? `<div class="rc-hint">Amount in US$</div>` : ""}<div class="rc-seg">${isU ? `<button type="button" data-a="d3" class="${dest==="usd"?"on":""}">Popular USD</button>` : ""}<button type="button" data-a="d1" class="${dest==="ahorro"?"on":""}">Savings</button><button type="button" data-a="d2" class="${dest==="otra"?"on":""}">Other account</button></div><div class="rc-hint" id="rcHint">${hint()}</div>
       <button type="button" class="rc-go" data-a="save">Mark received</button><button class="wx" data-a="x">Cancel</button></div>`, async (a, i, w) => {
       if(a === "d1" || a === "d2" || a === "d3"){ dest = a === "d1" ? "ahorro" : a === "d3" ? "usd" : "otra"; w.querySelectorAll(".rc-seg button").forEach(b => b.classList.toggle("on", b.dataset.a === a)); $("rcHint").textContent = hint(); return; }
-      if(a !== "save") return; const amt = edNum($("rcAmt").value); if(!amt){ $("rcAmt").focus(); return; }
+      if(a !== "save") return; const amt = edNum($("rcAmt").value); if(!amt){ toast("Add the amount", "", true); $("rcAmt").focus(); return; }
       const go = w.querySelector(".rc-go"); go.disabled = true; w.remove(); if(li) li.classList.add("got"); sfx("in");
       const f = today(), name = o.fuente;
       await new Promise(r => setTimeout(r, 520));
@@ -6743,13 +6803,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       async (a, ix, w) => {
         const g = id => { const e = w.querySelector("#" + id); return e ? e.value : ""; }, list = (config.fijos || []).map(x => Object.assign({}, x));
         const cur = isNew ? null : list[i]; if(!isNew && !cur) return;
-        const commit = async (nf, msg) => { if(isNew) list.push(nf); else list[i] = nf; await db.doc("config/main").update({fijos:list}); toast("Saved", msg || nf.fuente); };
+        const commit = async (nf, msg) => { if(isNew) list.push(nf); else list[i] = nf; await db.doc("config/main").update({fijos:list}); await window.PBtn.ok(); toast("Saved", msg || nf.fuente); };
         const build = () => { const nf = Object.assign({}, cur || {fuente:g("edName").trim(), dias:[15]}); const m = edNum(g("edAmt")), u = edNum(g("edUsd"));
           if(m) nf.monto = m; else if(!u) nf.monto = 0; if(u) nf.usd = u; else delete nf.usd; if(!u) delete nf.cuenta;
           const el = w.querySelector("#edDays"); if(el){ const d = edDays(el.value); if(d.length) nf.dias = d; }
           if(g("edUntil")) nf.hasta = g("edUntil"); nf.pausado = !!(w.querySelector("#edPause") || {}).checked; if(!nf.pausado) delete nf.pausado; return nf; };
         if(a === "back"){ incList(); return; }
-        if(a === "del"){ if(await sure("Delete " + cur.fuente + "?", "This removes the expected line.")){ list.splice(i, 1); await db.doc("config/main").update({fijos:list}); toast("Deleted", cur.fuente); incList(); } return; }
+        if(a === "del"){ if(await sure("Delete " + cur.fuente + "?", "This removes the expected line.")){ const gone = config.fijos[i]; list.splice(i, 1); await db.doc("config/main").update({fijos:list}); incList(); undoLine("Deleted", cur.fuente, () => config.fijos, i, gone, l => db.doc("config/main").update({fijos:l}), () => { if($("whySheet")) incList(); }); } return; }
         if(a === "save"){ const nf = build(); if(!nf.fuente){ toast("Add a name", "", true); return; } await commit(nf); incList(); return; }
         if(a === "one"){ const d = g("edOneD"), n = edNum(g("edOneA")); if(!d || !n){ toast("Pick a date and amount", "", true); return; } const nf = build(); nf.montos = Object.assign({}, nf.montos, {[d]:n}); await commit(nf, "One date changed"); incEdit(i); return; }
         if(a === "skip"){ const d = g("edSkipD"); if(!d){ toast("Pick a date", "", true); return; } const nf = build(); nf.omitir = [...new Set([...(nf.omitir||[]), d])]; await commit(nf, "Date skipped"); incEdit(i); return; }
@@ -6771,15 +6831,15 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     edSheet(`<h3>${spEsc(x.name)}</h3><p>${fmt(x.amt)} · ${x.next < today() ? "overdue" : "next " + spDay(x.next)}</p>${ex >= 0 ? `<label>Amount (RD$)<input id="edAmt" inputmode="decimal" value="${x.amt}"></label><label>Charge day of the month<input id="edDay" inputmode="numeric" value="${Number(M.subsExtra[ex].day)||1}"></label>` : ""}
       <div class="wg">${ex >= 0 ? `<button type="button" class="k" data-a="save">Save</button>` : ""}<button type="button" data-a="hide">Remove from list</button><button type="button" data-a="back">Back</button></div>`, async (a, ix, w) => {
       if(a === "back"){ subsList(); return; }
-      if(a === "hide"){ const hid = [...(Array.isArray(M.subsHide) ? M.subsHide : []), x.name].filter((n, k, arr) => arr.findIndex(m => String(m).toLowerCase() === String(n).toLowerCase()) === k), o = {subsHide:hid}; if(ex >= 0) o.subsExtra = M.subsExtra.filter((_, k) => k !== ex); await subsWrite(o); toast("Removed", x.name); edClose(); return; }
-      if(a === "save"){ const amt = edNum(w.querySelector("#edAmt").value), day = Math.min(28, Math.max(1, parseInt(w.querySelector("#edDay").value, 10) || 1)); if(!amt){ toast("Add an amount", "", true); return; } await subsWrite({subsExtra:M.subsExtra.map((e, k) => k === ex ? Object.assign({}, e, {amt, day}) : e)}); toast("Saved", x.name); edClose(); } });
+      if(a === "hide"){ const hid = [...(Array.isArray(M.subsHide) ? M.subsHide : []), x.name].filter((n, k, arr) => arr.findIndex(m => String(m).toLowerCase() === String(n).toLowerCase()) === k), o = {subsHide:hid}; if(ex >= 0) o.subsExtra = M.subsExtra.filter((_, k) => k !== ex); await undoable("Removed", x.name, [["upd", db.doc("spendMeta/sync"), o]]); edClose(); return; }
+      if(a === "save"){ const amt = edNum(w.querySelector("#edAmt").value), day = Math.min(28, Math.max(1, parseInt(w.querySelector("#edDay").value, 10) || 1)); if(!amt){ toast("Add an amount", "", true); return; } await subsWrite({subsExtra:M.subsExtra.map((e, k) => k === ex ? Object.assign({}, e, {amt, day}) : e)}); await window.PBtn.ok(); toast("Saved", x.name); edClose(); } });
   }
   function subsAdd(){
     edSheet(`<h3>Add subscription</h3><p>One paid on another card, or one Pato doesn’t see.</p><label>Name<input id="edName"></label><label>Amount (RD$)<input id="edAmt" inputmode="decimal"></label><label>Charge day of the month<input id="edDay" inputmode="numeric" value="1"></label>
       <div class="wg"><button type="button" class="k" data-a="save">Save</button><button type="button" data-a="back">Back</button></div>`, async (a, ix, w) => {
       if(a === "back"){ subsList(); return; }
       const name = w.querySelector("#edName").value.trim(), amt = edNum(w.querySelector("#edAmt").value), day = Math.min(28, Math.max(1, parseInt(w.querySelector("#edDay").value, 10) || 1)); if(!name || !amt){ toast("Add a name and amount", "", true); return; }
-      const M = subsMeta(); await subsWrite({subsExtra:[...(Array.isArray(M.subsExtra) ? M.subsExtra : []), {name, amt, day}], subsHide:(Array.isArray(M.subsHide) ? M.subsHide : []).filter(n => String(n).toLowerCase() !== name.toLowerCase())}); toast("Added", name); edClose(); });
+      const M = subsMeta(); await subsWrite({subsExtra:[...(Array.isArray(M.subsExtra) ? M.subsExtra : []), {name, amt, day}], subsHide:(Array.isArray(M.subsHide) ? M.subsHide : []).filter(n => String(n).toLowerCase() !== name.toLowerCase())}); await window.PBtn.ok(); toast("Added", name); edClose(); });
   }
   function goalEdit(){
     edSheet(`<h3>Goal and monthly limit</h3><label>Savings goal (RD$)<input id="edGoal" inputmode="decimal" value="${Number(config.meta)||""}"></label><label>Monthly spending limit (RD$, empty = none)<input id="edLim" inputmode="decimal" value="${Number(config.limiteMensual)||""}"></label>
@@ -6787,7 +6847,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const goal = edNum(w.querySelector("#edGoal").value), lim = edNum(w.querySelector("#edLim").value); if(!goal){ toast("Add a goal", "", true); return; }
       const old = Number(config.meta) || 0, u = {meta:goal}; if(lim) u.limiteMensual = lim; else u.limiteMensual = 0;
       const h = Array.isArray(config.hitos) ? config.hitos : []; if(old && goal !== old && h.length && Number(h[h.length-1]) === old) u.hitos = h.map(x => Math.round(Number(x) * goal / old / 1000) * 1000);
-      await db.doc("config/main").update(u); toast("Saved", "Goal " + fmt(goal)); edClose(); });
+      await db.doc("config/main").update(u); await window.PBtn.ok(); toast("Saved", "Goal " + fmt(goal)); edClose(); });
   }
 
   /* ---- Dec 14 (Marco): edit other-owed debts (planned US$ payments) and stock positions, so none of this needs Claude ---- */
@@ -6809,12 +6869,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       <div class="wg"><button type="button" class="k" data-a="save">Save</button><button type="button" data-a="del">Delete</button><button type="button" data-a="back">Back</button></div>`, async (a, ix, w) => {
       if(a === "back"){ back(); return; }
       const list = (config.deudas || []).map(x => Object.assign({}, x)), cur = list[i]; if(!cur) return;
-      if(a === "del"){ if(await sure(paid > 0 ? `Delete ${cur.nombre}’s debt? The ${fmt(paid)} they already paid stays in your history.` : `Delete ${cur.nombre}’s debt?`, "Delete")){ list.splice(i, 1); await db.doc("config/main").update({deudas:list}); toast("Deleted", cur.nombre); back(); } return; }
+      if(a === "del"){ if(await sure(paid > 0 ? `Delete ${cur.nombre}’s debt? The ${fmt(paid)} they already paid stays in your history.` : `Delete ${cur.nombre}’s debt?`, "Delete")){ list.splice(i, 1); await db.doc("config/main").update({deudas:list}); back(); undoLine("Deleted", cur.nombre, () => config.deudas, i, d, l => db.doc("config/main").update({deudas:l}), () => { if($("whySheet")) back(); }); } return; }
       const g = id => w.querySelector("#" + id).value, tot = edNum(g("edTot")), u = edNum(g("edUsd")), nd = Object.assign({}, cur);
       if(tot && Math.abs(tot - left) > 0.004) nd.total = Math.round((paid + tot) * 100) / 100; if(g("edDue")) nd.vence = g("edDue"); else delete nd.vence; nd.nota = g("edNote").trim(); if(!nd.nota) delete nd.nota;
       if(u){ const fd = g("edUsdD") || nd.vence || today(); nd.pagos_plan = [{fecha:fd, usd:u}]; if(!g("edDue")) nd.vence = fd; } else delete nd.pagos_plan;
       if(w.querySelector("#edHold").checked) nd.pausado = true; else delete nd.pausado;
-      list[i] = nd; await db.doc("config/main").update({deudas:list}); toast("Saved", cur.nombre); back(); });
+      list[i] = nd; await db.doc("config/main").update({deudas:list}); await window.PBtn.ok(); toast("Saved", cur.nombre); back(); });
   }
   function stkList(){
     const P = (ibkr && Array.isArray(ibkr.posiciones)) ? ibkr.posiciones : []; if(!P.length && !(ibkr)){ toast("Stocks not loaded yet", "", true); return; }
@@ -6824,7 +6884,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   function stkCash(){
     edSheet(`<h3>IBKR cash</h3><label>Cash in IBKR (US$)<input id="edAmt" inputmode="decimal" value="${Number(ibkr.cash) || 0}"></label><div class="wg"><button type="button" class="k" data-a="save">Save</button><button type="button" data-a="back">Back</button></div>`, async (a, i, w) => {
       if(a === "back"){ stkList(); return; } const n = parseFloat(String(w.querySelector("#edAmt").value).replace(/[^0-9.]/g, "")); if(!(n >= 0)){ toast("Add an amount", "", true); return; }
-      await db.doc("invest/ibkr").update({cash:r2e(n)}); toast("Saved", "IBKR cash " + usd2(n)); stkList(); });
+      await db.doc("invest/ibkr").update({cash:r2e(n)}); await window.PBtn.ok(); toast("Saved", "IBKR cash " + usd2(n)); stkList(); });
   }
   function stkOne(i){
     const P = (ibkr.posiciones || []).map(x => Object.assign({}, x)), isNew = i < 0, x = isNew ? {t:"", sh:0, costo:0} : P[i]; if(!x) return;
@@ -6832,12 +6892,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       <label>Shares<input id="edSh" inputmode="decimal" value="${Number(x.sh) || ""}"></label><label>Average cost per share (US$)<input id="edCost" inputmode="decimal" value="${Number(x.costo) || ""}"></label>
       <div class="wg"><button type="button" class="k" data-a="save">Save</button>${isNew ? "" : `<button type="button" data-a="del">Remove</button>`}<button type="button" data-a="back">Back</button></div>`, async (a, ix, w) => {
       if(a === "back"){ stkList(); return; }
-      if(a === "del"){ if(await sure("Remove " + x.t + "?", "Delete")){ P.splice(i, 1); await db.doc("invest/ibkr").update({posiciones:P}); toast("Removed", x.t); stkList(); } return; }
+      if(a === "del"){ if(await sure("Remove " + x.t + "?", "Delete")){ const gone = P.splice(i, 1)[0]; await db.doc("invest/ibkr").update({posiciones:P}); stkList(); undoLine("Removed", x.t, () => ibkr.posiciones, i, gone, l => db.doc("invest/ibkr").update({posiciones:l}), () => { if($("whySheet")) stkList(); }); } return; }
       const sh = parseFloat(String(w.querySelector("#edSh").value).replace(/[^0-9.]/g, "")) || 0, cost = parseFloat(String(w.querySelector("#edCost").value).replace(/[^0-9.]/g, "")) || 0, t = isNew ? w.querySelector("#edT").value.toUpperCase().replace(/[^A-Z0-9.\-]/g, "") : x.t;
       if(!t || !(sh > 0)){ toast("Add a ticker and shares", "", true); return; }
       if(isNew){ if(P.some(y => y.t === t)){ toast(t + " is already there", "Pick it from the list", true); return; } P.push({t, sh, costo:cost || 0, precio:cost || 0, prev:cost || 0, invertido:r2e(sh * (cost || 0)), fecha:today(), open:null}); }
       else { const y = P[i]; y.sh = sh; if(cost) y.costo = cost; if(!y.regalo) y.invertido = r2e(sh * (Number(y.costo) || 0)); delete y.compras; }
-      await db.doc("invest/ibkr").update({posiciones:P}); toast("Saved", t); stkList(); });
+      await db.doc("invest/ibkr").update({posiciones:P}); await window.PBtn.ok(); toast("Saved", t); stkList(); });
   }
   /* a stocks screenshot or typed note: filled buys and sells go straight into the positions and IBKR cash */
   window.__ibkrApply = async trades => {
@@ -7132,7 +7192,7 @@ Purchases (id | merchant | amount RD$):
   $("spCat").addEventListener("change", ()=>{ spCatTouched = true; });
   $("spWhat").addEventListener("input", ()=>{ if(spCatTouched) return; $("spCat").value = spGuessCat($("spWhat").value) || "food"; });
   function syncSp(){
-    $("spSave").disabled = !db || parseAmt($("spAmt").value)<=0;
+    if(!db) $("spSave").disabled = true; else window.PBtn.why($("spSave"), parseAmt($("spAmt").value)<=0 ? "Add the amount" : "", $("spAmt"));
     $("spCountSave").disabled = !db || $("spCount2").value.trim()==="";
   }
   $("spAmt").addEventListener("input", syncSp);
@@ -7143,10 +7203,10 @@ Purchases (id | merchant | amount RD$):
     const cat = $("spCat").value, what = $("spWhat").value.trim();
     try{
       await db.collection("spend").add({date:$("spDate").value||today(), merchant: what || spCat(cat), amount:amt, currency:"DOP", rd:amt, kind:"manual", status:"Aprobada", cat, source:"manual", excluded:false, ts:Date.now(), ...(spPendWd ? {wd:spPendWd} : {})});
-      $("spAmt").value=""; $("spWhat").value=""; $("spDate").value=today(); spPendWd = null; $("spForWd").hidden = true; spCatTouched = false;
+      await window.PBtn.ok(); $("spAmt").value=""; $("spWhat").value=""; $("spDate").value=today(); spPendWd = null; $("spForWd").hidden = true; spCatTouched = false;
       sfx("out"); toast(`${fmt(amt)} cash expense logged`, spCat(cat));
     }catch(e){ toast(e && e.code==="quota_exceeded" ? "The tracker is full" : "Couldn’t save", "Try again", true); }
-    syncSp();
+    setTimeout(syncSp, 0);
   };
   // ---- transfers between Popular accounts (no email alert): manual form, optionally filled from a comprobante photo ----
   $("spTrCatSel").innerHTML = Object.keys(SP_CATS).map(k=>`<option value="${k}">${SP_CATS[k]}</option>`).join("");
@@ -7154,7 +7214,7 @@ Purchases (id | merchant | amount RD$):
   $("spTrDate").value = today();
   function syncTr(){
     const a = parseAmt($("spTrAmt").value), own = $("spTrOwn").checked;
-    $("spTrSave").disabled = !db || a<=0 || !$("spTrTo").value.trim();
+    if(!db) $("spTrSave").disabled = true; else window.PBtn.why($("spTrSave"), a<=0 ? "Add the amount" : !$("spTrTo").value.trim() ? "Add who got it" : "", $(a<=0 ? "spTrAmt" : "spTrTo"));
     $("spTrCatSel").disabled = own;
     $("spTrPrev").textContent = a>0 ? (own ? `Moving money between your own accounts isn’t spending.` : `Counts as ${fmt(a)} spent.`) : "";
   }
@@ -7168,10 +7228,10 @@ Purchases (id | merchant | amount RD$):
     $("spTrSave").disabled = true;
     try{
       await db.collection("spend").add(doc);
-      ["spTrAmt","spTrTo"].forEach(x=>$(x).value=""); $("spTrOwn").checked=false; $("spTrDate").value=today();
+      await window.PBtn.ok(); ["spTrAmt","spTrTo"].forEach(x=>$(x).value=""); $("spTrOwn").checked=false; $("spTrDate").value=today();
       sfx("out"); toast(`${fmt(rd)} transfer logged`, to);
     }catch(e){ toast(e && e.code==="quota_exceeded" ? "The tracker is full" : "Couldn’t save", "Try again", true); }
-    syncTr();
+    setTimeout(syncTr, 0);
   };
   // receipt photo: read it right away when this view can send images to Claude; otherwise save it to the
   // artifact's asset store as a pending receipt that the daily sync (or Claude in chat) reads and logs.
@@ -7236,7 +7296,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
     $("spCountSave").disabled = true;
     try{
       await db.doc("spendMeta/wallet").set({amount:have, date:today(), ts:Date.now(), hist:window.__walHist(have, today())});
-      $("spCount2").value="";
+      await window.PBtn.ok(); $("spCount2").value="";
       toast(`Cash in hand: ${fmt(have)}`, "Saved");
     }catch(e){ toast("Couldn’t save", "Try again", true); }
     syncSp();
@@ -8328,7 +8388,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
       S.innerHTML = list.map(function(n){ return '<button type="button" data-q="' + esc(n) + '">' + esc(n) + '</button>'; }).join("");
       S.querySelectorAll("[data-q]").forEach(function(b){ b.onclick = function(){ tick(); var empty = st.ppl.filter(function(p){ return !p.name.trim(); })[0]; if(empty) empty.name = b.dataset.q; else st.ppl.push({name: b.dataset.q, share: ""}); people(); }; }); }
     function foot(){ var sp = split(), rows = sp.rows.filter(function(r){ return r.share > 0; }), back = rows.reduce(function(a, r){ return a + r.share; }, 0);
-      $("sGo").disabled = !(sp.total > 0) || !rows.length; $("sGo").innerHTML = sp.total > 0 && back > 0 ? "Get " + rd0(back) + " back" : "Add to Loans"; }
+      window.PBtn.why($("sGo"), !(sp.total > 0) ? "Add the total" : !rows.length ? "Add a friend" : "", !(sp.total > 0) ? $("sT") : null); $("sGo").innerHTML = sp.total > 0 && back > 0 ? "Get " + rd0(back) + " back" : "Add to Loans"; }
     money($("sT"), function(v){ st.total = v; sums(); });
     $("sW").oninput = function(){ st.what = $("sW").value; };
     $("sTip").onclick = function(){ tick(); st.tip = !st.tip; $("sTip").setAttribute("aria-pressed", st.tip); sums(); };
@@ -8354,7 +8414,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
         out.push({name: name, share: r.share, prev: prev});
       }
     }catch(e){ console.error(e); saving = false; $("sGo").disabled = false; E.textContent = out.length ? "Saved " + out.length + " of " + rows.length + ". Check Loans before trying again." : "Couldn’t save. Try again."; return; }
-    msgs(out, what, sp.total, st.ppl.length + 1, due);
+    await window.PBtn.ok(); msgs(out, what, sp.total, st.ppl.length + 1, due);
   }
   function msgs(out, what, total, people, due){
     var ctx = C(), back = out.reduce(function(a, o){ return a + o.share; }, 0), sent = 0;
@@ -8410,7 +8470,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
       $("lPer").textContent = c && c.n > 1 ? c.n + " × " + rd0(c.per) : "";
       var tl = ""; if(c){ for(var k = 0; k < c.n; k++){ var d = new Date(); d.setDate(d.getDate() + st.lDue + k * c.step); tl += '<div style="animation-delay:' + (k * 0.03) + 's"><small>' + d.toLocaleDateString("en-US", {month: "short", day: "numeric"}) + '</small><b>' + rd0(c.per) + '</b></div>'; } }
       $("lTl").innerHTML = tl;
-      var ok = c && c.back >= c.m && st.lName.trim(); $("lGo").disabled = !ok;
+      var ok = c && c.back >= c.m && st.lName.trim(); window.PBtn.why($("lGo"), ok ? "" : !c ? "Add the amount" : c.back < c.m ? "Check what you get back" : "Add a name", $(!c ? "lA" : c.back < c.m ? "lB" : "lNm"));
       $("lGo").textContent = ok ? st.lName.trim().split(" ")[0] + " owes you " + rd0(c.back) : "Add to Loans";
     }
     money($("lA"), function(v){ st.lAmt = v; upd(); });
@@ -8436,7 +8496,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
       else if(st.lSrc === "pop") await ctx.popOut(c.m, name);
       await ctx.db().collection("prestamos").add({nombre: name, monto: c.m, interes: c.pct, fecha: plusDays(st.lDue), pagado: false, retiroId: rid, cuotas: c.n, frecuencia: st.lFreq, cuotasPagadas: [], createdAt: Date.now()});
       if(String(st.lTel).trim()) await ctx.saveTel(name, st.lTel);
-      ctx.toast(name + " owes you " + rd0(c.back), c.profit > 0 ? "You earn " + rd0(c.profit) : "Added to Loans");
+      await window.PBtn.ok(); ctx.toast(name + " owes you " + rd0(c.back), c.profit > 0 ? "You earn " + rd0(c.profit) : "Added to Loans");
       st.lAmt = st.lBack = st.lName = st.lTel = ""; st.lN = 1; st.lDue = 30; st.lSrc = "bhd"; dlg.hidden = true;
     }catch(e){ console.error(e); saving = false; $("lE").textContent = "Couldn’t save. Try again."; $("lGo").disabled = false; }
   }
@@ -9016,7 +9076,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
       var x = items.find(function(i){ return i.id === d.dataset.id; }); if(!x) return;
       d.querySelectorAll("button").forEach(function(b){ b.onclick = async function(){
         try{
-          if(b.dataset.a === "del"){ if(await sure("Delete " + x.nombre + "?", "Delete")) await db.collection("topay").doc(x.id).delete(); return; }
+          if(b.dataset.a === "del"){ if(await sure("Delete " + x.nombre + "?", "Delete")) await window.mpUndoable("Deleted", x.nombre, [["del", db.collection("topay").doc(x.id)]]); return; }
           var inp = d.querySelector("input"), a = num(inp.value) || left(x); if(a > left(x) + 0.5) a = left(x);
           await db.collection("topay").doc(x.id).update({ pagado: (Number(x.pagado)||0) + a, pagos: (x.pagos||[]).concat([{fecha: today(), monto: a}]) });
         }catch(e){ warn("Couldn’t save."); }
@@ -9036,16 +9096,16 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
     setTimeout(function(){ busy = false; }, 0);
   }
   function form(){
-    var go = function(){ $("tpSave").disabled = !($("tpName").value.trim() && num($("tpAmt").value) > 0); };
+    var go = function(){ var n = $("tpName").value.trim(), a = num($("tpAmt").value) > 0; window.PBtn.why($("tpSave"), !n ? "Add a name" : !a ? "Add the amount" : "", $(!n ? "tpName" : "tpAmt")); };
     ["tpName","tpAmt"].forEach(function(i){ $(i).addEventListener("input", go); }); go();
     $("tpSave").onclick = async function(){
       var n = $("tpName").value.trim(), a = num($("tpAmt").value); if(!n || a <= 0) return;
       $("tpSave").disabled = true;
       try{
         await db.collection("topay").add({ nombre: n, total: a, pagado: 0, vence: $("tpDue").value || "", nota: $("tpNote").value.trim(), creada: today(), createdAt: Date.now() });
-        ["tpName","tpAmt","tpDue","tpNote"].forEach(function(i){ $(i).value = ""; }); $("tpNew").open = false;
+        await window.PBtn.ok(); ["tpName","tpAmt","tpDue","tpNote"].forEach(function(i){ $(i).value = ""; }); $("tpNew").open = false;
       }catch(e){ warn("Couldn’t save."); }
-      go();
+      setTimeout(go, 0);
     };
   }
   if(!window.claude) return;
@@ -9091,10 +9151,10 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
       d.querySelectorAll("button").forEach(function(b){ b.onclick = async function(){
         var s = num(d.querySelector('[data-f=sh]').value), pr = num(d.querySelector('[data-f=p]').value), ref = db.collection("holdings").doc(x.id), a = b.dataset.a;
         try{
-          if(a === "del"){ if(await sure("Delete " + x.t + "?", "Delete")) await ref.delete(); return; }
+          if(a === "del"){ if(await sure("Delete " + x.t + "?", "Delete")) await window.mpUndoable("Deleted", x.t, [["del", ref]]); return; }
           if(a === "px"){ if(!pr) return warn("Type the price."); await ref.update({ precio: pr, prev: null, pAt: null }); return; }
           if(a === "buy"){ if(!s || !pr) return warn("Type the shares and the price."); var ns = Number(x.sh) + s; await ref.update({ sh: ns, costo: ((Number(x.costo)||0)*x.sh + s*pr) / ns }); return; }
-          if(a === "sell"){ if(!s) return warn("Type the shares you sold."); var left = Math.max(0, Number(x.sh) - s); if(left < 1e-6){ if(await sure("Sold all of " + x.t + "?", "Yes")) await ref.delete(); } else await ref.update({ sh: left }); }
+          if(a === "sell"){ if(!s) return warn("Type the shares you sold."); var left = Math.max(0, Number(x.sh) - s); if(left < 1e-6){ if(await sure("Sold all of " + x.t + "?", "Yes")) await window.mpUndoable("Sold", x.t, [["del", ref]]); } else await ref.update({ sh: left }); }
         }catch(e){ warn("Couldn’t save."); }
       }; });
     });
@@ -9124,7 +9184,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
     }catch(e){} busy = false;
   }
   function form(){
-    var go = function(){ $("gstSave").disabled = !($("gstT").value.trim() && num($("gstS").value) > 0 && num($("gstP").value) > 0); };
+    var go = function(){ var f = !$("gstT").value.trim() ? ["Add the ticker","gstT"] : !(num($("gstS").value) > 0) ? ["Add the shares","gstS"] : !(num($("gstP").value) > 0) ? ["Add the price","gstP"] : null; window.PBtn.why($("gstSave"), f && f[0], f && $(f[1])); };
     ["gstT","gstS","gstP"].forEach(function(i){ $(i).addEventListener("input", go); }); go();
     $("gstSave").onclick = async function(){
       var t = $("gstT").value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, ""), s = num($("gstS").value), pr = num($("gstP").value); if(!t || !s || !pr) return;
@@ -9132,9 +9192,9 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
       try{
         if(ex){ var ns = Number(ex.sh) + s; await db.collection("holdings").doc(ex.id).update({ sh: ns, costo: ((Number(ex.costo)||0)*ex.sh + s*pr) / ns }); }
         else await db.collection("holdings").add({ t: t, sh: s, costo: pr, precio: pr, createdAt: Date.now() });
-        ["gstT","gstS","gstP"].forEach(function(i){ $(i).value = ""; }); $("gstNew").open = false; setTimeout(quotes, 500);
+        await window.PBtn.ok(); ["gstT","gstS","gstP"].forEach(function(i){ $(i).value = ""; }); $("gstNew").open = false; setTimeout(quotes, 500);
       }catch(e){ warn("Couldn’t save."); }
-      go();
+      setTimeout(go, 0);
     };
     $("gstKeySave").onclick = async function(){ var k = $("gstKey").value.trim(); if(!k) return; try{ await db.doc("prefs/keys").set({ finnhub: k, at: Date.now() }); $("gstKey").value = ""; $("gstHow").open = false; if(window.mpToast) window.mpToast("Live prices on", ""); }catch(e){ warn("Couldn’t save."); } };
   }
