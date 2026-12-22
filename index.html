@@ -2399,7 +2399,7 @@ html.mp-locked body>#opn{visibility:visible}
     if(window.__patoLive || shown(el("mpGate")) || shown(el("sfLock")) || (n && n.style.display === "block") || t > 6000) end(); }, 40);
 })();
 </script><!--/pato-open-->
-<script id="stakd-ver">window.STAKD_V = "20261222065105";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222065813";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -4938,6 +4938,19 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     return entries.filter(e=>e.source===name && e.type!=="out").reduce((s,e)=>s+(e.raw ?? e.amount),0)
          + pagos.filter(x=>String(x.nombre||"").trim().toLowerCase()===k).reduce((s,x)=>s+x.monto,0);
   }
+  /* who owes what and what they have paid, for the "Paid" moment (pato-paid-js). A rolled loan isn't a payoff: what was left lives on in the new one */
+  function paidSeen(){
+    if(!(loaded.entries && loaded.config && loaded.loans && loaded.pagos)) return;
+    window.__fmtM = fmt;
+    const P = {}, get = n => P[norm(n)] = P[norm(n)] || {name:cap(String(n||"").trim()), color:faceColor(n), owe:0, paid:0, ids:[], open:[], all:{}};
+    loans.forEach(l => { const o = get(l.nombre), v = loanRemaining(l), tot = loanTotal(l.monto, l.interes||0), id = "L"+l.id;
+      o.owe += v; o.paid += l.pagado && !l.rolledInto ? tot : paidSum(l); if(!l.rolledInto) o.all[id] = tot; if(v > 0.5) o.open.push(id);
+      if(l.pagado) o.ids.push(id + (l.cobradoEl||"") + (l.entryId||"")); paidList(l).forEach(c => o.ids.push(id + (c.ts || c.entryId || c.bankRow || c.fecha + c.monto))); });
+    (config.deudas||[]).forEach(d => { if(d.liga) return; const o = get(d.nombre), pd = paidTo(d.nombre), v = Math.max(0, (Number(d.total)||0) - pd), id = "D"+norm(d.nombre);
+      o.owe += v; o.paid += pd; o.all[id] = Number(d.total)||0; if(v > 0.5) o.open.push(id);
+      entries.forEach(e => { if(e.source===d.nombre && e.type!=="out") o.ids.push(e.id); }); pagos.forEach(x => { if(norm(x.nombre)===norm(d.nombre)) o.ids.push(x.id); }); });
+    window.__paidNow = P; if(window.__paidSeen) window.__paidSeen(P);
+  }
   /* Dec 22 (Marco): the top of Loans says when the money comes back, and everyone is in one list by next payment */
   function lnTop(owedAll){
     const t = today(), eom = iso(new Date(+t.slice(0,4), +t.slice(5,7), 0)), sch = schedule(), P = {};
@@ -4973,6 +4986,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     });
     $("lnNone").hidden = !!Object.keys(P).length;
     const past = new Set([...document.querySelectorAll("#pastPeople>.person,#debtPastPeople>.person")].map(x => x.dataset.pk.slice(2)));
+    document.querySelectorAll("#pastPeople>.person,#debtPastPeople>.person").forEach(x => { const k = x.dataset.pk.slice(2); x.classList.toggle("owes", !!(P["L:"+k] || P["D:"+k])); });   /* no stamp while they still owe on the other side */
     $("lnPast").hidden = !past.size; $("lnPastN").textContent = past.size + (past.size > 1 ? " people" : " person");
   }
   function schedule(){
@@ -5745,7 +5759,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(onHold){ queueMicrotask(()=>{ const pw=det.querySelector(".powed"); if(pw && !pw.querySelector(".phold")) pw.insertAdjacentHTML("beforeend", ' <span class="phold">· On hold</span>'); }); }   // on the amount line, so the name row never runs into the buttons (Marco, Nov 10)
       const actN = p.loans.filter(l=>!l.pagado).length;
       const dUsd = isD && p.owe>0 && p.deudas.length===1 ? Number(((p.deudas[0].pagos_plan||[])[0]||{}).usd)||0 : 0;   /* Dec 15 (Marco): a debt promised in dollars shows the same US$ and RD as its Savings tile */
-      det.querySelector(".powed").innerHTML = isD ? (p.owe>0 ? (dUsd ? `US$${dUsd.toLocaleString("en-US")}<small style="display:block;font-size:.75rem;font-weight:400;color:var(--muted)">≈ ${fmt(Math.round(p.owe))}</small>` : fmt(p.owe)) : `<span class="profit">Paid</span>`) : p.owe>0 ? fmt(p.owe) : `<span class="profit">All paid</span>`;
+      det.querySelector(".powed").innerHTML = isD ? (p.owe>0 ? (dUsd ? `US$${dUsd.toLocaleString("en-US")}<small style="display:block;font-size:.75rem;font-weight:400;color:var(--muted)">≈ ${fmt(Math.round(p.owe))}</small>` : fmt(p.owe)) : `<span class="profit">Paid</span>`) : p.owe>0 ? fmt(p.owe) : `<span class="profit">Paid</span>`;
       const body = det.querySelector(".pbody");
       p.deudas.forEach(d => {
         if(d.liga){ body.appendChild(ligaCard(d)); return; }
@@ -5806,6 +5820,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     };
     drawGroup("L"); drawGroup("D");
     try{ lnTop(owedAll); }catch(e){ console.error(e); }
+    try{ paidSeen(); }catch(e){ console.error(e); }
 
     renderCheckin();
     renderRemind();
@@ -7805,6 +7820,7 @@ TRACKER DATA:
     }, ()=>{});
     db.collection("bets").onSnapshot(snap => { bets = snap.docs.map(d => ({id:d.id, ...d.data()})); renderSoon(); }, ()=>{});
     db.collection("pagos").onSnapshot(snap => {
+      loaded.pagos = true;
       pagos = snap.docs.map(d => ({id:d.id, ...d.data(), monto:Number(d.data().monto)||0}));
       renderSoon();
     }, ()=>{});
@@ -7883,6 +7899,7 @@ TRACKER DATA:
       renderSoon();
     }, ()=>{});
     db.collection("prestamos").onSnapshot(snap => {
+      loaded.loans = true;
       loans = snap.docs.map(d => { const x = d.data(); return {id:d.id, ...x, monto:Number(x.monto)||0, interes:Number(x.interes)||0,
         destino: x.destino || (x.cobradoA==="otro" ? "otra" : x.cobradoA==="ahorro" ? "ahorro" : undefined)}; });
       try{ const op = loans.filter(l => !l.pagado && l.monto > 0), td = new Date(Date.now()-4*3600e3).toISOString().slice(0,10), nx = op.filter(l => l.vence).map(l => l.vence).sort()[0];
@@ -11997,6 +12014,86 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)*.38)!important}
       if(performance.now() - last < 120 && n < 90){ requestAnimationFrame(f); return; }
       on = false; if(n < 20) return; left--; if(slow / n > .2) bad++; if(bad >= 3){ H.classList.add("noblur"); left = 0; } if(left <= 0) window.removeEventListener("scroll", look); }); }
   setTimeout(function(){ window.addEventListener("scroll", look, {passive: true}); }, 4000);
+})();
+</script>
+<style id="pato-paid-css">
+/* Dec 22 (Marco): when someone finishes paying him back, their loan gets stamped "Paid" and the money drops into the pond with a splash. Only when they owe nothing at all. Transform and opacity only */
+#lnPast .person:not(.owes) .powed .profit{display:inline-block;padding:2px 8px;border:1.5px solid currentColor;border-radius:4px;font-size:.8125rem;font-weight:800;letter-spacing:.08em;line-height:1.3;text-transform:uppercase;transform:rotate(-6deg);opacity:.9}
+#pdUp{position:fixed;inset:0;z-index:120;overflow:hidden;background:linear-gradient(#07100D,#0A1C15 34%,#143B2C 66%);color:#F8F3E6;--k:1.12s;animation:puO .2s ease-out;-webkit-tap-highlight-color:transparent}
+#pdUp.out{opacity:0;transition:opacity .25s ease-out}
+#pdUp .wt{position:absolute;left:0;right:0;top:66%;bottom:0;background:linear-gradient(rgba(29,88,70,.88),#0F3B2E 22%,#0A241C 70%,#07140F)}
+#pdUp .wt::before{content:"";position:absolute;left:0;right:0;top:0;height:1.5px;background:linear-gradient(90deg,transparent,rgba(214,240,222,.55) 30%,rgba(255,236,190,.75) 50%,rgba(214,240,222,.55) 70%,transparent)}
+#pdUp .dk{position:absolute;left:50%;top:66%;width:84px;margin:-49px 0 0 -158px;animation:puB .7s ease-in-out calc(var(--k) + .5s) 2 alternate}
+#pdUp .cd{position:absolute;left:50%;top:26%;width:272px;margin-left:-136px;padding:24px 16px;box-sizing:border-box;border-radius:24px;background:#F6F0E0;color:#16241D;text-align:center;box-shadow:0 16px 32px rgba(0,0,0,.35);animation:puC .28s cubic-bezier(.2,.9,.3,1) backwards,puH .22s ease-out .56s}
+#pdUp .cd .av{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 8px;border-radius:50%;color:#16241D;font-size:1rem;font-weight:700}
+#pdUp .cd b{display:block;font-size:1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pdUp .cd strong{display:block;margin-top:4px;font-size:1.75rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#pdUp .st{position:absolute;right:-12px;top:-14px;padding:4px 14px;border:3.5px solid #B3372B;border-radius:8px;background:#F6F0E0;color:#B3372B;font-size:1.625rem;font-weight:800;letter-spacing:.1em;line-height:1.2;text-transform:uppercase;transform:rotate(9deg);animation:puS .2s cubic-bezier(.5,0,.9,.6) .38s backwards}
+#pdUp .cn{position:absolute;left:50%;top:66%;width:30px;height:30px;margin:0 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFF0B8,#F0C04E 48%,#B97F1F);box-shadow:inset 0 0 0 2.5px rgba(140,90,16,.45);color:#7A5110;font-size:.8125rem;font-weight:800;line-height:30px;text-align:center;opacity:0;animation:puN .42s cubic-bezier(.5,0,.9,.6) calc(var(--k) - .42s + var(--l)) both}
+#pdUp .rg{position:absolute;left:50%;top:66%;width:250px;height:38px;margin:-16px 0 0 -125px;border:2px solid rgba(226,244,232,.85);border-radius:50%;opacity:0;animation:puR 1s ease-out calc(var(--k) + var(--l)) both}
+#pdUp .dr{position:absolute;left:50%;top:66%}
+#pdUp .dr i{position:absolute;left:calc(var(--s) / -2);top:0;width:var(--s);height:calc(var(--s) * 1.25);border-radius:50%;background:#E4F3EA;opacity:0;animation:puX .62s linear calc(var(--k) + var(--l)) both}
+@keyframes puO{from{opacity:0}}
+@keyframes puC{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes puH{35%{transform:translateY(5px) rotate(-.8deg)}}
+@keyframes puS{from{opacity:0;transform:rotate(18deg) scale(2.6)}}
+@keyframes puB{from{transform:none}to{transform:translateY(-5px) rotate(-3deg)}}
+@keyframes puN{0%{opacity:0;transform:translate(var(--x),-150px)}12%{opacity:1}96%{opacity:1}100%{opacity:0;transform:translate(var(--x),10px) rotate(var(--r))}}
+@keyframes puR{0%{opacity:0;transform:scale(.2)}12%{opacity:.8}100%{opacity:0;transform:scale(1.3)}}
+@keyframes puX{0%{opacity:0;transform:translate(calc(var(--x) * .3),0);animation-timing-function:cubic-bezier(.2,.7,.5,1)}8%{opacity:1}48%{opacity:1;transform:translate(var(--x),var(--y));animation-timing-function:cubic-bezier(.5,0,.8,.4)}94%{opacity:.9}100%{opacity:0;transform:translate(calc(var(--x) * 1.4),8px)}}
+@media (prefers-reduced-motion:reduce){#pdUp,#pdUp *{animation:none!important}}
+@media print{#pdUp{display:none}}
+</style>
+<script id="pato-paid-js">
+/* window.__paidSeen(now) gets, for everyone, what they owe, what they have paid and the ids of those payments. It compares with the last time and plays once per payoff.
+   Also works when the bank email closed the loan while Pato was shut: it plays the next time he opens it. Undo takes the payoff back, and "Restored" doesn't play it twice. */
+(function(){
+  var K = "pato-paid", me = null, base = null, done = [], wait = {}, cur = null, tm = 0, last = null;
+  function load(){ var u = (window.MP_ME || {}).uid || ""; if(me === u) return; me = u; base = null; done = []; try{ var o = JSON.parse(localStorage.getItem(K) || "null"); if(o && o.u === u){ base = o.b; done = o.d || []; } }catch(e){} }
+  function save(){ try{ localStorage.setItem(K, JSON.stringify({u: me, b: base, d: done.slice(-40)})); }catch(e){} }
+  function hash(s){ var h = 5381; for(var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function look(){
+    var now = last; if(!now) return; load();
+    if(!base){ base = {}; Object.keys(now).forEach(function(k){ base[k] = {o: now[k].owe, p: now[k].paid, it: now[k].open}; }); save(); return; }
+    Object.keys(now).forEach(function(k){
+      var n = now[k], b = base[k];
+      if(b && b.o > .5 && n.owe <= .5 && n.paid - b.p > .5){
+        var sig = hash(k + "|" + n.ids.slice().sort().join());
+        if(done.indexOf(sig) < 0){
+          var sum = 0; (b.it || []).forEach(function(i){ sum += n.all[i] || 0; });
+          wait[k] = {n: n.name, c: n.color, t: sum > .5 ? sum : n.paid - b.p, s: sig, v: {o: n.owe, p: n.paid, it: n.open}}; return;   /* the old line stays until it has been played */
+        }
+      }
+      if(wait[k]) delete wait[k];
+      if(cur && cur.k === k && n.owe > .5) close();
+      base[k] = {o: n.owe, p: n.paid, it: n.open};
+    });
+    Object.keys(base).forEach(function(k){ if(!now[k]){ delete base[k]; delete wait[k]; } });
+    save(); next();
+  }
+  /* not over the opening, the lock, the camera, a form he is filling in or another window */
+  function busy(){
+    if(cur || window.__opn || document.hidden || document.documentElement.classList.contains("mp-locked")) return true;
+    var a = document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.offsetParent) return true;
+    return [].some.call(document.querySelectorAll(".celebrate.on,#mpGate,#sfLock,#snapDlg,#sfOffer,#calcDlg,.pd-v,[role=dialog][open],dialog[open],[aria-modal=true]"), function(e){ return !e.hidden && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"; });
+  }
+  function next(){ clearTimeout(tm); var k = Object.keys(wait)[0]; if(!k) return; if(busy()){ tm = setTimeout(next, 500); return; } var w = wait[k]; delete wait[k]; done.push(w.s); base[k] = w.v; save(); play(k, w); }
+  function el(c, t){ var e = document.createElement("div"); e.className = c; if(t) e.textContent = t; return e; }
+  function play(k, w){
+    var o = document.createElement("div"); o.id = "pdUp"; o.setAttribute("role", "status"); o.setAttribute("aria-label", w.n + " paid you back in full");
+    var cd = el("cd"), av = el("av", String(w.n).trim().split(/\s+/).slice(0, 2).map(function(x){ return x[0] || ""; }).join("").toUpperCase()); av.style.background = w.c;
+    var b = document.createElement("b"), s = document.createElement("strong"); b.textContent = w.n; s.textContent = window.__fmtM(w.t); cd.append(av, b, s, el("st", "Paid"));
+    var dk = document.createElement("img"); dk.src = "cards/duck.svg"; dk.alt = ""; dk.className = "dk"; o.appendChild(dk);
+    [[-20, 0, -90], [16, .1, 80], [-2, .2, 50]].forEach(function(c){ var e = el("cn", "$"); e.style.cssText = "--x:" + c[0] + "px;--l:" + c[1] + "s;--r:" + c[2] + "deg"; o.appendChild(e); });
+    o.appendChild(el("wt"));
+    [0, .16].forEach(function(l){ var e = el("rg"); e.style.setProperty("--l", l + "s"); o.appendChild(e); });
+    var dr = el("dr"); [[-34,44,6,0],[-50,62,8,.02],[-66,34,5,.04],[-22,74,5,.05],[-80,20,4,.02],[34,40,6,0],[48,60,8,.03],[62,40,5,.01],[24,78,4,.06],[78,24,4,.03],[6,58,5,.12],[-10,46,4,.16]].forEach(function(d){ var i = document.createElement("i"); i.style.cssText = "--x:" + d[0] + "px;--y:-" + d[1] + "px;--s:" + d[2] + "px;--l:" + d[3] + "s"; dr.appendChild(i); });
+    o.append(dr, cd); document.body.appendChild(o); cur = {k: k, el: o};
+    var tick = function(){ try{ window.__patoTick(); }catch(e){} }; cur.t = [setTimeout(tick, 560), setTimeout(tick, 1140), setTimeout(close, 3000)];
+    o.addEventListener("click", close);   /* a tap skips it */
+  }
+  function close(){ if(!cur) return; var c = cur; cur = null; c.t.forEach(clearTimeout); c.el.classList.add("out"); setTimeout(function(){ c.el.remove(); next(); }, 260); }
+  var T = 0; window.__paidSeen = function(now){ last = now; clearTimeout(T); T = setTimeout(look, 700); }; if(window.__paidNow) window.__paidSeen(window.__paidNow);   /* a rolled loan closes the old one a moment before the new one exists */
 })();
 </script>
 </body>
