@@ -80,7 +80,7 @@ async function ingestCore(S, a) {
     if (a.kind === "card") {
       const merchant = a.detail || "Bank charge", cat = catOf(merchant, await learnedCats(S));
       if (!bad) { const pre = await findPre(S, date, rdAmt, cur !== "DOP");   // Apple Pay tap or email receipt already logged this one: attach the bank id, no second row
-        if (pre) { await S.put("spend", pre.row.id, { bhdIds: [...(pre.row.bhdIds || []), a.id], preOpen: pre.rest }); return "matched " + pre.row.source + " row " + pre.row.id; } }
+        if (pre) { await S.put("spend", pre.row.id, { bhdIds: [...(pre.row.bhdIds || []), a.id], preOpen: pre.rest, bank: "pop" }); return "matched " + pre.row.source + " row " + pre.row.id; } }
       if (!bad) { const same = false && (await S.eq("spend", "date", date)).find(t => t.kind === "consumo" && t.source === "email" && t.status === "Aprobada" && !t.excluded && spMerch(t.merchant) === spMerch(merchant));
         if (same) {   // COMBINE RULE: same day, same place = one row
           const parts = same.note && /\+/.test(same.note) ? same.note + " + " + rd(a.amount) : rd(Number(same.amount) || 0) + " + " + rd(a.amount);
@@ -307,7 +307,8 @@ async function findPost(S, date, rdAmt, foreign, forReceipt) {   // a bank-made 
 async function linkPreSav(S, pre, bankId, entryId) {
   await S.put("spend", pre.row.id, { bhdIds: [...(pre.row.bhdIds || []), bankId], preOpen: pre.rest, fromSav: true, savEntry: entryId, kind: "manual", bank: "bhd", note: "Paid with the BHD savings card" });
 }
-const bankOfCard = c => /bhd|6133/i.test(c || "") ? "bhd" : /popular|5935/i.test(c || "") ? "pop" : "";
+// Dec 22: the Wallet pass name is whatever the bank calls it ("Visa Débito Popular"). Marco has two cards, so a named card that is not Popular is the BHD one; the bank alert that follows sets the bank for sure.
+const bankOfCard = c => { c = String(c || "").trim(); return /popular|5935/i.test(c) ? "pop" : /bhd|6133/i.test(c) ? "bhd" : c ? "bhd" : ""; };
 function parseMoney(txt) {   // "RD$1,250.00", "US$ 12.5", "1.250,00", "€9,99": amount + currency
   const t = String(txt || ""), cur = /US|USD/i.test(t) ? "USD" : /EUR|€/i.test(t) ? "EUR" : "DOP";
   let n = (t.match(/\d[\d.,]*/) || [""])[0];
@@ -319,6 +320,7 @@ async function ingestPay(S, p) {   // p = {amount (number or text), currency?, m
   if (p.currency && FX[String(p.currency).toUpperCase()]) m.cur = String(p.currency).toUpperCase();
   if (!(m.amount > 0)) return { result: "skipped" };
   const ts = p.ts || Date.now(), date = drDay(ts), merchant = nice(String(p.merchant || "Apple Pay").replace(/\s+/g, " ").slice(0, 80)) || "Apple Pay", rdAmt = r2(m.amount * FX[m.cur]);
+  if (/modyloft|betcris|wallyt|paycash/i.test(merchant)) return { result: "bet: logged from the bank alert, not as spending" };   // same rule as the bank emails: sports bets are never spend rows
   const id = "ap-" + hash([date, m.amount, spMerch(merchant), Math.floor(ts / 120e3)].join("|"));   // the same tap sent twice within 2 minutes is one
   if (await S.get("spend", id)) return { result: "already logged" };
   const post = await findPost(S, date, rdAmt, m.cur !== "DOP");
