@@ -2399,7 +2399,7 @@ html.mp-locked body>#opn{visibility:visible}
     if(window.__patoLive || shown(el("mpGate")) || shown(el("sfLock")) || (n && n.style.display === "block") || t > 6000) end(); }, 40);
 })();
 </script><!--/pato-open-->
-<script id="stakd-ver">window.STAKD_V = "20261222071700";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222072950";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -5508,7 +5508,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(false && o.parts && o.parts.length > 1){ const a = li.querySelector(".amt"), kinds = new Set(o.parts.map(p=>p.k)).size > 1; a.classList.add("up-parts"); const mixD = new Set(o.parts.map(p=>p.date)).size > 1; /* Dec 8 (Marco): when parts fall on different days, every part names its own day, so the box date never hides a later one */
         a.innerHTML = o.parts.map(p => { const lab = [kinds ? p.k : "", (mixD || p.date!==o.date) ? fmtDate(p.date,false) : ""].filter(Boolean).join(" · ");
           return `<span>${lab ? `<small>${lab}</small>` : "<small></small>"}<b>${p.usd ? usdT(p.usd) : (p.a?"~":"") + fmt(p.monto)}</b></span>`; }).join(""); }
-      { const cell = document.createElement(!/^Loan · /.test(String(o.fuente)) || o.loan ? "button" : "span"); if(cell.tagName==="BUTTON"){   /* Dec 17 (Marco): every row can be marked received (US$ rows and loans too) */ cell.type = "button"; cell.className = "upck"; cell.setAttribute("aria-label", "Mark " + lbl(o.fuente) + " received"); cell.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'; cell.onclick = () => { try{ if(o.loan){ collectLoan(o.loan); return; } window.__upRecv(o, li); }catch(e){ console.error(e); } }; } li.appendChild(cell); }
+      { const cell = document.createElement(!/^Loan · /.test(String(o.fuente)) || o.loan ? "button" : "span"); if(cell.tagName==="BUTTON"){   /* Dec 17 (Marco): every row can be marked received (US$ rows and loans too) */ cell.type = "button"; cell.className = "upck"; cell.setAttribute("aria-label", "Mark " + lbl(o.fuente) + " received"); cell.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'; cell.onclick = () => { try{ if(o.loan){ collectLoan(o.loan); return; } window.__upRecv(o, li); }catch(e){ console.error(e); } }; } li.appendChild(cell); if(!oi && cell.tagName==="BUTTON"){ li.className = "nx"; if(window.__corner) window.__corner(li, 28, 16); } }
       up.appendChild(li);
     });
     { let mb = $("upMore"); if(!mb){ mb = document.createElement("button"); mb.type="button"; mb.id="upMore"; mb.className="mini upmore"; up.after(mb); mb.onclick = () => { upAll = !upAll; window.__morph(up, () => up.querySelectorAll("li[data-x]").forEach(x => { x.style.display = upAll ? "" : "none"; })); mb.textContent = upAll ? "Show less" : `Show all (${up.children.length})`; }; }
@@ -11743,7 +11743,7 @@ html #s-goal.hero{padding-bottom:20px!important}
 </script>
 <style id="pato-close-css">
 /* Close your day (Dec 21): swipe today's purchases, watch the sun set, add something to the pond */
-#s-goal>#cdBtn{order:4;align-self:stretch;margin:12px 0 4px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border:0;border-radius:16px;background:linear-gradient(100deg,#F9A860,#E2788A);color:#2A1020;font:inherit;font-size:1rem;font-weight:700;cursor:pointer}
+#s-goal>#cdBtn{order:4;align-self:stretch;margin:12px 0 4px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border:0;border-radius:14px;background:none;color:#2A1020;font:inherit;font-size:1rem;font-weight:700;cursor:pointer}
 #s-goal>#cdBtn[hidden]{display:none}
 #cdBtn small{font-size:.875rem;font-weight:600}
 #cdDlg{position:fixed;inset:0;z-index:9000;color:#fff;overflow:hidden;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));background:#1A2150;touch-action:none;-webkit-user-select:none;user-select:none;opacity:0;transition:opacity .28s}
@@ -11800,8 +11800,12 @@ html #s-goal.hero{padding-bottom:20px!important}
   /* the day's purchases, plus any from the day before that arrived late */
   function todo(day){ var r = rated(), from = plus(day, -1); if(from < START) from = START; return api().list().filter(function(t){ return t.date >= from && t.date <= day && !(t.id in r); }).sort(function(a, b){ return a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0); }); }
 
-  var btn = document.createElement("button"); btn.type = "button"; btn.id = "cdBtn"; btn.hidden = true; btn.onclick = function(){ open(); }; hero.appendChild(btn);
-  function paint(){ var d = closed && api() && api().ready() ? dayToClose() : "", show = !!d && !closed[d]; if(show){ var n = todo(d).length, h = "<span>Close " + wday(d) + "</span><small>" + (n ? n + " purchase" + (n > 1 ? "s" : "") : "One tap") + "</small>"; if(btn.dataset.h !== h){ btn.dataset.h = h; btn.innerHTML = h; } } btn.hidden = !show; }
+  var btn = document.createElement("button"); btn.type = "button"; btn.id = "cdBtn"; btn.hidden = true; btn.onclick = function(){ if(btn.classList.contains("done")){ if(window.__pondGrow) window.__pondGrow(true); } else open(); }; hero.appendChild(btn);
+  /* to do: the orange card. Closed: it stays with the gold check until 9 PM */
+  function paint(){ var ok = closed && api() && api().ready(), d = ok ? dayToClose() : "", done = false, h = "", was = btn.classList.contains("done"); if(ok && (!d || closed[d])){ d = d || plus(iso(now()), -1); done = !!closed[d]; if(!done) d = ""; }
+    if(d && done){ var w = closed[d].w || {}, k = Object.keys(w), y = k.filter(function(i){ return w[i]; }).length; h = "<i></i><span>" + wday(d) + " closed</span><small>" + (k.length ? y + " of " + k.length + " worth it" : "") + "</small>"; }
+    else if(d){ var n = todo(d).length; h = "<i></i><span>Close " + wday(d) + "</span><small>" + (n ? n + " purchase" + (n > 1 ? "s" : "") : "One tap") + "</small>"; }
+    if(h && btn.dataset.h !== h){ btn.dataset.h = h; btn.innerHTML = h; btn.classList.toggle("done", done); btn.classList.toggle("go", done && !was && !btn.hidden); if(window.__corner) window.__corner(btn, 22, 14); } btn.hidden = !h; }
 
   function build(){ dlg = document.createElement("div"); dlg.id = "cdDlg"; dlg.hidden = true; dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-label", "Close your day");
     dlg.innerHTML = '<div class="cd-sky"></div><div class="cd-night"></div><div class="cd-sun"></div><div class="cd-water"></div><div class="cd-top"><button type="button" class="cd-undo">Undo</button><b></b><button type="button" class="cd-x">Later</button></div><div class="cd-dots"></div><div class="cd-body"></div><div class="cd-foot"></div>';
@@ -12141,5 +12145,35 @@ html body :is(.hist-more button,#whySheet .wg button,#calcDlg .chips button,.pd-
   var T = 0; window.__paidSeen = function(now){ last = now; clearTimeout(T); T = setTimeout(look, 700); }; if(window.__paidNow) window.__paidSeen(window.__paidNow);   /* a rolled loan closes the old one a moment before the new one exists */
 })();
 </script>
+<style id="pato-corner-css">
+/* outlined card whose top left corner curves around a round badge (Marco, Dec 22). window.__corner(el, badge, radius) draws the outline */
+.cnr{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1}
+.cnr path{fill:var(--cnf,none);stroke:var(--cns,#E3B865);stroke-width:1.5}
+#s-goal>#cdBtn{position:relative;z-index:0;padding:0 16px 0 38px;--cnf:url(#cnG);--cns:none}
+#cdBtn i{position:absolute;left:0;top:0;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid #F9A860}
+#s-goal>#cdBtn.done{color:var(--ink);--cnf:rgba(227,184,101,.1);--cns:#E3B865}
+#cdBtn.done i{border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F7DC92'/%3E%3Cstop offset='1' stop-color='%23D9A23C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='17' cy='17' r='17' fill='url%28%23g%29'/%3E%3Cpath d='M10.200 17.600l4.700 4.700 9.200-9.800' fill='none' stroke='%232B1D06' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}#cdBtn.done small{color:var(--muted)}
+#cdBtn.done.go i{animation:ckI .36s cubic-bezier(.2,1.5,.4,1) .35s backwards}
+.up li.nx{position:relative;z-index:0;min-height:64px;box-sizing:border-box;margin:8px 0;padding:12px 16px 12px 52px!important;border:0;grid-template-columns:minmax(0,1fr) auto!important;gap:0 10px;--cnf:rgba(227,184,101,.08)}
+.up li.nx .d{grid-area:1/1;align-self:end;font-size:.8125rem;color:var(--muted)}.up li.nx .upw{grid-area:2/1;align-self:start}.up li.nx .amt{grid-area:1/2/3/3}
+.up li.nx .src{font-size:1.0625rem;font-weight:600}.up li.nx .amt{font-size:1.0625rem}
+.up li.nx .upck{position:absolute;left:0;top:0;width:28px;height:28px;border-color:#E3B865}
+.up li.nx .upck::after{left:-8px;right:-8px}
+.up li.nx .upck svg{opacity:.55;stroke-dashoffset:0;stroke:#E3B865}
+.up li.nx.got{background:none;transition:opacity .3s .5s,transform .3s .5s}.up li.nx.got .upck{border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F7DC92'/%3E%3Cstop offset='1' stop-color='%23D9A23C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='17' cy='17' r='17' fill='url%28%23g%29'/%3E%3Cpath d='M10.200 17.600l4.700 4.700 9.200-9.800' fill='none' stroke='%232B1D06' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;box-shadow:none;transform:none;animation:ckI .3s cubic-bezier(.2,1.5,.4,1)}.up li.nx.got .upck svg{display:none}
+.up li.nx + li{border-top:0}
+@media (prefers-reduced-motion:reduce){#cdBtn.done.go i,.up li.nx.got .upck{animation:none}}
+</style>
+<script id="pato-corner-js">(function(){
+  var NS = "http://www.w3.org/2000/svg", RO = window.ResizeObserver ? new ResizeObserver(function(l){ l.forEach(function(e){ draw(e.target); }); }) : null;
+  /* b = badge size, sits flush in the corner; g = gap around it; f = the two small curves that lead into the cut */
+  function draw(el){ var s = el.querySelector(":scope>.cnr"), w = el.offsetWidth, h = el.offsetHeight; if(!s || !w || !h) return;
+    var b = el._cb, r = Math.min(el._cr, h / 2), q = b / 2, R = q + 5, f = Math.round(b * .3), o = .75, y = q + Math.sqrt((R + f) * (R + f) - (q - f - o) * (q - f - o)), k = R / (R + f), X = q + (f + o - q) * k, Y = q + (y - q) * k, n = function(v){ return v.toFixed(2); };
+    s.firstElementChild.setAttribute("d", "M" + o + " " + n(y) + "A" + f + " " + f + " 0 0 1 " + n(X) + " " + n(Y) + "A" + R + " " + R + " 0 0 0 " + n(Y) + " " + n(X) + "A" + f + " " + f + " 0 0 1 " + n(y) + " " + o + "H" + (w - r - o) + "a" + r + " " + r + " 0 0 1 " + r + " " + r + "V" + (h - r - o) + "a" + r + " " + r + " 0 0 1 " + -r + " " + r + "H" + (r + o) + "a" + r + " " + r + " 0 0 1 " + -r + " " + -r + "Z"); }
+  window.__corner = function(el, b, r){ el._cb = b; el._cr = r; if(!el.querySelector(":scope>.cnr")){ var s = document.createElementNS(NS, "svg"); s.setAttribute("class", "cnr"); s.setAttribute("aria-hidden", "true"); s.appendChild(document.createElementNS(NS, "path")); el.insertBefore(s, el.firstChild); }
+    draw(el); if(RO && !el._co){ el._co = 1; RO.observe(el); } };
+  document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="cnG" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#F9A860"/><stop offset="1" stop-color="#E2788A"/></linearGradient></defs></svg>');
+  document.querySelectorAll(".up li.nx").forEach(function(e){ window.__corner(e, 28, 16); });
+})();</script>
 </body>
 </html>
