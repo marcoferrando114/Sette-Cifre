@@ -2352,7 +2352,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222051425";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222051838";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3117,6 +3117,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const parsePct = v => parseFloat(String(v).replace(",",".").replace(/[^\d.]/g,"")) || 0;
   const iso = d => { const x=new Date(d); x.setMinutes(x.getMinutes()-x.getTimezoneOffset()); return x.toISOString().slice(0,10); };
   const today = () => iso(new Date());
+  /* Today, Tomorrow, Yesterday, or the weekday for the next six days; otherwise the date (Dec 22) */
+  const nearDay = s => { if(!s) return ""; const n = Math.round((new Date(s+"T12:00") - new Date(today()+"T12:00"))/864e5); return n===0 ? "Today" : n===1 ? "Tomorrow" : n===-1 ? "Yesterday" : n>1 && n<7 ? new Date(s+"T12:00").toLocaleDateString("en-US",{weekday:"long"}) : fmtDate(s,false); };
   const fmtDate = (s, withYear) => s ? new Date(s+"T12:00").toLocaleDateString("en-US", withYear===false ? {day:"numeric",month:"short"} : {day:"numeric",month:"short",year:"numeric"}) : "";
   const lastDay = (y,m) => new Date(y, m+1, 0).getDate();
   const pad = n => String(n).padStart(2,"0");
@@ -3245,7 +3247,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("stMore").innerHTML = !c.pos.length ? "" : `<div class="st-sm">
           <div class="al-card"><div class="al-hd"><span>Cash</span>${cashP?`<em>${pcs(cashP.v)}</em>`:""}<b>${usd(c.cash,0)}</b></div>${alloc}</div>
         </div>
-        ${evs.length ? `<div class="st-h">Coming up</div><div class="st-ev">${evs.map(e=>`<div>${stLogo(e.t)}<b>${e.est?"~":""}${fmtDate(e.fecha,false)}</b><span>${spEsc(e.txt)}<small>${evAmt(e)}</small></span></div>`).join("")}</div>` : ""}`;
+        ${evs.length ? `<div class="st-h">Coming up</div><div class="st-ev">${evs.map(e=>`<div>${stLogo(e.t)}<b>${e.est?"~":""}${e.est ? fmtDate(e.fecha,false) : nearDay(e.fecha)}</b><span>${spEsc(e.txt)}<small>${evAmt(e)}</small></span></div>`).join("")}</div>` : ""}`;
     })();
     $("stList").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const L = $("stList"), was = L.querySelector(".st-d:not([hidden])"), d = b.querySelector(".st-d"); stOpen = stOpen===b.dataset.t ? null : b.dataset.t; if(was && was!==d) window.__grow(was, false); window.__grow(d, !!stOpen); });
     { const el = $("stStale"), atMs = c.at ? Date.parse(c.at) : 0, old = atMs && Date.now() - atMs > 75*60000;
@@ -4911,7 +4913,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     document.querySelectorAll("#people>.person,#debtPeople>.person").forEach(det => {
       const o = P[det.dataset.pk]; if(!o) return;
       det.style.order = ord.indexOf(o.k); det.hidden = !!F && !(o.b[F] > 0.5);
-      const nx = o.it[0], one = nx && Math.abs(nx.v - o.owe) < 1, txt = nx ? (nx.d < t ? "Late, was due " : "") + fmtDate(nx.d,false) + (one ? "" : " · " + Math.round(nx.v).toLocaleString("en-US")) : o.owe - o.hold > 0.5 ? "No date yet" : "On hold";
+      const nx = o.it[0], one = nx && Math.abs(nx.v - o.owe) < 1, txt = nx ? (nx.d < t ? "Late, was due " + fmtDate(nx.d,false) : nearDay(nx.d)) + (one ? "" : " · " + Math.round(nx.v).toLocaleString("en-US")) : o.owe - o.hold > 0.5 ? "No date yet" : "On hold";
       const pw = det.querySelector(".powed"), nm = det.querySelector(".pname"); if(pw.__h == null) pw.__h = pw.innerHTML;
       pw.innerHTML = F && Math.abs(o.b[F] - o.owe) > 1 ? fmt(o.b[F]) : pw.__h;
       det.querySelectorAll(".pnote").forEach(x => x.remove());
@@ -5428,7 +5430,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     next.forEach(o => {
       const li=document.createElement("li");
       li.innerHTML = `<div class="d num"></div><div class="upw"><div class="src"></div><div class="tag"></div></div><div class="amt num"></div>`;
-      li.querySelector(".d").textContent = fmtDate(o.date, false);
+      li.querySelector(".d").textContent = nearDay(o.date);
       li.querySelector(".src").textContent = lbl(o.fuente);
       const tag = li.querySelector(".tag");
       tag.textContent = o.late ? "Overdue" : o.tope==="deuda" && o.paid>0 ? `${fmt(o.paid).replace(/^RD\$/, "")} in` : "";
@@ -6065,7 +6067,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         const rec = Object.values(g).sort((a,b)=>b.d.localeCompare(a.d)), N = window.playAll===M+f ? rec.length : 6;
         const pn = v => Math.round(v).toLocaleString("en-US");
         const note = r => r.b && r.n===1 ? `${pn(r.b.back)} back, ${pn(r.b.bet)} bet` : r.cat==="poker" ? [...r.ks].map(q=>SUBN[q]).join(", ") : "";
-        const li = rec.slice(0,N).map(r => `<li><span>${NAME[r.cat]}<small>${fmtDate(r.d,false)}${note(r)?" · "+note(r):""}</small></span>${Sg(r.v)}</li>`).join("");
+        const li = rec.slice(0,N).map(r => `<li><span>${NAME[r.cat]}<small>${nearDay(r.d)}${note(r)?" · "+note(r):""}</small></span>${Sg(r.v)}</li>`).join("");
         const pv = $("playV");
         pv.innerHTML = `<div class="pl-head"><span>${mName(M,"long")}${f==="all"?"":" · "+NAME[f]}</span><b class="num ${cl(mo)}">${mo<-0.5?"−":""}${fmt(Math.abs(Math.round(mo)))}</b><small class="num">All time ${sg(tot)}</small></div>${bars}<div class="pl-rows num">${rows}</div>`;
         const pr = $("playR"); $("s-plres").hidden = !li; pr.innerHTML = li ? `<ul class="pl-rec num">${li}</ul>${rec.length>N?`<button type="button" class="pl-more">All ${rec.length}</button>`:""}` : "";
@@ -6744,7 +6746,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const tot = subs.reduce((a,x)=>a+x.amt,0);
     const SUBC = [[/spotify/,"#1db954","#04210d"],[/netflix/,"#e50914","#fff"],[/claude|anthropic/,"#d97757","#2a1208"],[/apple|icloud/,"#e8e8ea","#111"],[/youtube|google/,"#ff3b30","#fff"],[/disney/,"#1b3fa6","#fff"],[/hbo|max/,"#6a2cd6","#fff"],[/amazon|prime/,"#26a6e6","#04202e"],[/body shop|gym|fit/,"#f2b84b","#2b1d02"]];
     const sIco = n => { const l = String(n).toLowerCase(), c = (SUBC.find(r=>r[0].test(l))||[0,"#3b6b57","#eafaf1"]); return `<span class="ic" style="background:${c[1]};color:${c[2]}" aria-hidden="true">${spEsc(String(n).trim().charAt(0).toUpperCase())}</span>`; };
-    box.innerHTML = `<div class="sp-subs num">${subs.map(x=>`<div class="sp-sub${x.next<=T?" soon":""}">${sIco(x.name)}<div class="tx"><span class="n">${spEsc(x.name)}</span><span class="d${x.next<=T?" due":""}">${x.next<T ? "Due" : x.next===T ? "Today" : "Next " + spDay(x.next)}</span></div><span class="v">${fmt(x.amt)}</span></div>`).join("")}</div><div class="sp-subs-tot num"><span>A month</span><b>${fmt(tot)}</b></div>`;
+    box.innerHTML = `<div class="sp-subs num">${subs.map(x=>`<div class="sp-sub${x.next<=T?" soon":""}">${sIco(x.name)}<div class="tx"><span class="n">${spEsc(x.name)}</span><span class="d${x.next<=T?" due":""}">${x.next<T ? "Due" : (n => /\d/.test(n) ? "Next " + n : n)(nearDay(x.next))}</span></div><span class="v">${fmt(x.amt)}</span></div>`).join("")}</div><div class="sp-subs-tot num"><span>A month</span><b>${fmt(tot)}</b></div>`;
   }
 
   /* ---- Dec 14 (Marco): one Edit button per area; pick the line, then change it. No more asking Claude to edit plans. ---- */
@@ -7487,7 +7489,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
     $("flBars").innerHTML = F.map(f => `<button type="button" data-k="${f.k}" class="${f===M?"on":""}" aria-pressed="${f===M}" aria-label="${nm(f.k,"long")}: in ${fmt(f.inc)}, out ${fmt(f.exp)}, savings ${sg(f.chg)}"><span class="ar"><i class="in" style="height:${Math.max(f.inc>0?2:0, f.inc/max*100).toFixed(1)}%"></i><i class="out" style="height:${Math.max(f.exp>0?2:0, f.exp/max*100).toFixed(1)}%"></i></span><small>${nm(f.k,"short")}</small></button>`).join("");
     $("flBars").querySelectorAll("button").forEach(b => b.onclick = () => { flM = b.dataset.k; renderBars(); });
     const row = (n, v, c) => `<div class="${c||""}"><span>${spEsc(n)}</span><b>${sg(v)}</b></div>`, srt = o => Object.entries(o).sort((a,b)=>b[1]-a[1]), oth = M.chg - M.inc + M.exp;
-    $("flRows").innerHTML = srt(M.inn).map(x=>row(x[0], x[1], "in")).join("") + srt(M.out).map(x=>row(x[0], -x[1])).join("") + (Math.abs(oth) >= 1 ? row("Loans, paybacks and other", oth) : "") + row("Savings changed", M.chg, "tot " + (M.chg<0?"neg":"pos"));
+    $("flRows").innerHTML = srt(M.inn).map(x=>row(x[0], x[1], "in")).join("") + srt(M.out).map(x=>row(x[0], -x[1])).join("") + (Math.abs(oth) >= 1 ? row("Loans and other", oth) : "") + row("Savings changed", M.chg, "tot " + (M.chg<0?"neg":"pos"));
   }
 
   // ---------- assistant ----------
@@ -10412,21 +10414,25 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
 
   // ---------- dialogs and sheets: spring in, fade out (Nov 23) ----------
   var OV = [{s: ".celebrate", m: "on"}, {s: "#snapDlg"}, {s: "#sfOffer"}, {s: "#palSheet", noOut: 1}, {s: "#mpGate", noIn: 1, ms: 330}, {s: "#sfLock", noIn: 1, ms: 330}];
+  /* cards grow out of the spot you tapped, and shrink back into it */
+  var tapAt = null; window.addEventListener("pointerdown", function(e){ tapAt = [e.clientX, e.clientY, Date.now()]; }, {capture: true, passive: true});
+  function from(el){ var c = el.classList.contains("celebrate") ? el.querySelector(".cel-card") : el.id === "palSheet" ? el : null; if(!c) return; if(!tapAt || Date.now() - tapAt[2] > 1200){ c.style.removeProperty("--ox"); c.style.removeProperty("--oy"); return; }
+    var b = c.getBoundingClientRect(); c.style.setProperty("--ox", Math.round(tapAt[0] - b.left) + "px"); c.style.setProperty("--oy", Math.round(tapAt[1] - b.top) + "px"); }
   function shown(el, o){ return o.m ? el.classList.contains(o.m) : !el.hidden; }
   function watchOv(el, o){ if(el._pkOv) return; el._pkOv = 1; var was = shown(el, o); if(was) el._pkD = getComputedStyle(el).display;
     new MutationObserver(function(){ var now = shown(el, o); if(now === was) return; was = now; clearTimeout(el._pkT);
       if(el._pkOut){ el.classList.remove("pk-out"); el.style.display = el._pkOut[0]; el._pkOut = null; }
-      if(now){ el._pkD = getComputedStyle(el).display; if(o.noIn) return; el.classList.remove("pk-in"); void el.offsetWidth; el.classList.add("pk-in"); el._pkT = setTimeout(function(){ el.classList.remove("pk-in"); }, 520); return; }
+      if(now){ el._pkD = getComputedStyle(el).display; if(o.noIn) return; from(el); el.classList.remove("pk-in"); void el.offsetWidth; el.classList.add("pk-in"); el._pkT = setTimeout(function(){ el.classList.remove("pk-in"); }, 520); return; }
       el.classList.remove("pk-in"); if(o.noOut || !el._pkD || el._pkD === "none") return;
       el._pkOut = [el.style.display]; el.style.setProperty("display", el._pkD, "important"); el.classList.add("pk-out");
-      el._pkT = setTimeout(function(){ if(!el._pkOut) return; el.classList.remove("pk-out"); el.style.display = el._pkOut[0]; el._pkOut = null; }, o.ms || 230);
+      el._pkT = setTimeout(function(){ if(!el._pkOut) return; el.classList.remove("pk-out"); el.style.display = el._pkOut[0]; el._pkOut = null; }, o.ms || 150);
     }).observe(el, {attributes: true, attributeFilter: o.m ? ["class"] : ["hidden"]}); }
   function ovs(){ OV.forEach(function(o){ document.querySelectorAll(o.s).forEach(function(el){ watchOv(el, o); }); }); }
   // Settings: sections slide in from the side, like a phone settings app
   (function(){ var sh = document.getElementById("palSheet"); if(!sh) return; var last = sh.getAttribute("data-sec");
     new MutationObserver(function(){ var now = sh.getAttribute("data-sec"); if(now === last) return; var back = !now; last = now; if(sh.hidden) return;
       requestAnimationFrame(function(){ [].forEach.call(sh.children, function(c){ if(c.classList.contains("sp-hd") || !c.animate || !c.getClientRects().length) return;
-        c.animate([{opacity: 0, transform: "translateX(" + (back ? -22 : 22) + "px)"}, {opacity: 1, transform: "none"}], {duration: 320, easing: "cubic-bezier(.22,1,.36,1)"}); }); });
+        c.animate([{opacity: 0, transform: "translateX(" + (back ? -22 : 22) + "px)"}, {opacity: 1, transform: "none"}], {duration: 240, easing: "cubic-bezier(.2,.8,.2,1)"}); }); });
     }).observe(sh, {attributes: true, attributeFilter: ["data-sec"]}); })();
   // folded sections: what opens slides down softly
   document.addEventListener("toggle", function(e){ var d = e.target; if(!d || d.tagName !== "DETAILS" || !d.open || !seen(d) || d._gxBy) return;
@@ -11500,11 +11506,11 @@ html #s-goal.hero{padding-bottom:20px!important}
 <script id="pato-grow-js">
 (function(){
   var RM = function(){ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
-  var OPEN = "cubic-bezier(.22,1.12,.36,1)", SHUT = "cubic-bezier(.3,.7,.2,1)";
-  function rise(els){ [].forEach.call(els, function(c, i){ if(!c.animate || !c.getClientRects().length) return; c.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 300, delay: 50 + Math.min(i, 6) * 30, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards"}); }); }
+  var OPEN = "cubic-bezier(.2,.8,.2,1)", SHUT = "cubic-bezier(.2,.8,.2,1)";
+  function rise(els){ [].forEach.call(els, function(c, i){ if(!c.animate || !c.getClientRects().length) return; c.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 220, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards"}); }); }
   /* one element grows from h0 to h1; a second tap while it moves picks up from where it is */
   function size(el, h0, h1, open, done){ if(el._gx) el._gx.cancel(); el.style.overflow = "hidden"; el.style.boxSizing = "border-box";
-    var a = el._gx = el.animate([{height: h0 + "px"}, {height: h1 + "px"}], {duration: open ? 360 : 240, easing: open ? OPEN : SHUT});
+    var a = el._gx = el.animate([{height: h0 + "px"}, {height: h1 + "px"}], {duration: open ? 260 : 150, easing: open ? OPEN : SHUT});
     a.onfinish = function(){ el._gx = null; el.style.overflow = ""; el.style.boxSizing = ""; if(done) done(); };
     a.oncancel = function(){ if(el._gx === a) el._gx = null; el.style.overflow = ""; el.style.boxSizing = ""; }; }
   /* a plain block that is hidden or shown */
@@ -11703,5 +11709,45 @@ html #s-goal.hero{padding-bottom:20px!important}
   window.__closeDay = {open: open, paint: paint};
 })();
 </script>
+<style id="pato-polish-css">
+/* Dec 22 (Marco): one set of rules for the six tabs. Spaces are 4, 8, 12, 16, 24 or 32. Text is 22 (title), 16 and 13; only the main number is bigger, at 40. */
+main{padding:28px 16px 64px}
+.tabp>.pp-row{margin:0 0 12px}
+.tabp>:is(section,.hero,#psc):not([hidden]){margin:0 0 16px!important;padding:24px;border-radius:24px}
+#s-goal>#pond{margin-left:-24px;margin-right:-24px}
+#s-rpt.s-rpt,.tabp>#s-rpt{padding:8px 24px!important}
+/* the main number of each tab */
+#p-stocks #stVal,#p-spending #spTotal,#playV .pl-head b,.owhero .v,.tr-head b{font-family:var(--sans,Inter,system-ui,sans-serif)!important;font-size:40px!important;line-height:1.1!important;letter-spacing:-.02em!important;font-weight:700!important;margin:4px 0!important}
+#p-spending #spTotal .cur,.owhero .v .cur{font:inherit!important;letter-spacing:inherit!important;color:inherit!important;margin:0!important;opacity:1!important;vertical-align:baseline!important}
+#s-sptop .sp-months{margin:8px 0 12px}
+#p-stocks .st-rd{margin:0 0 16px}
+.owhero .k,.tr-head span,#playV .pl-head span,#p-spending #spLbl{font-family:var(--sans,Inter,system-ui,sans-serif)!important;font-size:16px!important;font-weight:600!important;color:var(--muted)!important;opacity:1;letter-spacing:0!important;line-height:1.35!important}
+#playV .pl-head{gap:0;padding:0 0 12px}.tr-head{gap:0}
+/* small text */
+#s-goal>#proj,#s-goal>#proj b,#s-goal>#cdBtn small,.al-hd em,.al-r small,.tr-head small,#s-sptop>#spPace,#s-sptop>#spPace b,.sp-crow .v small,#playR small,.nw-gh,.st-h,.badge,.powed small,#playV .ar em,.sw-tray span{font-size:13px!important}
+.nw-gh,.st-h{text-transform:none!important;letter-spacing:0!important;font-weight:600!important}
+#playR .pl-more{font-size:16px!important}
+/* rows */
+.al-r :is(.al-n,b),.st-top .st-p,.dwrap .dcenter b,#flLeg b,.sp-subs .ic{font-size:16px!important}
+.al-r{font-size:16px;grid-template-columns:10px 60px minmax(0,1fr) 40px 64px;padding:8px 0}.al-r .al-n{white-space:nowrap}
+.al-hd b{font-size:22px!important}
+.uptot .ut-big,#s-net>#netTotal>b{font-size:32px}
+.owhero .owb{margin-top:16px;height:8px}
+.owk b{font-family:var(--sans,Inter,system-ui,sans-serif)!important}.owk b .cur,.stat b .cur{vertical-align:baseline!important;position:static!important;font:inherit!important;color:inherit!important;margin:0!important}
+#up>li{grid-template-columns:82px minmax(0,1fr) auto 36px;gap:8px}
+#s-prox .uptot,#s-prox .uptot *{text-transform:none!important;letter-spacing:0!important}
+#stList .st-row,#stMore .st-ev>div,#stMetals>*{padding-left:0!important;padding-right:0!important}.st-h{margin-left:0!important;margin-right:0!important}
+#playV :is(.pl-r,.pl-row),#playR li{padding-left:0!important;padding-right:0!important}
+/* motion: quick to open, soft stop, quicker to close, back the way it came */
+html.pk-m .celebrate.pk-in,html.pk-m #snapDlg.pk-in,html.pk-m #sfOffer.pk-in{animation-duration:.2s}
+html.pk-m .celebrate.pk-in>.cel-card{animation:pkCardIn .24s cubic-bezier(.2,.8,.2,1);transform-origin:var(--ox,50%) var(--oy,50%)}
+html.pk-m .celebrate.pk-out>.cel-card{animation:pkCardOut .15s ease-out forwards;transform-origin:var(--ox,50%) var(--oy,50%)}
+html.pk-m #snapDlg.pk-in>.sd,html.pk-m #sfOffer.pk-in>*{animation:pkSheetIn .28s cubic-bezier(.2,.8,.2,1)}
+html.pk-m #snapDlg.pk-out>.sd,html.pk-m #sfOffer.pk-out>*{animation:pkSheetOut .15s ease-out forwards}
+html.pk-m .pk-out:not(#mpGate):not(#sfLock){animation:pkFadeOut .15s ease-out forwards!important}
+html.pk-m #palSheet.full.pk-in{animation-duration:.26s}html.pk-m .palsheet:not(.full).pk-in{animation:pkCardIn .24s cubic-bezier(.2,.8,.2,1);transform-origin:var(--ox,100%) var(--oy,0)}
+@keyframes pkCardIn{from{opacity:0;transform:scale(.9)}}@keyframes pkCardOut{to{opacity:0;transform:scale(.9)}}
+.toast{transition:transform .15s ease-out,opacity .15s ease-out}.toast.on{transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease-out}
+</style>
 </body>
 </html>
