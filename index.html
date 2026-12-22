@@ -4649,6 +4649,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(!l.pagado && l.pausado){
         // paused (stopped paying for now) counts against the score like a loan 30+ days late
         paused++; pts.push({s:25, w:l.monto});
+      } else if(l.pagado && l.rolledInto){
+        /* Dec 22: a loan rolled into a new one only counts what was actually paid on it; the rest is scored on the new loan (no double counting) */
+        const pl0 = paidList(l), w0 = pl0.reduce((a,c)=>a+(Number(c.monto)||0),0);
+        if(w0 > 0){ const d = daysBetween(lastDue, pl0.map(c=>c.fecha).filter(Boolean).sort().pop()||lastDue); if(d<=0) onTime++; else late++; pts.push({s:loanPts(d), w:w0}); }
       } else if(l.pagado){
         const d = daysBetween(lastDue, l.cobradoEl||lastDue);
         if(d<=0) onTime++; else late++;
