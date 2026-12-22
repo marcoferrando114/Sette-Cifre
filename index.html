@@ -2399,7 +2399,7 @@ html.mp-locked body>#opn{visibility:visible}
     if(window.__patoLive || shown(el("mpGate")) || shown(el("sfLock")) || (n && n.style.display === "block") || t > 6000) end(); }, 40);
 })();
 </script><!--/pato-open-->
-<script id="stakd-ver">window.STAKD_V = "20261222072950";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222073326";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -4953,36 +4953,30 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   }
   /* Dec 22 (Marco): the top of Loans says when the money comes back, and everyone is in one list by next payment */
   function lnTop(owedAll){
-    const t = today(), eom = iso(new Date(+t.slice(0,4), +t.slice(5,7), 0)), sch = schedule(), P = {};
+    const t = today(), sch = schedule(), P = {};
     const get = (k, n) => P[k] = P[k] || {k, n, owe:0, hold:0, it:[]};
     (config.deudas||[]).forEach(d => { const v = Math.max(0, d.total - paidTo(d.nombre)); if(v <= 0.5) return; const o = get("D:"+norm(d.nombre), d.nombre); o.owe += v; if(d.pausado) o.hold += v; else if(d.vence) o.due = d.vence; const u = Number(((d.pagos_plan||[])[0]||{}).usd); if(u) o.usd = u; });
     loans.filter(l => !l.pagado).forEach(l => { const v = loanRemaining(l); if(v <= 0.5) return; const o = get("L:"+norm(l.nombre), l.nombre); o.owe += v; if(l.pausado) o.hold += v; o.m = (o.m||0) + l.monto; o.i = (o.i||0) + l.monto*(l.interes||0); });
-    const B = {late:0, soon:0, later:0, none:0, hold:0};
     Object.values(P).forEach(o => {
       const L = o.k[0] === "L", nm = norm(o.n);
       let left = o.owe - o.hold, it = left > 0.5 ? sch.filter(x => { const f = String(x.fuente||""), isL = f.startsWith("Loan · "); return isL === L && norm(isL ? f.slice(7).replace(/ \(\d+\/\d+\)$/, "") : f) === nm; }).map(x => ({d:x.date, v:Number(x.monto)||0})) : [];
       if(!it.length && o.due) it = [{d:o.due, v:left}];
-      o.b = {late:0, soon:0, later:0, none:0, hold:o.hold};
-      it.sort((a,b) => a.d.localeCompare(b.d)).forEach(x => { const v = Math.min(x.v, left); if(v <= 0.5) return; left -= v; o.it.push({d:x.d, v}); o.b[x.d < t ? "late" : x.d <= eom ? "soon" : "later"] += v; });
-      if(left > 0.5) o.b.none += left;
-      Object.keys(B).forEach(q => B[q] += o.b[q]);
+      it.sort((a,b) => a.d.localeCompare(b.d)).forEach(x => { const v = Math.min(x.v, left); if(v <= 0.5) return; left -= v; o.it.push({d:x.d, v}); });
     });
-    const NM = {late:"Late", soon:"By " + fmtDate(eom,false), later:"After " + fmtDate(eom,false), none:"No date yet", hold:"On hold"}, ks = Object.keys(B).filter(q => B[q] > 0.5);
-    if(!ks.includes(window.__lnF) || ks.length < 2) window.__lnF = "";
-    const F = window.__lnF;
-    $("owedSplit").innerHTML = `<div class="owhero"><span class="k">Owed to you</span><span class="v">${fmt(owedAll)}</span>${ks.length ? `<div class="owb" aria-hidden="true">${ks.map(q => `<i class="b-${q}${F && F!==q ? " off" : ""}" data-b="${q}" style="flex:${B[q].toFixed(2)} 1 0"></i>`).join("")}</div><div class="owk">${ks.map(q => `<button type="button" data-b="${q}" aria-pressed="${F===q}"${F && F!==q ? ' class="off"' : ""}><i class="b-${q}"></i><span>${NM[q]}</span><b>${fmt(B[q])}</b></button>`).join("")}</div>` : ""}</div>`;
-    $("owedSplit").querySelectorAll("[data-b]").forEach(b => b.onclick = () => { window.__lnF = window.__lnF === b.dataset.b ? "" : b.dataset.b; lnTop(owedAll); });
+    /* Marco Dec 22: no split by date up here, the list says it */
+    $("owedSplit").innerHTML = `<div class="owhero"><span class="k">Owed to you</span><span class="v">${fmt(owedAll)}</span></div>`;
     // rows: next payment first, then no date, then on hold
     const ord = Object.values(P).map(o => ({o, key: (o.it.length ? "1" + o.it[0].d : o.owe - o.hold > 0.5 ? "2" : "3") })).sort((a,b) => a.key.localeCompare(b.key) || b.o.owe - a.o.owe).map(x => x.o.k);
     document.querySelectorAll("#people>.person,#debtPeople>.person").forEach(det => {
       const o = P[det.dataset.pk]; if(!o) return;
-      det.style.order = ord.indexOf(o.k); det.hidden = !!F && !(o.b[F] > 0.5);
-      const nx = o.it[0], one = nx && Math.abs(nx.v - o.owe) < 1, txt = nx ? (nx.d < t ? "Late, was due " + fmtDate(nx.d,false) : nearDay(nx.d)) + (one ? "" : " · " + Math.round(nx.v).toLocaleString("en-US")) : o.owe - o.hold > 0.5 ? "No date yet" : "On hold";
+      det.style.order = ord.indexOf(o.k); det.hidden = false; det.classList.toggle("hold", !o.it.length && o.owe - o.hold <= 0.5);
+      const nx = o.it[0], one = nx && Math.abs(nx.v - o.owe) < 1, txt = nx ? (nx.d < t ? "Late, was due " + fmtDate(nx.d,false) : nearDay(nx.d)) + (one ? "" : " · RD$" + Math.round(nx.v).toLocaleString("en-US")) : o.owe - o.hold > 0.5 ? "" : "On hold";
       const pw = det.querySelector(".powed"), nm = det.querySelector(".pname"); if(pw.__h == null) pw.__h = pw.innerHTML;
-      pw.innerHTML = F && Math.abs(o.b[F] - o.owe) > 1 ? fmt(o.b[F]) : pw.__h;
-      det.querySelectorAll(".pnote").forEach(x => x.remove());
+      pw.innerHTML = pw.__h;
+      det.querySelectorAll(".pnote").forEach(x => x.remove()); if(o.k[0] === "L" && o.i > 0 && !nm.querySelector("em")) nm.insertAdjacentHTML("beforeend", ` <em>+${Math.round(o.i/o.m)}%</em>`);
+      if(!txt) return;
       const sm = document.createElement("small"); sm.className = "pnote" + (nx && nx.d < t ? " late" : ""); sm.textContent = txt;
-      if(o.k[0] === "L"){ pw.appendChild(sm); if(o.i > 0 && !nm.querySelector("em")) nm.insertAdjacentHTML("beforeend", ` <em>+${Math.round(o.i/o.m)}%</em>`); } else nm.parentNode.appendChild(sm);
+      if(o.k[0] === "L")pw.appendChild(sm); else nm.parentNode.appendChild(sm);
     });
     $("lnNone").hidden = !!Object.keys(P).length;
     const past = new Set([...document.querySelectorAll("#pastPeople>.person,#debtPastPeople>.person")].map(x => x.dataset.pk.slice(2)));
@@ -6698,7 +6692,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const mName = new Date(spMonth+"-15T12:00").toLocaleDateString("en-US",{month:"long"});
     $("spLbl").textContent = isNow ? `Spent so far in ${mName}` : `Spent in ${mName}`;
     $("spTotal").textContent = spend.length ? fmt(S.total) : "—";
-    { const lm = Number(config.limiteMensual)||0; if(window.__spBar) window.__spBar(spend.length ? S.total : 0, lm, spMonth, fmt(S.total), fmt(lm).replace("RD$","").replace("US$","")); }
     // monthly spending limit (config.limiteMensual): how much of it is used, and what's left per day
     { const lim = Number(config.limiteMensual)||0, box = $("spLim");
       box.hidden = !(lim>0 && spend.length);
@@ -10519,11 +10512,13 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
   function glide(){ if(!nav) return; var sel = nav.querySelector('[data-tab][aria-selected="true"]'), g = nav.querySelector(".pk-gl");
     if(!g){ g = document.createElement("i"); g.className = "pk-gl"; g.setAttribute("aria-hidden", "true"); nav.insertBefore(g, nav.firstChild); if(getComputedStyle(nav).position === "static") nav.style.position = "relative"; }
     if(!sel){ nav.classList.remove("pk-gl-on"); return; }
-    nav.classList.remove("pk-gl-on"); var cs = getComputedStyle(sel), bg = cs.backgroundImage !== "none" ? cs.backgroundImage : cs.backgroundColor;
-    g.style.background = bg; g.style.borderRadius = cs.borderRadius; g.style.boxShadow = cs.boxShadow;
-    var nr = nav.getBoundingClientRect(), r = sel.getBoundingClientRect();
-    g.style.width = r.width + "px"; g.style.height = r.height + "px"; g.style.transform = "translate(" + (r.left - nr.left - nav.clientLeft) + "px," + (r.top - nr.top - nav.clientTop) + "px)";
-    nav.classList.add("pk-gl-on"); if(!nav._run){ nav._run = 1; requestAnimationFrame(function(){ requestAnimationFrame(function(){ nav.classList.add("pk-gl-run"); }); }); } }
+    /* Dec 22: the gliding pill only covers the move. At rest the button wears its own gold, so the tab you are on can never be left without it */
+    nav.classList.remove("pk-gl-on"); clearTimeout(nav._gt); sel.style.transition = "none"; var cs = getComputedStyle(sel), bg = cs.backgroundImage !== "none" ? cs.backgroundImage : cs.backgroundColor, w = sel.offsetWidth, x = sel.offsetLeft;
+    var ok = w > 8 && bg && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(bg), from = nav._gx; nav._gx = ok ? x : null;
+    if(ok){ g.style.background = bg; g.style.borderRadius = cs.borderRadius; g.style.boxShadow = cs.boxShadow; g.style.width = w + "px"; g.style.height = sel.offsetHeight + "px"; g.style.transform = "translate(" + x + "px," + sel.offsetTop + "px)"; }
+    void sel.offsetWidth; sel.style.transition = "";
+    if(!ok || from == null || from === x || !nav._run){ if(!nav._run){ nav._run = 1; requestAnimationFrame(function(){ requestAnimationFrame(function(){ nav.classList.add("pk-gl-run"); }); }); } return; }
+    nav.classList.add("pk-gl-on"); nav._gt = setTimeout(function(){ nav.classList.remove("pk-gl-on"); }, 320); }
   window.addEventListener("resize", function(){ nav && nav.classList.remove("pk-gl-run"); nav && (nav._run = 0); glide(); });
   new MutationObserver(function(){ nav && nav.classList.remove("pk-gl-run"); nav && (nav._run = 0); glide(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-palette"]});
 
@@ -11316,14 +11311,6 @@ html[data-palette="goyardl"] #s-flow .in{--fc:#2F8F62}html[data-palette="goyardl
 #lnAddL button{display:block;width:100%;min-height:52px;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;padding:0 2px;cursor:pointer}
 #s-debts>.newloan,#s-loans>.newloan,#s-topay>.newloan{border:0!important;margin:0!important;padding:0!important}
 #lnList .pname em{font-style:normal;font-size:.75rem;font-weight:700;color:#E2B65F;margin-left:4px}
-.owhero .owb i.off,.owk .off{opacity:.35}
-.owhero .b-late{--cc:#F08A7C}.owhero .b-soon{--cc:#8FE3B4}.owhero .b-later{--cc:#8CC8F5}.owhero .b-none{--cc:#C3B6F2}.owhero .b-hold{--cc:#8E95A6}
-.owk{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:8px}
-.owk button{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:6px 0;min-height:44px;cursor:pointer}
-.owk button i{width:10px;height:10px;border-radius:50%;background:var(--cc)}
-.owk button span{font-size:.8125rem;font-weight:600;color:var(--muted)}
-.owk button b{grid-column:2;font-size:1rem;font-weight:700}
-.owk button[aria-pressed="true"] span{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .ln-add{display:block;width:100%;min-height:44px;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 11%,transparent);background:none;color:var(--ink);font:inherit;font-weight:700;text-align:left;padding:10px 0 0;cursor:pointer}
 #s-loans:not(:has(details.newloan[open])),#s-debts:not(:has(#dNew[open])),#s-topay:not(:has(.tp:not(.paid))):not(:has(#tpNew[open])),#tpNew:not([open]),#s-topay .hint,#s-loans>.shead,#s-debts>.shead{display:none!important}
 #s-lnmore:not(:has(>details:not([hidden]))){display:none}
@@ -11340,8 +11327,6 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
 .person>summary>div:first-child>.avr{position:absolute;left:0;top:50%;margin-top:-25px}
 .person>summary>div:first-child:has(>.avr)>.badge{margin-left:0}
 .owhero{display:block}.owhero .k{font-size:1rem;font-weight:600;color:var(--muted)}.owhero .v{display:block;font-family:var(--serif,inherit);font-weight:700;font-variant-numeric:lining-nums tabular-nums;font-size:clamp(2.2rem,9vw,3.2rem);line-height:1.1;letter-spacing:-.01em}
-.owhero .owb{display:flex;gap:3px;height:12px;margin-top:14px}.owhero .owb i{display:block;border-radius:4px;background:var(--cc);min-width:6px;transform-origin:left}
-.owhero .owb i:first-child{border-radius:99px 4px 4px 99px}.owhero .owb i:last-child{border-radius:4px 99px 99px 4px}.owhero .owb i:only-child{border-radius:99px}
 #s-cobrar .owsplit{display:block}
 @media (prefers-reduced-motion:reduce){#amb i,.sp-donut .dseg{transition:none}.sp-donut.all .sp-crow.xtra{animation:none}}
 </style>
@@ -11350,7 +11335,9 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
   var a = document.createElement("div"); a.id = "amb"; a.setAttribute("aria-hidden", "true");
   a.innerHTML = ["savings","spending","stocks","poker","loans","trends"].map(function(t){ return '<i data-t="' + t + '"></i>'; }).join(""); document.body.insertBefore(a, document.body.firstChild);
   var nav = document.querySelector("nav.tabs"); if(!nav) return;
-  function set(){ var s = nav.querySelector('[data-tab][aria-selected="true"]'), t = s ? s.dataset.tab : "savings"; [].forEach.call(a.children, function(i){ i.classList.toggle("on", i.dataset.t === t); }); document.documentElement.setAttribute("data-ptab", t); }
+  function set(){ var s = nav.querySelector('[data-tab][aria-selected="true"]'), t = s ? s.dataset.tab : "savings"; [].forEach.call(a.children, function(i){ i.classList.toggle("on", i.dataset.t === t); }); document.documentElement.setAttribute("data-ptab", t); strip(t); }
+  /* Dec 22: the strip behind the clock takes the color of the tab, so there is no hard line across the top */
+  function strip(t){ if(document.documentElement.getAttribute("data-palette") !== "goyards") return; var c = {savings: "#0E2219", stocks: "#123643", spending: "#421F2A", loans: "#222D58", trends: "#38234E", poker: "#1C2924"}[t] || "#0E2219", m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", c); document.body.style.backgroundColor = c; }
   new MutationObserver(set).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]}); set();
 })();
 </script>
@@ -11870,37 +11857,6 @@ html #s-goal.hero{padding-bottom:20px!important}
   window.__closeDay = {open: open, paint: paint};
 })();
 </script>
-<style id="pato-spbar-css">
-/* Dec 22 (Marco): on Spend, the month's total and the limit stay on top once the big number scrolls away. Solid color, only transform and opacity move */
-#spBar{all:unset;box-sizing:border-box;position:fixed;left:0;right:0;top:0;z-index:29;height:calc(env(safe-area-inset-top,0px) + 44px);padding:env(safe-area-inset-top,0px) 24px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);color:var(--ink);font-size:16px;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(-100%);transition:transform .15s ease-out,opacity .15s ease-out,visibility 0s .15s;box-shadow:0 6px 16px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent}
-#spBar.on{opacity:1;visibility:visible;transform:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease-out}
-html:root[data-palette="goyards"] #spBar{background:#421F2A}
-#spBar span{color:var(--muted);font-size:13px}
-#spBar b{font-weight:700;font-variant-numeric:tabular-nums}#spBar b small{font-size:13px;font-weight:400;color:var(--muted)}
-#spBar i{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
-#spBar i::after{content:"";position:absolute;inset:0;background:var(--green);transform:scaleX(var(--p,0));transform-origin:0 50%}
-#spBar.over i::after{background:var(--red)}
-@media (min-width:760px){#spBar{left:50%;right:auto;width:744px;margin-left:-372px;border-radius:0 0 16px 16px;overflow:hidden}}
-@media (prefers-reduced-motion:reduce){#spBar,#spBar.on{transition:none}}
-</style>
-<script id="pato-spbar-js">
-(function(){
-  var num = document.getElementById("spTotal"), nav = document.querySelector("nav.tabs"); if(!num || !nav || !window.IntersectionObserver) return;
-  var b = document.createElement("button"); b.type = "button"; b.id = "spBar"; b.className = "num"; b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); b.innerHTML = "<span></span><b></b><i></i>"; document.body.appendChild(b);
-  var above = false, has = false;
-  function on(){ return document.getElementById("tab-spending").getAttribute("aria-selected") === "true"; }
-  function set(){ b.classList.toggle("on", above && has && on()); }
-  window.__spBar = function(total, limit, month, totalTxt, limitTxt){
-    has = total > 0; b.children[0].textContent = new Date(month + "-15T12:00").toLocaleDateString("en-US", {month: "long"});
-    var m = b.children[1]; m.textContent = totalTxt; if(limit > 0){ var s = document.createElement("small"); s.textContent = " of " + limitTxt; m.appendChild(s); }
-    b.children[2].hidden = !(limit > 0); b.style.setProperty("--p", limit > 0 ? Math.min(1, total / limit) : 0); b.classList.toggle("over", limit > 0 && total > limit); set();
-  };
-  /* the browser says when the big number leaves the screen: nothing runs while you scroll */
-  new IntersectionObserver(function(es){ var e = es[es.length - 1], r = e.boundingClientRect; above = !e.isIntersecting && r.height > 0 && r.bottom < innerHeight / 2; set(); }, {rootMargin: "-44px 0px 0px 0px"}).observe(num);
-  new MutationObserver(set).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]});
-  b.addEventListener("click", function(){ window.scrollTo({top: 0, behavior: "smooth"}); });
-})();
-</script>
 <style id="pato-load-css">
 /* Dec 22 (Marco): the duck paddles in a small circle while something slow is read. Transforms only */
 .pl{position:relative;display:inline-block;width:72px;height:44px;flex:none}
@@ -11988,8 +11944,6 @@ main{padding:28px 16px 64px}
 .al-r{font-size:16px;grid-template-columns:10px 60px minmax(0,1fr) 40px 64px;padding:8px 0}.al-r .al-n{white-space:nowrap}
 .al-hd b{font-size:22px!important}
 .uptot .ut-big,#s-net>#netTotal>b{font-size:32px}
-.owhero .owb{margin-top:16px;height:8px}
-.owk b{font-family:var(--sans,Inter,system-ui,sans-serif)!important}.owk b .cur,.stat b .cur{vertical-align:baseline!important;position:static!important;font:inherit!important;color:inherit!important;margin:0!important}
 #up>li{grid-template-columns:82px minmax(0,1fr) auto 36px;gap:8px}
 #s-prox .uptot,#s-prox .uptot *{text-transform:none!important;letter-spacing:0!important}
 #stList .st-row,#stMore .st-ev>div,#stMetals>*{padding-left:0!important;padding-right:0!important}.st-h{margin-left:0!important;margin-right:0!important}
@@ -12145,6 +12099,20 @@ html body :is(.hist-more button,#whySheet .wg button,#calcDlg .chips button,.pd-
   var T = 0; window.__paidSeen = function(now){ last = now; clearTimeout(T); T = setTimeout(look, 700); }; if(window.__paidNow) window.__paidSeen(window.__paidNow);   /* a rolled loan closes the old one a moment before the new one exists */
 })();
 </script>
+<style id="pato-under-css">
+/* Dec 22: the page fades out behind the lower half of the glass bar, so no cut words show under it */
+#tabScrim{position:fixed;left:0;right:0;bottom:0;height:calc(max(env(safe-area-inset-bottom,0px)*.38 + 3px,10px) + 46px);z-index:29;pointer-events:none;background:linear-gradient(to top,var(--uz,#08160F) 0,var(--uz,#08160F) 42%,transparent)}
+html[data-palette="goyardt"]{--uz:#150D07}html[data-palette="goyardl"]{--uz:#E8D7B8}
+html[data-palette="goyards"][data-ptab=stocks]{--uz:#07151B}html[data-palette="goyards"][data-ptab=spending]{--uz:#170B10}html[data-palette="goyards"][data-ptab=loans]{--uz:#0B1020}html[data-palette="goyards"][data-ptab=trends]{--uz:#120C1C}html[data-palette="goyards"][data-ptab=poker]{--uz:#0A110E}
+html.sg-on #tabScrim{display:none}@media print{#tabScrim{display:none}}
+/* thin line at the very top in the tab's color: newer iPhones take the strip color from what touches the top */
+#sbCover{height:max(env(safe-area-inset-top,0px),3px)}
+/* Loans: total, then one list. The date is the only extra; people on hold are quieter */
+#owedSplit{margin-bottom:20px}
+#lnList .person.hold:not([open])>summary{opacity:.6}
+#lnList .person:not([open])>summary .badge{display:none}
+</style>
+<script>(function(){ var n = document.querySelector("nav.tabs"), d = document.createElement("div"); d.id = "tabScrim"; d.setAttribute("aria-hidden", "true"); if(n) n.parentNode.insertBefore(d, n); })();</script>
 <style id="pato-corner-css">
 /* outlined card whose top left corner curves around a round badge (Marco, Dec 22). window.__corner(el, badge, radius) draws the outline */
 .cnr{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1}
