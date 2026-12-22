@@ -1278,8 +1278,9 @@ section input,section select{max-width:100%;box-sizing:border-box}
 .st-vs{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:16px 0 0}
 .st-vs span{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--muted);font-weight:600;white-space:nowrap}
 .st-vs i{width:8px;height:8px;border-radius:50%;flex:none}
-.st-vs b{display:block;font-size:1rem;font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);white-space:nowrap}
+.st-vs b{display:block;font-size:clamp(.8125rem,3.9vw,1rem);font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);white-space:nowrap}
 #stBoxes .st-ln b.st-pl{color:var(--ink)}
+.st-why{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 2px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:.75rem;color:var(--muted)}.st-why b{display:block;margin-top:1px;font-size:.9375rem;font-weight:700}
 .st-vs .st-lead{text-align:right}.st-vs .st-lead span{justify-content:flex-end}
 .st-sp-l{display:flex;justify-content:space-between;font-size:.6875rem;color:var(--muted);margin-top:4px}
 .al-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 10px}
@@ -2345,7 +2346,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222001708";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222011601";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3143,16 +3144,18 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     return tk ? `<span class="st-logo"><img alt="" loading="lazy" src="https://assets.parqet.com/logos/symbol/${tk}?format=png" onerror="if(!this.dataset.b){this.dataset.b=1;this.src='https://financialmodelingprep.com/image-stock/${tk}.png';}else{this.parentNode.classList.add('txt');this.parentNode.textContent='${tx}';}"></span>` : `<span class="st-logo txt">${tx}</span>`; };
   const mktGain = () => { let g = 0; try{ const c = ibkrCalc(); g = c ? c.gainRd : 0; }catch(e){} try{ g += usdAccRd(); }catch(e){} try{ g += heldGain(); }catch(e){} return g; };
   /* Stocks chart: gain in US$ (value minus deposits minus free shares) by day, next to the same deposits put into the S&P 500 on the same days.
-     Doc fields: curve [{d, v account value, p SPY}], deps [{d, usd, p}], bonos [{d, usd}] (kept up to date by the price worker and stocksLive) */
+     Doc fields: curve [{d, v account value, p SPY}], deps [{d, usd, p}], bonos [{d, usd}], buys [{d, usd, p}] (kept up to date by the price worker and stocksLive) */
   function stCurve(c){
     const d = ibkr||{}, cur = (d.curve||[]).filter(q=>q && q.d && q.v>0 && q.p>0).sort((a,b)=>a.d.localeCompare(b.d)), px = Number((d.bench||{}).precio)||0;
     const deps = (d.deps||[]).filter(q=>q && q.d && q.p>0), bon = (d.bonos||[]).filter(q=>q && q.d); if(!cur.length || !deps.length || !px) return null;
     const last = c.at ? new Date(c.at).toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"}) : today(), sum = (l,k) => l.reduce((t,q)=>t+(k===undefined||q.d<=k ? Number(q.usd)||0 : 0),0);
     const D = deps.slice(), B = bon.slice(), dD = c.dep - sum(deps), dB = c.free - sum(bon);   // a deposit the worker hasn't dated yet counts from the latest day
     if(Math.abs(dD) > 0.5) D.push({d:last, usd:dD, p:px}); if(Math.abs(dB) > 0.005) B.push({d:last, usd:dB});
-    const at = (k,h) => Date.parse(k+"T"+h+":00-04:00"), sp = (k,p) => D.reduce((t,q)=>t+(q.d<=k ? q.usd*(p/q.p-1) : 0),0), d0 = D.map(q=>q.d).sort()[0];
-    const P = [[at(d0,"09:30"), 0, 0]].concat(cur.filter(q=>q.d>=d0 && q.d<last).map(q=>[at(q.d,"17:00"), q.v - sum(D,q.d) - sum(B,q.d), sp(q.d,q.p)]));
-    P.push([Math.max(at(last,"10:00"), c.at ? Date.parse(c.at) : 0), c.gain, Math.round(sp(last,px)*100)/100]);
+    const at = (k,h) => Date.parse(k+"T"+h+":00-04:00"), of = (l,k,p) => l.reduce((t,q)=>t+(q.d<=k ? q.usd*(p/q.p-1) : 0),0), sp = (k,p) => of(D,k,p),
+      bu = (d.buys||[]).filter(q=>q && q.d && q.p>0), sb = (k,p) => bu.length ? of(bu,k,p) : null,   // sb: the S&P 500 over the same days for the money that was in stocks; gain - sb = his picks, the rest of the gap = cash waiting
+      d0 = D.map(q=>q.d).sort()[0];
+    const P = [[at(d0,"09:30"), 0, 0, bu.length ? 0 : null]].concat(cur.filter(q=>q.d>=d0 && q.d<last).map(q=>[at(q.d,"17:00"), q.v - sum(D,q.d) - sum(B,q.d), sp(q.d,q.p), sb(q.d,q.p)]));
+    P.push([Math.max(at(last,"10:00"), c.at ? Date.parse(c.at) : 0), c.gain, Math.round(sp(last,px)*100)/100, sb(last,px)]);
     return {P, D: D.filter(q=>q.d!==d0).map(q=>[at(q.d,"12:00"), q.usd])};
   }
   function renderStocks(){
@@ -3167,12 +3170,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const dayLbl = !sess || (sess===etDay(Date.now()) && !wkEnd) ? "Today" : new Date(sess+"T12:00").toLocaleDateString("en-US",{weekday:"long"});
     const ch = stCurve(c), us = v => (v>0.004?"+":"") + usd(v);
     const vs = (you, sp) => { const r2 = v => Math.round(v*100)/100, y = r2(you), q = r2(sp), l = r2(y-q); return `<div><span><i class="me"></i>You</span><b>${us(y)}</b></div><div><span><i class="sp"></i>S&amp;P 500</span><b>${us(q)}</b></div><div class="st-lead"><span>${l>=0?"Ahead by":"Behind by"}</span><b class="${cl(l)}">${usd(Math.abs(l))}</b></div>`; };
+    const why = q => { if(q[3] === null) return ""; const r2 = v => Math.round(v*100)/100, l = r2(r2(q[1])-r2(q[2])), a = r2(q[1]-q[3]), b = r2(l-a); return [["From your picks",a],["From cash waiting",b]].map(k=>`<div><span>${k[0]}</span><b class="${cl(k[1])}">${us(k[1])}</b></div>`).join(""); };
     const spark = !ch ? "" : (() => { const P = ch.P, W = 300, Ht = 140, t0 = P[0][0], t1 = P[P.length-1][0], ys = P.flatMap(q=>[q[1],q[2]]).concat(0), lo = Math.min(...ys), hi = Math.max(...ys);
       const pad = (hi-lo)*.1||1, y0 = lo-pad, y1 = hi+pad, sx = t => (t-t0)/((t1-t0)||1)*W, sy = v => (y1-v)/(y1-y0)*Ht, pts = k => P.map(q=>sx(q[0]).toFixed(1)+","+sy(q[k]).toFixed(1)).join(" ");
       const raw = (hi-lo)/4, mag = Math.pow(10, Math.floor(Math.log10(raw||1))), step = [1,2,5,10].map(m=>m*mag).find(m=>m>=raw)||raw||1, tk = []; for(let v = Math.ceil(lo/step)*step; v <= hi; v += step) tk.push(Math.round(v*100)/100);
       const zero = sy(0).toFixed(1), z = P[P.length-1], short = ms => new Date(ms).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"America/Santo_Domingo"});
-      window.__stH = {P, y0, y1, Ht, vs};
-      return `<div class="st-vs">${vs(z[1],z[2])}</div><div class="st-spark"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" role="img" aria-label="Your gain since ${short(t0)}: ${us(z[1])}. The same deposits in the S&amp;P 500: ${us(z[2])}"><defs><linearGradient id="stFill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#C9922E" stop-opacity=".04"/><stop offset="1" stop-color="#C9922E" stop-opacity=".3"/></linearGradient></defs>${tk.map(v=>`<line class="${v?"":"z"}" x1="0" x2="${W}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/>`).join("")}${ch.D.map(q=>`<line class="dp" x1="${sx(q[0]).toFixed(1)}" x2="${sx(q[0]).toFixed(1)}" y1="0" y2="${Ht}"/>`).join("")}<polygon fill="url(#stFill)" points="0,${zero} ${pts(1)} ${W},${zero}"/><polyline class="sp" points="${pts(2)}"/><polyline class="me" points="${pts(1)}"/></svg>${tk.map(v=>`<em style="top:${sy(v).toFixed(1)}px">${v ? usd(v,0).replace("US$","") : "0"}</em>`).join("")}${ch.D.map(q=>`<span class="st-dep${q[0]-t0 > (t1-t0)/2 ? " l":""}" style="left:${(sx(q[0])/W*100).toFixed(2)}%">${usd(Math.abs(q[1]),0)} ${q[1]>0?"added":"taken out"}</span>`).join("")}<u class="me" style="left:100%;top:${sy(z[1]).toFixed(1)}px"></u><u class="sp" style="left:100%;top:${sy(z[2]).toFixed(1)}px"></u><i class="st-cur" hidden></i><div class="st-sp-l"><span>${short(t0)}</span><span>${short(t1)}</span></div></div>`; })();
+      window.__stH = {P, y0, y1, Ht, vs, why};
+      return `<div class="st-vs">${vs(z[1],z[2])}</div><div class="st-spark"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" role="img" aria-label="Your gain since ${short(t0)}: ${us(z[1])}. The same deposits in the S&amp;P 500: ${us(z[2])}"><defs><linearGradient id="stFill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#C9922E" stop-opacity=".04"/><stop offset="1" stop-color="#C9922E" stop-opacity=".3"/></linearGradient></defs>${tk.map(v=>`<line class="${v?"":"z"}" x1="0" x2="${W}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/>`).join("")}${ch.D.map(q=>`<line class="dp" x1="${sx(q[0]).toFixed(1)}" x2="${sx(q[0]).toFixed(1)}" y1="0" y2="${Ht}"/>`).join("")}<polygon fill="url(#stFill)" points="0,${zero} ${pts(1)} ${W},${zero}"/><polyline class="sp" points="${pts(2)}"/><polyline class="me" points="${pts(1)}"/></svg>${tk.map(v=>`<em style="top:${sy(v).toFixed(1)}px">${v ? usd(v,0).replace("US$","") : "0"}</em>`).join("")}${ch.D.map(q=>`<span class="st-dep${q[0]-t0 > (t1-t0)/2 ? " l":""}" style="left:${(sx(q[0])/W*100).toFixed(2)}%">${usd(Math.abs(q[1]),0)} ${q[1]>0?"added":"taken out"}</span>`).join("")}<u class="me" style="left:100%;top:${sy(z[1]).toFixed(1)}px"></u><u class="sp" style="left:100%;top:${sy(z[2]).toFixed(1)}px"></u><i class="st-cur" hidden></i><div class="st-sp-l"><span>${short(t0)}</span><span>${short(t1)}</span></div></div>${z[3] === null ? "" : `<div class="st-why">${why(z)}</div>`}`; })();
     const ln = (l, v, k, p) => `<div class="st-ln"><span>${l}</span><b class="${k}">${v}${p?`<small>${p}</small>`:""}</b></div>`;
     $("stBoxes").innerHTML = ln("Deposited", usd(c.dep), "st-pl") + (c.free > 0.004 ? ln("Free IBKR shares", "+"+usd(c.free), "st-pl") : "") + ln("Your gain", us(c.gain), cl(c.gain), c.dep ? pc(c.gain/c.dep*100) : "") + ln(dayLbl, us(c.day), cl(c.day), c.live-c.day ? pc(c.day/(c.live-c.day)*100) : "") + spark;
     const tAt = c.at ? new Date(c.at).toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}).toLowerCase() : "";
@@ -7725,9 +7729,9 @@ TRACKER DATA:
       const at = (e, sp) => { const S = window.__stH; if(!S || !S.P) return; const P = S.P, r = sp.getBoundingClientRect(), t0 = P[0][0], t1 = P[P.length-1][0], t = t0 + Math.min(1, Math.max(0, (e.clientX - r.left)/r.width))*(t1-t0);
         const q = P.reduce((a,b) => Math.abs(b[0]-t) < Math.abs(a[0]-t) ? b : a), x = (q[0]-t0)/((t1-t0)||1)*100 + "%", y = v => (S.y1-v)/(S.y1-S.y0)*S.Ht + "px", cur = sp.querySelector(".st-cur"), box = sp.previousElementSibling;
         cur.hidden = false; cur.style.left = x; [["me",1],["sp",2]].forEach(k => { const u = sp.querySelector("u."+k[0]); u.style.left = x; u.style.top = y(q[k[1]]); });
-        box.innerHTML = S.vs(q[1], q[2]); sp.querySelector(".st-sp-l").innerHTML = "<b>" + new Date(q[0]).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"America/Santo_Domingo"}) + "</b>"; };
+        box.innerHTML = S.vs(q[1], q[2]); { const w = sp.nextElementSibling; if(w && w.classList.contains("st-why")) w.innerHTML = S.why(q); } sp.querySelector(".st-sp-l").innerHTML = "<b>" + new Date(q[0]).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"America/Santo_Domingo"}) + "</b>"; };
       const end = () => { if(!on) return; const S = window.__stH, z = S && S.P[S.P.length-1], sp = on; on = null; if(!z || !document.body.contains(sp)) return;
-        sp.querySelector(".st-cur").hidden = true; sp.querySelector(".st-sp-l").innerHTML = keep; sp.previousElementSibling.innerHTML = S.vs(z[1], z[2]); [["me",1],["sp",2]].forEach(k => { const u = sp.querySelector("u."+k[0]); u.style.left = "100%"; u.style.top = (S.y1-z[k[1]])/(S.y1-S.y0)*S.Ht + "px"; }); };
+        sp.querySelector(".st-cur").hidden = true; sp.querySelector(".st-sp-l").innerHTML = keep; sp.previousElementSibling.innerHTML = S.vs(z[1], z[2]); { const w = sp.nextElementSibling; if(w && w.classList.contains("st-why")) w.innerHTML = S.why(z); } [["me",1],["sp",2]].forEach(k => { const u = sp.querySelector("u."+k[0]); u.style.left = "100%"; u.style.top = (S.y1-z[k[1]])/(S.y1-S.y0)*S.Ht + "px"; }); };
       bx.addEventListener("pointerdown", e => { const sp = e.target.closest && e.target.closest(".st-spark"); if(!sp) return; on = sp; keep = sp.querySelector(".st-sp-l").innerHTML; at(e, sp); });
       bx.addEventListener("pointermove", e => { if(on && document.body.contains(on)) at(e, on); });
       ["pointerup","pointercancel","pointerleave"].forEach(n => bx.addEventListener(n, end)); } }
