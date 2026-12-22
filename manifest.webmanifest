@@ -1,6 +1,6 @@
 {
- "name": "Pato · money tracker",
- "short_name": "Pato",
+ "name": "Pato AI · money tracker",
+ "short_name": "Pato AI",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
