@@ -2352,7 +2352,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222052358";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222052613";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -6630,6 +6630,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const mName = new Date(spMonth+"-15T12:00").toLocaleDateString("en-US",{month:"long"});
     $("spLbl").textContent = isNow ? `Spent so far in ${mName}` : `Spent in ${mName}`;
     $("spTotal").textContent = spend.length ? fmt(S.total) : "—";
+    { const lm = Number(config.limiteMensual)||0; if(window.__spBar) window.__spBar(spend.length ? S.total : 0, lm, spMonth, fmt(S.total), fmt(lm).replace("RD$","").replace("US$","")); }
     // monthly spending limit (config.limiteMensual): how much of it is used, and what's left per day
     { const lim = Number(config.limiteMensual)||0, box = $("spLim");
       box.hidden = !(lim>0 && spend.length);
@@ -11775,6 +11776,37 @@ html #s-goal.hero{padding-bottom:20px!important}
     if(/^#close/.test(location.hash)) ask();
     try{ navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", function(e){ if(e.data && e.data.go === "close") ask(); }); }catch(e){} });
   window.__closeDay = {open: open, paint: paint};
+})();
+</script>
+<style id="pato-spbar-css">
+/* Dec 22 (Marco): on Spend, the month's total and the limit stay on top once the big number scrolls away. Solid color, only transform and opacity move */
+#spBar{all:unset;box-sizing:border-box;position:fixed;left:0;right:0;top:0;z-index:29;height:calc(env(safe-area-inset-top,0px) + 44px);padding:env(safe-area-inset-top,0px) 24px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);color:var(--ink);font-size:16px;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(-100%);transition:transform .15s ease-out,opacity .15s ease-out,visibility 0s .15s;box-shadow:0 6px 16px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent}
+#spBar.on{opacity:1;visibility:visible;transform:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease-out}
+html:root[data-palette="goyards"] #spBar{background:#421F2A}
+#spBar span{color:var(--muted);font-size:13px}
+#spBar b{font-weight:700;font-variant-numeric:tabular-nums}#spBar b small{font-size:13px;font-weight:400;color:var(--muted)}
+#spBar i{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#spBar i::after{content:"";position:absolute;inset:0;background:var(--green);transform:scaleX(var(--p,0));transform-origin:0 50%}
+#spBar.over i::after{background:var(--red)}
+@media (min-width:760px){#spBar{left:50%;right:auto;width:744px;margin-left:-372px;border-radius:0 0 16px 16px;overflow:hidden}}
+@media (prefers-reduced-motion:reduce){#spBar,#spBar.on{transition:none}}
+</style>
+<script id="pato-spbar-js">
+(function(){
+  var num = document.getElementById("spTotal"), nav = document.querySelector("nav.tabs"); if(!num || !nav || !window.IntersectionObserver) return;
+  var b = document.createElement("button"); b.type = "button"; b.id = "spBar"; b.className = "num"; b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); b.innerHTML = "<span></span><b></b><i></i>"; document.body.appendChild(b);
+  var above = false, has = false;
+  function on(){ return document.getElementById("tab-spending").getAttribute("aria-selected") === "true"; }
+  function set(){ b.classList.toggle("on", above && has && on()); }
+  window.__spBar = function(total, limit, month, totalTxt, limitTxt){
+    has = total > 0; b.children[0].textContent = new Date(month + "-15T12:00").toLocaleDateString("en-US", {month: "long"});
+    var m = b.children[1]; m.textContent = totalTxt; if(limit > 0){ var s = document.createElement("small"); s.textContent = " of " + limitTxt; m.appendChild(s); }
+    b.children[2].hidden = !(limit > 0); b.style.setProperty("--p", limit > 0 ? Math.min(1, total / limit) : 0); b.classList.toggle("over", limit > 0 && total > limit); set();
+  };
+  /* the browser says when the big number leaves the screen: nothing runs while you scroll */
+  new IntersectionObserver(function(es){ var e = es[es.length - 1], r = e.boundingClientRect; above = !e.isIntersecting && r.height > 0 && r.bottom < innerHeight / 2; set(); }, {rootMargin: "-44px 0px 0px 0px"}).observe(num);
+  new MutationObserver(set).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]});
+  b.addEventListener("click", function(){ window.scrollTo({top: 0, behavior: "smooth"}); });
 })();
 </script>
 <style id="pato-cards-css">
