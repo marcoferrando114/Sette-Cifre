@@ -2347,7 +2347,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222032509";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222032811";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3214,7 +3214,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("stList").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const L = $("stList"), was = L.querySelector(".st-d:not([hidden])"), d = b.querySelector(".st-d"); stOpen = stOpen===b.dataset.t ? null : b.dataset.t; if(was && was!==d) window.__grow(was, false); window.__grow(d, !!stOpen); });
     { const el = $("stStale"), atMs = c.at ? Date.parse(c.at) : 0, old = atMs && Date.now() - atMs > 75*60000;
       el.hidden = true; }   /* Dec 21: "Last trade" read like he had traded at 9 PM */
-    $("stAt").textContent = c.at ? "Updated " + new Date(c.at).toLocaleString("en-US",{weekday:"short", hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}) : "";
+    /* Dec 21 (Marco): no clock under the list; it only speaks up when prices really stopped coming in (longer than a long weekend) */
+    { const old = c.at && Date.now() - Date.parse(c.at) > 100*36e5; $("stAt").hidden = !old; $("stAt").textContent = old ? "Prices from " + new Date(c.at).toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric", timeZone:"America/Santo_Domingo"}) : ""; }
     { // gold and silver, price per ounce (doc invest/ibkr.metales, filled in by the price worker with the stock prices)
       const mt = (ibkr||{}).metales || {}, el = $("stMetals"), M = [["oro","Gold","XAU","Au","linear-gradient(135deg,#F6D87A,#C9A227)"],["plata","Silver","XAG","Ag","linear-gradient(135deg,#E8EBEF,#9AA3AE)"]];
       const rowsM = M.map(m => { const x = mt[m[0]], p = x && Number(x.precio), pv = x && Number(x.prev); if(!(p>0)) return ""; const d = pv>0 ? (p/pv-1)*100 : 0;
