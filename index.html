@@ -2346,7 +2346,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222013424";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222024341";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2622,18 +2622,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <button class="primary" id="save" disabled>Log deposit</button>
   </section>
 
-  <section id="s-prox">
-    <h2 class="edh">Expected income <button type="button" class="edbtn" id="upEdit">Edit</button></h2>
-    <div class="uptot num" id="upTot"></div>
-    <ul class="up" id="up"><li class="empty skl" aria-label="Loading"><i></i><i></i><i></i></li></ul>
-  </section>
-
   <section id="s-net">
     <h2>Net worth</h2>
     <div class="owed num" id="netTotal"></div>
     <div class="sbar" id="netBar"></div>
     <div class="owsplit num" id="netSplit"></div>
-  <details class="past" id="s-cc" open><summary>Accounts</summary>
+  <details class="past" id="s-cc" hidden style="display:none"><summary>Accounts</summary>
     <div class="cc num" id="ccBox" style="grid-template-columns:1fr 1fr;cursor:pointer" title="Tap for past updates">
       <div><b id="ccBal">—</b><span id="ccWhen">No balance logged yet.</span></div>
       <div><b id="ccCover">—</b><span>of expenses covered</span></div>
@@ -2659,6 +2653,14 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <script>document.getElementById("ccBox").addEventListener("click",()=>{const h=document.getElementById("ccHist");h.hidden=!h.hidden;});</script>
   </details>
   </section>
+
+  <section id="s-prox">
+    <h2 class="edh">Expected income <button type="button" class="edbtn" id="upEdit">Edit</button></h2>
+    <div class="uptot num" id="upTot"></div>
+    <ul class="up" id="up"><li class="empty skl" aria-label="Loading"><i></i><i></i><i></i></li></ul>
+  </section>
+
+
 
   </div>
 
@@ -5291,7 +5293,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("proj").innerHTML = "You made it. Everything from here on is extra.";
     } else {
       let txt = rate>0
-        ? !plazo ? `${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b> at your current pace` : `At your current pace you’ll reach ${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b>` + (late(projHit[meta]) ? `, after your deadline.` : `, within your deadline.`)
+        ? !plazo ? `${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b>` : `At your current pace you’ll reach ${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b>` + (late(projHit[meta]) ? `, after your deadline.` : `, within your deadline.`)
         : `Not enough savings yet to project.`;
       $("proj").innerHTML = txt;
     }
@@ -6310,46 +6312,70 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("netBar").innerHTML = all>0 ? parts.map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
     $("netSplit").innerHTML = parts.filter(([n,v])=>v>0||n==="Savings").map(([n,v,c])=>`<a><span><i style="background:var(${c})"></i>${n}</span><b>${fmt(v)}</b><small>${all>0?Math.round(v/all*100):0}%${n==="Checking"&&!ccE.last?" · not logged":n==="Cash"&&spWallet()===null?" · not logged":""}</small></a>`).join("");
     { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
-      const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
-      const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
+      /* Dec 22 (Marco): one list of accounts, biggest first; Popular checking + Popular dollars are one row; tap a row to fix its balance or move money */
+      const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"], ownU = !(window.MP_ME && !window.MP_ME.owner);
+      const usdPartNm = ((usdAcc&&/^usd account$/i.test(usdAcc.label||""))?"":(usdAcc&&usdAcc.label))||"Popular USD";
+      const keyOf = n => n==="Savings" ? "bhd" : n==="Checking" ? "popular" : n==="Cash" ? "cash" : /ibkr|interactive/i.test(n) ? "ibkr" : n===usdPartNm ? "usd" : "";
+      let mineP = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).map(([n,v,c])=>({n:nl(n), raw:n, v, c, x:note(n), k:keyOf(n)}));
+      const ckP = mineP.find(a=>a.k==="popular"), usP = mineP.find(a=>a.k==="usd");
+      if(ownU && ckP && usP){ mineP = mineP.filter(a=>a!==ckP && a!==usP); mineP.push({n:"Checking", raw:"Checking", v:ckP.v+usP.v, c:"--c-cc", x:"", k:"popular", usd:usP.v, cc:ckP.v}); }
+      else if(ownU && usP){ usP.n = "Popular"; usP.raw = "Checking"; usP.x = "dollars"; }
+      mineP.sort((a,b)=>b.v-a.v); mineP.forEach((a,i)=>{ if(a.c==="--c-cc" || !a.c) a.c = "--c-cc"; else a.c = COL[i%COL.length]; });
+      const ownSum = mineP.reduce((t,a)=>t+a.v,0), pc = v => ownSum>0 ? Math.round(v/ownSum*100) : 0;
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
-      const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
-      $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
-      $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
-    { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
-      const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
-      const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
-      const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
-      const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
-      $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
-      $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
-    { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
-      const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
-      const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
-      const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
-      const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
-      $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
-      $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
-    { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
-      const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
-      const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
-      const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
-      const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
-      $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
-      $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
-    { const nl = n => n.startsWith("Lent: ") ? n.slice(6) : n, note = n => n.startsWith("Lent: ") ? "holding" : n==="Checking"&&!ccE.last ? "not logged" : n==="Cash"&&spWallet()===null ? "not logged" : "";
-      const COL = ["--c-sav","--c-al","--c-cc","--c-pk","--c-nl"];
-      const mine = parts.filter(([n,v])=>n!=="Owed to you" && (v>0||n==="Savings")).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>[nl(n),v,COL[k%COL.length],note(n)]);
-      const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
-      const sum = L => L.reduce((t,x)=>t+x[1],0), pc = v => all>0 ? Math.round(v/all*100) : 0;
-      $("netBar").innerHTML = all>0 ? [...mine, ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
-      const grp = (t, L) => L.length ? `<div class="nw-g${L.length===1&&L[0][0]===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(sum(L))}</b></div>${L.map(([n,v,c,x])=>`<div class="nw-r">${window.__bk?window.__bk(n,c,x):`<i style="background:var(${c})"></i><span>${spEsc(n)}${x?` <small>· ${x}</small>`:""}</span>`}<b>${fmt(v)}</b><small>${pc(v)}%</small></div>`).join("")}</div>` : "";
-      $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mine) + grp("Owed to you", owed); }
+      window.__accMap = {}; mineP.forEach(a=>{ if(a.k) window.__accMap[a.k] = {name: a.k==="bhd" ? (ownU ? "BHD" : "Savings") : a.k==="popular" ? "Popular" : a.k==="cash" ? "Cash" : a.n, v:a.v, cc:a.cc, usd:a.usd}; });
+      $("netBar").innerHTML = all>0 ? [...mineP.map(a=>[a.n,a.v,a.c]), ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
+      const grp = (t, L, withPc) => L.length ? `<div class="nw-g${L.length===1&&L[0].n===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(L.reduce((a,x)=>a+x.v,0))}</b></div>${L.map(a=>`<div class="nw-r${a.k?" nw-tap":""}"${a.k?` data-acc="${a.k}" role="button" tabindex="0"`:""}>${window.__bk?window.__bk(a.k==="popular"?"Checking":a.k==="bhd"?"Savings":a.n,a.c,a.x):`<i style="background:var(${a.c})"></i><span>${spEsc(a.n)}${a.x?` <small>· ${a.x}</small>`:""}</span>`}<b>${fmt(a.v)}</b><small>${withPc?pc(a.v)+"%":""}</small></div>`).join("")}</div>` : "";
+      $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mineP, true) + grp("Owed to you", owed.map(([n,v,c,x])=>({n,raw:n,v,c,x,k:""})), false); }
   }
+  /* Dec 22 (Marco): tap an account in the list -> its balance, "Fix balance" and "Move money" (they use the same saving code as before) */
+  (function(){
+    const sh = $("netSplit"); if(!sh) return;
+    const esc2 = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const closeAcc = () => { $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; };
+    function openAcc(k){
+      const a = (window.__accMap||{})[k]; if(!a) return;
+      if(k==="ibkr"){ const t = document.getElementById("tab-stocks"); if(t) t.click(); return; }
+      const fixable = k==="bhd" || k==="popular" || k==="cash", bal = k==="popular" && a.cc != null ? a.cc : a.v;
+      let h = `<h3>${esc2(a.name)}</h3><div class="r"><span>${k==="popular" ? "Checking" : "Balance"}</span><b>${fmt(bal)}</b></div>` + (k==="popular" && a.usd ? `<div class="r"><span>Dollars</span><b>${fmt(a.usd)}</b></div>` : "");
+      if(fixable){
+        h += `<div style="margin-top:16px"><div class="hint" style="margin:0">Fix balance</div><div class="snap-type"><input id="accFix" inputmode="decimal" placeholder="What the bank shows" autocomplete="off" aria-label="Real balance"><button type="button" class="mini" id="accFixGo" disabled>Update</button></div></div>`;
+        const dirs = [["pb","Popular → BHD"],["bp","BHD → Popular"],["cb","Cash → BHD"],["cp","Cash → Popular"]], def = k==="bhd" ? "bp" : k==="popular" ? "pb" : "cb";
+        h += `<div style="margin-top:18px"><div class="hint" style="margin:0">Move money</div><select id="accDir" aria-label="Direction" style="width:100%;margin-top:8px">${dirs.map(d=>`<option value="${d[0]}"${d[0]===def?" selected":""}>${d[1]}</option>`).join("")}</select><div class="snap-type"><input id="accAmt" inputmode="decimal" placeholder="Amount (RD$)" autocomplete="off" aria-label="Amount to move"><button type="button" class="mini" id="accMvGo" disabled>Move</button></div></div>`;
+      } else h += `<p class="sub" style="margin-top:12px">${k==="usd" ? "Updates from your bank emails." : "Counted in your total."}</p>`;
+      h += `<button type="button" class="snap-x" id="accX">Close</button>`;
+      $("snapBody").innerHTML = h; $("snapDlg").hidden = false;
+      $("accX").onclick = closeAcc;
+      if(!fixable) return;
+      const fx = $("accFix"), go = $("accFixGo"), am = $("accAmt"), mv = $("accMvGo");
+      fx.addEventListener("input", () => { go.disabled = fx.value.trim()===""; });
+      am.addEventListener("input", () => { mv.disabled = !(parseAmt(am.value) > 0); });
+      go.onclick = async () => {
+        if(!db) return; const v = parseAmt(fx.value); go.disabled = true;
+        try{
+          if(k==="popular"){ $("ccIn").value = fx.value; $("ccSave").disabled = false; await $("ccSave").onclick(); }
+          else if(k==="cash"){ $("spCount2").value = fx.value; $("spCountSave").disabled = false; await $("spCountSave").onclick(); }
+          else {
+            const have = window.__patoBhdNow, diff = Math.round((v - (have||0))*100)/100, dt = today(), now = Date.now();
+            if(Math.abs(diff) < 0.005){ toast("Already matches", `BHD ${fmt(v)}`); closeAcc(); return; }
+            let id = "ajuste-" + dt.replace(/-/g,""), n = 1; const used = {}; entries.forEach(x => used[x.id] = 1);
+            while(used[id]) id = "ajuste-" + dt.replace(/-/g,"") + "-" + (++n);
+            const note = `Adjustment to match the bank (BHD ${fmt(v)})`;
+            await db.collection("entries").doc(id).set(diff > 0 ? {type:"in", source:"Otro", motivo:"ajuste", amount:diff, date:dt, createdAt:now, note} : {type:"out", source:"Retiro", motivo:"ajuste", amount:-diff, date:dt, createdAt:now, note});
+            toast("BHD is now " + fmt(v), (diff>0?"+":"−") + fmt(Math.abs(diff)));
+          }
+          closeAcc();
+        }catch(e){ console.error(e); warnMsg("Couldn’t save the balance."); go.disabled = false; }
+      };
+      mv.onclick = async () => {
+        mv.disabled = true; $("mvDir").value = $("accDir").value; $("mvAmt").value = am.value; $("mvDate").value = today(); $("mvSave").disabled = false;
+        try{ await $("mvSave").onclick(); }catch(e){ console.error(e); }
+        closeAcc();
+      };
+    }
+    sh.addEventListener("click", e => { const r = e.target.closest("[data-acc]"); if(r) openAcc(r.dataset.acc); });
+    sh.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.dataset && e.target.dataset.acc){ e.preventDefault(); openAcc(e.target.dataset.acc); } });
+  })();
   // league rakeback per Monday: average of the weeks so far (first week left out), counting weeks earned but not paid yet
   function ligaAvg(){
     const lw = {};
@@ -8172,9 +8198,9 @@ TRACKER DATA:
     b.setAttribute("aria-label", d ? "Show amounts" : "Hide amounts"); b.setAttribute("aria-pressed", d); }
   function set(d){ d ? on() : off(); try{ localStorage.setItem(KEY, d ? "1" : ""); }catch(e){} paint(); }
   function place(){
-    var s = document.getElementById("saved"); if(!s || document.getElementById("discBtn")) return;
+    var s = document.getElementById("s-goal"); if(!s || document.getElementById("discBtn")) return;
     var b = document.createElement("button"); b.type = "button"; b.id = "discBtn"; b.onclick = function(e){ e.stopPropagation(); set(!H.classList.contains("pato-discreet")); };
-    s.parentNode.insertBefore(b, s.nextSibling); paint();
+    s.appendChild(b); paint();
   }
   place(); var d = false; try{ d = localStorage.getItem(KEY) === "1"; }catch(e){} if(d) set(true);
   setInterval(place, 2000);
@@ -10614,11 +10640,11 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   function rare(c){ return c.indexOf("rare") >= 0 || c.indexOf("big") >= 0; }
   function chip(c){
     var g = $("pkGd"); if(!c || !c.delta){ if(g) g.remove(); return; }
-    if(!g){ g = document.createElement("div"); g.id = "pkGd"; proj.parentNode.insertBefore(g, proj.nextSibling); setTimeout(function(){ g.setAttribute("data-still", ""); }, 1700); }   /* its entrance plays once, not on every visit to the tab */
+    if(!g){ g = document.createElement("div"); g.id = "pkGd"; proj.appendChild(g); setTimeout(function(){ g.setAttribute("data-still", ""); }, 1700); }   /* its entrance plays once, not on every visit to the tab */
     var n = Math.abs(c.delta), sooner = c.delta < 0;
     var key = c.delta + ":" + c.d; if(g.dataset.k === key) return; g.dataset.k = key;
     g.className = "pk-gd num" + (sooner ? "" : " late");
-    g.innerHTML = "<i>" + (sooner ? "&larr;" : "&rarr;") + "</i>" + n + " day" + (n>1?"s":"") + (sooner ? " sooner" : " later");
+    g.innerHTML = " &middot; " + n + " day" + (n>1?"s":"") + (sooner ? " sooner" : " later");
   }
   function tick(){
     var gp = window.__goalProj; if(!gp || !(window.MP_ME||{}).uid) return;
@@ -11134,7 +11160,12 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
 #s-goal>.pct .fill{display:none!important}
 #s-goal>.totals{order:2;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.4)}
 #s-goal>.totals small,#s-goal>.totals small *{color:rgba(255,255,255,.86)!important}
-#s-goal>.totals #discBtn{color:#fff!important}
+#s-goal>#discBtn{position:absolute;top:10px;right:52px;width:32px;height:32px;margin:0;z-index:4;background:rgba(0,0,0,.2);color:#fff!important}
+#s-goal>#discBtn svg{width:17px;height:17px}
+#savSplit{display:none!important}
+#s-goal>#left{display:none!important}
+#proj #pkGd{display:inline;margin:0;padding:0;border:0;background:none;font-size:inherit;color:#7FD6A0;font-weight:600}#proj #pkGd.late{color:#cdb98a}
+#netSplit .nw-tap{cursor:pointer}#netSplit .nw-tap:active{opacity:.6}
 #s-goal>.since{order:3;align-self:flex-start;background:rgba(4,20,15,.5)!important}
 #s-goal>#pond{order:4;height:198px;margin:0 -22px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #s-goal>#left{order:5;margin-top:6px;font-size:1rem}
@@ -11280,7 +11311,7 @@ html #s-goal.hero{padding-bottom:20px!important}
           if(dd > far){ far = dd; best = [x, y]; } } p.x = best[0]; p.y = best[1]; }
       plants.push(p); }); }
   function drawPlant(g, p, z, tm){ var i, q, a, s = p.i * 5.3; g.save(); g.translate(p.x, p.y); if(plants.length > 21 && p.d !== undefined || p.many) z *= plants.length > 60 ? .66 : .82; g.scale(z, z); g.lineCap = "round";
-    if(p.k === "reed"){ g.strokeStyle = "#7FC48F"; g.lineWidth = 1.7; for(i = 0; i < 5; i++){ a = 13 + seed(s + i) * 10; g.beginPath(); g.moveTo(i * 3 - 6, 0); g.quadraticCurveTo(i * 3 - 6, -a * .6, i * 3 - 6 + (i - 2) * 1.8, -a); g.stroke(); } }
+    if(p.k === "reed"){ g.fillStyle = "rgba(0,0,0,.2)"; g.beginPath(); g.ellipse(0, 1, 10, 2.2, 0, 0, 7); g.fill(); g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 1; g.beginPath(); g.ellipse(0, 1, 12, 2.8, 0, 0, 7); g.stroke(); g.strokeStyle = "#7FC48F"; g.lineWidth = 1.7; for(i = 0; i < 5; i++){ a = 13 + seed(s + i) * 10; g.beginPath(); g.moveTo(i * 3 - 6, 0); g.quadraticCurveTo(i * 3 - 6, -a * .6, i * 3 - 6 + (i - 2) * 1.8, -a); g.stroke(); } }
     else if(p.k === "cattail"){ [[-5, 30], [0, 42], [6, 35]].forEach(function(c, j){ g.strokeStyle = "#86BF7A"; g.lineWidth = 1.7; g.beginPath(); g.moveTo(c[0], 0); g.quadraticCurveTo(c[0], -c[1] * .5, c[0] + (j - 1) * 2, -c[1]); g.stroke(); g.strokeStyle = "#A9683C"; g.lineWidth = 4.6; g.beginPath(); g.moveTo(c[0] + (j - 1) * 1.8, -c[1] + 3); g.lineTo(c[0] + (j - 1) * 1.5, -c[1] + 12); g.stroke(); }); }
     else if(p.k === "lily"){ g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(0, 2, 12, 4, 0, 0, 7); g.fill(); g.fillStyle = "#58B27C"; a = seed(s) * 5; g.beginPath(); g.moveTo(0, 0); g.ellipse(0, 0, 12, 4.2, 0, a + .35, a + Math.PI * 2 - .15); g.fill(); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = .8; g.stroke(); }
     else if(p.k === "iris"){ g.strokeStyle = "#7FC48F"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, 3); g.lineTo(0, -12); g.moveTo(0, 2); g.quadraticCurveTo(5, -3, 7, -8); g.stroke(); g.fillStyle = "#8FA6FF"; [[-3.6, -14, -.7], [3.6, -14, .7], [0, -17, 0]].forEach(function(c){ g.beginPath(); g.ellipse(c[0], c[1], 2.5, 4.6, c[2], 0, 7); g.fill(); }); g.fillStyle = "#FFE08A"; g.beginPath(); g.arc(0, -13, 1.6, 0, 7); g.fill(); }
@@ -11314,10 +11345,11 @@ html #s-goal.hero{padding-bottom:20px!important}
     if(at > .4 && tail > 2){ var lay = function(w, a){ var q = c.createLinearGradient(0, 0, tail, 0); q.addColorStop(0, "rgba(226,182,95," + a * .25 + ")"); q.addColorStop(1, "rgba(250,220,145," + a + ")"); c.strokeStyle = q; c.lineWidth = w; c.lineCap = "round"; c.beginPath(); for(var x = 0; x <= tail; x += 5) x ? c.lineTo(x, wy(x)) : c.moveTo(x, wy(x)); c.stroke(); }; lay(13, .14); lay(5, .75); lay(1.6, .95); }
     // the next stop: a small gold buoy just ahead
     var ng = window.__nearGoal, isPad = ng && pads.some(function(p){ return p.v === ng.h; });
-    if(ng && !isPad && ng.h < meta){ var bx = Math.max(X(ng.h / meta * 100), hx + 9), bob = Math.sin(T * 1.8) * 1.4 * (.3 + .7 * amp); c.fillStyle = "rgba(250,220,145,.18)"; c.beginPath(); c.ellipse(bx, ly + 4, 9 + bob, 3, 0, 0, 7); c.fill(); c.fillStyle = "#E2B65F"; c.beginPath(); c.arc(bx, ly - 1 + bob, 4.2, 0, 7); c.fill(); c.fillStyle = "#FFF6DF"; c.fillRect(bx - 4, ly - 2 + bob, 8, 1.8); }
+    if(ng && !isPad && ng.h < meta){ var bx = Math.max(X(ng.h / meta * 100), hx + 9), bob = Math.sin(T * 1.8) * 1.4 * (.3 + .7 * amp); c.fillStyle = "rgba(250,220,145,.18)"; c.beginPath(); c.ellipse(bx, ly + 4, 9 + bob, 3, 0, 0, 7); c.fill(); c.fillStyle = "#E2B65F"; c.beginPath(); c.arc(bx, ly - 1 + bob, 4.2, 0, 7); c.fill(); c.fillStyle = "#FFF6DF"; c.fillRect(bx - 4, ly - 2 + bob, 8, 1.8);
+      var lx = Math.max(hx + 52, Math.min(W - 60, bx + 10)); c.textAlign = "center"; c.font = "600 11px Inter,-apple-system,system-ui,sans-serif"; c.fillStyle = "rgba(255,255,255,.78)"; c.fillText(ng.h >= 1e6 ? (ng.h / 1e6) + "M" : Math.round(ng.h / 1e3) + "k", lx, ly - 27); c.fillStyle = "rgba(250,220,145,.95)"; c.fillText("RD$" + Math.round(ng.left).toLocaleString("en-US") + " to go", lx, ly - 14); }
     // lotuses: open when reached, opening as you get close
     c.textAlign = "center"; c.font = "600 11px Inter,-apple-system,system-ui,sans-serif";
-    pads.forEach(function(p, j){ p.b += ((p.ok ? 1 : p.open * .55) - p.b) * Math.min(1, dt * 2); var bo = Math.sin(T * 1.1 + j * 2) * 1.1 * (.3 + .7 * amp) + (p.k ? Math.sin(p.k * 9) * p.k * 5 : 0); if(p.k) p.k = Math.max(0, p.k - dt * 1.6); lotus(p.x, p.y + bo, p.b, p.ok); c.fillStyle = "rgba(255,255,255," + (p.ok ? .92 : .66) + ")"; c.fillText(p.n, p.x, p.y + 18); });
+    pads.forEach(function(p, j){ p.b += ((p.ok ? 1 : p.open * .55) - p.b) * Math.min(1, dt * 2); var bo = Math.sin(T * 1.1 + j * 2) * 1.1 * (.3 + .7 * amp) + (p.k ? Math.sin(p.k * 9) * p.k * 5 : 0); if(p.k) p.k = Math.max(0, p.k - dt * 1.6); lotus(p.x, p.y + bo, p.b, p.ok); c.fillStyle = "rgba(255,255,255," + (p.ok ? .92 : .66) + ")"; c.fillText(p.n, p.x, p.y + 18); if(ng && !p.ok && p.v === ng.h && ng.left > 0){ c.fillStyle = "rgba(250,220,145,.95)"; c.fillText("RD$" + Math.round(ng.left).toLocaleString("en-US") + " to go", p.x, p.y + 31); } });
     // what your closed days added
     var mv = .3 + .7 * amp; plants.forEach(function(p){ if(!p.live) return; var o = p.k === "koi" ? {x: p.x + Math.sin(T * .32 + p.i) * 34, y: p.y + Math.sin(T * .7 + p.i) * 3, dir: Math.cos(T * .32 + p.i) < 0 ? -1 : 1} : p.k === "dragonfly" ? {x: p.x + Math.sin(T * .9 + p.i * 2) * 15 * mv, y: p.y + Math.sin(T * 1.7 + p.i) * 6 * mv} : {x: p.x, y: p.y + Math.sin(T * 1.2 + p.i) * 1.3 * mv}; o.k = p.k; o.i = p.i; o.many = plants.length > 21; if(p !== fresh) drawPlant(c, o, 1, T); });
     if(fresh){ freshAt += dt; var fz = Math.min(1, freshAt / .9), fe = 1 + 2.7 * Math.pow(fz - 1, 3) + 1.7 * Math.pow(fz - 1, 2), fr = Math.min(1, freshAt / 2.4), fg = c.createRadialGradient(fresh.x, fresh.y - 8, 0, fresh.x, fresh.y - 8, 44); fg.addColorStop(0, "rgba(255,232,168," + (.65 * (1 - fr)).toFixed(3) + ")"); fg.addColorStop(1, "rgba(255,232,168,0)"); c.fillStyle = fg; c.fillRect(fresh.x - 44, fresh.y - 52, 88, 88); drawPlant(c, fresh, Math.max(.01, RM ? 1 : fe), T); if(freshAt > 2.4 || RM){ fresh = null; bg = null; } }
