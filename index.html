@@ -831,7 +831,6 @@ html[data-palette^="goyard"] .sp-lim{font-family:var(--sans)}
 #p-spending .sp-dtop{display:flex;justify-content:center;margin:14px 0 4px}#p-spending .sp-dtop[hidden]{display:none}#p-spending .sp-dtop .dwrap{width:var(--dn,180px);margin:0}.sp-dtop .dcenter{padding:0 22%!important}
 .sf-bar{display:flex;gap:3px;height:8px;margin:14px 0 6px}.sf-bar i{border-radius:4px;min-width:4px}
 #spFrom .acc-r{width:100%;height:42px;padding:0;border:0;background:none;font:inherit;text-align:left;color:inherit;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}#spFrom .sf-bar+.acc-r{border-top:0}
-.sp-play{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:42px;padding:0;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);background:none;color:var(--muted);font:inherit;font-size:.875rem;text-align:left;cursor:pointer}.sp-play[hidden]{display:none}.sp-play small{opacity:.8;margin-left:4px}
 .sp-pace{margin-top:8px;font-size:.875rem;color:var(--muted)}
 .sp-pace b{color:var(--ink)}
 .sp-cats{display:grid;gap:10px}
@@ -2352,7 +2351,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222033227";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222033634";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2681,7 +2680,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="sp-pace num" id="spPace"></div>
     <div class="sp-donut sp-dtop" id="spDnTop" hidden></div>
     <div class="sp-from num" id="spFrom" hidden></div>
-    <button type="button" class="sp-play num" id="spPlay" hidden></button>
     <div class="sa-gm" id="saGmRow"><div><b>Bank activity</b><small id="saGmT">…</small></div><button type="button" class="mini" id="saGm">Refresh</button></div><!--/saGm-->
               </div>
 
@@ -6509,9 +6507,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     { const live = [...S.card, ...S.cash, ...S.sav, ...S.tr], A = [["sav","Savings","#17A85C"],["pop","Checking","#3D83EA"],["cash","Cash","#B5E5C6"]].map(([k,n,c])=>({k,n,c,v:live.filter(t=>spAcct(t)===k).reduce((a,t)=>a+spAmt(t),0)})).filter(a=>a.v>0.5).sort((a,b)=>b.v-a.v), box = $("spFrom");
       box.hidden = !A.length;
       box.innerHTML = !A.length ? "" : `<div class="sf-bar">${A.map(a=>`<i style="flex:${a.v.toFixed(2)} 1 0;background:${a.c}"></i>`).join("")}</div>` + A.map(a=>`<button type="button" class="acc-r" data-sf="${a.k}">${a.k==="cash" ? `<i class="bk cashb"><svg viewBox="0 0 24 24">${SP_LOOK.cash[1]}</svg></i><span>Cash</span>` : window.__bk(a.n, a.k==="sav" ? "--c-sav" : "--c-cc")}<b>${fmt(a.v)}</b><small>${Math.round(a.v/S.total*100)}%</small></button>`).join("");
-      box.querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { spFilter = b.dataset.sf; renderSpend(); $("s-spledger").scrollIntoView({behavior:"smooth", block:"start"}); });
-      const pl = Math.round(playMonth(spMonth)), pb = $("spPlay"); pb.hidden = Math.abs(pl) < 1;
-      if(pl){ pb.innerHTML = `<span>Play${isNow ? " this month" : ` in ${mName}`} <small>not counted here</small></span><b class="${pl<0?"late":"profit"}">${pl<0?"−":"+"}${fmt(Math.abs(pl))}</b>`; pb.onclick = () => { const t = $("tab-poker"); if(t) t.click(); }; } }
+      box.querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { spFilter = b.dataset.sf; renderSpend(); $("s-spledger").scrollIntoView({behavior:"smooth", block:"start"}); }); }
     // pace + link to the checking account balance
     const parts = [];
     if(isNow && spend.length){
