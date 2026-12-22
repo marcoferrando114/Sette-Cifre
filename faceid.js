@@ -44,7 +44,9 @@
     if (gateShown) { signedIn = false; setLocked(false); return; }
     if (nowIn && !signedIn) {
       signedIn = true;
-      if (cred) { setLocked(true); unlock(true); }
+      if (cred) { setLocked(true);
+        // the opening plays in full first, then Face ID asks (Marco, Dec 22)
+        if (window.__opn) window.addEventListener("pato-opened", function(){ if (!lock.hidden) unlock(true); }, { once: true }); else unlock(true); }
       else if (supported) { var asked = false; try { asked = !!localStorage.getItem(ASKED); } catch(e) {} if (!asked) offer.hidden = false; }
     }
   }
