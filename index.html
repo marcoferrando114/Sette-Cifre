@@ -2351,7 +2351,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222035820";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222040559";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2918,21 +2918,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
   <div class="tabp" role="tabpanel" id="p-trends" aria-labelledby="tab-trends" hidden>
   <section id="s-evo">
-    <div class="chead">
-      <h2>Savings over time</h2>
-      <div class="ctrls">
-        
-        <div class="seg" role="group" aria-label="Period"><button type="button" data-rng="30" aria-pressed="true">30</button><button type="button" data-rng="60" aria-pressed="false">60</button><button type="button" data-rng="90" aria-pressed="false">90</button><button type="button" data-rng="180" aria-pressed="false">180</button><button type="button" data-rng="todo" aria-pressed="false">All</button></div>
-      </div>
-    </div>
-    <div class="cwrap" id="cWrap"><div class="ctip" id="cTip"></div><div id="cSvg"></div></div>
-    <div class="legend" id="cLegend"></div>
-    <div class="stats num cstats" id="cStats" hidden></div>
-    <div class="mblock">
-      <div class="mhead"><h3 class="mt">Income by month</h3><div class="mnav"><button class="mini" type="button" id="rptOpen">Monthly report</button></div></div>
-      <div class="bwrap" id="bWrap"><div class="ctip" id="bTip"></div><div id="bSvg"></div></div>
-      <div class="blegend" id="bLegend"></div>
-    </div>
+    <div class="tr-head"><span id="trL"></span><b class="num" id="trV"></b><small class="num" id="trS"></small></div>
+    <div class="cwrap" id="cWrap"><div id="cSvg"></div></div>
+    <div class="seg tr-seg" role="group" aria-label="Period"><button type="button" data-rng="30" aria-pressed="true">1M</button><button type="button" data-rng="90" aria-pressed="false">3M</button><button type="button" data-rng="180" aria-pressed="false">6M</button><button type="button" data-rng="todo" aria-pressed="false">All</button></div>
     <div class="mblock" id="s-month" hidden style="display:none">
     <div class="mhead"><h3 id="mTitle" class="mt">Monthly summary</h3>
       <div class="mnav"><button class="mini" type="button" id="mPrev" aria-label="Previous month">‹</button><button class="mini" type="button" id="mNext" aria-label="Next month">›</button></div></div>
@@ -2944,6 +2932,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     </div>
   </div>
   </section>
+  <section id="s-flow">
+    <h2 id="flT"></h2>
+    <div class="fl-leg num" id="flLeg"></div>
+    <div class="fl-bars num" id="flBars"></div>
+    <div class="fl-rows num" id="flRows"></div>
+  </section>
+  <section id="s-rpt"><button type="button" class="rpt-row1" id="rptOpen"><span>Monthly report</span><i aria-hidden="true">›</i></button></section>
 
   <section id="s-asis" hidden>
     <div class="ahead"><h2>Ask Claude</h2><button class="mini" type="button" id="aReset" hidden>New conversation</button></div>
@@ -4695,21 +4690,15 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const inK = x => !!x && x.startsWith(k);
     const last = (()=>{ const d=new Date(Number(k.slice(0,4)), Number(k.slice(5)), 0); return `${k}-${pad(d.getDate())}`; })();
     const isNow = k === today().slice(0,7);
-    // income by source (same rules as the Trends chart)
-    const v = {nl:0,al:0,rb:0,pk:0,int:0,ot:0};
-    entries.filter(e=>inK(e.date)).forEach(e => { const c=bCat(e.source); if(c && (e.type!=="out" || POKER_SRC.includes(e.source))) v[c] += e.type==="out" ? -e.amount : e.amount; });
-    pokerOtra.filter(x=>inK(x.fecha)).forEach(x => { const c=bCat(x.source); if(c) v[c] += x.monto; });
-    v.int = interestIn(k);
-    const income = BCATS.map(c=>[c[1], v[c[0]]]).filter(r=>Math.abs(r[1])>=1).sort((a,b)=>b[1]-a[1]);
-    const r = rateFor(k);
+    // same numbers as the Trends tab
+    const fl = monthFlow(k), income = Object.entries(fl.inn).sort((a,b)=>b[1]-a[1]);
+    const r = {inc:fl.inc, saved:fl.chg, rate:fl.inc>0 ? (fl.inc-fl.exp)/fl.inc : null};
     // spending by category (card, cash, from savings, transfers), merged by name
     const S = spSummary(k), by = {};
     [...S.card, ...S.cash, ...S.sav, ...S.tr].forEach(t=>{ const key = spIsManual(t) && !t.fromSav && (!t.cat || t.cat==="other") ? "cash" : spCatOf(t); const n = spCat(key); by[n]=(by[n]||0)+spAmt(t); });
     const cats = Object.entries(by).filter(x=>x[1]>0.5).sort((a,b)=>b[1]-a[1]);
     // savings balance at the start and end of the month
-    const bal = upTo => entries.filter(e=>e.date && e.date<=upTo).reduce((t,e)=>t+(e.type==="out"?-e.amount:e.amount),0);
-    const dPrev = new Date(Number(k.slice(0,4)), Number(k.slice(5))-1, 0);
-    const start = bal(iso(dPrev)), end = bal(isNow ? today() : last);
+    const start = fl.start, end = fl.end;
     // loans and debts
     const lent = loans.filter(l=>l.createdAt && iso(new Date(l.createdAt)).startsWith(k)).reduce((t,l)=>t+l.monto,0);
     let collL = 0;
@@ -4734,22 +4723,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
                  + pagos.filter(x=>String(x.nombre||"").trim().toLowerCase()===k2 && upTo(x.fecha)).reduce((a,x)=>a+x.monto,0);
       return t + Math.max(0, tot - paid);
     },0);
-    // checking: last balance logged on or before that day, minus what went out after it (same rules as the live estimate)
-    const ccLast = [...corriente].filter(c=>upTo(c.date)).sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0))[0];
-    let cc = null;
-    if(ccLast){
-      const after = t => upTo(t.date) && (t.date > ccLast.date || (t.date===ccLast.date && (t.ts||0) > (ccLast.createdAt||0)));
-      cc = Number(ccLast.saldo)||0;
-      spend.filter(t=>spLive(t) && after(t)).forEach(t => {
-        if(spIsCard(t) || spIsCashOut(t)) cc -= spAmt(t);
-        else if(spIsTransfer(t)) cc -= (Number(t.amount)||0);
-        else if(spIsIn(t)) cc += spAmt(t);
-      });
-      cc = Math.max(0, cc);
-    }
-    // cash in hand is only known for today
-    const cash = isNow && spWallet()!==null ? spWallet() : null;
-    return {k, isNow, last, asOf, income, r, cats, spent:S.total, start, end, lent, collL, collD, owedD, owedL, cc, cash};
+    // money someone was still holding for you on that day was already inside savings (Dad's 307k until Dec 16), so it isn't counted twice
+    const held = Math.min(owedD, entries.filter(e=>e.type==="out" && e.source==="Préstamo" && e.traslado && (e.date||"") > asOf).reduce((t,e)=>t+e.amount,0));
+    return {k, isNow, last, asOf, income, held, r, cats, spent:S.total, play:fl.out.Play||0, old:fl.out["Earlier bills"]||0, allOut:fl.exp, start, end, lent, collL, collD, owedD, owedL};
   }
   function rptRender(k){
     const D = rptData(k), meta = Number(config.meta)||1000000;
@@ -4757,7 +4733,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const sg = n => (n<0?"−":"+") + fmt(Math.abs(n));
     const incTot = D.income.reduce((t,x)=>t+x[1],0), catTot = D.cats.reduce((t,x)=>t+x[1],0), catMax = Math.max(1,...D.cats.map(x=>x[1]));
     const topCats = D.cats.length>9 ? [...D.cats.slice(0,8), [`${D.cats.length-8} more`, D.cats.slice(8).reduce((t,x)=>t+x[1],0)]] : D.cats;
-    const ccV = D.cc||0, cash = D.cash||0, asOfTxt = D.isNow ? "today" : "as of " + fmtDate(D.asOf, false);
+    const asOfTxt = D.isNow ? "today" : "as of " + fmtDate(D.asOf, false);
     const pS = Math.min(100, Math.max(0, D.start/meta*100)), pE = Math.min(100, Math.max(0, D.end/meta*100));
     $("rptPage").innerHTML = `
       <div class="rpt-hd"><div><small>Medio palo · Monthly report</small><h1>${rptEsc(mName)}</h1></div>
@@ -4766,7 +4742,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         <div><span>Income</span><b>${fmt(D.r.inc)}</b><i>logged this month</i></div>
         <div><span>Spent</span><b>${fmt(D.spent)}</b><i>card, cash and transfers</i></div>
         <div><span>Saved</span><b class="${D.r.saved>=0?"rpt-pos":"rpt-neg"}">${sg(D.r.saved)}</b><i>change in savings</i></div>
-        <div><span>Savings rate</span><b>${rateTxt(D.r.rate)}</b><i>of income kept</i></div>
+        <div><span>Savings rate</span><b>${rateTxt(D.r.rate)}</b><i>after everything that went out</i></div>
       </div>
       <div class="rpt-goal num">
         <div class="rpt-row"><b>Road to ${kfmt(meta)}</b><span>${fmt(D.start)} → <b>${fmt(D.end)}</b> · ${(D.end/meta*100).toFixed(1)}% of the goal</span></div>
@@ -4788,14 +4764,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         </div>
         <div>
           <h2>Spending by category</h2>
-          <table class="rpt-t">${topCats.length ? topCats.map(([n,v])=>`<tr><td>${rptEsc(n)} <span class="mut">${catTot?Math.round(v/catTot*100):0}%</span><span class="pb" style="width:${v/catMax*100}%"></span></td><td>${fmt(v)}</td></tr>`).join("") + `<tr class="tot"><td>Total</td><td>${fmt(catTot)}</td></tr>` : `<tr><td class="mut">No spending logged</td><td></td></tr>`}</table>
+          <table class="rpt-t">${topCats.length ? topCats.map(([n,v])=>`<tr><td>${rptEsc(n)} <span class="mut">${catTot?Math.round(v/catTot*100):0}%</span><span class="pb" style="width:${v/catMax*100}%"></span></td><td>${fmt(v)}</td></tr>`).join("") + `<tr class="tot"><td>Total</td><td>${fmt(catTot)}</td></tr>${D.play ? `<tr><td>Play losses</td><td>${fmt(D.play)}</td></tr>` : ""}${D.old ? `<tr><td>Earlier bills</td><td>${fmt(D.old)}</td></tr>` : ""}${D.play || D.old ? `<tr class="tot"><td>All money out</td><td>${fmt(D.allOut)}</td></tr>` : ""}` : `<tr><td class="mut">No spending logged</td><td></td></tr>`}</table>
           <h2>Net worth <span class="mut" style="text-transform:none;letter-spacing:0">(${asOfTxt})</span></h2>
           <table class="rpt-t">
-            <tr><td>Savings</td><td>${fmt(D.end)}</td></tr>
-            <tr><td>Checking${D.cc===null?" <span class='mut'>not logged</span>":""}</td><td>${fmt(ccV)}</td></tr>
-            ${D.isNow ? `<tr><td>Cash in hand${D.cash===null?" <span class='mut'>not logged</span>":""}</td><td>${fmt(cash)}</td></tr>` : ""}
-            <tr><td>Owed to you</td><td>${fmt(D.owedD+D.owedL)}</td></tr>
-            <tr class="tot"><td>Total</td><td>${fmt(D.end + ccV + cash + D.owedD + D.owedL)}</td></tr>
+            <tr><td>Savings, checking and cash</td><td>${fmt(D.end)}</td></tr>
+            <tr><td>Owed to you</td><td>${fmt(D.owedD+D.owedL-D.held)}</td></tr>
+            <tr class="tot"><td>Total</td><td>${fmt(D.end + D.owedD + D.owedL - D.held)}</td></tr>
           </table>
         </div>
       </div>
@@ -5312,7 +5286,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const plazo = config.plazo || ""; // no deadline: the projection gives the expected date
     const inicio = config.inicio || "2026-09-01";
     const elapsed = Math.max(1, daysBetween(inicio, today()) + 1);
-    const windfall = windfallNet();
+    /* Dec 22: the pace leaves out what won't repeat: the starting balance, anything from before the start date, and the league once it has stopped paying for 4 weeks */
+    const lgIn = entries.filter(e=>e.source==="Rakeback de la liga" && e.type!=="out"), lgLast = lgIn.map(e=>e.date||"").sort().pop(), lgOver = !!lgLast && daysBetween(lgLast, today()) > 28;
+    const once = entries.filter(e=>!WINDFALL_SRC.includes(e.source) && (e.source==="Saldo inicial" || (e.date||"") < inicio || (lgOver && e.source==="Rakeback de la liga"))).reduce((t,e)=>t+(e.type==="out"?-e.amount:e.amount),0);
+    const windfall = windfallNet() + once;
     const rate = (total - windfall) / elapsed;          // steady pace per day, player winnings left out
     const daysLeft = plazo ? Math.max(1, daysBetween(today(), plazo)) : 1;
     const needRate = Math.max(0, (meta - total) / daysLeft); // what you need per day from today on
@@ -6278,10 +6255,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     (typeof loans!=="undefined" ? loans : []).forEach(l => (Array.isArray(l.cuotasPagadas) ? l.cuotasPagadas : []).forEach(c => { if(c.destino===dest && after(c.fecha, c.ts)) s += Number(c.monto)||0; }));
     return s;
   }
-  function spWalletCalc(){
+  function spWalletCalc(upTo){
     if(!spWalletDoc || !Number.isFinite(Number(spWalletDoc.amount))) return null;
     const base = Number(spWalletDoc.amount), wd = spWalletDoc.date || "", wts = Number(spWalletDoc.ts)||0;
-    const after = (d, ts) => (d||"") > wd || ((d||"") === wd && (Number(ts)||0) > wts);
+    const after = (d, ts) => (!upTo || (d||"") <= upTo) && ((d||"") > wd || ((d||"") === wd && (Number(ts)||0) > wts));
     let inn = 0, out = 0;
     (typeof entries!=="undefined" ? entries : []).forEach(e => { if(e.type==="out" && e.motivo==="efectivo" && after(e.date, e.createdAt)) inn += Number(e.amount)||0; });
     spend.filter(t=>spLive(t) && !t.dupe && after(t.date, t.ts)).forEach(t => {
@@ -6292,6 +6269,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     inn += landedIn("cash", after);
     return {base, inn, out, total: Math.max(0, Math.round((base + inn - out)*100)/100)};
   }
+  /* every count is kept, so Trends knows how much cash there was on each day */
+  window.__walHist = (am, d) => { const w = spWalletDoc, h = w ? (Array.isArray(w.hist) && w.hist.length ? w.hist : [{date:w.date||d, amount:Number(w.amount)||0}]) : []; return h.filter(x => x.date !== d).concat([{date:d, amount:am}]).slice(-120); };
   function spWallet(){ const c = spWalletCalc(); return c ? c.total : null; }
   // withdrawals still waiting for an answer: not kept, and part of the cash not yet logged as an expense
   function spLeftOf(t){
@@ -6304,10 +6283,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   // checking balance now = last balance the user entered, minus what left checking after it (card purchases,
   // ATM cash, transfers incl. tax), plus money received. Same-day items count only if they have a later timestamp.
   const spIsIn = t => t.kind==="ingreso";
-  function ccEstimate(){
+  function ccEstimate(upTo){
     const last = [...corriente].sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0))[0];
     if(!last) return {est:0, out:0, inn:0, last:null};
-    const after = t => t.date > last.date || (t.date===last.date && (t.ts||0) > (last.createdAt||0));
+    const after = t => (!upTo || t.date <= upTo) && (t.date > last.date || (t.date===last.date && (t.ts||0) > (last.createdAt||0)));
     let out = 0, inn = 0;
     // Nov 27: rows paid from BHD (its card 6133, its transfers, receipts matched to the BHD card) never touch Popular checking
     spend.filter(t=>spLive(t) && after(t) && !(t.fromSav || t.bank==="bhd" || t.source==="bhd")).forEach(t => {
@@ -6315,7 +6294,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       else if(spIsTransfer(t)) out += (Number(t.amount)||0);
       else if(spIsIn(t) || spIsDep(t)) inn += spAmt(t);   // cash you deposit at Popular lands in checking (Nov 26)
     });
-    inn += landedIn("pop", (d, ts) => (d||"") > last.date || ((d||"") === last.date && (Number(ts)||0) > (last.createdAt||0)));
+    inn += landedIn("pop", (d, ts) => (!upTo || (d||"") <= upTo) && ((d||"") > last.date || ((d||"") === last.date && (Number(ts)||0) > (last.createdAt||0))));
     return {est: (Number(last.saldo)||0) - out + inn, out, inn, last};
   }
   /* where the money came from: BHD, Popular or cash (same rule for the split and the Transactions filters) */
@@ -7255,7 +7234,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
     const have = parseAmt($("spCount2").value);
     $("spCountSave").disabled = true;
     try{
-      await db.doc("spendMeta/wallet").set({amount:have, date:today(), ts:Date.now()});
+      await db.doc("spendMeta/wallet").set({amount:have, date:today(), ts:Date.now(), hist:window.__walHist(have, today())});
       $("spCount2").value="";
       toast(`Cash in hand: ${fmt(have)}`, "Saved");
     }catch(e){ toast("Couldn’t save", "Try again", true); }
@@ -7277,7 +7256,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
     // Nov 26: add the USD account (from the day it started) and the IBKR gain/loss day by day from its value history, so the line
     // follows what savings really did and today ends on the savings card total
     try{
-      const t = today(), fx = fxToday() || 60, cfg = (config.inversiones||[]).find(x=>/ibkr/i.test(x.nombre||"")), costRd = cfg ? Number(cfg.rd)||0 : 0;
+      const t = today(), fx = fxToday() || Number(ibkr && ibkr.tasa) || 60, cfg = (config.inversiones||[]).find(x=>/ibkr/i.test(x.nombre||"")), costRd = cfg ? Number(cfg.rd)||0 : 0;
       // Dec 6: the dollar account's balance by day (hist = [{date, amount}]), so a deposit today doesn't lift every past day
       const usdH = usdAcc ? ((usdAcc.hist && usdAcc.hist.length) ? usdAcc.hist.slice() : (usdAcc.date ? [{date:usdAcc.date, amount:usdAcc.amount}] : [])).sort((a,b)=>String(a.date).localeCompare(String(b.date))) : [];
       const usdD = usdH.length ? usdH[0].date : null, usdPer = (Number(usdAcc && usdAcc.amount) > 0) ? usdAccRd() / Number(usdAcc.amount) : 0;
@@ -7285,14 +7264,19 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
       const ibD = {}; ((ibkr && ibkr.curve) || []).forEach(q => { const h0 = ((ibkr.hist||[])[0]||{}).t; if(q && q.d && q.v > 0 && (!h0 || Date.parse(q.d+"T23:59:00-04:00") < h0*1000)) ibD[q.d] = Number(q.v); });   /* hist keeps the last 400 points; older days come from curve */
       ((ibkr && ibkr.hist) || []).forEach(h => { const v = Number(h.v); if(!(v>0) || !h.t) return; ibD[new Date(h.t*1000).toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"})] = v; });
       const ibStart = cfg && cfg.fecha ? cfg.fecha : Object.keys(ibD).sort()[0];
-      const starts = [usdD, ibStart].filter(Boolean).sort();
+      // Dec 22: Popular checking and cash count every day, not only today: the balance logged for that day, then what moved after the last one.
+      // Before the first logged balance the first one is used, so adding an account never looks like money earned.
+      const ccH = ccPts(), ccL = ccH.length ? ccH[ccH.length-1].d : null, ccDay = d => !ccL ? 0 : Math.max(0, d >= ccL ? ccEstimate(d < t ? d : "").est : (valAt(ccH, d) ?? ccH[0].v));
+      const wl = spWalletDoc && Number.isFinite(Number(spWalletDoc.amount)) ? spWalletDoc : null, wlH = wl ? (wl.hist||[]).map(h=>({d:h.date, v:Number(h.amount)||0})).sort((a,b)=>String(a.d).localeCompare(String(b.d))) : [];
+      const cashDay = d => !wl ? 0 : d >= (wl.date||"") ? (spWalletCalc(d < t ? d : "")||{total:0}).total : wlH.length ? (valAt(wlH, d) ?? wlH[0].v) : Number(wl.amount);
+      const starts = [usdD, ibStart, ccH.length ? ccH[0].d : null, wl ? wl.date : null].filter(Boolean).sort();
       if(pts.length && starts.length){
         const days = new Set(pts.map(p=>p.d)); for(let d = starts[0]; d <= t; d = addDays(d, 1)) days.add(d);
         const ibKeys = Object.keys(ibD).sort(); let live = 0; try{ const c = ibkrCalc(); live = c ? c.gainRd : 0; }catch(e){}
         const off = d => {
           let o = usdD ? usdAt(d) : 0;
           /* Dec 15 (Marco): Dad's US$ payback counts in savings at today's rate (heldGain); in Trends from the day the dollar deal was set (usdDesde) */
-          if(d >= t){ try{ o += spWallet()||0; }catch(e){} try{ const c = ccEstimate(); if(c.last) o += Math.max(0, c.est); }catch(e){} }   /* Dec 20: checking too (today only) */   /* Dec 15: cash counts toward the 1M (today only; no cash history) */
+          o += ccDay(d) + cashDay(d);
           if(ibStart && d >= ibStart){ if(d >= t) o += live; else { let v = null; for(const k of ibKeys){ if(k <= d) v = ibD[k]; else break; } if(v !== null && costRd) o += Math.round(v*fx) - costRd; } }
           return o;
         };
@@ -7308,141 +7292,60 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
     return Object.keys(m).sort().map(d => ({d, v:m[d]}));
   }
   const valAt = (pts, d) => { let v=null; for(const p of pts){ if(p.d<=d) v=p.v; else break; } return v; };
+  // what moved savings the most on a day, in one or two words
+  function moveWhy(d, diff){
+    const m = {}, add = (n, v) => { if(n && v) m[n] = (m[n]||0) + v; }, debt = new Set((config.deudas||[]).map(x=>norm(x.nombre)));
+    entries.filter(e=>e.date===d && !e.traslado && e.source!=="Reposición").forEach(e => { const o = e.type==="out", v = o ? -e.amount : e.amount;
+      add(playSrc(e.source) ? "Play" : e.source==="Préstamo" ? (o ? "Loan" : "Loan paid back") : o ? (e.motivo ? whyLbl(e.motivo) : "Withdrawal") : debt.has(norm(e.source)) ? cap(e.source)+" paid you" : lbl(e.source), v); });
+    pagos.filter(x=>x.fecha===d && !debt.has(norm(x.nombre))).forEach(x => add(lbl(x.nombre), Number(x.monto)||0));
+    const b = Object.entries(m).filter(x=>x[1]*diff>0).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))[0];
+    return b && Math.abs(b[1]) >= Math.abs(diff)*.4 ? b[0] : "";
+  }
+  // a smooth line that never goes above or below the real points
+  function smoothPath(P){
+    const n = P.length; if(n < 2) return ""; if(n === 2) return `M${P[0][0]},${P[0][1]}L${P[1][0]},${P[1][1]}`;
+    const dx = [], sl = [], m = []; for(let i=0;i<n-1;i++){ dx.push(P[i+1][0]-P[i][0]); sl.push((P[i+1][1]-P[i][1])/(dx[i]||1)); }
+    m[0] = sl[0]; m[n-1] = sl[n-2]; for(let i=1;i<n-1;i++) m[i] = sl[i-1]*sl[i] <= 0 ? 0 : 2*sl[i-1]*sl[i]/(sl[i-1]+sl[i]);
+    let q = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+    for(let i=0;i<n-1;i++) q += `C${(P[i][0]+dx[i]/3).toFixed(1)},${(P[i][1]+m[i]*dx[i]/3).toFixed(1)} ${(P[i+1][0]-dx[i]/3).toFixed(1)},${(P[i+1][1]-m[i+1]*dx[i]/3).toFixed(1)} ${P[i+1][0].toFixed(1)},${P[i+1][1].toFixed(1)}`;
+    return q;
+  }
   let chState = null;
   function renderChart(){
-    const wrap=$("cWrap"), box=$("cSvg"), W = Math.max(280, Math.round(wrap.clientWidth || 600));
-    chLastW = W;
-    const isA = chSer==="ahorro", all = isA ? ahorroPts() : ccPts();
-    const meta = Number(config.meta)||1000000, plazo = config.plazo||"", t = today();
-    $("cTip").style.display="none";
-    if(!all.length){
-      box.innerHTML = `<div class="empty">${isA ? "Log your first transaction to see your savings grow." : "Update your checking balance a couple of times to see its trend."}</div>`;
-      $("cLegend").innerHTML=""; $("cStats").innerHTML=""; chState=null; return;
-    }
-    const lastV = all[all.length-1].v;
-    let x0, x1 = t;
-    if(chRng==="todo"){ x0 = all[0].d < t ? all[0].d : t; if(isA && lastV<meta){ const end = plazo || (projCtx && projCtx.rate>0 ? addDays(t, (meta-lastV)/projCtx.rate) : ""); if(end && end>t) x1 = end; } }
-    else { x0 = iso(new Date(tms(t) - Number(chRng)*DAY)); }
-    if(x0>=x1) x0 = iso(new Date(tms(x1)-7*DAY));
-    const startV = valAt(all, x0);
-    const pts = [];
-    if(startV!==null) pts.push({d:x0, v:startV});
-    all.filter(p => p.d>x0 && p.d<=t).forEach(p => pts.push(p));
-    if(pts.length && pts[pts.length-1].d<t) pts.push({d:t, v:pts[pts.length-1].v});
-    if(!pts.length){ box.innerHTML = '<div class="empty">No data for this period.</div>'; $("cLegend").innerHTML=""; $("cStats").innerHTML=""; chState=null; return; }
-
-    // pace + projection (ahorro, full range)
-    let pace=null, proj=null;
-    if(isA && chRng==="todo" && lastV<meta){
-      const pd = config.inicio && config.inicio>=all[0].d ? config.inicio : all[0].d;
-      const pv = valAt(all, pd) ?? 0;
-      
-      const rate = projCtx ? projCtx.rate : 0;
-      if(rate>0 && x1>t){ const hitMs = tms(t) + (meta-lastV)/rate*DAY, endMs = Math.min(tms(x1), hitMs); const end = iso(new Date(endMs)); proj = {a:{d:t, v:lastV}, b:{d:end, v: Math.min(meta, lastV + rate*(endMs-tms(t))/DAY)}}; }
-    }
-    const vals = pts.map(p=>p.v).concat(proj?[proj.b.v]:[]).concat(pace?[pace.a.v,meta]:[]);
-    let yMax = Math.max(...vals), yMin = Math.min(...vals);
-    if(chRng==="todo"){ yMin = Math.min(0, yMin); }
-    else { const pad = (yMax-yMin)*0.25 || Math.abs(yMax)*0.1 || 1000; yMin = Math.max(Math.min(0,yMin), yMin-pad); yMax += pad; }
-    if(yMax===yMin) yMax = yMin + 1000;
-    yMax *= 1.04;
-    const H = W<480 ? 210 : 250, L = 46, R = 14, T = 12, B = 26;
-    const X = d => L + (tms(d)-tms(x0))/(tms(x1)-tms(x0)) * (W-L-R);
-    const Y = v => T + (1-(v-yMin)/(yMax-yMin)) * (H-T-B);
-    const cs = getComputedStyle(document.documentElement);
-    // step path
-    let dPath = `M${X(pts[0].d).toFixed(1)},${Y(pts[0].v).toFixed(1)}`;
-    for(let i=1;i<pts.length;i++){ dPath += ` H${X(pts[i].d).toFixed(1)} V${Y(pts[i].v).toFixed(1)}`; }
-    const y0 = Y(Math.max(yMin,0));
-    const area = dPath + ` V${y0.toFixed(1)} H${X(pts[0].d).toFixed(1)} Z`;
-    // grid
-    const step = (()=>{ const raw=(yMax-yMin)/4, mag=Math.pow(10,Math.floor(Math.log10(raw||1))); const n=raw/mag; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*mag; })();
-    let grid="";
-    for(let v=Math.ceil(yMin/step)*step; v<=yMax; v+=step){
-      grid += `<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`+
-              `<text x="${L-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${v<0?"−":""}${kfmt(Math.abs(Math.round(v)))}</text>`;
-    }
-    // x labels
-    const span = (tms(x1)-tms(x0))/DAY, nx = W<480 ? 3 : 5;
-    let xl="";
-    for(let i=0;i<nx;i++){ const d=iso(new Date(tms(x0)+ (span*i/(nx-1))*DAY)); const anc = i===0?"start":i===nx-1?"end":"middle";
-      xl += `<text x="${X(d).toFixed(1)}" y="${H-6}" text-anchor="${anc}">${fmtDate(d, span>300)}</text>`; }
-    const line = c => `stroke="${c}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
-    const col = isA ? "var(--green)" : "var(--ink)";
-    let extra="";
-    if(isA && chRng==="todo" && Y(meta)>=T-1){ extra += `<line x1="${L}" x2="${W-R}" y1="${Y(meta).toFixed(1)}" y2="${Y(meta).toFixed(1)}" stroke="var(--mango)" stroke-width="1.5"/><text x="${W-R}" y="${(Y(meta)-6).toFixed(1)}" text-anchor="end" style="fill:var(--ink);font-weight:700">Goal ${kfmt(meta)}</text>`; }
-    if(pace) extra += `<line x1="${X(pace.a.d).toFixed(1)}" y1="${Y(pace.a.v).toFixed(1)}" x2="${X(pace.b.d).toFixed(1)}" y2="${Y(pace.b.v).toFixed(1)}" ${line("var(--mango)")} stroke-width="2" stroke-dasharray="6 5"/>`;
-    if(proj) extra += `<line x1="${X(proj.a.d).toFixed(1)}" y1="${Y(proj.a.v).toFixed(1)}" x2="${X(proj.b.d).toFixed(1)}" y2="${Y(proj.b.v).toFixed(1)}" ${line("var(--green)")} stroke-width="2" stroke-dasharray="1 5"/>`;
-    if(x1>t) extra += `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3"/><text x="${(X(t)+4).toFixed(1)}" y="${T+10}">Today</text>`;
-    const last = pts[pts.length-1];
-    const first = pts[0], chg = last.v - first.v;
-    const aria = `${isA?"Savings":"Checking"}: from ${fmt(first.v)} on ${fmtDate(first.d)} to ${fmt(last.v)} today.`;
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">
-      ${grid}${xl}
-      ${isA?`<path d="${area}" fill="var(--green-soft)" opacity=".7"/>`:""}
-      ${extra}
-      <path d="${dPath}" ${line(col)} stroke-width="2.5"/>
-      <circle cx="${X(last.d).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4.5" fill="${col}" stroke="var(--card)" stroke-width="2"/>
-      <g id="cHover" style="display:none"><line id="cHl" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-width="1" opacity=".35"/><circle id="cHc" r="5" fill="${col}" stroke="var(--card)" stroke-width="2"/></g>
-      <rect id="cHit" x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent"/>
-    </svg>`;
-    chState = {pts, x0, x1, t, W, H, L, R, X, Y, isA};
-    $("cLegend").innerHTML = isA
-      ? `<span><i></i>Your savings</span>${pace?'<span><i class="pace"></i>Pace needed for deadline</span>':""}${proj?'<span><i class="prj"></i>At your current pace</span>':""}`
-      : `<span><i class="cc"></i>Checking balance</span>`;
-    // stats
-    const sgn = n => (n>=0?"+":"−") + fmt(Math.abs(n));
-    const days = Math.max(1, (tms(last.d)-tms(first.d))/DAY);
-    if(isA){
-      $("cStats").innerHTML = `
-        <div class="stat"><b class="${chg>=0?"profit":"late"}">${sgn(chg)}</b><span>Change in period</span></div>
-        <div class="stat"><b>${fmt(Math.max(0,chg)/days*7)}</b><span>Average per week</span></div>`;
-    } else {
-      const vs = pts.map(p=>p.v);
-      $("cStats").innerHTML = `
-        <div class="stat"><b class="${chg>=0?"profit":"late"}">${sgn(chg)}</b><span>Change in period</span></div>
-        <div class="stat"><b>${fmt(Math.max(...vs))}</b><span>Highest</span></div>
-        <div class="stat"><b>${fmt(Math.min(...vs))}</b><span>Lowest</span></div>`;
-    }
-    const hit = $("cHit"), svgEl = hit.ownerSVGElement, tip = $("cTip"), g = $("cHover"), hl = $("cHl"), hc = $("cHc");
-    let rect = null, ev0 = null, raf = 0, active = false;
-    const paint = () => {
-      raf = 0;
-      if(!ev0 || !chState || !rect) return;
-      const sx = (ev0.clientX - rect.left) * (chState.W / rect.width);
-      let ms = tms(chState.x0) + (sx - chState.L)/(chState.W-chState.L-chState.R) * (tms(chState.x1)-tms(chState.x0));
-      ms = Math.min(ms, tms(chState.t));
-      const d = iso(new Date(ms)), v = valAt(chState.pts, d);
-      if(v===null) return;
-      const cx = chState.X(d), cy = chState.Y(v), k = rect.width / chState.W;
-      g.style.display = ""; hl.setAttribute("x1", cx); hl.setAttribute("x2", cx);
-      hc.setAttribute("cx", cx); hc.setAttribute("cy", cy);
-      tip.innerHTML = `${fmt(v)}<small>${fmtDate(d)}</small>`;
-      tip.style.display = "block";
-      tip.style.left = Math.max(50, Math.min(rect.width-50, cx*k)) + "px";
-      tip.style.top = (cy*k) + "px";
-    };
-    const move = ev => {
-      if(!chState) return;
-      if(ev.pointerType !== "mouse" && !active) return;
-      if(!rect) rect = svgEl.getBoundingClientRect();
-      ev0 = ev;
-      if(!raf) raf = requestAnimationFrame(paint);
-    };
-    const down = ev => {
-      active = true; rect = svgEl.getBoundingClientRect();
-      try{ hit.setPointerCapture(ev.pointerId); }catch(e){}
-      move(ev);
-    };
-    const leave = () => { active = false; rect = null; ev0 = null; tip.style.display="none"; g.style.display="none"; };
-    hit.addEventListener("pointerdown", down);
-    hit.addEventListener("pointermove", move);
-    hit.addEventListener("pointerup", leave);
-    hit.addEventListener("pointercancel", leave);
-    hit.addEventListener("pointerleave", ev => { if(ev.pointerType === "mouse") leave(); });
-    hit.addEventListener("touchmove", ev => ev.preventDefault(), {passive:false});
-    hit.addEventListener("contextmenu", ev => ev.preventDefault());
+    const box = $("cSvg"), W = Math.max(280, Math.round($("cWrap").clientWidth || 600)), t = today(), all = ahorroPts(); chLastW = W;
+    const sg = n => (n>=0?"+":"−") + fmt(Math.abs(Math.round(n)));
+    if(!all.length){ $("trL").textContent = "Savings"; $("trV").textContent = fmt(0); $("trV").className = "num"; $("trS").textContent = ""; box.innerHTML = '<div class="empty">Log your first transaction to see your savings grow.</div>'; chState = null; try{ renderBars(); }catch(e){} return; }
+    let x0 = chRng==="todo" ? all[0].d : iso(new Date(tms(t) - Number(chRng)*DAY)); if(x0 < all[0].d) x0 = all[0].d; if(x0 >= t) x0 = iso(new Date(tms(t)-7*DAY));
+    const pts = [{d:x0, v:valAt(all, x0) ?? 0}]; all.filter(p => p.d>x0 && p.d<=t).forEach(p => pts.push(p)); if(pts[pts.length-1].d < t) pts.push({d:t, v:pts[pts.length-1].v});
+    const first = pts[0], last = pts[pts.length-1], chg = last.v - first.v, vs = pts.map(p=>p.v), hi = Math.max(...vs), lo = Math.min(...vs), sp = hi-lo || 1000;
+    const H = Math.round(window.__trHt || 240), T = 14, B = 26, X = d => 5 + (tms(d)-tms(x0))/(tms(t)-tms(x0))*(W-10), Y = v => T + (hi-v)/sp*(H-T-B-8);
+    const P = pts.map(p => [X(p.d), Y(p.v)]), dp = smoothPath(P), full = tms(t)-tms(x0) > 300*DAY;
+    const mv = pts.slice(1).map((p,i) => ({p, i:i+1, df:p.v-pts[i].v})).filter(m => Math.abs(m.df) >= Math.max(8000, sp*.12)).sort((a,b)=>Math.abs(b.df)-Math.abs(a.df)).slice(0,5);
+    const rest = () => { $("trL").textContent = chRng==="todo" || first.d===all[0].d ? "Savings since " + fmtDate(first.d, full) : `Savings, last ${({30:"month",90:"3 months",180:"6 months"})[chRng]}`; $("trV").textContent = sg(chg); $("trV").className = "num " + (chg>=0?"profit":"late"); $("trS").textContent = fmt(Math.round(last.v)) + " today"; };
+    rest();
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Savings from ${fmt(first.v)} on ${fmtDate(first.d)} to ${fmt(last.v)} today">
+      <defs><linearGradient id="trG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--green)" stop-opacity=".34"/><stop offset="1" stop-color="var(--green)" stop-opacity="0"/></linearGradient></defs>
+      <line x1="0" x2="${W}" y1="${Y(first.v).toFixed(1)}" y2="${Y(first.v).toFixed(1)}" stroke="var(--ink)" opacity=".28" stroke-dasharray="2 5"/>
+      <path d="${dp}L${P[P.length-1][0].toFixed(1)},${H-B}L${P[0][0].toFixed(1)},${H-B}Z" fill="url(#trG)"/>
+      <path d="${dp}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${mv.map(m => `<circle cx="${P[m.i][0].toFixed(1)}" cy="${P[m.i][1].toFixed(1)}" r="3.5" fill="var(--card)" stroke="${m.df>0?"var(--green)":"var(--red)"}" stroke-width="2"/>`).join("")}
+      <circle cx="${P[P.length-1][0].toFixed(1)}" cy="${P[P.length-1][1].toFixed(1)}" r="4.5" fill="var(--green)" stroke="var(--card)" stroke-width="2"/>
+      <text x="0" y="${H-6}">${fmtDate(first.d, full)}</text><text x="${W}" y="${H-6}" text-anchor="end">Today</text>
+      <g id="cHover" style="display:none"><line id="cHl" y1="4" y2="${H-B}" stroke="var(--ink)" opacity=".45"/><circle id="cHc" r="6" fill="var(--green)" stroke="var(--card)" stroke-width="2"/></g>
+      <rect id="cHit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>`;
+    chState = {pts};
+    const hit = $("cHit"), g = $("cHover"), hl = $("cHl"), hc = $("cHc"); let on = false, sel = -1;
+    const at = ev => { const q = hit.ownerSVGElement.getBoundingClientRect(), x = (ev.clientX-q.left)*W/q.width; let k = 0; P.forEach((c,i) => { if(Math.abs(c[0]-x) < Math.abs(P[k][0]-x)) k = i; });
+      if(k === sel) return; sel = k; const p = pts[k], df = k ? p.v-pts[k-1].v : 0, why = Math.abs(df) >= 1000 ? moveWhy(p.d, df) : "";
+      g.style.display = ""; hl.setAttribute("x1", P[k][0]); hl.setAttribute("x2", P[k][0]); hc.setAttribute("cx", P[k][0]); hc.setAttribute("cy", P[k][1]);
+      $("trL").textContent = fmtDate(p.d, full); $("trV").textContent = fmt(Math.round(p.v)); $("trV").className = "num"; $("trS").textContent = Math.abs(df) < 1 ? "No change that day" : sg(df) + (why ? " · " + why : " that day"); };
+    const off = () => { on = false; sel = -1; g.style.display = "none"; rest(); };
+    hit.addEventListener("pointerdown", ev => { on = true; try{ hit.setPointerCapture(ev.pointerId); }catch(e){} at(ev); });
+    hit.addEventListener("pointermove", ev => { if(on || ev.pointerType === "mouse") at(ev); });
+    ["pointerup","pointercancel"].forEach(n => hit.addEventListener(n, off)); hit.addEventListener("pointerleave", ev => { if(ev.pointerType === "mouse") off(); });
+    hit.addEventListener("touchmove", ev => ev.preventDefault(), {passive:false}); hit.addEventListener("contextmenu", ev => ev.preventDefault());
   }
+  window.__trDraw = () => renderChart();
   try{ new ResizeObserver(() => { if(Math.abs(($("cWrap").clientWidth||0) - chLastW) > 8) renderChart(); }).observe($("cWrap")); }catch(e){}
   // ---------- income by month ----------
   const BCATS = [["nl","Newlink","--c-nl"],["al","Monthly allowance","--c-al"],["rb","League rakeback","--c-rb"],["pk","Player winnings","--c-pk"],["int","Loan interest","--c-int"],["ot","Other","--c-ot"]];
@@ -7493,69 +7396,36 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
   }
   const rateTxt = r => r===null ? "—" : (r<0 ? "−" : "") + Math.round(Math.abs(r)*100) + "%";
 
-  let bLastW = 0, bData = [];
-  function renderBars(){
-    const now = new Date(), months = [];
-    const firstK = [START_KEY, ...entries.filter(e=>bCat(e.source) && e.date).map(e=>e.date.slice(0,7))].sort()[0];
-    const d = new Date(Number(firstK.slice(0,4)), Number(firstK.slice(5))-1, 1);
-    while(d <= now){ months.push(`${d.getFullYear()}-${pad(d.getMonth()+1)}`); d.setMonth(d.getMonth()+1); }
-    bData = months.map(k => {
-      const v = {nl:0,al:0,rb:0,pk:0,int:0,ot:0};
-      entries.filter(e=>(e.date||"").startsWith(k)).forEach(e => { const c=bCat(e.source); if(c && (e.type!=="out" || POKER_SRC.includes(e.source))) v[c] += e.type==="out" ? -e.amount : e.amount; });
-      pokerOtra.filter(x=>(x.fecha||"").startsWith(k)).forEach(x => { const c=bCat(x.source); if(c) v[c] += x.monto; });
-      v.int = interestIn(k);
-      v.ot += debtIn(d => !!d && d.startsWith(k));
-      const raw = {...v}; Object.keys(v).forEach(c => v[c] = Math.max(0, v[c]));
-      return {k, v, raw, tot: Math.max(0, rateFor(k).inc)};   // same income number the savings rate divides by
-    });
-    bData.forEach(m => { m.saved = rateFor(m.k).saved; });
-    const totBy = c => bData.reduce((t,m)=>t+m.v[c[0]],0);
-    const used = BCATS.filter(c => totBy(c)>0).sort((a,b)=>totBy(b)-totBy(a));
-    $("bLegend").innerHTML = used.map(c=>`<span><span class="dot" style="background:var(${c[2]})"></span>${c[1]}</span>`).join("") + `<span><svg width="18" height="10" style="vertical-align:middle;margin-right:5px" aria-hidden="true"><line x1="1" y1="5" x2="17" y2="5" stroke="var(--ink)" stroke-width="2"/><circle cx="9" cy="5" r="3" fill="var(--ink)"/></svg>Saved</span>`;
-    const W = Math.max(280, $("bWrap").clientWidth||600); bLastW = W;
-    const H = 220, padL = 44, padB = 24, padT = 8, iw = W-padL-6, ih = H-padB-padT;
-    const max = Math.max(1, ...bData.map(m=>Math.max(m.tot, m.saved)));
-    const step = Math.pow(10, Math.floor(Math.log10(max))); const nice = [1,2,2.5,5,10].map(x=>x*step).find(x=>x*4>=max) || step*10;
-    const yMax = nice*4, y = v => padT + ih - v/yMax*ih;
-    const slot = iw / Math.max(bData.length, 4), bw = Math.min(56, slot*0.6);
-    let g = "";
-    for(let i=0;i<=4;i++){ const v=nice*i, yy=y(v); g += `<line x1="${padL}" x2="${W-6}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${padL-6}" y="${yy+4}" text-anchor="end">${v?kfmt(v):"0"}</text>`; }
-    bData.forEach((m,i) => {
-      const cx = padL + slot*i + slot/2, x = cx-bw/2; let acc = 0;
-      m.x0 = x; m.x1 = x+bw; m.top = Math.min(y(m.tot), y(Math.max(0,m.saved))); m.cx = cx;
-      [...BCATS].sort((a,b)=>m.v[b[0]]-m.v[a[0]]).forEach(c => { const val=m.v[c[0]]; if(val<=0) return; const y1=y(acc+val), y0=y(acc); g += `<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0,y0-y1)}" fill="var(${c[2]})"/>`; acc += val; });
-      const nm = new Date(m.k+"-15T12:00").toLocaleDateString("en-US",{month:"short"});
-      g += `<text x="${cx}" y="${H-6}" text-anchor="middle">${nm}</text>`;
-      g += `<rect class="bhit" data-i="${i}" x="${padL+slot*i}" y="${padT}" width="${slot}" height="${ih}" fill="transparent"/>`;
-    });
-    // saved line on top of the bars
-    const sv = bData.filter(m=>m.tot>0 || m.saved!==0);
-    if(sv.length){
-      const pts = sv.map(m=>`${m.cx.toFixed(1)},${y(Math.max(0,m.saved)).toFixed(1)}`);
-      if(sv.length>1) g += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
-      sv.forEach(m => { g += `<circle cx="${m.cx.toFixed(1)}" cy="${y(Math.max(0,m.saved)).toFixed(1)}" r="4" fill="var(--ink)" stroke="var(--card)" stroke-width="2" pointer-events="none"/>`; });
-    }
-    $("bSvg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Income by month, stacked by source, with how much was saved each month">${g}</svg>`;
-    if(!bData.some(m=>m.tot>0)) $("bSvg").insertAdjacentHTML("beforeend",'<div class="empty">No income logged yet.</div>');
-    const tip = $("bTip");
-    $("bSvg").querySelectorAll(".bhit").forEach(r => {
-      const show = () => {
-        const m = bData[+r.dataset.i]; if(!m.tot){ tip.style.display="none"; return; }
-        const nm = new Date(m.k+"-15T12:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
-        tip.innerHTML = `${nm} · ${fmt(m.tot)} came in` + `<div class="trow"><b>Saved</b><b>${m.saved<0?"−":""}${fmt(Math.abs(m.saved))}</b></div>` + BCATS.filter(c=>m.raw[c[0]]!==0).sort((a,b)=>m.raw[b[0]]-m.raw[a[0]]).map(c=>`<div class="trow"><span>${c[1]}</span><span>${m.raw[c[0]]<0?"−":""}${fmt(Math.abs(m.raw[c[0]]))}</span></div>`).join("");
-        tip.style.transform = "none"; tip.style.display = "block";
-        const cw = $("bWrap").clientWidth, sc = cw / W, tw = tip.offsetWidth, th = tip.offsetHeight;
-        const right = m.x1*sc + 8, left = m.x0*sc - 8 - tw;
-        tip.style.left = (right + tw <= cw ? right : Math.max(0, left)) + "px";
-        const ch = $("bWrap").clientHeight;
-        tip.style.top = Math.min(Math.max(0, m.top*sc), Math.max(0, ch - th - 24*sc)) + "px";
-      };
-      r.addEventListener("pointerenter", show); r.addEventListener("click", show);
-      r.addEventListener("pointerleave", () => tip.style.display = "none");
-    });
+  // Dec 22 (Marco): money in, money out and how savings changed, by month. Spending is the Spend tab's number and Play is the Play tab's.
+  const playSrc = src => PLAY_SRC.includes(src) || /^(betcris|draftkings|paycash)\b/i.test(src||"");
+  function monthFlow(k, pts){
+    const inn = {}, out = {}, inK = d => String(d||"").slice(0,7)===k, add = (o, n, v) => { if(v > 0.5) o[n] = (o[n]||0) + v; }, debt = new Set((config.deudas||[]).map(x=>norm(x.nombre)));
+    const NOT = ["Saldo inicial","Préstamo","Reposición","Retiro"];
+    entries.filter(e=>e.type!=="out" && !e.traslado && inK(e.date) && !NOT.includes(e.source) && !playSrc(e.source) && !debt.has(norm(e.source)) && !(e.source==="Otro" && /moved from|ahorro ext|adjust|match the bank/i.test(e.note||""))).forEach(e => add(inn, lbl(e.source), e.amount));
+    pagos.filter(x=>inK(x.fecha) && !debt.has(norm(x.nombre)) && (bCat(x.nombre) || (config.fijos||[]).some(f=>f.tope!=="deuda" && norm(f.fuente)===norm(x.nombre)))).forEach(x => add(inn, lbl(x.nombre), Number(x.monto)||0));   // income that landed outside savings, like the allowance in Popular USD
+    add(inn, "Loan interest", interestIn(k));
+    const play = entries.filter(e=>playSrc(e.source) && inK(e.date)).reduce((t,e)=>t+(e.type==="out"?-e.amount:e.amount),0) + pokerOtra.filter(x=>playSrc(x.source) && inK(x.fecha)).reduce((t,x)=>t+x.monto,0);
+    add(play>0 ? inn : out, "Play", Math.abs(play));
+    const S = spSummary(k); add(out, "Spending", S.total);
+    add(out, "Earlier bills", S.inM.filter(t=>spLive(t) && t.past && (spIsCard(t)||spIsManual(t)||spIsTransfer(t))).reduce((t,x)=>t+spAmt(x),0));
+    const sum = o => Object.values(o).reduce((a,b)=>a+b,0), end = iso(new Date(Number(k.slice(0,4)), Number(k.slice(5)), 0)), prev = iso(new Date(Number(k.slice(0,4)), Number(k.slice(5))-1, 0));
+    const P = pts || ahorroPts(), v1 = valAt(P, end < today() ? end : today()) ?? 0, v0 = valAt(P, prev) ?? 0;
+    return {k, inn, out, inc:sum(inn), exp:sum(out), start:v0, end:v1, chg:v1-v0};
   }
-  try{ new ResizeObserver(() => { if(Math.abs(($("bWrap").clientWidth||0) - bLastW) > 8) renderBars(); }).observe($("bWrap")); }catch(e){}
-
+  let flM = "";
+  function renderBars(){
+    const now = today().slice(0,7), pts = ahorroPts(), first = [(entries.map(e=>e.date).filter(Boolean).sort()[0]||now).slice(0,7), spend.length ? spend.map(t=>spMKey(t.date)).filter(k=>k>=SP_START).sort()[0]||now : START_KEY].sort().pop(), ks = [];
+    { let [y,m] = (first>now?now:first).split("-").map(Number); while(ks.length < 60){ const k = `${y}-${pad(m)}`; if(k > now) break; ks.push(k); if(++m > 12){ m = 1; y++; } } }
+    const F = ks.slice(-6).map(k => monthFlow(k, pts)), M = F.find(f=>f.k===flM) || F[F.length-1]; if(!M) return;
+    const max = Math.max(1, ...F.map(f=>Math.max(f.inc, f.exp))), nm = (k,l) => new Date(k+"-15T12:00").toLocaleDateString("en-US",{month:l}), sg = v => (v<0?"−":"+") + fmt(Math.abs(Math.round(v)));
+    const kf = v => (v<0?"−":"+") + kfmt(Math.abs(Math.round(v/1000))*1000 || Math.abs(Math.round(v)));
+    $("flT").textContent = nm(M.k,"long");
+    $("flLeg").innerHTML = `<span class="in"><small>Money in</small><b>${fmt(Math.round(M.inc))}</b></span><span class="out"><small>Money out</small><b>${fmt(Math.round(M.exp))}</b></span>`;
+    $("flBars").innerHTML = F.map(f => `<button type="button" data-k="${f.k}" class="${f===M?"on":""}" aria-pressed="${f===M}" aria-label="${nm(f.k,"long")}: in ${fmt(f.inc)}, out ${fmt(f.exp)}, savings ${sg(f.chg)}"><span class="ar"><i class="in" style="height:${Math.max(f.inc>0?2:0, f.inc/max*100).toFixed(1)}%"></i><i class="out" style="height:${Math.max(f.exp>0?2:0, f.exp/max*100).toFixed(1)}%"></i></span><small>${nm(f.k,"short")}</small></button>`).join("");
+    $("flBars").querySelectorAll("button").forEach(b => b.onclick = () => { flM = b.dataset.k; renderBars(); });
+    const row = (n, v, c) => `<div class="${c||""}"><span>${spEsc(n)}</span><b>${sg(v)}</b></div>`, srt = o => Object.entries(o).sort((a,b)=>b[1]-a[1]), oth = M.chg - M.inc + M.exp;
+    $("flRows").innerHTML = srt(M.inn).map(x=>row(x[0], x[1], "in")).join("") + srt(M.out).map(x=>row(x[0], -x[1])).join("") + (Math.abs(oth) >= 1 ? row("Loans, paybacks and other", oth) : "") + row("Savings changed", M.chg, "tot " + (M.chg<0?"neg":"pos"));
+  }
 
   // ---------- assistant ----------
   let sample = null, aTurns = [], aCtl = null, aBusy = false;
@@ -8810,7 +8680,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
   }
   async function setCash(am, gap, dt){
     if(gap > 0.5) await db.collection("spend").add({date:today(), merchant:"Cash spent", amount:gap, currency:"DOP", rd:gap, kind:"manual", status:"Aprobada", cat:"other", source:"manual", excluded:false, ts:Date.now()});
-    await db.doc("spendMeta/wallet").set({amount:am, date:today(), ts:Date.now() + 2000});
+    await db.doc("spendMeta/wallet").set({amount:am, date:today(), ts:Date.now() + 2000, hist:window.__walHist ? window.__walHist(am, today()) : []});
   }
   // Dec 7 (Marco): a screenshot of the real balance. Shows what was read vs what Pato has, one tap to make them match.
   // what the gap most likely is: known bank charges that send no email, or a row counted twice / missed (plain rules, no AI call)
@@ -10666,7 +10536,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
 .pk-dl.good{background:rgba(127,209,168,.16);color:#7FD1A8;border:1px solid rgba(127,209,168,.35)}
 .pk-dl.bad{background:rgba(255,184,170,.14);color:#FFB8AA;border:1px solid rgba(255,184,170,.32)}
 </style>
-<style id="pato-gd-css">
+<style id="pato-gd2-css">
 .pk-gd{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 11px;border-radius:999px;font-size:.8125rem;font-weight:600;letter-spacing:.01em;background:rgba(120,200,140,.14);color:#8fd6a0;border:1px solid rgba(120,200,140,.28);animation:pkGdIn .7s cubic-bezier(.2,1.4,.4,1)}
 .pk-gd.late{background:rgba(200,170,110,.12);color:#cdb98a;border-color:rgba(200,170,110,.25)}
 .pk-gd i{font-style:normal;display:inline-block;animation:pkGdNudge 1.1s ease-out .3s 1}
@@ -10680,11 +10550,11 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
 .pk-react.rare{background:linear-gradient(135deg,#2a2412,#171a14);border-color:#e8c872;color:#f7dd9a;box-shadow:0 0 0 1px rgba(232,200,114,.7),0 0 44px rgba(232,200,114,.45)}
 @media (prefers-reduced-motion:reduce){.pk-gd,.pk-gd i{animation:none}.pk-react{transition:opacity .25s}}
 </style>
-<script id="pato-gd-js">
+<script id="pato-gd2-js">
 (function(){
   var $ = function(i){ return document.getElementById(i); };
   var proj = $("proj"), pane = $("p-savings"); if(!proj) return;
-  var KK = function(){ return "pato-gd-" + (((window.MP_ME||{}).uid) || "x"); };
+  var KK = function(){ return "pato-gd2-" + (((window.MP_ME||{}).uid) || "x"); };
   var last = null, ld = function(){ try{ return JSON.parse(localStorage.getItem(KK())||"null"); }catch(e){ return null; } };
   var sv = function(o){ try{ localStorage.setItem(KK(), JSON.stringify(o)); }catch(e){} };
   var dd = function(a,b){ return Math.round((new Date(b+"T12:00") - new Date(a+"T12:00"))/864e5); };
@@ -10768,12 +10638,19 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     if(Math.abs(v - now) > .3) l.style.setProperty("--lp", v + "px");
   }
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-loans")){ setTimeout(fitLn, 0); requestAnimationFrame(fitLn); } });
+  /* Trends: the chart takes the height that is left */
+  function fitTr(){
+    var h = document.getElementById("s-evo"), t = tab(); if(!h || !t || !h.offsetParent || window.scrollY > 40 || !h.querySelector("#cSvg svg")) return;
+    var now = window.__trHt || 240, r = h.getBoundingClientRect(), v = Math.max(170, Math.min(580, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
+    if(Math.abs(v - now) > 2){ window.__trHt = v; try{ window.__trDraw && window.__trDraw(); }catch(e){} }
+  }
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-trends")){ setTimeout(fitTr, 0); requestAnimationFrame(fitTr); } });
   window.__fitPl = fitPl;
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-poker")){ setTimeout(fitPl, 0); requestAnimationFrame(fitPl); } });
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-spending")){ setTimeout(fitSp, 0); requestAnimationFrame(fitSp); } });
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-stocks")){ setTimeout(fitSt, 0); requestAnimationFrame(fitSt); } });
-  window.addEventListener("resize", function(){ fit(); fitSt(); fitSp(); fitPl(); fitLn(); }); window.addEventListener("orientationchange", fit);
-  setInterval(function(){ fit(); fitSt(); fitSp(); fitPl(); fitLn(); }, 1200); setTimeout(fit, 300);
+  window.addEventListener("resize", function(){ fit(); fitSt(); fitSp(); fitPl(); fitLn(); fitTr(); }); window.addEventListener("orientationchange", fit);
+  setInterval(function(){ fit(); fitSt(); fitSp(); fitPl(); fitLn(); fitTr(); }, 1200); setTimeout(fit, 300);
 })();
 </script>
 <script id="pato-arr-js">
@@ -11234,6 +11111,34 @@ html[data-palette="goyardl"] .ci{color:color-mix(in srgb,var(--cc) 58%,#1c1206);
 .sp-ledger li.dayh b{font-weight:600;color:var(--muted)}
 .sp-ledger .sp-cattag{border:0!important;padding:0!important;color:var(--muted)!important}
 .sp-ledger .m{font-size:1rem}
+/* Trends (Dec 22) */
+.tr-head{display:flex;flex-direction:column;gap:2px;padding-right:44px}
+.tr-head span{font-size:1rem;font-weight:600;color:var(--muted)}
+.tr-head b{font-size:2.5rem;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.tr-head small{font-size:.875rem;font-weight:500;color:var(--muted);min-height:1.3em}
+#s-evo #cWrap{margin:6px 0 10px}
+#s-evo #cSvg svg{display:block;width:100%;touch-action:pan-y}
+#s-evo .tr-seg{display:flex;width:100%}#s-evo .tr-seg button{flex:1;min-height:40px}
+.fl-leg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 14px}
+.fl-leg small{display:flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.fl-leg small::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--fc)}
+.fl-leg b{font-size:1.25rem;font-weight:700}
+#s-flow .in{--fc:#8FE3B4}#s-flow .out{--fc:#C9A6F5}
+html[data-palette="goyardl"] #s-flow .in{--fc:#2F8F62}html[data-palette="goyardl"] #s-flow .out{--fc:#8A5CC7}
+.fl-bars{display:flex;gap:6px}
+.fl-bars button{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;padding:0;display:flex;flex-direction:column;align-items:stretch;cursor:pointer}
+.fl-bars .ar{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:130px;border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.fl-bars i{width:32%;max-width:26px;border-radius:5px 5px 0 0;background:var(--fc);opacity:.5}
+.fl-bars .on i{opacity:1}
+.fl-bars small{align-self:center;font-size:.8125rem;font-weight:700;color:var(--muted);padding:6px 12px;margin-top:4px;border-radius:999px}
+.fl-bars .on small{color:var(--ink);background:rgba(128,128,128,.24)}
+.fl-rows{margin-top:10px}
+.fl-rows div{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:40px;border-top:1px solid color-mix(in srgb,var(--ink) 11%,transparent);font-weight:500}
+.fl-rows b{font-weight:600;white-space:nowrap}
+.fl-rows .tot,.fl-rows .tot b{font-weight:700}.fl-rows .pos b{color:var(--green)}.fl-rows .neg b{color:var(--red)}
+#s-rpt{padding-top:6px!important;padding-bottom:6px!important}
+.rpt-row1{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;padding:0;cursor:pointer}
+.rpt-row1 i{font-style:normal;opacity:.5}
 /* Loans (Dec 22): one card with when you get it and who owes you; the forms only show once picked from + Add */
 #lnList{display:flex;flex-direction:column;margin-top:12px}
 #lnList>#people,#lnList>#debtPeople{display:contents}
