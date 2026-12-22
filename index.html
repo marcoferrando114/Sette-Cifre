@@ -2346,7 +2346,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222031255";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222031651";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2590,6 +2590,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="done" id="done">You reached <span class="goalK">1M</span>. Goal complete.</div>
     <div class="proj num" id="proj">Calculating projection…</div>
     <div class="hitos num" id="hitos"></div>
+    <div class="acc-list num" id="accList" hidden></div>
   </div>
 
   <section id="s-anotar">
@@ -2620,6 +2621,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     </div>
     <div class="impact" id="retImpact"></div>
     <button class="primary" id="save" disabled>Log deposit</button>
+  </section>
+
+  <section id="s-prox">
+    <h2 class="edh">Expected income <button type="button" class="edbtn" id="upEdit">Edit</button></h2>
+    <div class="uptot num" id="upTot"></div>
+    <ul class="up" id="up"><li class="empty skl" aria-label="Loading"><i></i><i></i><i></i></li></ul>
   </section>
 
   <section id="s-net">
@@ -2653,14 +2660,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <script>document.getElementById("ccBox").addEventListener("click",()=>{const h=document.getElementById("ccHist");h.hidden=!h.hidden;});</script>
   </details>
   </section>
-
-  <section id="s-prox">
-    <h2 class="edh">Expected income <button type="button" class="edbtn" id="upEdit">Edit</button></h2>
-    <div class="uptot num" id="upTot"></div>
-    <ul class="up" id="up"><li class="empty skl" aria-label="Loading"><i></i><i></i><i></i></li></ul>
-  </section>
-
-
 
   </div>
 
@@ -6326,11 +6325,15 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       window.__accMap = {}; mineP.forEach(a=>{ if(a.k) window.__accMap[a.k] = {name: a.k==="bhd" ? (ownU ? "BHD" : "Savings") : a.k==="popular" ? "Popular" : a.k==="cash" ? "Cash" : a.n, v:a.v, cc:a.cc, usd:a.usd}; });
       $("netBar").innerHTML = all>0 ? [...mineP.map(a=>[a.n,a.v,a.c]), ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
       const grp = (t, L, withPc) => L.length ? `<div class="nw-g${L.length===1&&L[0].n===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(L.reduce((a,x)=>a+x.v,0))}</b></div>${L.map(a=>`<div class="nw-r${a.k?" nw-tap":""}"${a.k?` data-acc="${a.k}" role="button" tabindex="0"`:""}>${window.__bk?window.__bk(a.k==="popular"?"Checking":a.k==="bhd"?"Savings":a.n,a.c,a.x):`<i style="background:var(${a.c})"></i><span>${spEsc(a.n)}${a.x?` <small>· ${a.x}</small>`:""}</span>`}<b>${fmt(a.v)}</b><small>${withPc?pc(a.v)+"%":""}</small></div>`).join("")}</div>` : "";
-      $("netSplit").className = "nw-split num"; $("netSplit").innerHTML = grp("Your money", mineP, true) + grp("Owed to you", owed.map(([n,v,c,x])=>({n,raw:n,v,c,x,k:""})), false); }
+      $("netSplit").className = "nw-split num"; 
+      /* Dec 21 (Marco): the accounts live inside the pond card and fill the first screen; Net worth keeps one line for them */
+      $("accList").hidden = mineP.length < 2;
+      $("accList").innerHTML = mineP.map(a=>`<div class="acc-r"${a.k?` data-acc="${a.k}" role="button" tabindex="0"`:""}>${a.k==="cash" ? `<i class="bk cashb"><svg viewBox="0 0 24 24">${SP_LOOK.cash[1]}</svg></i><span>Cash</span>` : window.__bk(a.k==="popular"?"Checking":a.k==="bhd"?"Savings":a.n,a.c,a.x)}<b>${fmt(a.v)}</b><small>${pc(a.v)}%</small></div>`).join("");
+      $("netSplit").innerHTML = grp("Your money", [{n:"Your money", raw:"Your money", v:ownSum, c:"--c-sav", x:"", k:""}], false) + grp("Owed to you", owed.map(([n,v,c,x])=>({n,raw:n,v,c,x,k:""})), false); }
   }
   /* Dec 22 (Marco): tap an account in the list -> its balance, "Fix balance" and "Move money" (they use the same saving code as before) */
   (function(){
-    const sh = $("netSplit"); if(!sh) return;
+    const sh = $("accList"); if(!sh) return;
     const esc2 = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     const closeAcc = () => { $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; };
     function openAcc(k){
@@ -11179,7 +11182,14 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
 #savSplit{display:none!important}
 #s-goal>#left{display:none!important}
 #s-goal{min-height:var(--hh,0)}
-#s-goal>#pond{flex:1 1 198px;height:auto;min-height:198px}
+#s-goal>#pond{flex:1 1 198px;height:auto;min-height:198px;max-height:236px}
+#s-goal>#accList{order:9;flex:1 0 auto;display:flex;flex-direction:column;margin-top:12px}#s-goal>#accList[hidden]{display:none}
+.acc-r{flex:1 0 42px;max-height:64px;display:grid;grid-template-columns:24px minmax(0,1fr) auto 2.7em;gap:10px;align-items:center;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 9 PM to noon the "Close day" button is there too: everything tightens so the card still fits one screen */
+#s-goal:has(>#cdBtn:not([hidden]))>#pond{min-height:180px}#s-goal:has(>#cdBtn:not([hidden]))>#cdBtn{min-height:46px;margin:4px 0}#s-goal:has(>#cdBtn:not([hidden]))>#accList{margin-top:0}#s-goal:has(>#cdBtn:not([hidden])) .acc-r{flex-basis:36px}
+.acc-r:active{opacity:.6}.acc-r .bk{width:24px;height:24px;border-radius:50%;margin:0}.acc-r>i:not(.bk){width:9px;height:9px;border-radius:50%;justify-self:center}
+.acc-r .cashb{background:#2E7D4F;display:inline-flex;align-items:center;justify-content:center}.acc-r .cashb svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acc-r span{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acc-r b{color:var(--ink);font-weight:700}.acc-r>small{color:var(--muted);font-size:.8125rem;text-align:right}
 #proj #pkGd{display:inline;margin:0;padding:0;border:0;background:none;font-size:inherit;color:#7FD6A0;font-weight:600}#proj #pkGd.late{color:#cdb98a}
 #netSplit .nw-tap{cursor:pointer}#netSplit .nw-tap:active{opacity:.6}
 #s-goal>.since{order:3;align-self:flex-start;background:rgba(4,20,15,.5)!important}
