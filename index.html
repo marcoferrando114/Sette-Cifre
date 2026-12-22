@@ -2352,7 +2352,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222051838";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222052358";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -6405,6 +6405,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const ownSum = mineP.reduce((t,a)=>t+a.v,0), pc = v => ownSum>0 ? Math.round(v/ownSum*100) : 0;
       const owed = parts.filter(([n,v])=>n==="Owed to you" && v>0).map(([n,v])=>[n,v,"--c-owe",""]);
       window.__accMap = {}; mineP.forEach(a=>{ if(a.k) window.__accMap[a.k] = {name: a.k==="bhd" ? (ownU ? "BHD" : "Savings") : a.k==="popular" ? "Popular" : a.k==="cash" ? "Cash" : a.n, v:a.v, cc:a.cc, usd:a.usd}; });
+      if(ownU){ if(!window.__accMap.popular && ccE.last) window.__accMap.popular = {name:"Popular", v:cc, cc}; if(!window.__accMap.cash && spWallet()!==null) window.__accMap.cash = {name:"Cash", v:0}; }   /* an empty account still has its card */
+      if(window.__accLive) window.__accLive();
       $("netBar").innerHTML = all>0 ? [...mineP.map(a=>[a.n,a.v,a.c]), ...owed].map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
       const grp = (t, L, withPc) => L.length ? `<div class="nw-g${L.length===1&&L[0].n===t?" nw-one":""}"><div class="nw-gh"><span>${t}</span><b>${fmt(L.reduce((a,x)=>a+x.v,0))}</b></div>${L.map(a=>`<div class="nw-r${a.k?" nw-tap":""}"${a.k?` data-acc="${a.k}" role="button" tabindex="0"`:""}>${window.__bk?window.__bk(a.k==="popular"?"Checking":a.k==="bhd"?"Savings":a.n,a.c,a.x):`<i style="background:var(${a.c})"></i><span>${spEsc(a.n)}${a.x?` <small>· ${a.x}</small>`:""}</span>`}<b>${fmt(a.v)}</b><small>${withPc?pc(a.v)+"%":""}</small></div>`).join("")}</div>` : "";
       $("netSplit").className = "nw-split num"; 
@@ -6413,55 +6415,121 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("accList").innerHTML = mineP.map(a=>`<div class="acc-r"${a.k?` data-acc="${a.k}" role="button" tabindex="0"`:""}>${a.k==="cash" ? `<i class="bk cashb"><svg viewBox="0 0 24 24">${SP_LOOK.cash[1]}</svg></i><span>Cash</span>` : window.__bk(a.k==="popular"?"Checking":a.k==="bhd"?"Savings":a.n,a.c,a.x)}<b>${fmt(a.v)}</b><small>${pc(a.v)}%</small></div>`).join("");
       $("netSplit").innerHTML = grp("Your money", [{n:"Your money", raw:"Your money", v:ownSum, c:"--c-sav", x:"", k:""}], false) + grp("Owed to you", owed.map(([n,v,c,x])=>({n,raw:n,v,c,x,k:""})), false); }
   }
-  /* Dec 22 (Marco): tap an account in the list -> its balance, "Fix balance" and "Move money" (they use the same saving code as before) */
+  /* Dec 22 (Marco): tap an account -> it opens as a card in its bank's color. Swipe for the others; Fix balance and Move money use the same saving code as before */
   (function(){
     const sh = $("accList"); if(!sh) return;
     const esc2 = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-    const closeAcc = () => { $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; };
-    function openAcc(k){
-      const a = (window.__accMap||{})[k]; if(!a) return;
-      if(k==="ibkr"){ const t = document.getElementById("tab-stocks"); if(t) t.click(); return; }
-      const fixable = k==="bhd" || k==="popular" || k==="cash", bal = k==="popular" && a.cc != null ? a.cc : a.v;
-      let h = `<h3>${esc2(a.name)}</h3><div class="r"><span>${k==="popular" ? "Checking" : "Balance"}</span><b>${fmt(bal)}</b></div>` + (k==="popular" && a.usd ? `<div class="r"><span>Dollars</span><b>${fmt(a.usd)}</b></div>` : "");
-      if(fixable){
-        h += `<div style="margin-top:16px"><div class="hint" style="margin:0">Fix balance</div><div class="snap-type"><input id="accFix" inputmode="decimal" placeholder="What the bank shows" autocomplete="off" aria-label="Real balance"><button type="button" class="mini" id="accFixGo" disabled>Update</button></div></div>`;
-        const dirs = [["pb","Popular → BHD"],["bp","BHD → Popular"],["cb","Cash → BHD"],["cp","Cash → Popular"]], def = k==="bhd" ? "bp" : k==="popular" ? "pb" : "cb";
-        h += `<div style="margin-top:18px"><div class="hint" style="margin:0">Move money</div><select id="accDir" aria-label="Direction" style="width:100%;margin-top:8px">${dirs.map(d=>`<option value="${d[0]}"${d[0]===def?" selected":""}>${d[1]}</option>`).join("")}</select><div class="snap-type"><input id="accAmt" inputmode="decimal" placeholder="Amount (RD$)" autocomplete="off" aria-label="Amount to move"><button type="button" class="mini" id="accMvGo" disabled>Move</button></div></div>`;
-      } else h += `<p class="sub" style="margin-top:12px">${k==="usd" ? "Updates from your bank emails." : "Counted in your total."}</p>`;
-      const mvs = fixable ? entries.filter(e=>e.traslado && (k==="cash" ? e.cash : k==="popular" ? !e.cash : true)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0)).slice(0,5) : [];
-      if(mvs.length) h += `<div class="hint" style="margin:18px 0 2px">Latest moves</div>` + mvs.map(e=>`<div class="r"><span>${fmtDate(e.date,false)} · ${e.cash ? "Cash → BHD" : e.type==="in" ? "Popular → BHD" : "BHD → Popular"}</span><b>${fmt(e.amount)}</b></div>`).join("");
-      h += `<button type="button" class="snap-x" id="accX">Close</button>`;
-      $("snapBody").innerHTML = h; $("snapDlg").hidden = false;
-      $("accX").onclick = closeAcc;
-      if(!fixable) return;
-      const fx = $("accFix"), go = $("accFixGo"), am = $("accAmt"), mv = $("accMvGo");
-      const need = () => { window.PBtn.why(go, fx.value.trim()==="" ? "Add the balance" : "", fx); window.PBtn.why(mv, parseAmt(am.value) > 0 ? "" : "Add the amount", am); };
-      fx.addEventListener("input", need); am.addEventListener("input", need); need();
-      go.onclick = async () => {
-        if(!db) return; const v = parseAmt(fx.value); go.disabled = true;
-        try{
-          if(k==="popular"){ $("ccIn").value = fx.value; $("ccSave").disabled = false; await $("ccSave").onclick(); }
-          else if(k==="cash"){ $("spCount2").value = fx.value; $("spCountSave").disabled = false; await $("spCountSave").onclick(); }
-          else {
-            const have = window.__patoBhdNow, diff = Math.round((v - (have||0))*100)/100, dt = today(), now = Date.now();
-            if(Math.abs(diff) < 0.005){ toast("Already matches", `BHD ${fmt(v)}`); closeAcc(); return; }
-            let id = "ajuste-" + dt.replace(/-/g,""), n = 1; const used = {}; entries.forEach(x => used[x.id] = 1);
-            while(used[id]) id = "ajuste-" + dt.replace(/-/g,"") + "-" + (++n);
-            const note = `Adjustment to match the bank (BHD ${fmt(v)})`;
-            await db.collection("entries").doc(id).set(diff > 0 ? {type:"in", source:"Otro", motivo:"ajuste", amount:diff, date:dt, createdAt:now, note} : {type:"out", source:"Retiro", motivo:"ajuste", amount:-diff, date:dt, createdAt:now, note});
-            await window.PBtn.ok(); toast("BHD is now " + fmt(v), (diff>0?"+":"−") + fmt(Math.abs(diff)));
-          }
-          if((k==="popular" && $("ccIn").value) || (k==="cash" && $("spCount2").value)){ go.disabled = false; return; }   /* not saved: the sheet stays open */
-          closeAcc();
-        }catch(e){ console.error(e); warnMsg("Couldn’t save the balance."); go.disabled = false; }
-      };
-      mv.onclick = async () => {
-        mv.disabled = true; $("mvDir").value = $("accDir").value; $("mvAmt").value = am.value; $("mvDate").value = today(); $("mvSave").disabled = false;
-        try{ await $("mvSave").onclick(); }catch(e){ console.error(e); }
-        if($("mvAmt").value){ mv.disabled = false; return; }   /* not moved: the sheet stays open */
-        closeAcc();
-      };
+    const IC = {fix:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>', move:'<path d="M4 8h15l-4-4"/><path d="M20 16H5l4 4"/>', stocks:'<path d="M4 17l5-6 4 3 7-9"/><path d="M15 5h5v5"/>'};
+    const TYPE = {bhd:"Savings", popular:"Checking", ibkr:"Investments", cash:"In hand", usd:"Dollars"};
+    const FIX = k => k==="bhd" || k==="popular" || k==="cash";
+    let keys = [], cur = "", pane = "", raf = 0, shown = 0, shownSp = 0;
+    const alive = () => !!$("acTrack") && !$("snapDlg").hidden;
+    const acc = k => (window.__accMap||{})[k] || {name:TYPE[k]||k, v:0};
+    const closeAcc = () => { cancelAnimationFrame(raf); $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; };
+    const spentOf = k => { const S = spSummary(today().slice(0,7)), w = {bhd:"sav", popular:"pop", cash:"cash"}[k]; return [...S.card, ...S.cash, ...S.sav, ...S.tr].filter(t=>spAcct(t)===w).reduce((t,x)=>t+spAmt(x),0); };
+    const short = n => String(n||"").split(/ \(|: |; /)[0].trim();
+    /* the last things that changed this account's balance: {d: date, ts, n: name, v: signed amount, u: dollars} */
+    function movesOf(k){
+      const L = [], add = (d, ts, n, v, u) => L.push({d:d||"", ts:Number(ts)||0, n:n||"Other", v, u});
+      if(k==="bhd"){
+        const off = new Set(entries.filter(e=>/-offset$/.test(e.id)).flatMap(e=>[e.id, e.id.replace(/-offset$/,"")]));   /* paid in cash: never touched BHD */
+        entries.forEach(e => { if(off.has(e.id)) return; const out = e.type==="out";
+          add(e.date, e.createdAt, e.traslado ? (e.cash ? "From cash" : e.source==="Préstamo" ? short(e.note) : out ? "To Popular" : "From Popular") : e.motivo==="efectivo" ? "Cash out" : e.motivo==="ajuste" ? "Balance fix" : out ? short(e.note) || lbl(e.source) : lbl(e.source), out ? -e.amount : e.amount); });
+      } else if(k==="popular" || k==="cash"){
+        const pop = k==="popular", to = pop ? "pop" : "cash";
+        spend.forEach(t => { if(!spLive(t) || t.dupe || t.fromSav || t.bank==="bhd" || t.source==="bhd" || t.bank==="usd") return; const n = short(t.merchant);
+          if(pop){ if(spIsCard(t)) add(t.date, t.ts, n, -spAmt(t)); else if(spIsCashOut(t)) add(t.date, t.ts, "Cash out", -spAmt(t)); else if(spIsTransfer(t)) add(t.date, t.ts, n || "Transfer", -(Number(t.amount)||0)); else if(spIsIn(t)) add(t.date, t.ts, n || "Received", spAmt(t)); else if(spIsDep(t)) add(t.date, t.ts, "Cash deposit", spAmt(t)); }
+          else if(spIsManual(t)) add(t.date, t.ts, n, -spAmt(t)); else if(spIsCashOut(t)) add(t.date, t.ts, "From Popular", spAmt(t)); else if(spIsDep(t)) add(t.date, t.ts, "To Popular", -spAmt(t)); });
+        entries.forEach(e => { if(pop ? e.traslado && !e.cash && e.source!=="Préstamo" : (e.traslado && e.cash) || (e.type==="out" && e.motivo==="efectivo")) add(e.date, e.createdAt, pop || (!e.traslado) ? (e.type==="out" ? "From BHD" : "To BHD") : "To BHD", e.type==="out" ? e.amount : -e.amount); });
+        pagos.forEach(x => { if(x.destino===to) add(x.fecha, x.createdAt, short(x.nombre || x.nota) || "Received", Number(x.monto)||0); });
+        loans.forEach(l => (Array.isArray(l.cuotasPagadas) ? l.cuotasPagadas : []).forEach(c => { if(c.destino===to) add(c.fecha, c.ts, l.nombre || "Loan paid", Number(c.monto)||0); }));
+      } else if(k==="ibkr"){
+        const D = ibkr || {};
+        (D.deps||[]).forEach(x => add(x.d, 0, "Deposit", Number(x.sent||x.usd)||0, 1));
+        (D.posiciones||[]).filter(x=>!x.regalo).forEach(x => (x.compras && x.compras.length ? x.compras : [{fecha:x.fecha, usd:x.invertido}]).forEach(c => add(c.fecha, 0, "Bought " + x.t, -(Number(c.usd) || (Number(c.sh)||0)*(Number(c.precio)||0)), 1)));
+      }
+      return L.filter(x=>x.d && x.d<=today() && Math.abs(x.v)>0.004).sort((a,b)=>b.d.localeCompare(a.d) || b.ts-a.ts).slice(0,5);
     }
+    const card = k => { const a = acc(k), own = !(window.MP_ME && !window.MP_ME.owner), l4 = !own ? "" : k==="popular" ? (spend.find(t=>/^\d{4}$/.test(t.card||"")) || {}).card || "" : "";
+      return `<div class="ac-c ac-${k}" data-k="${k}"><b>${esc2(a.name)}</b>${k==="cash" ? `<svg class="ac-bill" viewBox="0 0 48 30"><rect x="1" y="1" width="46" height="28" rx="4"/><circle cx="24" cy="15" r="7"/><path d="M8 8v14M40 8v14"/></svg>` : `<svg class="ac-nfc" viewBox="0 0 24 24"><path d="M7 9a6 6 0 0 1 0 6M11 6.500a11 11 0 0 1 0 11M15 4a16 16 0 0 1 0 16"/></svg><i class="ac-chip"></i>`}<span>${TYPE[k]||""}</span><em>${l4 ? "•••• " + l4 : ""}</em></div>`; };
+    function roll(v, sp){
+      const b = $("acBal"), s = $("acSp"), v0 = shown, s0 = shownSp, t0 = performance.now(); cancelAnimationFrame(raf); shown = v; shownSp = sp;
+      const set = (x, y) => { b.textContent = x; if(s) s.textContent = y; };
+      if((v0===v && s0===sp) || matchMedia("(prefers-reduced-motion: reduce)").matches){ set(fmt(v), fmt(sp)); return; }
+      const f = t => { if(!b.isConnected) return; const p = Math.min(1, (t-t0)/320), q = 1-Math.pow(1-p,3); if(p>=1){ set(fmt(v), fmt(sp)); return; } set(fmt(Math.round(v0+(v-v0)*q)), fmt(Math.round(s0+(sp-s0)*q))); raf = requestAnimationFrame(f); };
+      raf = requestAnimationFrame(f);
+    }
+    /* everything under the card for the account in front */
+    function draw(first){
+      const k = cur, a = acc(k), fx = FIX(k), mv = movesOf(k), sp = fx ? spentOf(k) : 0, c = k==="ibkr" ? ibkrCalc() : null;
+      $("acDots").querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.k===k ? "true" : "false"));
+      $("acSub").textContent = k==="popular" && a.usd ? `${fmt(a.cc||0)} checking, ${fmt(a.usd)} in dollars` : c ? usd(c.live, 0) : "";
+      $("acBtns").innerHTML = fx ? `<button type="button" data-p="fix"><i><svg viewBox="0 0 24 24">${IC.fix}</svg></i>Fix balance</button><button type="button" data-p="move"><i><svg viewBox="0 0 24 24">${IC.move}</svg></i>Move money</button>` : k==="ibkr" ? `<button type="button" data-p="stocks"><i><svg viewBox="0 0 24 24">${IC.stocks}</svg></i>Open Stocks</button>` : "";
+      $("acBtns").querySelectorAll("button").forEach(b => b.onclick = () => { if(b.dataset.p==="stocks"){ closeAcc(); const t = $("tab-stocks"); if(t) t.click(); return; } openPane(pane===b.dataset.p ? "" : b.dataset.p); });
+      openPane("");
+      $("acList").innerHTML = (fx ? `<div class="ac-r ac-sp"><span>Spent this month</span><b id="acSp"></b></div>` : "") + mv.map(x=>`<div class="ac-r"><span><u>${esc2(x.n)}</u><small>${nearDay(x.d)}</small></span><b${x.v>0?' class="in"':""}>${x.v>0?"+":"−"}${x.u ? usd(Math.abs(x.v), 0) : fmt(Math.abs(x.v))}</b></div>`).join("");
+      if(first){ shown = a.v; shownSp = sp; }
+      roll(a.v, sp);
+      if(!first && $("acList").animate) $("acList").animate([{opacity:0},{opacity:1}], {duration:180, easing:"ease-out"});
+    }
+    function openPane(w){
+      const P = $("acPane"), k = cur; pane = w;
+      $("acBtns").querySelectorAll("[data-p]").forEach(b => { if(b.dataset.p!=="stocks") b.setAttribute("aria-expanded", b.dataset.p===w ? "true" : "false"); });
+      P.hidden = !w; P.innerHTML = ""; if(!w) return;
+      if(w==="fix"){
+        P.innerHTML = `<div class="snap-type"><input id="accFix" inputmode="decimal" placeholder="${k==="cash" ? "Cash you have" : k==="popular" ? "Checking in the bank app" : "What the bank shows"}" autocomplete="off" aria-label="Real balance"><button type="button" class="mini" id="accFixGo">Update</button></div>`;
+        const fx = $("accFix"), go = $("accFixGo"), need = () => window.PBtn.why(go, fx.value.trim()==="" ? "Add the balance" : "", fx);
+        fx.addEventListener("input", need); need(); go.onclick = () => saveFix(k, fx, go); fx.focus({preventScroll:true});
+      } else {
+        const dirs = [["pb","Popular to BHD"],["bp","BHD to Popular"],["cb","Cash to BHD"],["cp","Cash to Popular"]], def = k==="bhd" ? "bp" : k==="popular" ? "pb" : "cb";
+        P.innerHTML = `<select id="accDir" aria-label="Direction">${dirs.map(d=>`<option value="${d[0]}"${d[0]===def?" selected":""}>${d[1]}</option>`).join("")}</select><div class="snap-type"><input id="accAmt" inputmode="decimal" placeholder="Amount (RD$)" autocomplete="off" aria-label="Amount to move"><button type="button" class="mini" id="accMvGo">Move</button></div>`;
+        const am = $("accAmt"), mv = $("accMvGo"), need = () => window.PBtn.why(mv, parseAmt(am.value) > 0 ? "" : "Add the amount", am);
+        am.addEventListener("input", need); need();
+        mv.onclick = async () => {
+          mv.disabled = true; $("mvDir").value = $("accDir").value; $("mvAmt").value = am.value; $("mvDate").value = today(); $("mvSave").disabled = false;
+          try{ await $("mvSave").onclick(); }catch(e){ console.error(e); }
+          if($("mvAmt").value){ mv.disabled = false; return; }   /* not moved: the form stays open */
+          done(P);
+        };
+        am.focus({preventScroll:true});
+      }
+      if(P.animate) P.animate([{opacity:0, transform:"translateY(-6px)"},{opacity:1, transform:"none"}], {duration:200, easing:"cubic-bezier(.2,.8,.2,1)"});
+    }
+    /* saved: the form closes and the number rolls to the new balance (a newer card or form is left alone) */
+    const done = P => { if(alive() && P.isConnected && pane) draw(); };
+    async function saveFix(k, fx, go){
+      if(!db) return; const v = parseAmt(fx.value), P = $("acPane"); go.disabled = true;
+      try{
+        if(k==="popular"){ $("ccIn").value = fx.value; $("ccSave").disabled = false; await $("ccSave").onclick(); }
+        else if(k==="cash"){ $("spCount2").value = fx.value; $("spCountSave").disabled = false; await $("spCountSave").onclick(); }
+        else {
+          const have = window.__patoBhdNow, diff = Math.round((v - (have||0))*100)/100, dt = today(), now = Date.now();
+          if(Math.abs(diff) < 0.005){ toast("Already matches", `BHD ${fmt(v)}`); done(P); return; }
+          let id = "ajuste-" + dt.replace(/-/g,""), n = 1; const used = {}; entries.forEach(x => used[x.id] = 1);
+          while(used[id]) id = "ajuste-" + dt.replace(/-/g,"") + "-" + (++n);
+          const note = `Adjustment to match the bank (BHD ${fmt(v)})`;
+          await db.collection("entries").doc(id).set(diff > 0 ? {type:"in", source:"Otro", motivo:"ajuste", amount:diff, date:dt, createdAt:now, note} : {type:"out", source:"Retiro", motivo:"ajuste", amount:-diff, date:dt, createdAt:now, note});
+          await window.PBtn.ok(); toast("BHD is now " + fmt(v), (diff>0?"+":"−") + fmt(Math.abs(diff)));
+        }
+        if((k==="popular" && $("ccIn").value) || (k==="cash" && $("spCount2").value)){ go.disabled = false; return; }   /* not saved: the form stays open */
+        done(P);
+      }catch(e){ console.error(e); warnMsg("Couldn’t save the balance."); go.disabled = false; }
+    }
+    const step = T => T.children.length > 1 ? T.children[1].offsetLeft - T.children[0].offsetLeft : 1;
+    function openAcc(k){
+      const M = window.__accMap||{}; if(!M[k]) return;
+      const ord = ["bhd","popular","ibkr","cash","usd"]; keys = ord.filter(x=>M[x]); cur = k; pane = "";
+      $("snapBody").innerHTML = `<div class="ac"><div class="ac-top"><div id="acDots">${keys.length>1 ? keys.map(x=>`<button type="button" data-k="${x}" aria-label="${esc2(M[x].name)}"></button>`).join("") : ""}</div><button type="button" id="accX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="acTrack">${keys.map(card).join("")}</div><div class="ac-bal"><b id="acBal" class="num"></b><small id="acSub"></small></div><div id="acBtns"></div><div id="acPane" hidden></div><div id="acList" class="num"></div></div>`;
+      $("snapDlg").hidden = false; $("accX").onclick = closeAcc;
+      const T = $("acTrack"), st = step(T); T.scrollLeft = keys.indexOf(k) * st; draw(true);
+      let q = 0;
+      T.addEventListener("scroll", () => { if(q) return; q = requestAnimationFrame(() => { q = 0; if(!T.isConnected) return; const n = keys[Math.max(0, Math.min(keys.length-1, Math.round(T.scrollLeft/st)))]; if(n && n!==cur){ const f = document.activeElement; if(f && $("acPane").contains(f)) f.blur(); cur = n; draw(); } }); }, {passive:true});
+      const to = x => T.scrollTo({left: keys.indexOf(x)*st, behavior:"smooth"});
+      T.addEventListener("click", e => { const c = e.target.closest(".ac-c"); if(c && c.dataset.k!==cur) to(c.dataset.k); });
+      $("acDots").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(b) to(b.dataset.k); });
+    }
+    /* new numbers arrived while a card is open (a save, a bank email): show them, but never wipe a form in use */
+    window.__accLive = () => { if(alive() && !pane) draw(); };
     sh.addEventListener("click", e => { const r = e.target.closest("[data-acc]"); if(r) openAcc(r.dataset.acc); });
     sh.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.dataset && e.target.dataset.acc){ e.preventDefault(); openAcc(e.target.dataset.acc); } });
   })();
@@ -11709,6 +11777,44 @@ html #s-goal.hero{padding-bottom:20px!important}
   window.__closeDay = {open: open, paint: paint};
 })();
 </script>
+<style id="pato-cards-css">
+/* Dec 22 (Marco): accounts as cards */
+#snapDlg .sd:has(>.ac){padding:0;height:min(88vh,684px);max-height:88vh;overscroll-behavior:contain}
+.ac{padding:12px 16px 12px}
+.ac-top{position:relative;height:32px;display:flex;align-items:center;justify-content:center}
+#acDots{display:flex}
+#acDots button{all:unset;box-sizing:border-box;width:20px;height:32px;display:grid;place-items:center;cursor:pointer}
+#acDots button::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.2;transition:opacity .2s ease-out,transform .2s ease-out}
+#acDots button[aria-current=true]::before{opacity:.9;transform:scale(1.25)}
+#accX{all:unset;box-sizing:border-box;position:absolute;right:-8px;top:-6px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+#accX svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#acTrack{position:relative;display:flex;gap:12px;margin:8px -16px 0;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+#acTrack::-webkit-scrollbar{display:none}
+.ac-c{position:relative;flex:0 0 100%;box-sizing:border-box;aspect-ratio:1.7;border-radius:18px;padding:20px;color:#fff;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.22);background:linear-gradient(145deg,#4A6A5A,#2A4236)}
+.ac-c::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0,rgba(255,255,255,.2),transparent 60%);pointer-events:none}
+.ac-bhd{background:linear-gradient(145deg,#12A157,#00703A)}.ac-popular,.ac-usd{background:linear-gradient(145deg,#1B63C6,#0A3F8C)}.ac-ibkr{background:linear-gradient(145deg,#E2333A,#A8141B)}.ac-cash{background:linear-gradient(145deg,#5E7F6C,#2F4B3C)}
+.ac-c b{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.ac-c span,.ac-c em{position:absolute;bottom:20px;font-size:13px;font-style:normal;opacity:.92}.ac-c span{left:20px}.ac-c em{right:20px;letter-spacing:.06em}
+.ac-nfc,.ac-bill{position:absolute;right:20px;top:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;opacity:.85}.ac-nfc{width:24px;height:24px}.ac-bill{width:44px;height:28px}
+.ac-chip{position:absolute;left:20px;top:44%;width:40px;height:30px;border-radius:7px;background:linear-gradient(90deg,transparent 48%,rgba(90,62,10,.45) 48% 52%,transparent 52%),linear-gradient(transparent 46%,rgba(90,62,10,.45) 46% 52%,transparent 52%),linear-gradient(135deg,#F3DD9B,#C79A3C)}
+.ac-bal{text-align:center;min-height:68px}
+.ac-bal b{display:block;font-size:40px;line-height:44px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ac-bal small{display:block;margin-top:4px;font-size:13px;color:var(--muted);min-height:20px}
+#acBtns{display:flex;justify-content:center;gap:32px;margin-top:4px;min-height:76px}
+#acBtns button{all:unset;display:grid;justify-items:center;gap:8px;min-width:84px;font-size:13px;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#acBtns i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 9%,transparent);transition:background .2s ease-out,color .2s ease-out,transform .15s ease-out}
+#acBtns button:active i{transform:scale(.94)}
+#acBtns button[aria-expanded=true] i{background:var(--ink);color:var(--card)}
+#acBtns svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#acBtns button:focus-visible i,#acDots button:focus-visible,#accX:focus-visible{outline:2px solid var(--mango);outline-offset:2px}
+#acPane{margin-top:12px}#acPane[hidden]{display:none}#acPane select{width:100%;margin:0 0 8px}#snapDlg #acPane .snap-type{margin:0}
+#acList{margin-top:8px}
+.ac-r{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;font-size:16px;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.ac-r:first-child{border-top:0}
+.ac-r span{min-width:0;display:flex;align-items:baseline;white-space:nowrap}.ac-r span u{min-width:0;overflow:hidden;text-overflow:ellipsis;text-decoration:none}.ac-r small{flex:none;margin-left:8px;font-size:13px;color:var(--muted)}
+.ac-r b{flex:none;font-weight:600}.ac-r b.in{color:var(--c-sav)}
+.ac-sp{min-height:44px}.ac-sp b{font-weight:700}
+</style>
 <style id="pato-polish-css">
 /* Dec 22 (Marco): one set of rules for the six tabs. Spaces are 4, 8, 12, 16, 24 or 32. Text is 22 (title), 16 and 13; only the main number is bigger, at 40. */
 main{padding:28px 16px 64px}
