@@ -1279,7 +1279,7 @@ section input,section select{max-width:100%;box-sizing:border-box}
 .st-vs span{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--muted);font-weight:600;white-space:nowrap}
 .st-vs i{width:8px;height:8px;border-radius:50%;flex:none}
 .st-vs b{display:block;font-size:clamp(.8125rem,3.9vw,1rem);font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);white-space:nowrap}
-#stBoxes .st-ln b.st-pl{color:var(--ink)}
+#stBoxes .st-ln b.st-pl{color:var(--ink)}.st-made{font-size:.75rem;color:var(--muted);margin:-1px 0 5px}
 .st-why{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 2px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:.75rem;color:var(--muted)}.st-why b{display:block;margin-top:1px;font-size:.9375rem;font-weight:700}
 .st-vs .st-lead{text-align:right}.st-vs .st-lead span{justify-content:flex-end}
 .st-sp-l{display:flex;justify-content:space-between;font-size:.6875rem;color:var(--muted);margin-top:4px}
@@ -2346,7 +2346,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222011601";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222012246";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3144,7 +3144,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     return tk ? `<span class="st-logo"><img alt="" loading="lazy" src="https://assets.parqet.com/logos/symbol/${tk}?format=png" onerror="if(!this.dataset.b){this.dataset.b=1;this.src='https://financialmodelingprep.com/image-stock/${tk}.png';}else{this.parentNode.classList.add('txt');this.parentNode.textContent='${tx}';}"></span>` : `<span class="st-logo txt">${tx}</span>`; };
   const mktGain = () => { let g = 0; try{ const c = ibkrCalc(); g = c ? c.gainRd : 0; }catch(e){} try{ g += usdAccRd(); }catch(e){} try{ g += heldGain(); }catch(e){} return g; };
   /* Stocks chart: gain in US$ (value minus deposits minus free shares) by day, next to the same deposits put into the S&P 500 on the same days.
-     Doc fields: curve [{d, v account value, p SPY}], deps [{d, usd, p}], bonos [{d, usd}], buys [{d, usd, p}] (kept up to date by the price worker and stocksLive) */
+     Doc fields: curve [{d, v account value, p SPY}], deps [{d, usd that landed, p, sent if the bank kept part of it}], bonos [{d, usd}], buys [{d, usd, p}] (kept up to date by the price worker and stocksLive) */
   function stCurve(c){
     const d = ibkr||{}, cur = (d.curve||[]).filter(q=>q && q.d && q.v>0 && q.p>0).sort((a,b)=>a.d.localeCompare(b.d)), px = Number((d.bench||{}).precio)||0;
     const deps = (d.deps||[]).filter(q=>q && q.d && q.p>0), bon = (d.bonos||[]).filter(q=>q && q.d); if(!cur.length || !deps.length || !px) return null;
@@ -3156,7 +3156,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       d0 = D.map(q=>q.d).sort()[0];
     const P = [[at(d0,"09:30"), 0, 0, bu.length ? 0 : null]].concat(cur.filter(q=>q.d>=d0 && q.d<last).map(q=>[at(q.d,"17:00"), q.v - sum(D,q.d) - sum(B,q.d), sp(q.d,q.p), sb(q.d,q.p)]));
     P.push([Math.max(at(last,"10:00"), c.at ? Date.parse(c.at) : 0), c.gain, Math.round(sp(last,px)*100)/100, sb(last,px)]);
-    return {P, D: D.filter(q=>q.d!==d0).map(q=>[at(q.d,"12:00"), q.usd])};
+    return {P, D: D.map(q=>[q.d===d0 ? P[0][0] : at(q.d,"12:00"), Number(q.sent)||q.usd])};
   }
   function renderStocks(){
     const c = ibkrCalc(); if(!c){ $("stVal").textContent = "—"; return; }
@@ -3178,7 +3178,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       window.__stH = {P, y0, y1, Ht, vs, why};
       return `<div class="st-vs">${vs(z[1],z[2])}</div><div class="st-spark"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" role="img" aria-label="Your gain since ${short(t0)}: ${us(z[1])}. The same deposits in the S&amp;P 500: ${us(z[2])}"><defs><linearGradient id="stFill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#C9922E" stop-opacity=".04"/><stop offset="1" stop-color="#C9922E" stop-opacity=".3"/></linearGradient></defs>${tk.map(v=>`<line class="${v?"":"z"}" x1="0" x2="${W}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/>`).join("")}${ch.D.map(q=>`<line class="dp" x1="${sx(q[0]).toFixed(1)}" x2="${sx(q[0]).toFixed(1)}" y1="0" y2="${Ht}"/>`).join("")}<polygon fill="url(#stFill)" points="0,${zero} ${pts(1)} ${W},${zero}"/><polyline class="sp" points="${pts(2)}"/><polyline class="me" points="${pts(1)}"/></svg>${tk.map(v=>`<em style="top:${sy(v).toFixed(1)}px">${v ? usd(v,0).replace("US$","") : "0"}</em>`).join("")}${ch.D.map(q=>`<span class="st-dep${q[0]-t0 > (t1-t0)/2 ? " l":""}" style="left:${(sx(q[0])/W*100).toFixed(2)}%">${usd(Math.abs(q[1]),0)} ${q[1]>0?"added":"taken out"}</span>`).join("")}<u class="me" style="left:100%;top:${sy(z[1]).toFixed(1)}px"></u><u class="sp" style="left:100%;top:${sy(z[2]).toFixed(1)}px"></u><i class="st-cur" hidden></i><div class="st-sp-l"><span>${short(t0)}</span><span>${short(t1)}</span></div></div>${z[3] === null ? "" : `<div class="st-why">${why(z)}</div>`}`; })();
     const ln = (l, v, k, p) => `<div class="st-ln"><span>${l}</span><b class="${k}">${v}${p?`<small>${p}</small>`:""}</b></div>`;
-    $("stBoxes").innerHTML = ln("Deposited", usd(c.dep), "st-pl") + (c.free > 0.004 ? ln("Free IBKR shares", "+"+usd(c.free), "st-pl") : "") + ln("Your gain", us(c.gain), cl(c.gain), c.dep ? pc(c.gain/c.dep*100) : "") + ln(dayLbl, us(c.day), cl(c.day), c.live-c.day ? pc(c.day/(c.live-c.day)*100) : "") + spark;
+    // deposits and free shares in one row, with what it is made of below; the wire fee is already an expense in Spend, so it is not a loss here
+    const dl = (ibkr||{}).deps||[], known = dl.length && Math.abs(dl.reduce((t,q)=>t+(Number(q.usd)||0),0)-c.dep) < 0.5, sent = known ? dl.map(q=>Number(q.sent)||Number(q.usd)) : [c.dep], fee = Math.round((sent.reduce((t,v)=>t+v,0)-c.dep)*100)/100, sh = v => Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:v%1?2:0, maximumFractionDigits:2});
+    const putIn = ln("Money in", usd(c.dep+c.free), "st-pl") + (sent.length > 1 || c.free > 0.004 ? `<div class="st-made">${sent.map((v,i)=>(i ? (v<0?" − ":" + ") : "")+sh(v)).join("")}${c.free > 0.004 ? ` + ${sh(c.free)} free shares` : ""}${fee > 0.004 ? ` − ${sh(fee)} wire fee` : ""}</div>` : "");
+    $("stBoxes").innerHTML = putIn + ln("Your gain", us(c.gain), cl(c.gain), c.dep ? pc(c.gain/c.dep*100) : "") + ln(dayLbl, us(c.day), cl(c.day), c.live-c.day ? pc(c.day/(c.live-c.day)*100) : "") + spark;
     const tAt = c.at ? new Date(c.at).toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}).toLowerCase() : "";
     const rows = c.pos.slice().sort((p,q) => q.sh*(Number(q.precio)||q.costo) - p.sh*(Number(p.precio)||p.costo)).map(x => { const pr = Number(x.precio)||x.costo, v = x.sh*pr, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo, d = base ? (pr/base-1)*100 : 0, inv = x.inv, pl = v - x.paid, g = x.paid ? pl/x.paid*100 : 0, open = stOpen===x.t;
       return `<button type="button" class="st-row" data-t="${spEsc(x.t)}"><div class="st-top">${stLogo(x.t)}<div class="st-mid"><div class="st-t">${spEsc(x.t)}</div><small>${(+x.sh).toLocaleString("en-US",{maximumFractionDigits:4})} shares</small>${x.regalo||!x.costo?"":`<small class="st-avg">Avg buy ${usd(+x.costo)}</small>`}</div><div class="st-right"><div class="st-p">${usd(pr)}</div><small class="${cl(d)}">${pc(d)} <i class="st-lb">1D</i></small></div></div>
