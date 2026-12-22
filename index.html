@@ -1264,7 +1264,7 @@ section input,section select{max-width:100%;box-sizing:border-box}
 /* v275 polish */
 /* v310 stocks */
 #p-stocks .st-big{font-family:var(--sans,Inter,system-ui,sans-serif);font-variant-numeric:lining-nums tabular-nums;font-weight:700;font-size:clamp(2.2rem,9vw,3.2rem);line-height:.95;letter-spacing:-.04em;margin:6px 0 4px}
-#p-stocks .st-rd{color:var(--muted);font-size:1rem;margin-bottom:14px;display:flex;align-items:baseline;gap:6px}#p-stocks .st-rd b{font-weight:700}#p-stocks .st-rd em{font-style:normal;margin-left:auto}#stkSync{display:none!important}
+#p-stocks .st-rd{color:var(--muted);font-size:1rem;margin-bottom:14px;display:flex;align-items:baseline;gap:6px}#p-stocks .st-rd b{font-weight:700}#stkSync{display:none!important}
 .st-vs b small{font-size:.75rem;font-weight:600}.st-lead{cursor:pointer}.st-chev{display:inline-block;width:6px!important;height:6px!important;border-radius:0!important;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 2px 3px 7px;opacity:.7;transition:transform .2s}.st-lead[aria-expanded="true"] .st-chev{transform:rotate(-135deg);margin-bottom:0}.st-why[hidden]{display:none}
 #stBoxes{margin:2px 0 4px}
 #stBoxes .st-ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-size:1rem;color:var(--muted)}
@@ -2352,7 +2352,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222041648";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222050105";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3167,7 +3167,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const dayLbl = !sess || (sess===etDay(Date.now()) && !wkEnd) ? "Today" : new Date(sess+"T12:00").toLocaleDateString("en-US",{weekday:"long"});
     /* Dec 21 (Marco: "too much text"): whole dollars, three numbers per stock, the rest on tap. The gain is the rounded total minus the rounded money in, so the numbers on screen always add up */
     const us = v => { const n = Math.round(v); return (n>0?"+":"") + usd(n||0,0); }, moneyIn = Math.round(c.dep+c.free), gainN = Math.round(c.live)-moneyIn;
-    $("stRd").innerHTML = `<b class="${cl(Math.round(c.day))}">${us(c.day)}${c.live-c.day ? ` · ${Math.abs(c.day/(c.live-c.day)*100).toFixed(2)}%` : ""}</b> <span>${dayLbl.toLowerCase()==="today" ? "today" : dayLbl}</span>${c.tasa ? `<em>≈ ${fmt(Math.round(c.liveRd))}</em>` : ""}`;
+    $("stRd").innerHTML = `<b class="${cl(Math.round(c.day))}">${us(c.day)}${c.live-c.day ? ` · ${Math.abs(c.day/(c.live-c.day)*100).toFixed(2)}%` : ""}</b> <span>${dayLbl.toLowerCase()==="today" ? "today" : dayLbl}</span>`;
     const ch = stCurve(c);
     const vs = (you, sp, pct) => { const y = Math.round(you), q = Math.round(sp), l = y-q; return `<div><span><i class="me"></i>You</span><b class="${cl(y)}">${us(y)}${pct==null?"":` <small>${Math.abs(pct).toFixed(1)}%</small>`}</b></div><div><span><i class="sp"></i>S&amp;P 500</span><b>${us(q)}</b></div><div class="st-lead" role="button" tabindex="0" aria-expanded="${stWhyOpen}"><span>${l>=0?"Ahead by":"Behind by"}</span><b class="${cl(l)}">${usd(Math.abs(l),0)}<i class="st-chev"></i></b></div>`; };
     const why = q => { if(q[3] === null) return ""; const l = Math.round(q[1])-Math.round(q[2]), a = Math.round(q[1]-q[3]), b = l-a; return [["From your picks",a],["From cash waiting",b]].map(k=>`<div><span>${k[0]}</span><b class="${cl(k[1])}">${us(k[1])}</b></div>`).join(""); };
