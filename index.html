@@ -1260,13 +1260,14 @@ section input,section select{max-width:100%;box-sizing:border-box}
 /* v275 polish */
 /* v310 stocks */
 #p-stocks .st-big{font-family:var(--sans,Inter,system-ui,sans-serif);font-variant-numeric:lining-nums tabular-nums;font-weight:700;font-size:clamp(2.2rem,9vw,3.2rem);line-height:.95;letter-spacing:-.04em;margin:6px 0 4px}
-#p-stocks .st-rd{color:var(--muted);font-size:1rem;margin-bottom:14px}
+#p-stocks .st-rd{color:var(--muted);font-size:1rem;margin-bottom:14px;display:flex;align-items:baseline;gap:6px}#p-stocks .st-rd b{font-weight:700}#p-stocks .st-rd em{font-style:normal;margin-left:auto}#stkSync{display:none!important}
+.st-vs b small{font-size:.75rem;font-weight:600}.st-lead{cursor:pointer}.st-chev{display:inline-block;width:6px!important;height:6px!important;border-radius:0!important;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 2px 3px 7px;opacity:.7;transition:transform .2s}.st-lead[aria-expanded="true"] .st-chev{transform:rotate(-135deg);margin-bottom:0}.st-why[hidden]{display:none}
 #stBoxes{margin:2px 0 4px}
 #stBoxes .st-ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-size:1rem;color:var(--muted)}
 #stBoxes .st-ln b{font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);white-space:nowrap}
 #stBoxes .st-ln b small{font-weight:600;font-size:.8125rem;margin-left:4px}
 .st-spark{margin:10px 0 2px 36px;position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.st-spark svg{display:block;width:100%;height:140px;overflow:visible}
+.st-spark svg{display:block;width:100%;height:var(--sth,140px);overflow:visible}
 .st-spark polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .st-spark polyline.me{stroke:#C9922E;stroke-width:2.5}.st-spark polyline.sp{stroke:#5B9BD5}
 .st-spark line{stroke:var(--ink);stroke-width:1;opacity:.1;vector-effect:non-scaling-stroke}.st-spark line.z{opacity:.35}.st-spark line.dp{opacity:.25}
@@ -1274,7 +1275,7 @@ section input,section select{max-width:100%;box-sizing:border-box}
 .st-spark .st-dep{position:absolute;top:0;padding:0 6px;font-size:.6875rem;line-height:1.2;color:var(--muted);white-space:nowrap;pointer-events:none}.st-spark .st-dep.l{transform:translateX(-100%)}
 .st-spark u{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;box-shadow:0 0 0 2px var(--card);pointer-events:none}
 .st-spark u.me,.st-vs i.me{background:#C9922E}.st-spark u.sp,.st-vs i.sp{background:#5B9BD5}
-.st-spark .st-cur{position:absolute;top:0;height:140px;width:1px;background:var(--ink);opacity:.5;pointer-events:none}.st-spark .st-cur[hidden]{display:none}
+.st-spark .st-cur{position:absolute;top:0;height:var(--sth,140px);width:1px;background:var(--ink);opacity:.5;pointer-events:none}.st-spark .st-cur[hidden]{display:none}
 .st-vs{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:16px 0 0}
 .st-vs span{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--muted);font-weight:600;white-space:nowrap}
 .st-vs i{width:8px;height:8px;border-radius:50%;flex:none}
@@ -1314,8 +1315,8 @@ section input,section select{max-width:100%;box-sizing:border-box}
 
 
 .st-up{color:#A6E9C2!important}.st-dn{color:#FFB8AA!important}
-#stList{display:grid;grid-template-columns:minmax(0,1fr);margin-top:14px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
-#stList .st-row{border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:0;padding:12px 2px;background:none}
+#stList{display:grid;grid-template-columns:minmax(0,1fr);margin-top:0}
+#stList .st-row{border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:0;padding:9px 2px;background:none}
 .st-row .st-sub{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0;font-size:.8125rem;color:var(--muted)}
 .st-avg{display:block}
 .st-lb{font-style:normal;opacity:.7;font-size:.85em;margin-left:2px}
@@ -2346,7 +2347,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222031651";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222032509";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2902,11 +2903,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     </details>
   </section>
   <section id="s-stocks">
-    <h2 class="edh">Stocks <span style="display:flex;gap:8px"><button type="button" class="edbtn" id="stkSync">Sync</button><button type="button" class="edbtn" id="stkEdit">Edit</button></span></h2>
+    <h2 class="edh">Stocks <span style="display:flex;gap:8px"><button type="button" class="edbtn" id="stkSync" hidden>Sync</button><button type="button" class="edbtn" id="stkEdit">Edit</button></span></h2>
     <div class="st-big num" id="stVal">—</div>
     <div class="st-rd num" id="stRd"></div>
     <div id="stStale" hidden></div>
     <div class="num" id="stBoxes"></div>
+  </section>
+  <section id="s-stlist">
     <div id="stList"></div>
     <div id="stMore"></div>
     <div id="stMetals"></div>
@@ -3102,7 +3105,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     entries = list;
   }
   // ---------- stocks (IBKR): doc invest/ibkr, prices filled in hourly by a scheduled task ----------
-  let ibkr = null, stOpen = null;
+  let ibkr = null, stOpen = null, stWhyOpen = false;
   const usd = (v, d) => (v<0?"−":"") + "US$" + Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d??2, maximumFractionDigits:d??2});
   // US$ → RD$ at the day's rate (pato-currency-js fetches it once a day; falls back to the last saved rate) — Marco, Nov 24
   const fxToday = () => { const P = window.PCUR; return (P && P.rate > 20 && P.src !== "estimate") ? P.rate : 0; };
@@ -3159,33 +3162,35 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     P.push([Math.max(at(last,"10:00"), c.at ? Date.parse(c.at) : 0), c.gain, Math.round(sp(last,px)*100)/100, sb(last,px)]);
     return {P, D: D.map(q=>[q.d===d0 ? P[0][0] : at(q.d,"12:00"), Number(q.sent)||q.usd])};
   }
+  window.__stDraw = () => renderStocks();
   function renderStocks(){
     const c = ibkrCalc(); if(!c){ $("stVal").textContent = "—"; return; }
     const cl = v => v>0.004 ? "st-up" : v<-0.004 ? "st-dn" : "", bx = v => usd(v, Math.abs(v)>=1000?0:2), sg = v => (v>0.004?"+":"") + bx(v);
-    $("stVal").textContent = usd(c.live);
-    $("stRd").textContent = c.tasa ? "≈ " + fmt(Math.round(c.liveRd)) : "";
+    $("stVal").textContent = usd(c.live,0);
+    
     const pc = v => (v>0.004?"+":"") + v.toFixed(2) + "%";
     // the daily line is "Today" only while the latest prices are from today's session; otherwise it names that day (e.g. "Friday")
     const etDay = ms => new Date(ms).toLocaleDateString("en-CA",{timeZone:"America/New_York"});
     const sess = c.at ? etDay(Date.parse(c.at)) : null, wkEnd = /Sat|Sun/.test(new Date().toLocaleDateString("en-US",{timeZone:"America/New_York",weekday:"short"}));
     const dayLbl = !sess || (sess===etDay(Date.now()) && !wkEnd) ? "Today" : new Date(sess+"T12:00").toLocaleDateString("en-US",{weekday:"long"});
-    const ch = stCurve(c), us = v => (v>0.004?"+":"") + usd(v);
-    const vs = (you, sp) => { const r2 = v => Math.round(v*100)/100, y = r2(you), q = r2(sp), l = r2(y-q); return `<div><span><i class="me"></i>You</span><b>${us(y)}</b></div><div><span><i class="sp"></i>S&amp;P 500</span><b>${us(q)}</b></div><div class="st-lead"><span>${l>=0?"Ahead by":"Behind by"}</span><b class="${cl(l)}">${usd(Math.abs(l))}</b></div>`; };
-    const why = q => { if(q[3] === null) return ""; const r2 = v => Math.round(v*100)/100, l = r2(r2(q[1])-r2(q[2])), a = r2(q[1]-q[3]), b = r2(l-a); return [["From your picks",a],["From cash waiting",b]].map(k=>`<div><span>${k[0]}</span><b class="${cl(k[1])}">${us(k[1])}</b></div>`).join(""); };
-    const spark = !ch ? "" : (() => { const P = ch.P, W = 300, Ht = 140, t0 = P[0][0], t1 = P[P.length-1][0], ys = P.flatMap(q=>[q[1],q[2]]).concat(0), lo = Math.min(...ys), hi = Math.max(...ys);
+    /* Dec 21 (Marco: "too much text"): whole dollars, three numbers per stock, the rest on tap. The gain is the rounded total minus the rounded money in, so the numbers on screen always add up */
+    const us = v => { const n = Math.round(v); return (n>0?"+":"") + usd(n||0,0); }, moneyIn = Math.round(c.dep+c.free), gainN = Math.round(c.live)-moneyIn;
+    $("stRd").innerHTML = `<b class="${cl(Math.round(c.day))}">${us(c.day)}${c.live-c.day ? ` · ${Math.abs(c.day/(c.live-c.day)*100).toFixed(2)}%` : ""}</b> <span>${dayLbl.toLowerCase()==="today" ? "today" : dayLbl}</span>${c.tasa ? `<em>≈ ${fmt(Math.round(c.liveRd))}</em>` : ""}`;
+    const ch = stCurve(c);
+    const vs = (you, sp, pct) => { const y = Math.round(you), q = Math.round(sp), l = y-q; return `<div><span><i class="me"></i>You</span><b class="${cl(y)}">${us(y)}${pct==null?"":` <small>${Math.abs(pct).toFixed(1)}%</small>`}</b></div><div><span><i class="sp"></i>S&amp;P 500</span><b>${us(q)}</b></div><div class="st-lead" role="button" tabindex="0" aria-expanded="${stWhyOpen}"><span>${l>=0?"Ahead by":"Behind by"}</span><b class="${cl(l)}">${usd(Math.abs(l),0)}<i class="st-chev"></i></b></div>`; };
+    const why = q => { if(q[3] === null) return ""; const l = Math.round(q[1])-Math.round(q[2]), a = Math.round(q[1]-q[3]), b = l-a; return [["From your picks",a],["From cash waiting",b]].map(k=>`<div><span>${k[0]}</span><b class="${cl(k[1])}">${us(k[1])}</b></div>`).join(""); };
+    const spark = !ch ? "" : (() => { const P = ch.P, W = 300, Ht = window.__stHt || 140, t0 = P[0][0], t1 = P[P.length-1][0], ys = P.flatMap(q=>[q[1],q[2]]).concat(0), lo = Math.min(...ys), hi = Math.max(...ys);
       const pad = (hi-lo)*.1||1, y0 = lo-pad, y1 = hi+pad, sx = t => (t-t0)/((t1-t0)||1)*W, sy = v => (y1-v)/(y1-y0)*Ht, pts = k => P.map(q=>sx(q[0]).toFixed(1)+","+sy(q[k]).toFixed(1)).join(" ");
       const raw = (hi-lo)/4, mag = Math.pow(10, Math.floor(Math.log10(raw||1))), step = [1,2,5,10].map(m=>m*mag).find(m=>m>=raw)||raw||1, tk = []; for(let v = Math.ceil(lo/step)*step; v <= hi; v += step) tk.push(Math.round(v*100)/100);
-      const zero = sy(0).toFixed(1), z = P[P.length-1], short = ms => new Date(ms).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"America/Santo_Domingo"});
-      window.__stH = {P, y0, y1, Ht, vs, why};
-      return `<div class="st-vs">${vs(z[1],z[2])}</div><div class="st-spark"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" role="img" aria-label="Your gain since ${short(t0)}: ${us(z[1])}. The same deposits in the S&amp;P 500: ${us(z[2])}"><defs><linearGradient id="stFill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#C9922E" stop-opacity=".04"/><stop offset="1" stop-color="#C9922E" stop-opacity=".3"/></linearGradient></defs>${tk.map(v=>`<line class="${v?"":"z"}" x1="0" x2="${W}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/>`).join("")}${ch.D.map(q=>`<line class="dp" x1="${sx(q[0]).toFixed(1)}" x2="${sx(q[0]).toFixed(1)}" y1="0" y2="${Ht}"/>`).join("")}<polygon fill="url(#stFill)" points="0,${zero} ${pts(1)} ${W},${zero}"/><polyline class="sp" points="${pts(2)}"/><polyline class="me" points="${pts(1)}"/></svg>${tk.map(v=>`<em style="top:${sy(v).toFixed(1)}px">${v ? usd(v,0).replace("US$","") : "0"}</em>`).join("")}${ch.D.map(q=>`<span class="st-dep${q[0]-t0 > (t1-t0)/2 ? " l":""}" style="left:${(sx(q[0])/W*100).toFixed(2)}%">${usd(Math.abs(q[1]),0)} ${q[1]>0?"added":"taken out"}</span>`).join("")}<u class="me" style="left:100%;top:${sy(z[1]).toFixed(1)}px"></u><u class="sp" style="left:100%;top:${sy(z[2]).toFixed(1)}px"></u><i class="st-cur" hidden></i><div class="st-sp-l"><span>${short(t0)}</span><span>${short(t1)}</span></div></div>${z[3] === null ? "" : `<div class="st-why">${why(z)}</div>`}`; })();
+      P[P.length-1][1] = gainN; const zero = sy(0).toFixed(1), z = P[P.length-1], gPct = c.dep ? c.gain/c.dep*100 : null, short = ms => new Date(ms).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"America/Santo_Domingo"});
+      window.__stH = {P, y0, y1, Ht, vs, why, gPct};
+      return `<div class="st-vs">${vs(z[1],z[2],gPct)}</div><div class="st-spark" style="--sth:${Ht}px"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" role="img" aria-label="Your gain since ${short(t0)}: ${us(z[1])}. The same deposits in the S&amp;P 500: ${us(z[2])}"><defs><linearGradient id="stFill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#C9922E" stop-opacity=".04"/><stop offset="1" stop-color="#C9922E" stop-opacity=".3"/></linearGradient></defs>${tk.map(v=>`<line class="${v?"":"z"}" x1="0" x2="${W}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/>`).join("")}${ch.D.map(q=>`<line class="dp" x1="${sx(q[0]).toFixed(1)}" x2="${sx(q[0]).toFixed(1)}" y1="0" y2="${Ht}"/>`).join("")}<polygon fill="url(#stFill)" points="0,${zero} ${pts(1)} ${W},${zero}"/><polyline class="sp" points="${pts(2)}"/><polyline class="me" points="${pts(1)}"/></svg>${tk.map(v=>`<em style="top:${sy(v).toFixed(1)}px">${v ? usd(v,0).replace("US$","") : "0"}</em>`).join("")}${ch.D.map(q=>`<span class="st-dep${q[0]-t0 > (t1-t0)/2 ? " l":""}" style="left:${(sx(q[0])/W*100).toFixed(2)}%">${q[1]>0?"+":"−"}${Math.round(Math.abs(q[1])).toLocaleString("en-US")}</span>`).join("")}<u class="me" style="left:100%;top:${sy(z[1]).toFixed(1)}px"></u><u class="sp" style="left:100%;top:${sy(z[2]).toFixed(1)}px"></u><i class="st-cur" hidden></i><div class="st-sp-l"><span>${short(t0)}</span><span>${short(t1)}</span></div></div>${z[3] === null ? "" : `<div class="st-why"${stWhyOpen?"":" hidden"}>${why(z)}</div>`}`; })();
     const ln = (l, v, k, p) => `<div class="st-ln"><span>${l}</span><b class="${k}">${v}${p?`<small>${p}</small>`:""}</b></div>`;
     // deposits and free shares in one row, no breakdown text below (Marco, Dec 21); the wire fee is already an expense in Spend, so it is not a loss here
-    const putIn = ln("Money in", usd(c.dep+c.free), "st-pl");
-    $("stBoxes").innerHTML = putIn + ln("Your gain", us(c.gain), cl(c.gain), c.dep ? pc(c.gain/c.dep*100) : "") + ln(dayLbl, us(c.day), cl(c.day), c.live-c.day ? pc(c.day/(c.live-c.day)*100) : "") + spark;
+    $("stBoxes").innerHTML = ln("Money in", usd(moneyIn,0), "st-pl") + (spark || ln("Your gain", us(gainN), cl(gainN), c.dep ? pc(c.gain/c.dep*100) : ""));
     const tAt = c.at ? new Date(c.at).toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}).toLowerCase() : "";
     const rows = c.pos.slice().sort((p,q) => q.sh*(Number(q.precio)||q.costo) - p.sh*(Number(p.precio)||p.costo)).map(x => { const pr = Number(x.precio)||x.costo, v = x.sh*pr, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo, d = base ? (pr/base-1)*100 : 0, inv = x.inv, pl = v - x.paid, g = x.paid ? pl/x.paid*100 : 0, open = stOpen===x.t;
-      return `<button type="button" class="st-row" data-t="${spEsc(x.t)}"><div class="st-top">${stLogo(x.t)}<div class="st-mid"><div class="st-t">${spEsc(x.t)}</div><small>${(+x.sh).toLocaleString("en-US",{maximumFractionDigits:4})} shares</small>${x.regalo||!x.costo?"":`<small class="st-avg">Avg buy ${usd(+x.costo)}</small>`}</div><div class="st-right"><div class="st-p">${usd(pr)}</div><small class="${cl(d)}">${pc(d)} <i class="st-lb">1D</i></small></div></div>
-        <div class="st-sub"><span>Value<b>${usd(v)}</b></span><span>Gain<b class="${cl(pl)}">${pl>0.004?"+":""}${usd(pl)}${x.paid ? ` <small>${pc(g)}</small>` : ""}</b></span></div><div class="st-d"${open?"":" hidden"}><div class="gx-cells"><div><span>${dayLbl}</span><b class="${cl(x.day)}">${sg(x.day)}</b></div><div><span>Cost</span><b>${x.regalo ? "Free" : usd(inv, inv%1 ? 2 : 0)}</b></div><div><span>Prev close</span><b>${x.prev ? usd(+x.prev) : "–"}</b></div></div></div></button>`; });
+      return `<button type="button" class="st-row" data-t="${spEsc(x.t)}"><div class="st-top">${stLogo(x.t)}<div class="st-mid"><div class="st-t">${spEsc(x.t)}</div></div><div class="st-right"><div class="st-p">${usd(v,0)}</div><small class="${cl(pl)}">${Math.round(pl)>0?"+":Math.round(pl)<0?"−":""}${Math.abs(Math.round(pl)).toLocaleString("en-US")}${x.paid ? ` · ${Math.abs(g).toFixed(1)}%` : ""}</small></div></div><div class="st-d"${open?"":" hidden"}><div class="gx-cells"><div><span>Price</span><b>${usd(pr)}</b></div><div><span>${dayLbl}</span><b class="${cl(d)}">${pc(d)}</b></div><div><span>Shares</span><b>${(+x.sh).toLocaleString("en-US",{maximumFractionDigits:4})}</b></div><div><span>Avg buy</span><b>${x.regalo || !x.costo ? "Free" : usd(+x.costo)}</b></div><div><span>Cost</span><b>${x.regalo ? "Free" : usd(inv,0)}</b></div><div><span>${dayLbl} in US$</span><b class="${cl(x.day)}">${sg(x.day)}</b></div></div></div></button>`; });
     const waits = c.ord.slice().sort((p,q) => (Number(q.usd)||0) - (Number(p.usd)||0)).map(o => `<div class="st-row wait st-ord"><div class="st-l"><span class="st-t">${spEsc(o.t)}</span><span class="st-v">${usd(Number(o.usd)||0,0)}</span></div><small>Limit ${usd(Number(o.limite)||0)}</small></div>`);
     $("stList").innerHTML = rows.join("") + (waits.length ? `<div class="st-h">Orders</div>` + waits.join("") : "");
     (() => {
@@ -3199,16 +3204,16 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const parts = c.pos.map((x,i)=>({n:x.t, v:x.sh*(Number(x.precio)||x.costo), col:AC[i%AC.length]})).concat(c.cash>0.005?[{n:"Cash", v:c.cash, col:"var(--c-cc)"}]:[]), tot = parts.reduce((t,p)=>t+p.v,0);
       const pcs = v => { const p = v/tot*100; return p>0 && p<1 ? "<1%" : Math.round(p)+"%"; };
       const ranked = parts.slice().sort((a,b)=>b.v-a.v), cashP = parts.find(p=>p.n==="Cash");
-      const alloc = tot>0 ? `<div class="al-bar" role="img" aria-label="${ranked.map(p=>spEsc(p.n)+' '+pcs(p.v)).join(', ')}">${ranked.map(p=>`<i class="${p.n==="Cash"?"cash":""}" style="flex:${Math.max(p.v/tot,0.012).toFixed(4)};--c:${p.col}"></i>`).join("")}</div><div class="al-list">${ranked.map(p=>`<div class="al-r${p.n==="Cash"?" cash":""}"><span class="al-d" style="--c:${p.col}"></span><span class="al-n">${spEsc(p.n)}</span><span class="al-t"><i style="width:${(p.v/tot*100).toFixed(1)}%;--c:${p.col}"></i></span><b>${pcs(p.v)}</b><small>${usd(p.v, p.v>=1000?0:2)}</small></div>`).join("")}</div>` : "";
+      const alloc = tot>0 ? `<div class="al-bar" role="img" aria-label="${ranked.map(p=>spEsc(p.n)+' '+pcs(p.v)).join(', ')}">${ranked.map(p=>`<i class="${p.n==="Cash"?"cash":""}" style="flex:${Math.max(p.v/tot,0.012).toFixed(4)};--c:${p.col}"></i>`).join("")}</div><div class="al-list">${ranked.map(p=>`<div class="al-r${p.n==="Cash"?" cash":""}"><span class="al-d" style="--c:${p.col}"></span><span class="al-n">${spEsc(p.n)}</span><span class="al-t"><i style="width:${(p.v/tot*100).toFixed(1)}%;--c:${p.col}"></i></span><b>${pcs(p.v)}</b><small>${usd(p.v,0)}</small></div>`).join("")}</div>` : "";
       // smaller details, lower down: cash, you vs S&P 500, allocation, coming up
       $("stMore").innerHTML = !c.pos.length ? "" : `<div class="st-sm">
-          <div class="al-card"><div class="al-hd"><span>Cash</span>${cashP?`<em>${pcs(cashP.v)}</em>`:""}<b>${usd(c.cash)}</b></div>${alloc}</div>
+          <div class="al-card"><div class="al-hd"><span>Cash</span>${cashP?`<em>${pcs(cashP.v)}</em>`:""}<b>${usd(c.cash,0)}</b></div>${alloc}</div>
         </div>
         ${evs.length ? `<div class="st-h">Coming up</div><div class="st-ev">${evs.map(e=>`<div>${stLogo(e.t)}<b>${e.est?"~":""}${fmtDate(e.fecha,false)}</b><span>${spEsc(e.txt)}<small>${evAmt(e)}</small></span></div>`).join("")}</div>` : ""}`;
     })();
     $("stList").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const L = $("stList"), was = L.querySelector(".st-d:not([hidden])"), d = b.querySelector(".st-d"); stOpen = stOpen===b.dataset.t ? null : b.dataset.t; if(was && was!==d) window.__grow(was, false); window.__grow(d, !!stOpen); });
     { const el = $("stStale"), atMs = c.at ? Date.parse(c.at) : 0, old = atMs && Date.now() - atMs > 75*60000;
-      el.hidden = !old; if(old) el.textContent = "Last trade " + new Date(atMs).toLocaleString("en-US",{weekday:"short", hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}).replace(",","").replace(/ (AM|PM)$/, m=>m.toLowerCase()); }
+      el.hidden = true; }   /* Dec 21: "Last trade" read like he had traded at 9 PM */
     $("stAt").textContent = c.at ? "Updated " + new Date(c.at).toLocaleString("en-US",{weekday:"short", hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}) : "";
     { // gold and silver, price per ounce (doc invest/ibkr.metales, filled in by the price worker with the stock prices)
       const mt = (ibkr||{}).metales || {}, el = $("stMetals"), M = [["oro","Gold","XAU","Au","linear-gradient(135deg,#F6D87A,#C9A227)"],["plata","Silver","XAG","Ag","linear-gradient(135deg,#E8EBEF,#9AA3AE)"]];
@@ -6346,6 +6351,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         const dirs = [["pb","Popular → BHD"],["bp","BHD → Popular"],["cb","Cash → BHD"],["cp","Cash → Popular"]], def = k==="bhd" ? "bp" : k==="popular" ? "pb" : "cb";
         h += `<div style="margin-top:18px"><div class="hint" style="margin:0">Move money</div><select id="accDir" aria-label="Direction" style="width:100%;margin-top:8px">${dirs.map(d=>`<option value="${d[0]}"${d[0]===def?" selected":""}>${d[1]}</option>`).join("")}</select><div class="snap-type"><input id="accAmt" inputmode="decimal" placeholder="Amount (RD$)" autocomplete="off" aria-label="Amount to move"><button type="button" class="mini" id="accMvGo" disabled>Move</button></div></div>`;
       } else h += `<p class="sub" style="margin-top:12px">${k==="usd" ? "Updates from your bank emails." : "Counted in your total."}</p>`;
+      const mvs = fixable ? entries.filter(e=>e.traslado && (k==="cash" ? e.cash : k==="popular" ? !e.cash : true)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0)).slice(0,5) : [];
+      if(mvs.length) h += `<div class="hint" style="margin:18px 0 2px">Latest moves</div>` + mvs.map(e=>`<div class="r"><span>${fmtDate(e.date,false)} · ${e.cash ? "Cash → BHD" : e.type==="in" ? "Popular → BHD" : "BHD → Popular"}</span><b>${fmt(e.amount)}</b></div>`).join("");
       h += `<button type="button" class="snap-x" id="accX">Close</button>`;
       $("snapBody").innerHTML = h; $("snapDlg").hidden = false;
       $("accX").onclick = closeAcc;
@@ -7762,8 +7769,10 @@ TRACKER DATA:
         cur.hidden = false; cur.style.left = x; [["me",1],["sp",2]].forEach(k => { const u = sp.querySelector("u."+k[0]); u.style.left = x; u.style.top = y(q[k[1]]); });
         box.innerHTML = S.vs(q[1], q[2]); { const w = sp.nextElementSibling; if(w && w.classList.contains("st-why")) w.innerHTML = S.why(q); } sp.querySelector(".st-sp-l").innerHTML = "<b>" + new Date(q[0]).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"America/Santo_Domingo"}) + "</b>"; };
       const end = () => { if(!on) return; const S = window.__stH, z = S && S.P[S.P.length-1], sp = on; on = null; if(!z || !document.body.contains(sp)) return;
-        sp.querySelector(".st-cur").hidden = true; sp.querySelector(".st-sp-l").innerHTML = keep; sp.previousElementSibling.innerHTML = S.vs(z[1], z[2]); { const w = sp.nextElementSibling; if(w && w.classList.contains("st-why")) w.innerHTML = S.why(z); } [["me",1],["sp",2]].forEach(k => { const u = sp.querySelector("u."+k[0]); u.style.left = "100%"; u.style.top = (S.y1-z[k[1]])/(S.y1-S.y0)*S.Ht + "px"; }); };
+        sp.querySelector(".st-cur").hidden = true; sp.querySelector(".st-sp-l").innerHTML = keep; sp.previousElementSibling.innerHTML = S.vs(z[1], z[2], S.gPct); { const w = sp.nextElementSibling; if(w && w.classList.contains("st-why")) w.innerHTML = S.why(z); } [["me",1],["sp",2]].forEach(k => { const u = sp.querySelector("u."+k[0]); u.style.left = "100%"; u.style.top = (S.y1-z[k[1]])/(S.y1-S.y0)*S.Ht + "px"; }); };
       bx.addEventListener("pointerdown", e => { const sp = e.target.closest && e.target.closest(".st-spark"); if(!sp) return; on = sp; keep = sp.querySelector(".st-sp-l").innerHTML; at(e, sp); });
+      const lead = t => { const w = bx.querySelector(".st-why"), l = bx.querySelector(".st-lead"); if(!t || !w) return; stWhyOpen = !stWhyOpen; l.setAttribute("aria-expanded", String(stWhyOpen)); window.__grow(w, stWhyOpen); };
+      bx.addEventListener("click", e => lead(e.target.closest(".st-lead"))); bx.addEventListener("keydown", e => { if(e.key==="Enter" || e.key===" "){ const t = e.target.closest(".st-lead"); if(t){ e.preventDefault(); lead(t); } } });
       bx.addEventListener("pointermove", e => { if(on && document.body.contains(on)) at(e, on); });
       ["pointerup","pointercancel","pointerleave"].forEach(n => bx.addEventListener(n, end)); } }
     const pricesLive = () => { metalsLive(); stocksLive(); };
@@ -10678,8 +10687,16 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     var v = Math.max(520, Math.round(bar - top - 16));
     if(h.dataset.hh !== String(v)){ h.dataset.hh = v; h.style.setProperty("--hh", v + "px"); }
   }
-  window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit);
-  setInterval(fit, 1200); setTimeout(fit, 300);
+  /* Stocks: the chart takes whatever height is left, so the top card ends at the tab bar */
+  function fitSt(){
+    var h = document.getElementById("s-stocks"), t = tab(); if(!h || !t || !h.offsetParent || window.scrollY > 40 || !h.querySelector(".st-spark")) return;
+    var w = h.querySelector(".st-why"); if(w && !w.hidden) return;
+    var now = window.__stHt || 140, r = h.getBoundingClientRect(), v = Math.max(140, Math.min(460, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
+    if(Math.abs(v - now) > 2){ window.__stHt = v; try{ window.__stDraw && window.__stDraw(); }catch(e){} }
+  }
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-stocks")){ setTimeout(fitSt, 0); requestAnimationFrame(fitSt); } });
+  window.addEventListener("resize", function(){ fit(); fitSt(); }); window.addEventListener("orientationchange", fit);
+  setInterval(function(){ fit(); fitSt(); }, 1200); setTimeout(fit, 300);
 })();
 </script>
 <script id="pato-arr-js">
