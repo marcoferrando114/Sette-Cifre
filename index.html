@@ -2351,7 +2351,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222034434";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222035155";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2873,6 +2873,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     </details>
     </div>
       </section>
+  <section id="s-plres" hidden><h2>Results</h2><div id="playR"></div></section>
   </div>
 
   <div class="tabp" role="tabpanel" id="p-stocks" aria-labelledby="tab-stocks" hidden>
@@ -5965,44 +5966,55 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       }
     }
 
-    { // Dec 4 (Marco): Play is one page: headline, filter pills, a line, two or three stats, recent results
+    { // Dec 22 (Marco): Play leads with the month; tap a bar for another month, tap a game to see only that game
       const SUB = {"Rakeback de la liga":"lg","Póker jugando":"lg","Rakeback como jugador":"lg","Póker casino":"ot","Póker con amigos":"hg","Premio casino":"ca","Apuestas":"sp"};
+      const subOf = src => SUB[src] || (/^(betcris|draftkings|paycash)\b/i.test(src||"") ? "sp" : null);   // a payout logged under the bookmaker's name is still sports
       const CAT = {lg:"poker",ot:"poker",hg:"poker",ca:"casino",sp:"sports"};
-      const NAME = {poker:"Poker",casino:"Casino",sports:"Sports"}, SUBN = {lg:"League · ended",ot:"Outside tables",hg:"Home games"};
+      const NAME = {poker:"Poker",casino:"Casino",sports:"Sports"}, SUBN = {lg:"League",ot:"Outside tables",hg:"Home games"};
+      const svgI = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      const ICO = {poker:svgI('<path d="M12 3C9 8 4.5 10 4.5 14.2c0 3 3.2 4.4 5.7 2.9-.4 1.8-1.2 3-2.4 3.9h8.4c-1.2-.9-2-2.1-2.4-3.9 2.5 1.5 5.7.1 5.7-2.9C19.5 10 15 8 12 3z"/>'),
+        casino:svgI('<rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/>'),
+        sports:svgI('<circle cx="12" cy="12" r="9"/><path d="M5.600 5.600c3.500 3.500 3.500 9.300 0 12.800M18.400 5.600c-3.500 3.500-3.500 9.300 0 12.800"/>')};
+      const raw = [];
+      entries.forEach(e => { const k = subOf(e.source); if(k && e.date) raw.push({d:e.date, v:(e.type==="out"?-e.amount:e.amount), k, at:e.createdAt||0}); });
+      pokerOtra.forEach(x => { const k = subOf(x.source); if(k && x.fecha) raw.push({d:x.fecha, v:x.monto, k, at:x.createdAt||0}); });
+      { const inv0 = Number(config.inversionPoker) || 0, lgd = raw.filter(x=>x.k==="lg").map(x=>x.d).sort()[0]; if(inv0 > 0 && lgd) raw.push({d:lgd, v:-inv0, k:"lg", at:0}); }   // the league investment is a cost: it comes off the league total
+      raw.sort((a,b)=>a.d.localeCompare(b.d) || a.at-b.at);
+      // sports: money back and the bet it came from (the last open one, up to 7 days before) are one result, on the day it was paid
       const ev = [];
-      entries.forEach(e => { const k = SUB[e.source]; if(k) ev.push({d:e.date, v:(e.type==="out"?-e.amount:e.amount), k}); });
-      pokerOtra.forEach(x => { const k = SUB[x.source]; if(k) ev.push({d:x.fecha, v:x.monto, k}); });
-      { const inv0 = Number(config.inversionPoker) || 0, lgd = ev.filter(x=>x.k==="lg").map(x=>x.d).sort()[0]; if(inv0 > 0 && lgd) ev.push({d:lgd, v:-inv0, k:"lg"}); }   // the league investment is a cost: it comes off the league total
+      raw.forEach(x => {
+        if(x.k==="sp" && x.v>0){ const from = new Date(new Date(x.d+"T12:00").getTime()-7*864e5).toLocaleDateString("en-CA");
+          for(let i=ev.length-1; i>=0; i--){ const o = ev[i]; if(o.k==="sp" && o.v<0 && o.d>=from){ ev.splice(i,1); ev.push({d:x.d, v:x.v+o.v, k:"sp", back:x.v, bet:-o.v}); return; } } }
+        ev.push({d:x.d, v:x.v, k:x.k}); });
       const HT = document.documentElement, own = !window.MP_ME || window.MP_ME.owner;
       const has = {poker: own || HT.classList.contains("tr-poker"), casino: own || HT.classList.contains("tr-casino"), sports: own || HT.classList.contains("tr-bets")};
-      const bd = bets.filter(b => b.result==="won"||b.result==="lost"||b.result==="push");
-      const bW = bd.filter(b=>b.result==="won").length, bL = bd.filter(b=>b.result==="lost").length, bSt = bd.reduce((t,b)=>t+(Number(b.stake)||0),0), bNet = bd.reduce((t,b)=>t+(Number(b.payout)||0)-(Number(b.stake)||0),0);
-      const ym = today().slice(0,7), Sg = v => `<b class="${v>0.5?"profit":v<-0.5?"late":""}">${(v<-0.5?"−":"") + fmt(Math.abs(Math.round(v)))}</b>`;
-      const sum = a => a.reduce((t,x)=>t+x.v,0);
-      const days = a => { const m = {}; a.forEach(x => { m[x.d] = (m[x.d]||0) + x.v; }); return Object.entries(m).map(([d,v])=>({d,v})).sort((a,b)=>a.d.localeCompare(b.d)); };
+      const sg = v => (v>0.5?"+":v<-0.5?"−":"") + fmt(Math.abs(Math.round(v))), cl = v => v>0.5?"profit":v<-0.5?"late":"nil", Sg = v => `<b class="${cl(v)}">${sg(v)}</b>`;
+      const sum = a => a.reduce((t,x)=>t+x.v,0), mk = d => String(d).slice(0,7);
+      const kf = v => { const a = Math.abs(Math.round(v)); return a<1 ? "0" : (v<0?"−":"+") + (a<1000 ? a : a<9950 ? (a/1000).toFixed(1).replace(/\.0$/,"") + "k" : Math.round(a/1000) + "k"); };
+      const mName = (k,l) => new Date(k+"-15T12:00").toLocaleDateString("en-US",{month:l});
       const draw = () => {
-        const f = has[window.playF] || window.playF==="all" ? (window.playF||"all") : "all";
-        const sel = ev.filter(x => f==="all" ? has[CAT[x.k]] : CAT[x.k]===f), tot = sum(sel), mo = sum(sel.filter(x=>String(x.d||"").slice(0,7)===ym));
-        // cumulative line
-        const dd = days(sel); let c = 0; const pts = dd.map(x => ({t:new Date(x.d+"T12:00").getTime(), y:(c += x.v)}));
-        let svg = "";
-        if(pts.length > 1){ const W = 300, Hh = 80, t0 = pts[0].t, t1 = pts[pts.length-1].t || t0+1, ys = pts.map(q=>q.y).concat(0), lo = Math.min(...ys), hi = Math.max(...ys), sp = hi-lo || 1;
-          const X = t => (t1===t0 ? W : (t-t0)/(t1-t0)*W), Y = y => 6 + (hi-y)/sp*(Hh-12);
-          const path = pts.map((q,i) => (i?"L":"M") + X(q.t).toFixed(1) + " " + Y(q.y).toFixed(1)).join("");
-          svg = `<svg class="pl-line ${tot>=0?"profit":"late"}" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true">` + (lo<0 && hi>0 ? `<line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="z"/>` : "") + `<path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`; }
-        const tiles = Math.abs(mo) > 0.5 ? [[MON(), Sg(mo)]] : [];
-        let rows = "";
-        const sess = k => days(ev.filter(x=>x.k===k));
-        const subs = f==="poker" ? `<div class="pl-sub">` + ["ot","hg","lg"].filter(k=>ev.some(x=>x.k===k)).map(k => { const sx = sess(k), w = sx.filter(x=>x.v>0.5).length; return `<div class="pl-row2"><span>${SUBN[k]}${k!=="lg"?`<small>${w} of ${sx.length} sessions won</small>`:""}</span>${Sg(sum(ev.filter(x=>x.k===k)))}</div>`; }).join("") + `</div>` : "";
-        if(f==="poker"){ const tb = [...sess("ot"), ...sess("hg")]; if(tb.length) tiles.push(["Per session", Sg(sum(tb)/tb.length)]); }
-        rows = ["poker","casino","sports"].filter(k=>has[k]).map(k => `<button type="button" class="pl-row ${k===f?"on":""}" data-f="${k===f?"all":k}"><span>${NAME[k]}</span>${Sg(sum(ev.filter(x=>CAT[x.k]===k)))}<i>›</i></button>` + (k==="poker" ? subs : "")).join("");
-        if(f==="casino"){ const dx = days(sel); if(dx.length) tiles.push(["Days won", `<b>${dx.filter(x=>x.v>0.5).length} of ${dx.length}</b>`]); }
-        if(f==="sports" && bd.length){ tiles.push(["Won – lost", `<b>${bW}–${bL}</b>`]); if(bSt) tiles.push(["Return", `<b class="${bNet>0?"profit":bNet<0?"late":""}">${bNet<0?"−":""}${Math.abs(bNet/bSt*100).toFixed(0)}%</b>`]); }
-        const rec = []; { const m = {}; sel.forEach(x => { const key = x.d + "|" + CAT[x.k]; m[key] = (m[key]||0) + x.v; }); Object.entries(m).forEach(([k,v]) => { const [d,cat] = k.split("|"); rec.push({d,cat,v}); }); }
-        rec.sort((a,b)=>b.d.localeCompare(a.d)); const rl = rec.slice(0,3).map(x => `<li><span>${fmtDate(x.d,false)}${f==="all"?` · ${NAME[x.cat]}`:""}</span>${Sg(x.v)}</li>`).join("");
-        $("playV").innerHTML = `<div class="pl-head"><span>${f==="all"?"All time":NAME[f]}</span><b class="num">${tot<-0.5?"−":""}${fmt(Math.abs(Math.round(tot)))}</b></div>${svg}${tiles.length?`<div class="pl-tiles num">${tiles.map(t=>`<div><span>${t[0]}</span>${t[1]}</div>`).join("")}</div>`:""}${rows?`<div class="pl-rows num">${rows}</div>`:""}${rl?`<div class="pl-h">Latest</div><ul class="pl-rec num">${rl}</ul>`:""}`;
-        $("playV").querySelector(".pl-head b").className = "num " + (tot>0.5?"profit":tot<-0.5?"late":"");
-        $("playV").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { window.playF = b.dataset.f; draw(); });
+        const f = has[window.playF] ? window.playF : "all", ym = today().slice(0,7), all = ev.filter(x=>has[CAT[x.k]]);
+        const ks = []; { let k = all.map(x=>mk(x.d)).concat(ym).sort()[0]; while(k<=ym && ks.length<60){ ks.push(k); const [y,m] = k.split("-").map(Number); k = m===12 ? `${y+1}-01` : `${y}-${String(m+1).padStart(2,"0")}`; } }
+        const show = ks.slice(-6), M = show.includes(window.playM) ? window.playM : ym;
+        const sel = all.filter(x=>f==="all" || CAT[x.k]===f), inM = a => a.filter(x=>mk(x.d)===M), tot = sum(sel), mo = sum(inM(sel));
+        const vs = show.map(k=>sum(sel.filter(x=>mk(x.d)===k))), hi = Math.max(0,...vs), lo = Math.min(0,...vs), sp = hi-lo || 1;
+        // one bar per month: up is won, down is lost, all on the same scale
+        const bars = `<div class="pl-bars num" style="--up:${(hi/sp).toFixed(4)}">${show.map((k,i)=>{ const v = vs[i], h = Math.abs(v)/sp; return `<button type="button" data-m="${k}" class="${k===M?"on":""}" aria-pressed="${k===M}" aria-label="${mName(k,"long")} ${sg(v)}"><span class="ar"><i class="${cl(v)}${v<0?" dn":""}" style="--h:${h.toFixed(4)}"><em>${kf(v)}</em></i></span><small>${mName(k,"short")}</small></button>`; }).join("")}</div>`;
+        const rows = ["poker","casino","sports"].filter(k=>has[k]).map(k => { const a = inM(all.filter(x=>CAT[x.k]===k)), on = k===f;
+          const sb = on && k==="poker" ? ["ot","hg","lg"].filter(q=>a.some(x=>x.k===q)) : [];
+          return `<button type="button" class="pl-row${on?" on":""}" data-f="${on?"all":k}" aria-pressed="${on}"><span class="ic">${ICO[k]}</span><span>${NAME[k]}</span>${Sg(sum(a))}</button>` + (sb.length>1 ? sb.map(q=>`<div class="pl-row2"><span>${SUBN[q]}</span>${Sg(sum(a.filter(x=>x.k===q)))}</div>`).join("") : ""); }).join("");
+        const g = {}; inM(sel).forEach(x => { const key = x.d+"|"+CAT[x.k], r = g[key] = g[key] || {d:x.d, cat:CAT[x.k], v:0, n:0}; r.v += x.v; r.n++; r.ks = (r.ks||new Set()).add(x.k); if(x.back) r.b = x; });
+        const rec = Object.values(g).sort((a,b)=>b.d.localeCompare(a.d)), N = window.playAll===M+f ? rec.length : 6;
+        const pn = v => Math.round(v).toLocaleString("en-US");
+        const note = r => r.b && r.n===1 ? `${pn(r.b.back)} back, ${pn(r.b.bet)} bet` : r.cat==="poker" ? [...r.ks].map(q=>SUBN[q]).join(", ") : "";
+        const li = rec.slice(0,N).map(r => `<li><span>${NAME[r.cat]}<small>${fmtDate(r.d,false)}${note(r)?" · "+note(r):""}</small></span>${Sg(r.v)}</li>`).join("");
+        const pv = $("playV");
+        pv.innerHTML = `<div class="pl-head"><span>${mName(M,"long")}${f==="all"?"":" · "+NAME[f]}</span><b class="num ${cl(mo)}">${mo<-0.5?"−":""}${fmt(Math.abs(Math.round(mo)))}</b><small class="num">All time ${sg(tot)}</small></div>${bars}<div class="pl-rows num">${rows}</div>`;
+        const pr = $("playR"); $("s-plres").hidden = !li; pr.innerHTML = li ? `<ul class="pl-rec num">${li}</ul>${rec.length>N?`<button type="button" class="pl-more">All ${rec.length}</button>`:""}` : "";
+        pv.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { window.playF = b.dataset.f; draw(); });
+        pv.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { window.playM = b.dataset.m; draw(); });
+        const mb = pr.querySelector(".pl-more"); if(mb) mb.onclick = () => { window.playAll = M+f; draw(); };
+        if(window.__fitPl) window.__fitPl();
       };
       draw();
     }
@@ -10261,29 +10273,34 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
 </style>
 <style id="play-css">
 #p-poker .pk-top,#pkNew{display:none!important}
-#playV .pl-head{display:flex;flex-direction:column;gap:2px;padding:4px 2px 10px}
-#playV .pl-head span{font-size:.8125rem;font-weight:600;opacity:.6}
-#playV .pl-head b{font-size:2.6rem;letter-spacing:-.02em;font-weight:700}
-#playV .pl-pills{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto}
-#playV .pl-pills button{border:0;border-radius:999px;padding:8px 14px;background:var(--green-soft);color:inherit;font:inherit;font-weight:700;font-size:.8125rem;opacity:.7}
-#playV .pl-pills button.on{opacity:1;box-shadow:inset 0 0 0 1.5px var(--green)}
-#playV .pl-line{width:100%;height:80px;display:block;margin:0 0 12px}
-#playV .pl-line .z{stroke:currentColor;opacity:.25;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
-#playV .pl-tiles{display:flex;gap:10px;margin-bottom:12px}
-#playV .pl-tiles>div{flex:1;padding:12px 14px;border-radius:12px;background:var(--green-soft);display:flex;flex-direction:column;gap:3px}
-#playV .pl-tiles span{font-size:.6875rem;font-weight:600;opacity:.6}
-#playV .pl-tiles b{font-size:1.125rem;font-weight:700}
-#playV .pl-row{display:flex;align-items:center;gap:8px;width:100%;padding:13px 14px;margin-bottom:8px;border-radius:12px;background:var(--green-soft);border:0;font:inherit;color:inherit;text-align:left;font-weight:700}
-#playV .pl-row>span{flex:1}#playV .pl-row small,#playV .pl-rec small{display:block;font-size:.6875rem;font-weight:600;opacity:.55;margin-top:2px}
-#playV .pl-row.on{box-shadow:inset 0 0 0 1.5px var(--green)}
-#playV .pl-sub{margin:-2px 0 10px 12px}
-#playV .pl-row2{display:flex;align-items:center;gap:8px;padding:9px 14px;font-weight:600;font-size:1rem}
-#playV .pl-row2>span{flex:1}#playV .pl-row2 small{display:block;font-size:.6875rem;opacity:.55;margin-top:2px}
-#playV .pl-row i{font-style:normal;opacity:.4}
-#playV .pl-h{font-size:.8125rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:14px 2px 6px}
-#playV .pl-rec{list-style:none;margin:0;padding:0}
-#playV .pl-rec li{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid rgba(128,128,128,.15);font-weight:600}
-#playV .pl-rec li span{flex:1}
+#playV .pl-head{display:flex;flex-direction:column;gap:2px;padding:0 2px 6px}
+#playV .pl-head span{font-size:.9375rem;font-weight:600;opacity:.75}
+#playV .pl-head b{font-size:2.6rem;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+#playV .pl-head small{font-size:.8125rem;font-weight:600;opacity:.65}
+#playV .nil{opacity:.5}
+#playV{--bh:150px}
+#playV .pl-bars{display:flex;gap:8px;margin:4px 0 8px}
+#playV .pl-bars button{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;padding:0;display:flex;flex-direction:column;align-items:stretch;touch-action:manipulation}
+#playV .pl-bars .ar{position:relative;display:block;height:var(--bh);--in:calc(var(--bh) - 40px)}
+#playV .pl-bars .ar::before{content:"";position:absolute;left:-4px;right:-4px;top:calc(20px + var(--in)*var(--up));border-top:1px solid currentColor;opacity:.2}
+#playV .pl-bars i{position:absolute;left:18%;right:18%;height:max(3px,calc(var(--in)*var(--h)));bottom:calc(20px + var(--in)*(1 - var(--up)));border-radius:6px 6px 0 0;background:currentColor;opacity:.55;font-style:normal}
+#playV .pl-bars i.dn{bottom:auto;top:calc(20px + var(--in)*var(--up));border-radius:0 0 6px 6px}
+#playV .pl-bars .on i{opacity:1}
+#playV .pl-bars em{position:absolute;left:-40px;right:-40px;bottom:calc(100% + 3px);text-align:center;font-style:normal;font-size:.75rem;line-height:1.2;font-weight:700}
+#playV .pl-bars .dn em{bottom:auto;top:calc(100% + 3px)}
+#playV .pl-bars small{align-self:center;font-size:.8125rem;font-weight:700;opacity:.65;padding:6px 12px;border-radius:999px;min-height:30px}
+#playV .pl-bars .on small{opacity:1;background:rgba(128,128,128,.24)}
+#playV .pl-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 2px;background:none;border:0;border-top:1px solid rgba(128,128,128,.18);border-radius:0;font:inherit;color:inherit;text-align:left;font-weight:600}
+#playV .pl-row>span:not(.ic){flex:1}
+#playV .pl-row .ic{display:flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;background:rgba(128,128,128,.18)}
+#playV .pl-row.on .ic{background:var(--green);color:var(--card)}
+#playV .pl-row2{display:flex;align-items:center;padding:5px 2px 5px 42px;font-size:.875rem;font-weight:600}
+#playV .pl-row2>span{flex:1;opacity:.7}
+#playR .pl-rec{list-style:none;margin:0;padding:0}
+#playR .pl-rec li{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid rgba(128,128,128,.15);font-weight:600}
+#playR .pl-rec li span{flex:1}
+#playR .pl-rec small{display:block;font-size:.75rem;font-weight:500;opacity:.65;margin-top:1px}
+#playR .pl-more{width:100%;min-height:40px;border:0;border-top:1px solid rgba(128,128,128,.15);background:none;color:inherit;font:inherit;font-size:.875rem;font-weight:700;opacity:.75}
 /* Dec 4 (Marco): Poker tab became "Play", an optional feature: a card on Home opens one clean page */
 #p-poker .pk-hero,#pkSeg,#pkEnded,#p-poker .pk-stats,#p-poker .pk-math,#pkInvNote,#p-poker .pk-suits{display:none!important}
 .pk-sum>button.on{box-shadow:inset 0 0 0 1.5px var(--green)}
@@ -10714,10 +10731,18 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     var w = d.querySelector(".dwrap"); if(!w) return; var now = w.offsetHeight, r = h.getBoundingClientRect(), v = Math.max(140, Math.min(280, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
     if(Math.abs(v - now) > 2) d.style.setProperty("--dn", v + "px");
   }
+  /* Play: the bars take the height that is left */
+  function fitPl(){
+    var h = document.getElementById("s-liga"), d = document.querySelector("#playV .pl-bars"), a = d && d.querySelector(".ar"), t = tab(); if(!h || !t || !a || !h.offsetParent || window.scrollY > 40) return;
+    var now = a.offsetHeight, r = h.getBoundingClientRect(), v = Math.max(120, Math.min(420, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
+    if(Math.abs(v - now) > 2) document.getElementById("playV").style.setProperty("--bh", v + "px");
+  }
+  window.__fitPl = fitPl;
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-poker")){ setTimeout(fitPl, 0); requestAnimationFrame(fitPl); } });
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-spending")){ setTimeout(fitSp, 0); requestAnimationFrame(fitSp); } });
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-stocks")){ setTimeout(fitSt, 0); requestAnimationFrame(fitSt); } });
-  window.addEventListener("resize", function(){ fit(); fitSt(); fitSp(); }); window.addEventListener("orientationchange", fit);
-  setInterval(function(){ fit(); fitSt(); fitSp(); }, 1200); setTimeout(fit, 300);
+  window.addEventListener("resize", function(){ fit(); fitSt(); fitSp(); fitPl(); }); window.addEventListener("orientationchange", fit);
+  setInterval(function(){ fit(); fitSt(); fitSp(); fitPl(); }, 1200); setTimeout(fit, 300);
 })();
 </script>
 <script id="pato-arr-js">
