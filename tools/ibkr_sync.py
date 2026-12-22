@@ -51,5 +51,8 @@ if "orders" in inp:
 if log:
     s.set_doc("invest", "ibkrBackup", {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "doc": json.dumps(s.get("invest", "ibkr"))[:900000]})
     s.update_doc("invest", "ibkr", new)
+today = time.strftime("%Y-%m-%d")
+miss = [p["t"] for p in pos if not any(e.get("t") == p["t"] and e.get("fecha", "") >= today for e in d.get("eventos", []))]
 if not log: s.update_doc("invest", "ibkr", {"syncAt": new["syncAt"]})
 print("\n".join(log) if log else "already matches")
+if miss: print("no upcoming earnings date for " + ", ".join(miss) + ": look it up and add it to eventos {t, txt:'Earnings', fecha, est:true}")
