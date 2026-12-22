@@ -2346,7 +2346,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222024341";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222031255";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -5581,7 +5581,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("pscDet").innerHTML = pil.map(x=>`<div class="psc-g"><b>${x.n}</b>${x.items.map(i=>`<div class="psc-i"><i class="${i[2]>=80?"good":i[2]>=40?"mid":"bad"}"></i><span>${i[3]}</span></div>`).join("")}</div>`).join("") +
         `<p class="psc-how">Last 90 days</p>`;
       if(!$("pscMore").onclick) $("pscMore").onclick = () => { const d = $("pscDet"), o = d.hidden; d.hidden = !o; $("pscMore").textContent = o ? "Hide details" : "See what's behind it"; };
-      { const s = $("saved"), hero = s && s.closest(".hero, section"), c = $("psc"); if(hero && hero.nextElementSibling !== c) hero.after(c); }
+      { const n = $("s-net"), c = $("psc"); if(n && n.nextElementSibling !== c) n.after(c); }   /* Dec 22: pond, then accounts, then the score */
       $("psc").hidden = false;
     })(); }catch(e){ console.error(e); $("psc").hidden = true; }
     // ---- end Pato score ----
@@ -10665,6 +10665,20 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   tick();
 })();
 </script>
+<script id="pato-fit-js">
+/* Dec 22 (Marco): the Savings top card fills the screen down to the tab bar, so the next card never shows half */
+(function(){
+  var tab = function(){ var b = document.getElementById("tab-savings"); return b && b.parentElement; };
+  function fit(){
+    var h = document.getElementById("s-goal"), t = tab(); if(!h || !t || !h.offsetParent || window.scrollY > 40 || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) return;
+    var top = h.getBoundingClientRect().top + window.scrollY, bar = t.getBoundingClientRect().top;
+    var v = Math.max(520, Math.round(bar - top - 16));
+    if(h.dataset.hh !== String(v)){ h.dataset.hh = v; h.style.setProperty("--hh", v + "px"); }
+  }
+  window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit);
+  setInterval(fit, 1200); setTimeout(fit, 300);
+})();
+</script>
 <script id="pato-arr-js">
 (function(){
   var seen = {}, base = {}, T0 = Date.now(), newIds = {}, q = [], busy = false;
@@ -11164,6 +11178,8 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
 #s-goal>#discBtn svg{width:17px;height:17px}
 #savSplit{display:none!important}
 #s-goal>#left{display:none!important}
+#s-goal{min-height:var(--hh,0)}
+#s-goal>#pond{flex:1 1 198px;height:auto;min-height:198px}
 #proj #pkGd{display:inline;margin:0;padding:0;border:0;background:none;font-size:inherit;color:#7FD6A0;font-weight:600}#proj #pkGd.late{color:#cdb98a}
 #netSplit .nw-tap{cursor:pointer}#netSplit .nw-tap:active{opacity:.6}
 #s-goal>.since{order:3;align-self:flex-start;background:rgba(4,20,15,.5)!important}
