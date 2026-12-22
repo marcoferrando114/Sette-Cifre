@@ -2352,7 +2352,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222053317";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222053835";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -11887,5 +11887,38 @@ html.pk-m #palSheet.full.pk-in{animation-duration:.26s}html.pk-m .palsheet:not(.
 @keyframes pkCardIn{from{opacity:0;transform:scale(.9)}}@keyframes pkCardOut{to{opacity:0;transform:scale(.9)}}
 .toast{transition:transform .15s ease-out,opacity .15s ease-out}.toast.on{transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease-out}
 </style>
+<style id="pato-glass-css">
+/* Dec 22 (Marco): floating glass tab bar. The page passes behind it, blurred; the gold pill still glides.
+   Measured with and without the blur: no dropped frames either way. If the phone does drop frames while scrolling, html.noblur turns it into tinted glass for that session. */
+html{--gb:13,31,23;--ga:.52}
+html.noblur{--ga:.92}
+html[data-palette="goyardt"]{--gb:33,21,13}
+html[data-palette="goyardl"]{--gb:243,229,201;--ga:.7}
+html:root[data-palette] nav.tabs,html:root nav.tabs{padding:5px!important;gap:0!important;border-radius:24px!important;border:0!important;outline:0!important;
+ bottom:max(calc(env(safe-area-inset-bottom,0px)*.38 + 3px),10px)!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06)),rgba(var(--gb),var(--ga))!important;
+ -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.09),0 10px 24px rgba(0,0,0,.34)!important}
+html.noblur:root[data-palette] nav.tabs,html.noblur:root nav.tabs{-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root nav.tabs>button[role=tab]{border-radius:19px!important;letter-spacing:0!important}
+html:root nav.tabs>button[role=tab]:not([aria-selected=true]){color:rgba(236,243,238,.88)}
+html[data-palette="goyardl"]:root nav.tabs>button[role=tab]:not([aria-selected=true]){color:#4A3A1E}
+html:root nav.tabs #snapBtn{margin:-22px 2px 1px!important}
+@media (max-width:759px){html:root nav.tabs{left:8px!important;right:8px!important;width:auto!important}}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)*.38)!important}
+@media print{html:root nav.tabs{display:none!important}}
+</style>
+<script id="pato-glass-js">
+/* checks the first few scrolls after opening: three rough ones and the blur goes away until the next open */
+(function(){
+  var H = document.documentElement, left = 6, bad = 0, on = false, last = 0;
+  if(!(window.CSS && (CSS.supports("backdrop-filter", "blur(1px)") || CSS.supports("-webkit-backdrop-filter", "blur(1px)")))){ H.classList.add("noblur"); return; }
+  function look(){ last = performance.now(); if(on || left <= 0) return; on = true; var n = 0, slow = 0, p = 0;
+    requestAnimationFrame(function f(t){ if(p){ n++; if(t - p > 28) slow++; } p = t;
+      if(performance.now() - last < 120 && n < 90){ requestAnimationFrame(f); return; }
+      on = false; if(n < 20) return; left--; if(slow / n > .2) bad++; if(bad >= 3){ H.classList.add("noblur"); left = 0; } if(left <= 0) window.removeEventListener("scroll", look); }); }
+  setTimeout(function(){ window.addEventListener("scroll", look, {passive: true}); }, 4000);
+})();
+</script>
 </body>
 </html>
