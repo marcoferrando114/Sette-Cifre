@@ -123,6 +123,11 @@ async function stocks(env, dry) {
       out.deps = deps.concat({ d: curve[i].d, usd: nd, p: curve[i].p });
     }
     if (Math.abs(nb) > 0.05) out.bonos = bonos.concat({ d: day, usd: nb });
+    // money put into stocks (or taken out by a sale), with the S&P 500 price at that moment: splits the gap into "Your picks" and "Cash waiting"
+    if (d.buys) {
+      const paid = r2(pos.reduce((t, p) => t + (p.regalo ? 0 : (Number(p.invertido) || p.sh * p.costo || 0) + (Number(p.comisionPagada) || 0)), 0) - sum(d.buys));
+      if (Math.abs(paid) > 0.5) out.buys = d.buys.concat({ d: day, usd: paid, p: b.precio });
+    }
     out.curve = curve;
   }
   // gold and silver (COMEX futures, US$ per troy ounce) for the Stocks tab; a failure here never blocks the stock update
