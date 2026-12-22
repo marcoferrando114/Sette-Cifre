@@ -2351,7 +2351,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222033634";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222034434";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -9849,6 +9849,10 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
     var fb = Object.assign({}, (prefs && prefs.fb) || {}); fb[x.fk] = (fb[x.fk] || 0) - was + now; prefs = Object.assign({}, prefs || {}, {fb: fb}); save(on());
     [].forEach.call($("pdS").querySelectorAll(".pd-fb"), function(b){ b.classList.toggle("on", Number(b.dataset.fb) === now); }); }
   var seen = function(){ var s = ls("pd-seen2") || {}; return s.day === day() ? s : {day: day(), ids: {}}; };
+  /* Dec 21 (Marco): Pato pops up after each drop until the first tap; then he stays tucked away until the next drop arrives */
+  function dropKey(){ var e = ND() && edOf(); return ND() ? "d" + (e && e.idx != null ? e.idx : curIdx()) : day() + ":" + slot(); }   // the edition on the phone, not the clock: a late drop still gets its pop-ups
+  function hush(){ ls("pd-ack", dropKey()); var w = $("pdPeek"); if(w && !w.classList.contains("dive")) w.className = "idle"; $("pdFab").classList.remove("shine", "big"); $("pdN").hidden = true; }
+  function calm(){ var a = ls("pd-ack"); return !!a && (a === dropKey() || !fresh()); }
   function unseen(){ var s = seen(); return S.filter(function(x){ return !x.pick && !s.ids[x.id]; }); }
   function render(){
     if(ND()){ var E0 = edOf(); if(E0){ var all0 = [E0.big, E0.deep, E0.ceo, E0.last, E0.cotd, E0.mistake, E0.playbook, E0.model].concat(Object.keys(E0.cats || {}).map(function(k){ return (E0.cats[k] || [])[0]; }));
@@ -9866,10 +9870,10 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
     S = stories(); if(PHOTOS()) S.slice(0, ND() ? 6 : S.length).forEach(function(x){ if(x.pic){ if(!(x.pic in IM.m)) pic(x.pic, null, x.ph); else pre(IM.m[x.pic]); } });
      if(NDD() && !window.__pdDemoReset){ window.__pdDemoReset = 1; ls("pd-seen2", {day: day(), ids: {}}); }
      var u = unseen(), first = !(prefs && prefs.picked);
-    $("pdFab").hidden = !S.length || !ready(); $("pdN").textContent = u.length || ""; $("pdN").hidden = !u.length;
-    placePeek(); var pw = $("pdPeek"); if(pw) pw.scrollTop = 0; if(pw && !pw.classList.contains("out") && !pw.classList.contains("dive")) pw.className = u.length ? "" : "idle";
+    $("pdFab").hidden = !S.length || !ready(); $("pdN").textContent = u.length || ""; $("pdN").hidden = !u.length || calm();
+    placePeek(); var pw = $("pdPeek"); if(pw) pw.scrollTop = 0; if(pw && !pw.classList.contains("out") && !pw.classList.contains("dive")) pw.className = u.length && !calm() ? "" : "idle";
     if(S.length && u.length && ready() && !peeked){ if(blocked()) setTimeout(render, 2000); else { peeked = 1; if(!cover()) setTimeout(peek, 1500); } }
-    $("pdFab").classList.toggle("big", u.some(function(x){ return x.hot; })); $("pdFab").classList.toggle("shine", u.length > 0);   // new stories = the duck glows (Marco)
+    $("pdFab").classList.toggle("big", !calm() && u.some(function(x){ return x.hot; })); $("pdFab").classList.toggle("shine", u.length > 0 && !calm());   // new stories = the duck glows (Marco)
   }
   // Story photos: the outlet's own preview image via the worker (/img), cached for the day; no photo = text page.
   var IM = ls("pd-img3"); if(!IM || IM.day !== day()) IM = {day: day(), m: {}};   // v3: never keep "no photo" answers, so a bad moment doesn't hide photos all day
@@ -9915,7 +9919,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
     if(t) timer = setTimeout(function(){ if(!$("pdV").classList.contains("paused")) next(); }, t); else $("pdBars").children[cur].className = "d";
   }
   function next(){ if(cur >= S.length - 1) return close(); show(cur + 1); }
-  function openV(at){ if(NDD() && !window.__pdDemoReset){ window.__pdDemoReset = 1; ls("pd-seen2", {day: day(), ids: {}}); }   // demo only: every open replays the whole drop as new (Marco Nov 14)
+  function openV(at){ hush(); if(NDD() && !window.__pdDemoReset){ window.__pdDemoReset = 1; ls("pd-seen2", {day: day(), ids: {}}); }   // demo only: every open replays the whole drop as new (Marco Nov 14)
     lastBase = null; liveScores(); S = stories(); var want = at >= 0 && S[at] ? S[at].id : ""; S.forEach(function(x){ pic(x.pic, null, x.ph); }); hidePeek(); var u = unseen(); NEW = {}; u.forEach(function(x){ NEW[x.id] = 1; });
     var tkx = S.filter(function(x){ return /:take$/.test(x.id); }); S = tkx.concat(S.filter(function(x){ return NEW[x.id] && tkx.indexOf(x) < 0; }), S.filter(function(x){ return !NEW[x.id] && tkx.indexOf(x) < 0; }));   // Pato's take always first (Marco), then new, then seen
     if(want) at = S.map(function(x){ return x.id; }).indexOf(want);   // organized: everything new first, then what you already saw (Marco Nov 11)
@@ -9953,8 +9957,9 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
   function blocked(){ return ["sfOffer", "sfLock", "mpGate", "sgSetup", "palSheet", "pdCover"].some(function(id){ var e = $(id); return e && !e.hidden && e.offsetParent !== null; }) || !$("pdV").hidden; }   // never peek over sign-in, Face ID, setup, settings
   function placePeek(){ var w = $("pdPeek"), b = $("pdBub"), t = document.querySelector("nav.tabs"); if(!w) return; var r = t && t.getBoundingClientRect(), bt = r && r.height && r.top > innerHeight / 2 ? innerHeight - r.top - 10 : 86;   // duck rises from behind the tab bar
     w.style.bottom = bt + "px"; if(b) b.style.bottom = bt + 112 + "px"; }
-  function hidePeek(){ clearTimeout(pt); var b = $("pdBub"), w = $("pdPeek"); if(b) b.className = ""; if(w) w.className = unseen().length ? "" : "idle"; }
-  function peek(){ var w = $("pdPeek"), b = $("pdBub"); if(!w || !b || $("pdFab").hidden || document.hidden || blocked() || w.classList.contains("dive") || pc >= 10 || $("pdBub").classList.contains("on")) return;
+  function hidePeek(){ clearTimeout(pt); var b = $("pdBub"), w = $("pdPeek"); if(b) b.className = ""; if(w) w.className = unseen().length && !calm() ? "" : "idle"; }
+  var pdk = "";
+  function peek(){ var dk = dropKey(); if(dk !== pdk){ pdk = dk; pc = 0; } var w = $("pdPeek"), b = $("pdBub"); if(!w || !b || $("pdFab").hidden || document.hidden || blocked() || calm() || w.classList.contains("dive") || pc >= 10 || $("pdBub").classList.contains("on")) return;
     var L = peekLines(); if(!L.length) return hidePeek(); var x = L[pk++ % L.length]; pc++;
     var h = String(x.h).replace(/\*\*/g, ""); if(h.length > 96) h = h.slice(0, 93).replace(/\s+\S*$/, "") + "…";
     b.innerHTML = "<b>" + esc(x.k) + "</b>" + esc(h); b.dataset.i = x.i; b.dataset.go = x.go || ""; placePeek(); w.className = "out"; b.className = "on" + (x.big ? " big" : "");
@@ -9978,7 +9983,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
     fab.parentNode.insertBefore(pw, fab); pw.appendChild(fab); document.body.appendChild(bub); var fi = fab.querySelector("img"); if(fi) fi.outerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><defs><linearGradient id="pdH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E9A6C"/><stop offset="1" stop-color="#1F6A45"/></linearGradient></defs><path d="M40 140 C30 118 34 98 48 88 L96 88 C114 98 120 118 120 140 Z" fill="#A9714C"/><path d="M50 70 C46 80 46 86 48 90 L92 90 C94 84 92 74 88 68 Z" fill="url(#pdH)"/><rect x="46" y="86" width="48" height="6" rx="3" fill="#F3EFE6"/><path d="M50 37 Q26 39 9 48 Q27 55 50 53 Z" fill="#F2A94B"/><circle cx="70" cy="44" r="32" fill="url(#pdH)" stroke="#F3EFE6" stroke-opacity=".55" stroke-width="1.5"/><circle cx="56" cy="36" r="5.2" fill="#111"/><circle cx="54.6" cy="34.4" r="1.6" fill="#fff"/></svg>';
     window.addEventListener("resize", placePeek);
     fab.addEventListener("click", function(){ fab.blur(); pw.scrollTop = 0; openV(-1); });   // Marco Dec 4: always open at the start of the new stories, in order (the bubble no longer jumps to the story it was showing)
-    bub.addEventListener("click", function(){ var g = bub.dataset.go; if(g){ hidePeek(); var t = document.getElementById(g === "remind" ? "tab-savings" : "tab-" + g); if(t) t.click(); if(g === "remind" && window.__remindAsk) setTimeout(window.__remindAsk, 300); return; } openV(-1); });
+    bub.addEventListener("click", function(){ var g = bub.dataset.go; if(g){ hush(); hidePeek(); var t = document.getElementById(g === "remind" ? "tab-savings" : "tab-" + g); if(t) t.click(); if(g === "remind" && window.__remindAsk) setTimeout(window.__remindAsk, 300); return; } openV(-1); });
     document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest(".tabs [data-tab]")) setTimeout(peek, 700); }, true);
     setInterval(peek, 45000);
     var sc = null, dive = function(){ var w = $("pdPeek"); if(!w) return; if(!w.classList.contains("dive")){ hidePeek(); w.classList.add("dive"); } clearTimeout(sc); sc = setTimeout(function(){ w.classList.remove("dive"); }, 2500); };   // Marco: wait 4s after you stop scrolling before the duck comes back
