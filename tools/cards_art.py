@@ -176,4 +176,4 @@ def ibkr():
     save('ibkr', defs, b)
 
 
-popular(); bhd(); cash(); ibkr()
+popular(); bhd(); ibkr()

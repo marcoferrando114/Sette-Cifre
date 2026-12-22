@@ -6,7 +6,7 @@ self.addEventListener("activate", e => e.waitUntil((async () => { for (const k o
 self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== self.location.origin || /version\.json$|sw\.js$/.test(u.pathname)) return;
-  if (!(r.mode === "navigate" || /\.(js|png|webmanifest|svg|css)$/.test(u.pathname) || /\/$/.test(u.pathname))) return;
+  if (!(r.mode === "navigate" || /\.(js|png|webp|webmanifest|svg|css)$/.test(u.pathname) || /\/$/.test(u.pathname))) return;
   e.respondWith((async () => {
     const c = await caches.open(SHELL), hit = await c.match(r);
     const net = fetch(r).then(res => { if (res && res.ok && res.type === "basic") c.put(r, res.clone()).catch(() => 0); return res; });
