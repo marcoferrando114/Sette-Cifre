@@ -2352,7 +2352,49 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222053835";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<!--pato-open--><style id="pato-open-css">
+/* Dec 22 (Marco): opening moment. It only covers the time Pato already takes to load and leaves the instant the numbers are in. Only transform and opacity move, so it stays smooth while the page loads */
+#opn{position:fixed;inset:0;z-index:110;overflow:hidden;background:linear-gradient(#050D0A 0,#0D2C21 47%,#0B2A21 47.1%,#04100C 100%);pointer-events:none;--e:cubic-bezier(.16,.6,.3,1);--t:2.6s}
+html.mp-locked body>#opn{visibility:visible}
+#opn i{position:absolute;display:block}
+#opn .st{inset:0 0 53% 0;background:radial-gradient(1px 1px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 31% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 52% 38%,#fff,transparent),radial-gradient(1px 1px at 68% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 84% 44%,#fff,transparent),radial-gradient(1px 1px at 91% 12%,#fff,transparent),radial-gradient(1px 1px at 22% 62%,#fff,transparent),radial-gradient(1px 1px at 75% 70%,#fff,transparent);opacity:.5}
+#opn .gl{left:0;right:0;top:22%;height:50%;background:radial-gradient(closest-side,rgba(242,196,104,.34),rgba(242,196,104,.08) 55%,transparent);opacity:0;animation:opG var(--t) ease-out .2s forwards}
+#opn b{position:absolute;left:0;right:0;top:25%;text-align:center;font:700 40px/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:#F6F1E4;animation:opN .5s ease-out .1s backwards}
+#opn .lo{top:62%;width:64px;height:42px;margin-left:-32px;animation:opL .5s var(--e) backwards}
+#opn .lo::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,rgba(247,211,130,.42),transparent)}
+#opn .lo svg{position:relative;display:block;width:100%}
+#opn .tr{left:0;top:56%;width:100vw;height:22px;overflow:hidden;transform:translateX(calc(-46vw - 40px));animation:opT var(--t) var(--e) backwards}
+#opn .tr i{inset:0;transform:translateX(calc(46vw + 40px));animation:opU var(--t) var(--e) backwards}
+#opn .tr svg{display:block;width:100vw;height:22px}
+#opn .dk{left:0;top:56%;width:112px;height:80px;margin-top:-58px;transform:translateX(calc(54vw - 56px));animation:opD var(--t) var(--e) backwards}
+#opn .dk svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 90%;animation:opB 1.3s ease-in-out infinite alternate}
+#opn .bu{display:none;left:54vw;top:54%;width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(255,232,178,.95),rgba(242,196,104,.45) 45%,transparent);opacity:0;transform:scale(.1)}
+#opn.out{opacity:0;transition:opacity .26s ease-out}
+#opn.out .bu{display:block;animation:opX .26s ease-out forwards}
+@keyframes opD{from{transform:translateX(-130px)}}
+@keyframes opT{from{transform:translateX(calc(-100vw - 110px))}}
+@keyframes opU{from{transform:translateX(calc(100vw + 110px))}}
+@keyframes opB{from{transform:rotate(-1.5deg) translateY(1px)}to{transform:rotate(1.5deg) translateY(-1px)}}
+@keyframes opG{to{opacity:1}}
+@keyframes opN{from{opacity:0}}
+@keyframes opX{from{opacity:1;transform:scale(.1)}to{opacity:1;transform:scale(2.4)}}
+@keyframes opL{from{opacity:0;transform:scale(.5)}}
+@media (prefers-reduced-motion:reduce){#opn *{animation:none!important}#opn .bu{display:none}}
+@media print{#opn{display:none}}
+</style>
+<div id="opn" aria-hidden="true"><i class="st"></i><i class="gl"></i><b>Pato</b><i class="lo" style="left:14%;animation-delay:.35s"><svg viewBox="0 0 40 26"><ellipse cx="20" cy="20" rx="17" ry="4.5" fill="#2F6B49"/><g fill="#F7DDA0"><path d="M20 3C25 9 25 15 20 19C15 15 15 9 20 3z"/><path d="M9 7C16 9 19 13 20 19C13 19 9 14 9 7z" opacity=".85"/><path d="M31 7C24 9 21 13 20 19C27 19 31 14 31 7z" opacity=".85"/></g></svg></i><i class="lo" style="left:34%;top:69%;animation-delay:.75s"><svg viewBox="0 0 40 26"><ellipse cx="20" cy="20" rx="17" ry="4.5" fill="#2F6B49"/><g fill="#F7DDA0"><path d="M20 3C25 9 25 15 20 19C15 15 15 9 20 3z"/><path d="M9 7C16 9 19 13 20 19C13 19 9 14 9 7z" opacity=".85"/><path d="M31 7C24 9 21 13 20 19C27 19 31 14 31 7z" opacity=".85"/></g></svg></i><i class="lo" style="left:78%;top:66%;animation-delay:1.35s"><svg viewBox="0 0 40 26"><ellipse cx="20" cy="20" rx="17" ry="4.5" fill="#2F6B49"/><g fill="#F7DDA0"><path d="M20 3C25 9 25 15 20 19C15 15 15 9 20 3z"/><path d="M9 7C16 9 19 13 20 19C13 19 9 14 9 7z" opacity=".85"/><path d="M31 7C24 9 21 13 20 19C27 19 31 14 31 7z" opacity=".85"/></g></svg></i><i class="tr"><i><svg viewBox="0 0 400 22" preserveAspectRatio="none"><defs><linearGradient id="opT" x1="0" x2="1"><stop offset="0" stop-color="#F2C468" stop-opacity="0"/><stop offset=".3" stop-color="#F2C468" stop-opacity=".7"/><stop offset="1" stop-color="#FFE9B0"/></linearGradient></defs><path d="M0 11Q25 6 50 11T100 11T150 11T200 11T250 11T300 11T350 11T400 11" fill="none" stroke="#F2C468" stroke-opacity=".22" stroke-width="9"/><path d="M0 11Q25 6 50 11T100 11T150 11T200 11T250 11T300 11T350 11T400 11" fill="none" stroke="url(#opT)" stroke-width="4.2"/></svg></i></i><i class="dk"><svg viewBox="0 0 120 86" aria-hidden="true"><defs><linearGradient id="opB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F1EA"/><stop offset="1" stop-color="#A9B0AB"/></linearGradient><linearGradient id="opW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9DAD2"/><stop offset="1" stop-color="#8E968F"/></linearGradient><radialGradient id="opC" cx=".4" cy=".2" r="1"><stop offset="0" stop-color="#C98B5C"/><stop offset="1" stop-color="#7A4526"/></radialGradient><radialGradient id="opH" cx=".45" cy=".25" r=".85"><stop offset="0" stop-color="#5CC292"/><stop offset=".45" stop-color="#249062"/><stop offset="1" stop-color="#0C4A31"/></radialGradient><linearGradient id="opK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDA75"/><stop offset="1" stop-color="#F29A2C"/></linearGradient></defs><g><path d="M3 38 C9 41 14 44 22 43 C30 36 46 33 60 36 C74 38 86 44 92 52 C98 62 91 73 76 74 L32 74 C14 74 5 60 3 38Z" fill="url(#opB)"/><path d="M3 38 C9 41 14 44 22 43 C18 50 14 54 9 57 C5 51 3 45 3 38Z" fill="#2B2F2C"/><path d="M64 39 C80 38 95 48 95 60 C95 69 87 74 76 74 C66 66 61 52 64 39Z" fill="url(#opC)"/><path d="M24 50 C36 40 56 42 66 52 C60 63 42 67 30 62 C27 59 24 55 24 50Z" fill="url(#opW)"/><path d="M32 53 C41 49 52 51 60 55 M34 58 C41 56 49 57 55 60" stroke="#6E756F" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".6"/><path d="M36 62 C42 65 50 65 56 61 L52 66 C46 68 40 67 36 62Z" fill="#3E6FC4"/><g><path d="M71 26 C70 36 70 43 68 48 C76 53 86 53 92 48 C91 41 92 34 93 26Z" fill="#146243"/><path d="M68.5 44.5 C76 49.5 86 49.5 92 45 L92.6 49 C85 54 75 53.5 67.6 48.6Z" fill="#F8F5EC"/><path d="M97 28 C104 30 110 30.5 115 29.5 C114 33.5 104 35.5 96 32.5Z" fill="#D67A1E"/><path d="M96 18.5 C102 19.5 112 23 117 26.5 C118.5 28.5 117.5 30 115 30 C108 30.5 101 29.8 95 28.5Z" fill="url(#opK)"/><circle cx="82" cy="20" r="17.5" fill="url(#opH)"/><ellipse cx="78" cy="9.5" rx="7" ry="3.2" fill="#fff" opacity=".16" transform="rotate(-14 78 9.5)"/><g><circle cx="89" cy="16.5" r="3.4" fill="#0B0D0C"/><circle cx="90.2" cy="15.3" r="1.2" fill="#fff"/></g></g></g></svg></i><i class="bu"></i></div>
+<script id="pato-open-js">
+(function(){
+  var o = document.getElementById("opn"), t0 = Date.now(), iv = 0;
+  function el(i){ return document.getElementById(i); }
+  function end(fast){ if(!o) return; clearInterval(iv); var x = o; o = null; if(fast){ x.remove(); return; } try{ if(window.__fit) window.__fit(); }catch(e){} x.classList.add("out"); setTimeout(function(){ x.remove(); }, 300); }
+  /* sign-in or Face ID on screen: step aside at once. Numbers drawn: light up and go. Never longer than 6 s */
+  iv = setInterval(function(){ var g = el("mpGate"), l = el("sfLock"), s = el("sgSetup"), n = el("notice");
+    if((g && !g.hidden) || (l && !l.hidden) || (s && !s.hidden && s.offsetWidth)){ end(true); return; }
+    if(window.__patoLive || (n && n.style.display === "block") || Date.now() - t0 > 6000) end(false); }, 40);
+})();
+</script><!--/pato-open-->
+<script id="stakd-ver">window.STAKD_V = "20261222054559";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -6450,10 +6492,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       }
       return L.filter(x=>x.d && x.d<=today() && Math.abs(x.v)>0.004).sort((a,b)=>b.d.localeCompare(a.d) || b.ts-a.ts).slice(0,5);
     }
-    /* Dec 22 (Marco): his real Popular and BHD designs, the Dominican flag for cash, IBKR in its own colors (cards/*.svg) */
-    const ART = ["bhd","popular","ibkr","cash"], mine = () => !(window.MP_ME && !window.MP_ME.owner);
-    const card = k => { const n = esc2(acc(k).name); return mine() && ART.includes(k) ? `<div class="ac-c ac-${k}" data-k="${k}"><img src="cards/${k}.svg" alt="${n}" draggable="false" decoding="async"></div>` : `<div class="ac-c ac-${k}" data-k="${k}"><b>${n}</b><span>${TYPE[k]||""}</span></div>`; };
-    setTimeout(() => { if(mine()) ART.forEach(k => { if((window.__accMap||{})[k]) new Image().src = `cards/${k}.svg`; }); }, 4000);   /* ready before the first tap */
+    /* Dec 22 (Marco): his real Popular and BHD designs, the RD$2,000 bill for cash (his photo, serial number taken out), IBKR in its own colors */
+    const ART = ["bhd","popular","ibkr","cash"], pic = k => `cards/${k}.${k==="cash" ? "webp" : "svg"}`, mine = () => !(window.MP_ME && !window.MP_ME.owner);
+    const card = k => { const n = esc2(acc(k).name); return mine() && ART.includes(k) ? `<div class="ac-c ac-${k}" data-k="${k}"><img src="${pic(k)}" alt="${n}" draggable="false" decoding="async"></div>` : `<div class="ac-c ac-${k}" data-k="${k}"><b>${n}</b><span>${TYPE[k]||""}</span></div>`; };
+    setTimeout(() => { if(mine()) ART.forEach(k => { if((window.__accMap||{})[k]) new Image().src = pic(k); }); }, 4000);   /* ready before the first tap */
     function roll(v, sp){
       const b = $("acBal"), s = $("acSp"), v0 = shown, s0 = shownSp, t0 = performance.now(); cancelAnimationFrame(raf); shown = v; shownSp = sp;
       const set = (x, y) => { b.textContent = x; if(s) s.textContent = y; };
@@ -7341,7 +7383,7 @@ Purchases (id | merchant | amount RD$):
       const hint = $("spTrPhotoHint");
       try{
         if(!canRead){ await saveForLater(f, hint); return; }
-        hint.textContent = "Reading the receipt…";
+        hint.innerHTML = (window.PLoad ? window.PLoad.html : "") + "Reading the receipt…";
         const PROMPT = `The image is a bank transfer receipt ("comprobante") from Banco Popular Dominicano's app. Extract its details and answer with JSON only, no other text:
 {"amount": number (amount transferred, RD$, without tax), "date": "YYYY-MM-DD", "beneficiary": string (the "Beneficiario" name only, no account number), "isReceipt": boolean (false if this is not a transfer receipt)}
 Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If a field isn't visible, use null.`;
@@ -8068,7 +8110,7 @@ TRACKER DATA:
       b.innerHTML = '<h2>Your stocks</h2><p>Upload a picture of your portfolio.</p><input type="file" id="sgPic" accept="image/*" style="display:none"><button type="button" class="sg-big" id="sgPicBtn">Upload a picture</button><div id="sgPicOut"></div>';
       $s("sgPicBtn").onclick = function(){ $s("sgPic").click(); };
       $s("sgPic").onchange = async function(){
-        var f = this.files && this.files[0]; this.value = ""; if(!f) return; var out = $s("sgPicOut"); out.innerHTML = '<div class="hint">Reading…</div>';
+        var f = this.files && this.files[0]; this.value = ""; if(!f) return; var out = $s("sgPicOut"); out.innerHTML = '<div class="hint">' + (window.PLoad ? window.PLoad.html : "") + 'Reading…</div>';
         try{
           var sm = await window.claude.use("sample"); if(!sm) throw new Error("none");
           var d = await sm.json('You read a screenshot of a stock portfolio (positions). Answer with JSON only: {"positions":[{"t":ticker,"sh":shares number,"price":average cost per share if shown, otherwise last price}]}. Skip cash and anything that is not a stock or ETF. Numbers may use a comma for decimals. Use only what you can see.', {images: f});
@@ -10746,7 +10788,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   /* the other tabs keep their natural height (Marco, Dec 22: full screen is only for Savings) */
   window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit);
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-savings")) setTimeout(fit, 0); });
-  setInterval(function(){ if(!document.hidden) fit(); }, 1200); setTimeout(fit, 300);
+  setInterval(function(){ if(!document.hidden) fit(); }, 1200); setTimeout(fit, 300); window.__fit = fit;
 })();
 </script>
 <script id="pato-arr-js">
@@ -11809,6 +11851,34 @@ html:root[data-palette="goyards"] #spBar{background:#421F2A}
   new IntersectionObserver(function(es){ var e = es[es.length - 1], r = e.boundingClientRect; above = !e.isIntersecting && r.height > 0 && r.bottom < innerHeight / 2; set(); }, {rootMargin: "-44px 0px 0px 0px"}).observe(num);
   new MutationObserver(set).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]});
   b.addEventListener("click", function(){ window.scrollTo({top: 0, behavior: "smooth"}); });
+})();
+</script>
+<style id="pato-load-css">
+/* Dec 22 (Marco): the duck paddles in a small circle while something slow is read. Transforms only */
+.pl{position:relative;display:inline-block;width:72px;height:44px;flex:none}
+.pl::before{content:"";position:absolute;left:8px;right:8px;top:20px;height:20px;border-radius:50%;border:2px solid rgba(242,196,104,.55);box-sizing:border-box;animation:plR 1.2s ease-in-out infinite alternate}
+.pl span{position:absolute;left:50%;top:50%;width:0;height:0;animation:plX 1.2s ease-in-out infinite alternate}
+.pl span span{left:0;top:0;animation:plY 1.2s ease-in-out -.6s infinite alternate}
+.pl img{position:absolute;width:32px;height:23px;left:-16px;top:-13px;animation:plF 2.4s step-end infinite}
+@keyframes plX{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+@keyframes plY{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+@keyframes plF{0%{transform:none}50%{transform:scaleX(-1)}}
+@keyframes plR{from{opacity:.45}to{opacity:1}}
+#pLoad{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px)*.38 + 104px);z-index:80;margin-left:-70px;width:140px;height:92px;box-sizing:border-box;padding-top:12px;border-radius:24px;text-align:center;font-size:13px;color:#F6F1E4;background:radial-gradient(120% 100% at 50% 40%,#14483A,#0A1F18);box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(10px) scale(.96);transition:opacity .15s ease-out,transform .15s ease-out,visibility 0s .15s}
+#pLoad.on{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease-out,transform .22s cubic-bezier(.2,.8,.2,1)}
+#pLoad:not(.on) *{animation:none}
+#pLoad .pl{display:block;margin:0 auto 4px}
+.hint .pl{transform:scale(.62);transform-origin:0 50%;margin:-8px -22px -8px 0;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){.pl *,.pl::before{animation:none!important}}
+</style>
+<script id="pato-load-js">
+(function(){
+  var H = '<span class="pl" aria-hidden="true"><span><span><img src="cards/duck.svg" alt=""></span></span></span>';
+  window.PLoad = {html: H};
+  var b = document.getElementById("snapBtn"); if(!b) return;
+  var d = document.createElement("div"); d.id = "pLoad"; d.setAttribute("role", "status"); d.innerHTML = H + "<div>Reading…</div>"; document.body.appendChild(d);
+  /* only when it takes a moment: quick answers never show it */
+  var w = 0; new MutationObserver(function(){ var busy = b.classList.contains("busy"); if(busy && !w){ w = setTimeout(function(){ if(b.classList.contains("busy")) d.classList.add("on"); }, 500); } if(!busy){ clearTimeout(w); w = 0; d.classList.remove("on"); } }).observe(b, {attributes: true, attributeFilter: ["class"]});
 })();
 </script>
 <style id="pato-cards-css">
