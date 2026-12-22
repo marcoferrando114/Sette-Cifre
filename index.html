@@ -4637,8 +4637,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     return d+l;
   }
   // Credit score: everyone starts at 50 (as if they had 2 loans scored 50), and each loan moves it.
-  // Paid on time 100 · 1–7 days late 85 · 8–30 late 60 · 30+ late 35 · open and past due: 100 minus 2 per day late.
-  const loanPts = d => d<=0 ? 100 : d<=7 ? 85 : d<=30 ? 60 : 35;
+  // Paid on time 100 · 1–7 days late 65 · 8–30 late 45 · 30+ late 25 (Dec 22) · open and past due: 100 minus 2 per day late.
+  const loanPts = d => d<=0 ? 100 : d<=7 ? 65 : d<=30 ? 45 : 25;   /* Dec 22 (Marco): even a day late should show */
   function trustFor(name){
     const ls = loans.filter(l => norm(l.nombre)===norm(name));
     let pts=[], onTime=0, late=0, overdue=0, resched=0, active=0, paused=0, maxPaid=0;
@@ -4648,13 +4648,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const dueNow = nx ? nx.date : l.fecha;
       if(!l.pagado && l.pausado){
         // paused (stopped paying for now) counts against the score like a loan 30+ days late
-        paused++; pts.push({s:35, w:l.monto});
+        paused++; pts.push({s:25, w:l.monto});
       } else if(l.pagado){
         const d = daysBetween(lastDue, l.cobradoEl||lastDue);
         if(d<=0) onTime++; else late++;
         pts.push({s:Number.isFinite(Number(l.scorePts)) && l.scorePts !== null ? Number(l.scorePts) : loanPts(d), w:l.monto}); maxPaid = Math.max(maxPaid, l.monto);   /* Dec 22 (Marco): a per-loan score set by hand (Pimentel's Dec 15 miss) wins over the day bands */
       } else {
-        /* Dec 16 (Marco): any miss counts at once, by the same bands as a late payment (1-7 days 85, 8-30 60, 30+ 35). New dates after a miss still count as late by how far they slip from the ORIGINAL due date (l.fecha). */
+        /* Dec 16 (Marco): any miss counts at once, by the same bands as a late payment (1-7 days 65, 8-30 45, 30+ 25 since Dec 22). New dates after a miss still count as late by how far they slip from the ORIGINAL due date (l.fecha). */
         const pc = planChunks(l), chunks = pc ? pc.map(c => ({date:c.date, w:c.amt})) : [{date:dueNow, w:Math.max(1, loanRemaining(l))}], T0 = today();
         let sw = 0, sp = 0, anyLate = false;
         chunks.forEach(c => { const dd = daysBetween(dueNow, c.date < T0 ? T0 : c.date); if(dd > 0) anyLate = true; sp += (dd > 0 ? loanPts(dd) : 100) * c.w; sw += c.w; });
