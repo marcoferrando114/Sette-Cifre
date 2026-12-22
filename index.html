@@ -2325,6 +2325,7 @@ html:not(.mp-guest) #s-gst{display:none!important}
 <style id="pato-lag-css">
 #pdFab.shine svg{animation:none;filter:drop-shadow(0 0 7px rgba(243,211,143,.75))}
 #pdFab.shine::after{content:"";position:absolute;left:50%;top:44%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:radial-gradient(circle,rgba(243,211,143,.8) 0%,rgba(243,211,143,.35) 38%,rgba(243,211,143,0) 68%);pointer-events:none;z-index:-1;animation:pdHalo 1.8s ease-in-out infinite;will-change:opacity,transform}
+#pdFab.shine{filter:none!important}#pdFab.shine::before,#pdFab.shine::after{animation-iteration-count:4!important}
 @keyframes pdHalo{0%,100%{opacity:.25;transform:scale(.88)}50%{opacity:1;transform:scale(1.06)}}
 html #pdPeek{overflow:visible;-webkit-clip-path:inset(-60px -60px 0 -60px);clip-path:inset(-60px -60px 0 -60px)}
 #pdPeek.dive #pdFab.shine::after,#pdPeek.dive #pdFab.shine::before,#pdFab[hidden]::after{animation-play-state:paused}
@@ -2351,7 +2352,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222040559";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222041648";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3668,7 +3669,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n;
     while((n = w.nextNode())) if(/\d/.test(n.nodeValue)) nodes.push([n, n.nodeValue]);
     if(!nodes.length) return;
-    const t0 = performance.now(), dur = 1000;
+    const t0 = performance.now(), dur = 450;
     const fmtLike = (m, k) => { const dec = (m.split(".")[1]||"").length, v = parseFloat(m.replace(/,/g,""))*k;
       return m.includes(",") ? v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec}) : v.toFixed(dec); };
     (function step(now){
@@ -3692,6 +3693,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     });
     document.body.classList.toggle("rm-on", t==="savings" || t==="loans");   // Dec 7: reminder line only here (a class, not a body-wide :has(), which made iPhone repaint glitch)
     try{ localStorage.setItem("mp-tab", t); }catch(e){}
+    if(t==="trends" && window.__trOld){ window.__trOld = false; try{ renderChart(); renderBars(); }catch(e){} }
     try{ if(!window.__tabFresh || window.__tabFresh("p-"+t)) document.querySelectorAll("#p-"+t+" :is("+CU[t]+")").forEach(countUp); }catch(e){}
   }
   document.querySelectorAll(".tabs [data-tab]").forEach(b => {
@@ -6011,7 +6013,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         pv.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { window.playF = b.dataset.f; draw(); });
         pv.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { window.playM = b.dataset.m; draw(); });
         const mb = pr.querySelector(".pl-more"); if(mb) mb.onclick = () => { window.playAll = M+f; draw(); };
-        if(window.__fitPl) window.__fitPl();
       };
       draw();
     }
@@ -7312,6 +7313,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
   }
   let chState = null;
   function renderChart(){
+    if($("p-trends").hidden){ window.__trOld = true; return; }   // drawn when Trends opens, not on every save
     const box = $("cSvg"), W = Math.max(280, Math.round($("cWrap").clientWidth || 600)), t = today(), all = ahorroPts(); chLastW = W;
     const sg = n => (n>=0?"+":"−") + fmt(Math.abs(Math.round(n)));
     if(!all.length){ $("trL").textContent = "Savings"; $("trV").textContent = fmt(0); $("trV").className = "num"; $("trS").textContent = ""; box.innerHTML = '<div class="empty">Log your first transaction to see your savings grow.</div>'; chState = null; try{ renderBars(); }catch(e){} return; }
@@ -7414,6 +7416,7 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
   }
   let flM = "";
   function renderBars(){
+    if($("p-trends").hidden){ window.__trOld = true; return; }
     const now = today().slice(0,7), pts = ahorroPts(), first = [(entries.map(e=>e.date).filter(Boolean).sort()[0]||now).slice(0,7), spend.length ? spend.map(t=>spMKey(t.date)).filter(k=>k>=SP_START).sort()[0]||now : START_KEY].sort().pop(), ks = [];
     { let [y,m] = (first>now?now:first).split("-").map(Number); while(ks.length < 60){ const k = `${y}-${pad(m)}`; if(k > now) break; ks.push(k); if(++m > 12){ m = 1; y++; } } }
     const F = ks.slice(-6).map(k => monthFlow(k, pts)), M = F.find(f=>f.k===flM) || F[F.length-1]; if(!M) return;
@@ -10058,23 +10061,15 @@ html[data-palette="goyardl"] .pduck .pk-bgl{display:inline}
 
 /* screens: slide in from the side you are going, cards rise one after another */
 html.pk-m .tabp:not([hidden]){animation:none}
-html.pk-m .tabp.pk-enter{animation:pkTabF .46s cubic-bezier(.22,1,.36,1) backwards}
-html.pk-m[data-pkdir="b"] .tabp.pk-enter{animation-name:pkTabB}
-@keyframes pkTabF{from{opacity:0;transform:translateX(28px)}}
-@keyframes pkTabB{from{opacity:0;transform:translateX(-28px)}}
-html.pk-m .tabp.pk-enter>*{animation:pkRise .5s cubic-bezier(.22,1,.36,1) backwards}
-html.pk-m .tabp.pk-enter>:nth-child(2){animation-delay:.04s}
-html.pk-m .tabp.pk-enter>:nth-child(3){animation-delay:.08s}
-html.pk-m .tabp.pk-enter>:nth-child(4){animation-delay:.12s}
-html.pk-m .tabp.pk-enter>:nth-child(5){animation-delay:.16s}
-html.pk-m .tabp.pk-enter>:nth-child(6){animation-delay:.2s}
-html.pk-m .tabp.pk-enter>:nth-child(n+7){animation-delay:.24s}
+/* Dec 22 (Marco: felt laggy): a tab just fades in, nothing slides or waits its turn */
+html.pk-m .tabp.pk-enter{animation:pkTabF .18s ease-out backwards}
+@keyframes pkTabF{from{opacity:0}}
 @keyframes pkRise{from{opacity:0;transform:translateY(14px) scale(.985)}}
 
 /* tab bar: the highlight glides to the tab you tap, the icon pops */
 .tabs .pk-gl{position:absolute;left:0;top:0;width:0;height:0;z-index:0;pointer-events:none;opacity:0;will-change:transform}
 .tabs.pk-gl-on .pk-gl{opacity:1}
-.tabs.pk-gl-run .pk-gl{transition:transform .4s cubic-bezier(.3,1.25,.45,1),width .4s cubic-bezier(.3,1.25,.45,1),height .25s}
+.tabs.pk-gl-run .pk-gl{transition:transform .28s cubic-bezier(.3,1.15,.45,1)}
 .tabs.pk-gl-on>button:not(#snapBtn){position:relative;z-index:1}
 .tabs.pk-gl-on>button[aria-selected="true"],.tabs.pk-gl-on>button.on{background:transparent!important;box-shadow:none!important}
 html.pk-m .tabs button[aria-selected="true"] svg{animation:pkIco .5s cubic-bezier(.3,1.7,.5,1)}
@@ -10291,7 +10286,7 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
   var BARS = '.bar>i,.hbar>i,.sbar>i,.minibar>i,.wbar>i,.rpt-bar>i,.rpt-gbar>i,.sl-bar>i,.pk-sbar>i,.barx>i,.sg-bar>i,.psc-bars i';
   // bars fill up from zero (on a screen change only the ones you can see; the rest fill when you scroll to them)
   function bars(root, d0, all){ var k = 0, H = innerHeight; root.querySelectorAll(BARS).forEach(function(i){ var r = i.getBoundingClientRect(); if(r.width < 2 || r.height > 40 || (!all && r.top > H) || !i.animate) return; i.style.transformOrigin = "left center";
-      i.animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {duration: 1000, delay: d0 + Math.min(k++, 10) * 45, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards"}); }); }
+      i.animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {duration: 500, delay: Math.min(k++, 10) * 25, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards"}); }); }
   // Pato score: when the gauge comes into view the needle swings up from zero and the number counts with it
   function gauge(){ var n = document.querySelector("#pscG .g-n"), num = document.getElementById("pscNum"); if(!n || !n.animate) return;
     var s = numOf(num && num.textContent); if(s == null) return; n.style.transformBox = "view-box"; n.style.transformOrigin = "100px 96px";
@@ -10313,7 +10308,7 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
   function enter(p){ if(!p) return; var first = !been[p.id]; been[p.id] = 1; if(!first){ if(IO){ IO.disconnect(); } return; } T0 = performance.now();
     if(IO){ IO.disconnect(); [].forEach.call(p.children, function(c){ c._pkRev = false; IO.observe(c); }); }
     if(GIO && !gDone){ GIO.disconnect(); var g = p.querySelector("#pscG"); if(g) GIO.observe(g); }
-    p.classList.remove("pk-enter"); p.getBoundingClientRect(); p.classList.add("pk-enter"); clearTimeout(p._en); p._en = setTimeout(function(){ p.classList.remove("pk-enter"); }, 900);
+    p.classList.remove("pk-enter"); p.getBoundingClientRect(); p.classList.add("pk-enter"); clearTimeout(p._en); p._en = setTimeout(function(){ p.classList.remove("pk-enter"); }, 300);
     bars(p, 120); }
   var lastTab = null;
   new MutationObserver(function(){ var t = cur(); if(t && t !== lastTab){ lastTab = t; enter(document.getElementById("p-" + t)); glide(); } }).observe(nav || document.body, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]});
@@ -10611,46 +10606,10 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     var v = Math.max(520, Math.round(bar - top - 16));
     if(h.dataset.hh !== String(v)){ h.dataset.hh = v; h.style.setProperty("--hh", v + "px"); }
   }
-  /* Stocks: the chart takes whatever height is left, so the top card ends at the tab bar */
-  function fitSt(){
-    var h = document.getElementById("s-stocks"), t = tab(); if(!h || !t || !h.offsetParent || window.scrollY > 40 || !h.querySelector(".st-spark")) return;
-    var w = h.querySelector(".st-why"); if(w && !w.hidden) return;
-    var now = window.__stHt || 140, r = h.getBoundingClientRect(), v = Math.max(140, Math.min(460, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
-    if(Math.abs(v - now) > 2){ window.__stHt = v; try{ window.__stDraw && window.__stDraw(); }catch(e){} }
-  }
-  /* Spend: the donut takes the height that is left */
-  function fitSp(){
-    var h = document.getElementById("s-sptop"), d = document.getElementById("spDnTop"), t = tab(); if(!h || !t || !d || d.hidden || !h.offsetParent || window.scrollY > 40) return;
-    var w = d.querySelector(".dwrap"); if(!w) return; var now = w.offsetHeight, r = h.getBoundingClientRect(), v = Math.max(140, Math.min(280, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
-    if(Math.abs(v - now) > 2) d.style.setProperty("--dn", v + "px");
-  }
-  /* Play: the bars take the height that is left */
-  function fitPl(){
-    var h = document.getElementById("s-liga"), d = document.querySelector("#playV .pl-bars"), a = d && d.querySelector(".ar"), t = tab(); if(!h || !t || !a || !h.offsetParent || window.scrollY > 40) return;
-    var now = a.offsetHeight, r = h.getBoundingClientRect(), v = Math.max(120, Math.min(420, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
-    if(Math.abs(v - now) > 2) document.getElementById("playV").style.setProperty("--bh", v + "px");
-  }
-  /* Loans: the rows share the height that is left */
-  function fitLn(){
-    var h = document.getElementById("s-cobrar"), l = document.getElementById("lnList"), t = tab(); if(!h || !l || !t || !h.offsetParent || window.scrollY > 40 || l.querySelector(".person[open]") || window.__lnF) return;
-    var n = [].filter.call(l.querySelectorAll(".person"), function(x){ return x.offsetHeight; }).length; if(!n) return;
-    var now = parseFloat(l.style.getPropertyValue("--lp")) || 8, r = h.getBoundingClientRect(), gap = t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY), v = Math.max(5, Math.min(20, Math.round((now + gap / n / 2) * 4) / 4));
-    if(Math.abs(v - now) > .3) l.style.setProperty("--lp", v + "px");
-  }
-  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-loans")){ setTimeout(fitLn, 0); requestAnimationFrame(fitLn); } });
-  /* Trends: the chart takes the height that is left */
-  function fitTr(){
-    var h = document.getElementById("s-evo"), t = tab(); if(!h || !t || !h.offsetParent || window.scrollY > 40 || !h.querySelector("#cSvg svg")) return;
-    var now = window.__trHt || 240, r = h.getBoundingClientRect(), v = Math.max(170, Math.min(580, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
-    if(Math.abs(v - now) > 2){ window.__trHt = v; try{ window.__trDraw && window.__trDraw(); }catch(e){} }
-  }
-  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-trends")){ setTimeout(fitTr, 0); requestAnimationFrame(fitTr); } });
-  window.__fitPl = fitPl;
-  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-poker")){ setTimeout(fitPl, 0); requestAnimationFrame(fitPl); } });
-  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-spending")){ setTimeout(fitSp, 0); requestAnimationFrame(fitSp); } });
-  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-stocks")){ setTimeout(fitSt, 0); requestAnimationFrame(fitSt); } });
-  window.addEventListener("resize", function(){ fit(); fitSt(); fitSp(); fitPl(); fitLn(); fitTr(); }); window.addEventListener("orientationchange", fit);
-  setInterval(function(){ fit(); fitSt(); fitSp(); fitPl(); fitLn(); fitTr(); }, 1200); setTimeout(fit, 300);
+  /* the other tabs keep their natural height (Marco, Dec 22: full screen is only for Savings) */
+  window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit);
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-savings")) setTimeout(fit, 0); });
+  setInterval(function(){ if(!document.hidden) fit(); }, 1200); setTimeout(fit, 300);
 })();
 </script>
 <script id="pato-arr-js">
@@ -10853,14 +10812,6 @@ li.sw-arm .sw-e,li.sw-arm .sw-d{transform:scale(1.22)}
 @media (prefers-reduced-motion: reduce){.celebrate.on .cel-card>*{animation:none!important}::view-transition-new(root){animation:none}}
 
 /* Pato craft 3 (Dec 20): rows cascade in when a tab opens */
-html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(-n+9){animation:stg .5s cubic-bezier(.2,1,.3,1) both}
-html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(1){animation-delay:.12s}
-html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(2){animation-delay:.16s}
-html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(3){animation-delay:.2s}
-html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(4){animation-delay:.24s}
-html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(5){animation-delay:.28s}
-html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li:nth-child(n+6){animation-delay:.32s}
-@media (prefers-reduced-motion: reduce){html.pk-m .tabp.pk-enter :is(.sp-ledger,.hist,.up,#people)>li{animation:none!important}}
 
 /* swipe tray (Dec 20): Edit and Trash stay open on the right, like iOS */
 .sw-tray{position:absolute;top:0;bottom:0;right:0;display:flex;width:144px;z-index:1;opacity:0;pointer-events:none}
@@ -11075,7 +11026,7 @@ li.sw-l .sw-d{visibility:hidden}
 <style id="pato-mood-css">
 /* Moods (Dec 21): every tab has its own light. The layers only fade, so switching stays cheap. */
 #amb{position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;contain:strict}
-#amb i{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
+#amb i{position:absolute;inset:0;opacity:0;transition:opacity .25s ease}
 #amb i.on{opacity:1}
 #amb i{background:radial-gradient(120% 70% at 85% 0%,var(--a) 0%,var(--b) 52%,var(--z) 100%)}
 #amb [data-t=savings]{--a:#24503D;--b:#132B21;--z:#08160F}#amb [data-t=poker]{--a:#2B3B35;--b:#17221E;--z:#0A110E}
@@ -11087,7 +11038,7 @@ html:root[data-palette="goyards"]{--mb:#112A1F}html:root[data-palette="goyards"]
 html:root[data-palette="goyards"]:not([data-ptab=savings]) #calcDlg{--paper:color-mix(in srgb,var(--mb) 48%,#000);background:radial-gradient(130% 55% at 50% -5%,color-mix(in srgb,var(--mb) 88%,#fff) 0%,var(--paper) 62%)}
 html:root[data-palette="goyards"]:not([data-ptab=savings]) .tabp :is(section,.hero){background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012)),var(--mb)!important}
 html:root[data-palette="goyards"]:not([data-ptab=savings]){--muted:#B9BEC4;--line:color-mix(in srgb,var(--mb) 72%,#fff);--green-soft:color-mix(in srgb,var(--mb) 80%,#fff);--card:var(--mb)}
-html:root[data-palette="goyards"] body::after,html:root[data-palette="goyards"] #sbCover{transition:background-color .7s ease}
+html:root[data-palette="goyards"] body::after,html:root[data-palette="goyards"] #sbCover{transition:background-color .25s ease}
 html:root[data-palette="goyards"][data-ptab=stocks] body::after,html:root[data-palette="goyards"][data-ptab=stocks] #sbCover{background:#123643}html:root[data-palette="goyards"][data-ptab=spending] body::after,html:root[data-palette="goyards"][data-ptab=spending] #sbCover{background:#421F2A}html:root[data-palette="goyards"][data-ptab=loans] body::after,html:root[data-palette="goyards"][data-ptab=loans] #sbCover{background:#222D58}html:root[data-palette="goyards"][data-ptab=trends] body::after,html:root[data-palette="goyards"][data-ptab=trends] #sbCover{background:#38234E}html:root[data-palette="goyards"][data-ptab=poker] body::after,html:root[data-palette="goyards"][data-ptab=poker] #sbCover{background:#1C2924}
 .sp-ledger li>.sw-in{background:transparent}.sp-ledger li:is(.sw-drag,.sw-l,.sw-r)>.sw-in{background:var(--card)}
 html:root[data-palette="goyards"]:not([data-ptab=savings]) :is(input:not([type=checkbox]),select,textarea){background:color-mix(in srgb,var(--mb) 62%,#000);border-color:var(--line)}
@@ -11310,7 +11261,7 @@ html #s-goal.hero{padding-bottom:20px!important}
     return {c: cols, day: day, t: t, dark: dark, ph: ph, xmas: (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() < 7), key: Math.floor(d.getTime() / 12e4)}; }
 
   // ---------- layout ----------
-  var W = 0, H = 0, WY = 0, L = 24, R = 0, dpr = Math.min(3, window.devicePixelRatio || 1), S = null, bg = null, pads = [], goal = "1M", meta = 1e6;
+  var pTop = 0, W = 0, H = 0, WY = 0, L = 24, R = 0, dpr = Math.min(2, window.devicePixelRatio || 1), S = null, bg = null, pads = [], goal = "1M", meta = 1e6;
   var want = 0, at = 0, seenAt = 0, first = true, amp = 0, calmAt = 0, rip = [], raf = 0, lastF = 0, onScreen = true, T = 0;
   var X = function(p){ return L + (R - L) * p / 100; }, laneY = function(){ return WY + 58; };
   function seed(n){ var x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
@@ -11321,7 +11272,7 @@ html #s-goal.hero{padding-bottom:20px!important}
       return {v: v, n: n, ok: ok, open: o, el: e, when: s ? s.textContent.replace(/^(Reached|Projected) /, "") : "", x: X(v / meta * 100)}; }).filter(function(p){ return p.v > 0; });
     if(!pads.length) pads = [.25, .5, .75].map(function(f){ var v = meta * f, ok = tot >= v; return {v: v, n: v >= 1e6 ? +(v / 1e6).toFixed(2) + "M" : Math.round(v / 1e3) + "k", ok: ok, open: ok ? 1 : Math.max(0, Math.min(.9, (tot - v + meta * .25) / (meta * .25))), el: null, when: "", x: X(f * 100)}; });
     pads.forEach(function(p, i){ var hx = X(want); p.y = WY + (i % 2 || (p.x > hx - 88 && p.x < hx + 22) ? 90 : 24); if(p.old == null) p.b = p.ok ? 1 : p.open; }); }
-  function size(){ var w = hero.clientWidth, h = pond.offsetTop + pond.offsetHeight; if(!w || !pond.offsetHeight) return false; if(w === W && h === H && bg) return true;
+  function size(){ var w = hero.clientWidth, h = pond.offsetTop + pond.offsetHeight; if(!w || !pond.offsetHeight) return false; pTop = pond.offsetTop; if(w === W && h === H && bg) return true;
     W = w; H = h; R = W - 34; WY = H - 142; cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px"; bg = null; read(); return true; }
 
   // ---------- still parts (drawn once every couple of minutes) ----------
@@ -11389,8 +11340,10 @@ html #s-goal.hero{padding-bottom:20px!important}
     var A = lit ? ["#F3C35F","#FFE3A0","#FFF6DF"] : ["#B98FA0","#D9B3BF","#EFD6DC"], s = .55 + .45 * b;
     [-1.28,1.28].forEach(function(a){ pet(a * b, 12.5 * s, 4, A[0]); }); [-.84,.84].forEach(function(a){ pet(a * b, 14 * s, 4.4, A[0]); }); [-.42,.42].forEach(function(a){ pet(a * b, 15.5 * s, 4.6, A[1]); }); pet(0, 16 * s, 4.6, A[2]);
     g.restore(); }
-  function frame(now){ raf = 0; if(!size() || pane.hidden) return; if(now - lastF < 28){ raf = requestAnimationFrame(frame); return; } var dt = Math.min(.06, (now - lastF) / 1000 || .03); lastF = now; T += dt;
-    if(!bg || !S || S.key !== sky().key) still();
+  /* Dec 22: layout is measured only after something moved, and the sky once a second, so each drawing stays light */
+  var askSize = true, skyAt = 0;
+  function frame(now){ raf = 0; if(pane.hidden) return; if(now - lastF < 28){ raf = requestAnimationFrame(frame); return; } if(askSize || !W){ if(!size()) return; askSize = false; } var dt = Math.min(.06, (now - lastF) / 1000 || .03); lastF = now; T += dt;
+    if(!bg || !S || (now - skyAt > 1000 && (skyAt = now) && S.key !== sky().key)) still();
     // the duck swims to where you are
     var dist = want - at, sp = Math.max(-34, Math.min(34, dist * 1.7)); if(Math.abs(dist) > .02) at += sp * dt; else at = want; var moving = Math.abs(dist) > .3;
     amp += ((now < calmAt || moving ? 1 : 0) - amp) * Math.min(1, dt * 1.6);
@@ -11426,9 +11379,9 @@ html #s-goal.hero{padding-bottom:20px!important}
     var by = Math.sin(T * 2.1) * 1.3 * (.25 + .75 * amp), rot = Math.sin(T * 1.7) * 1.6 * (.2 + .8 * amp) - (moving ? 3 : 0);
     duck.style.transform = "translate3d(" + hx.toFixed(1) + "px," + (ly - pondTop() + by).toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)";
     if((amp > .02 || moving || rip.length || now < calmAt) && onScreen && !document.hidden && !RM) raf = requestAnimationFrame(frame); }
-  function pondTop(){ return H - pond.offsetHeight; }
+  function pondTop(){ return pTop; }
   // moves for a while after you open it or touch it, then rests (kind to the battery)
-  function wake(s){ if(RM){ at = want; calmAt = 0; lastF = 0; T = 1; if(!raf) raf = requestAnimationFrame(frame); return; } calmAt = Math.max(calmAt, performance.now() + (s || 12) * 1000); if(!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame); }
+  function wake(s){ if(RM){ at = want; calmAt = 0; lastF = 0; T = 1; if(!raf) raf = requestAnimationFrame(frame); return; } calmAt = Math.max(calmAt, performance.now() + Math.min(6, s || 6) * 1000); if(!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame); }
   function play(cl, ms){ duck.classList.remove(cl); void duck.offsetWidth; duck.classList.add(cl); setTimeout(function(){ duck.classList.remove(cl); }, ms); }
   (function blink(){ setTimeout(function(){ if(!document.hidden && !pane.hidden) play("blink", 220); blink(); }, 2800 + Math.random() * 4200); })();
 
@@ -11444,7 +11397,7 @@ html #s-goal.hero{padding-bottom:20px!important}
   new MutationObserver(function(){ if(W){ read(); bg = null; wake(3); } }).observe(hit, {childList: true});
   new MutationObserver(function(){ if(!pane.hidden){ if(!RM && want > 0 && !first) at = Math.max(0, want - 9); wake(12); } }).observe(pane, {attributes: true, attributeFilter: ["hidden"]});
   var tot = hero.querySelector(".totals"), tw = 0, tq = 0; if(tot) new MutationObserver(function(){ clearTimeout(tq); tq = setTimeout(function(){ if(!W || pane.hidden) return; var n = Math.round(textRight()); if(Math.abs(n - tw) > 3){ tw = n; bg = null; wake(2); } }, 900); }).observe(tot, {childList: true, subtree: true, characterData: true});
-  if(window.ResizeObserver) new ResizeObserver(function(){ if(size()) wake(4); }).observe(hero);
+  if(window.ResizeObserver) { var szO = new ResizeObserver(function(){ askSize = true; if(size()) wake(4); }); szO.observe(hero); szO.observe(pond); }
   if("IntersectionObserver" in window) new IntersectionObserver(function(es){ onScreen = es[es.length - 1].isIntersecting; if(onScreen) wake(6); }).observe(cv);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden){ bg = null; wake(12); } });
 
