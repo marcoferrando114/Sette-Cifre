@@ -2399,7 +2399,7 @@ html.mp-locked body>#opn{visibility:visible}
     if(window.__patoLive || shown(el("mpGate")) || shown(el("sfLock")) || (n && n.style.display === "block") || t > 6000) end(); }, 40);
 })();
 </script><!--/pato-open-->
-<script id="stakd-ver">window.STAKD_V = "20261222073723";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222074026";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -6550,11 +6550,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         (D.deps||[]).forEach(x => add(x.d, 0, "Deposit", Number(x.sent||x.usd)||0, 1));
         (D.posiciones||[]).filter(x=>!x.regalo).forEach(x => (x.compras && x.compras.length ? x.compras : [{fecha:x.fecha, usd:x.invertido}]).forEach(c => add(c.fecha, 0, "Bought " + x.t, -(Number(c.usd) || (Number(c.sh)||0)*(Number(c.precio)||0)), 1)));
       }
-      return L.filter(x=>x.d && x.d<=today() && Math.abs(x.v)>0.004).sort((a,b)=>b.d.localeCompare(a.d) || b.ts-a.ts).slice(0,5);
+      return L.filter(x=>x.d && x.d<=today() && Math.abs(x.v)>0.004).sort((a,b)=>b.d.localeCompare(a.d) || b.ts-a.ts).slice(0, k==="ibkr" || k==="usd" ? 6 : 5);
     }
     /* Dec 22 (Marco): his real Popular and BHD designs, the RD$2,000 bill for cash (his photo, serial number taken out), IBKR in its own colors */
-    const ART = ["bhd","popular","ibkr","cash"], pic = k => `cards/${k}.${k==="cash" ? "webp" : "svg"}`, mine = () => !(window.MP_ME && !window.MP_ME.owner);
-    const card = k => { const n = esc2(acc(k).name); return mine() && ART.includes(k) ? `<div class="ac-c ac-${k}" data-k="${k}"><img src="${pic(k)}" alt="${n}" draggable="false" decoding="async"></div>` : `<div class="ac-c ac-${k}" data-k="${k}"><b>${n}</b><span>${TYPE[k]||""}</span></div>`; };
+    const ART = ["bhd","popular","ibkr","cash"], pic = k => `cards/${k}.webp`, mine = () => !(window.MP_ME && !window.MP_ME.owner);
+    /* Marco Dec 22: the cards have depth. .ac-c is the slot the iPhone swipes and snaps, .ac-t turns with the finger, .ac-f floats when still, .ac-l is the light, .ac-d the shade */
+    const D = (k, h) => `<div class="ac-c" data-k="${k}"><div class="ac-t"><div class="ac-f ac-${k}">${h}<i class="ac-l"></i><i class="ac-d"></i></div></div></div>`;
+    const card = k => { const n = esc2(acc(k).name); return mine() && ART.includes(k) ? D(k, `<img src="${pic(k)}" alt="${n}" draggable="false" decoding="async">`) : D(k, `<b>${n}</b><span>${TYPE[k]||""}</span>`); };
     setTimeout(() => { if(mine()) ART.forEach(k => { if((window.__accMap||{})[k]) new Image().src = pic(k); }); }, 4000);   /* ready before the first tap */
     function roll(v, sp){
       const b = $("acBal"), s = $("acSp"), v0 = shown, s0 = shownSp, t0 = performance.now(); cancelAnimationFrame(raf); shown = v; shownSp = sp;
@@ -6571,7 +6573,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("acBtns").innerHTML = fx ? `<button type="button" data-p="fix"><i><svg viewBox="0 0 24 24">${IC.fix}</svg></i>Fix balance</button><button type="button" data-p="move"><i><svg viewBox="0 0 24 24">${IC.move}</svg></i>Move money</button>` : k==="ibkr" ? `<button type="button" data-p="stocks"><i><svg viewBox="0 0 24 24">${IC.stocks}</svg></i>Open Stocks</button>` : "";
       $("acBtns").querySelectorAll("button").forEach(b => b.onclick = () => { if(b.dataset.p==="stocks"){ closeAcc(); const t = $("tab-stocks"); if(t) t.click(); return; } openPane(pane===b.dataset.p ? "" : b.dataset.p); });
       openPane("");
-      $("acList").innerHTML = (fx ? `<div class="ac-r ac-sp"><span>Spent this month</span><b id="acSp"></b></div>` : "") + mv.map(x=>`<div class="ac-r"><span><u>${esc2(x.n)}</u><small>${nearDay(x.d)}</small></span><b${x.v>0?' class="in"':""}>${x.v>0?"+":"−"}${x.u ? usd(Math.abs(x.v), 0) : fmt(Math.abs(x.v))}</b></div>`).join("");
+      $("acList").innerHTML = (fx ? `<div class="ac-r ac-sp"><span>Spent this month</span><b id="acSp"></b></div>` : "") + mv.map(x=>`<div class="ac-r"><span><u>${esc2(spShow(x.n))}</u><small>${nearDay(x.d)}</small></span><b${x.v>0?' class="in"':""}>${x.v>0?"+":"−"}${x.u ? usd(Math.abs(x.v), 0) : fmt(Math.abs(x.v))}</b></div>`).join("");
       if(first){ shown = a.v; shownSp = sp; }
       roll(a.v, sp);
       if(!first && $("acList").animate) $("acList").animate([{opacity:0},{opacity:1}], {duration:180, easing:"ease-out"});
@@ -6626,8 +6628,16 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("snapBody").innerHTML = `<div class="ac"><div class="ac-top"><div id="acDots">${keys.length>1 ? keys.map(x=>`<button type="button" data-k="${x}" aria-label="${esc2(M[x].name)}"></button>`).join("") : ""}</div><button type="button" id="accX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="acTrack">${keys.map(card).join("")}</div><div class="ac-bal"><b id="acBal" class="num"></b><small id="acSub"></small></div><div id="acBtns"></div><div id="acPane" hidden></div><div id="acList" class="num"></div></div>`;
       $("snapDlg").hidden = false; $("accX").onclick = closeAcc;
       const T = $("acTrack"), st = step(T); T.scrollLeft = keys.indexOf(k) * st; draw(true);
+      /* p = how many cards away from the middle: 0 in front, 1 fully to the side. Only transform and opacity move */
+      const CS = [...T.children].map(c => ({c, t:c.firstChild, l:c.querySelector(".ac-l"), d:c.querySelector(".ac-d")})), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const turn = () => { if(calm) return; const x = T.scrollLeft / st; CS.forEach((o, i) => { const p = Math.max(-1.6, Math.min(1.6, i - x)), a = Math.abs(p); if(a >= 1.6 && o.a >= 1.6) return; o.a = a;
+        o.t.style.transform = `perspective(900px) translate3d(${(-p*21).toFixed(2)}%,0,${(-a*150).toFixed(1)}px) rotateY(${(-p*42).toFixed(2)}deg)`;
+        o.c.style.zIndex = a < .5 ? 2 : 1; o.d.style.opacity = Math.min(.55, a*.5).toFixed(3); o.l.style.setProperty("--lx", (p*70).toFixed(1) + "%"); }); };
+      let rest = 0; const still = () => { clearTimeout(rest); rest = setTimeout(() => { if(T.isConnected) CS.forEach(o => o.c.classList.toggle("on", o.a < .02)); }, 220); };
+      const wake = () => CS.forEach(o => { if(!o.c.classList.contains("on")) return; const f = o.t.firstChild, m = getComputedStyle(f).transform; o.c.classList.remove("on"); if(f.animate && m !== "none") f.animate([{transform:m}, {transform:"none"}], {duration:220, easing:"ease-out"}); });
+      turn(); still();
       let q = 0;
-      T.addEventListener("scroll", () => { if(q) return; q = requestAnimationFrame(() => { q = 0; if(!T.isConnected) return; const n = keys[Math.max(0, Math.min(keys.length-1, Math.round(T.scrollLeft/st)))]; if(n && n!==cur){ const f = document.activeElement; if(f && $("acPane").contains(f)) f.blur(); cur = n; draw(); } }); }, {passive:true});
+      T.addEventListener("scroll", () => { if(q) return; q = requestAnimationFrame(() => { q = 0; if(!T.isConnected) return; wake(); turn(); still(); const n = keys[Math.max(0, Math.min(keys.length-1, Math.round(T.scrollLeft/st)))]; if(n && n!==cur){ const f = document.activeElement; if(f && $("acPane").contains(f)) f.blur(); cur = n; draw(); } }); }, {passive:true});
       const to = x => T.scrollTo({left: keys.indexOf(x)*st, behavior:"smooth"});
       T.addEventListener("click", e => { const c = e.target.closest(".ac-c"); if(c && c.dataset.k!==cur) to(c.dataset.k); });
       $("acDots").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(b) to(b.dataset.k); });
@@ -11580,8 +11590,8 @@ html #s-goal.hero{padding-bottom:20px!important}
     g.restore(); }
   /* Dec 22: layout is measured only after something moved, and the sky once a second, so each drawing stays light */
   var askSize = true, skyAt = 0;
-  var celOn = document.getElementById("cel").classList;   /* the pond holds still behind the milestone party */
-  function frame(now){ raf = 0; if(pane.hidden) return; if(now - lastF < 28 || celOn.contains("on")){ raf = requestAnimationFrame(frame); return; } if(askSize || !W){ if(!size()) return; askSize = false; } var dt = Math.min(.06, (now - lastF) / 1000 || .03); lastF = now; T += dt;
+  var celOn = document.getElementById("cel").classList, sheetEl = document.getElementById("snapDlg");   /* the pond holds still behind the milestone party and behind a sheet, so what is in front gets the whole phone */
+  function frame(now){ raf = 0; if(pane.hidden) return; if(now - lastF < 28 || celOn.contains("on") || !sheetEl.hidden){ raf = requestAnimationFrame(frame); return; } if(askSize || !W){ if(!size()) return; askSize = false; } var dt = Math.min(.06, (now - lastF) / 1000 || .03); lastF = now; T += dt;
     if(!bg || !S || (now - skyAt > 1000 && (skyAt = now) && S.key !== sky().key)) still();
     // the duck swims to where you are
     var dist = want - at, sp = Math.max(-34, Math.min(34, dist * 1.7)); if(Math.abs(dist) > .02) at += sp * dt; else at = want; var moving = Math.abs(dist) > .3;
@@ -11931,8 +11941,10 @@ html #s-goal.hero{padding-bottom:20px!important}
 </script>
 <style id="pato-cards-css">
 /* Dec 22 (Marco): accounts as cards */
-#snapDlg .sd:has(>.ac){padding:0;height:min(88vh,696px);max-height:88vh;overscroll-behavior:contain}
-.ac{padding:12px 16px 12px}
+#snapDlg .sd:has(>.ac){padding:0;height:auto;max-height:92vh;overscroll-behavior:contain}
+/* the sheet sits on the bottom edge, full width: no page or tab bar around it */
+#snapDlg:has(.ac){padding:0}#snapDlg .sd:has(>.ac){border-radius:24px 24px 0 0;max-width:480px}
+.ac{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}#acList{min-height:244px}
 .ac-top{position:relative;height:32px;display:flex;align-items:center;justify-content:center}
 #acDots{display:flex}
 #acDots button{all:unset;box-sizing:border-box;width:20px;height:32px;display:grid;place-items:center;cursor:pointer}
@@ -11940,13 +11952,26 @@ html #s-goal.hero{padding-bottom:20px!important}
 #acDots button[aria-current=true]::before{opacity:.9;transform:scale(1.25)}
 #accX{all:unset;box-sizing:border-box;position:absolute;right:-8px;top:-6px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
 #accX svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#acTrack{position:relative;display:flex;gap:12px;margin:8px -16px 0;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+#acTrack{position:relative;display:flex;margin:4px -16px -8px;padding:4px 40px 28px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 40px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
 #acTrack::-webkit-scrollbar{display:none}
-.ac-c{position:relative;flex:0 0 100%;box-sizing:border-box;aspect-ratio:1.587;border-radius:16px;padding:20px;color:#fff;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.22);background:linear-gradient(145deg,#4A6A5A,#2A4236)}
+.ac-c{position:relative;z-index:1;flex:0 0 100%;aspect-ratio:1.587;scroll-snap-align:center;scroll-snap-stop:always}
+.ac-t{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.ac-f{position:absolute;inset:0;box-sizing:border-box;padding:20px;border-radius:16px;color:#fff;overflow:hidden;background:linear-gradient(145deg,#4A6A5A,#2A4236);box-shadow:0 16px 24px -6px rgba(0,0,0,.5),0 3px 6px rgba(0,0,0,.25);will-change:transform}
+.ac-c.on .ac-f{animation:acFloat 9s ease-in-out infinite}
+.ac-f::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.3);pointer-events:none}
+.ac-l,.ac-d{position:absolute;inset:0;pointer-events:none}
+.ac-d{background:#04100B;opacity:0}
+.ac-l{transform:translateX(var(--lx,0))}
+.ac-l::before{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:55%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.05) 25%,rgba(255,255,255,.26) 50%,rgba(255,255,255,.05) 75%,transparent);transform:translateX(-150%) rotate(18deg);will-change:transform}
+.ac-c.on .ac-l::before{animation:acLight 9s ease-in-out infinite}
+/* one slow breath: the card turns a few degrees each way and the light crosses as it turns */
+@keyframes acFloat{0%,100%{transform:perspective(900px) rotateX(0) rotateY(0)}28%{transform:perspective(900px) rotateX(3deg) rotateY(-7deg)}68%{transform:perspective(900px) rotateX(-2.500deg) rotateY(7deg)}}
+@keyframes acLight{0%,26%{transform:translateX(-150%) rotate(18deg)}72%,100%{transform:translateX(290%) rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){.ac-c.on .ac-f,.ac-c.on .ac-l::before{animation:none}}
 .ac-c img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-select:none;user-select:none}
 .ac-bhd{background:linear-gradient(145deg,#12A157,#00703A)}.ac-popular,.ac-usd{background:linear-gradient(145deg,#1B63C6,#0A3F8C)}.ac-ibkr{background:#17181b}.ac-cash{background:linear-gradient(145deg,#5E7F6C,#2F4B3C)}
 .ac-c b{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
-.ac-c span{position:absolute;left:20px;bottom:20px;font-size:13px;opacity:.92}
+.ac-c .ac-f>span{position:absolute;left:20px;bottom:20px;font-size:13px;opacity:.92}
 .ac-bal{text-align:center;min-height:68px}
 .ac-bal b{display:block;font-size:40px;line-height:44px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ac-bal small{display:block;margin-top:4px;font-size:13px;color:var(--muted);min-height:20px}
