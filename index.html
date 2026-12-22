@@ -8396,7 +8396,7 @@ TRACKER DATA:
   setInterval(check, 1500);
 })();
 </script>
-<div id="snapUi"><button type="button" id="snapBtn" aria-label="Snap a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+<div id="snapUi"><button type="button" id="snapBtn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <input type="file" id="snapFile" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Photo">
 <div id="snapDlg" hidden role="dialog" aria-modal="true"><div class="sd" id="snapBody"></div></div></div><!--/snapUi-->
 <style id="pato-calc-css">
@@ -8712,7 +8712,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
   var curTab = function(){ var t = document.querySelector('.tabs [aria-selected="true"]'); return t ? t.id : "tab-savings"; };
   function toast(t, s, w){ if(window.mpToast) return window.mpToast(t, s, w); var el = $("toastT"); if(el){ $("toastT").textContent = t; $("toastS").textContent = s || ""; var x = $("toast"); x.classList.toggle("warn", !!w); x.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function(){ x.classList.remove("on"); }, 3200); } }
   var usdNote = "";
-  function open(html){ $("snapBody").innerHTML = html; $("snapDlg").hidden = false; if(lastTyped && lastText){ var h0 = $("snapBody").querySelector("h3"); if(h0) h0.insertAdjacentHTML("afterend", '<p class="sub">You typed: “' + esc(lastText.slice(0, 80)) + '”. Check it, then save.</p>'); }
+  function open(html){ $("snapBody").classList.remove("plx"); $("snapBody").innerHTML = html; $("snapDlg").hidden = false; if(lastTyped && lastText){ var h0 = $("snapBody").querySelector("h3"); if(h0) h0.insertAdjacentHTML("afterend", '<p class="sub">You typed: “' + esc(lastText.slice(0, 80)) + '”. Check it, then save.</p>'); }
     if(usdNote){ var h = $("snapBody").querySelector("h3"); if(h) h.insertAdjacentHTML("afterend", '<p class="sub">' + esc(usdNote) + '</p>'); } }
   function close(){ $("snapDlg").hidden = true; $("snapBody").innerHTML = ""; if(!queue.length) usdNote = ""; }
   $("snapDlg").addEventListener("click", function(e){ if(e.target === $("snapDlg")){ queue = []; close(); } });
@@ -8732,19 +8732,64 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
   function syncKeyRow(){ hasKey(); var r = $("snapKeyRow"); if(!r) return; var has = !!(window.mpClaudeKey && window.mpClaudeKey.get()); r.innerHTML = '<span>Claude key: '+(has?"added":"not added")+'</span><button type="button" id="snapKeyBtn">'+(has?"Remove":"Add")+'</button>'; $("snapKeyBtn").onclick = function(){ if(has){ window.mpClaudeKey.set(""); syncKeyRow(); toast("Key removed", ""); } else keySheet(); }; }
   function addKeyRow(){ var sh = $("palSheet"); if(!sh || $("snapKeyRow")) return; var r = document.createElement("div"); r.id = "snapKeyRow"; var t = $("sgTabs"); if(t) sh.insertBefore(r, t); else sh.appendChild(r); syncKeyRow(); }
 
-  // tap: a small sheet with "Take a photo" and a line to type it (Marco, Nov 9: "500 valet tip")
-  function chooser(){
-    usdNote = ""; queue = [];
-    open('<h3>Add to Pato</h3><p class="sub">Snap a receipt, transfer, investment or bet.</p><div class="bt"><button type="button" class="primary" id="snapPhoto">Take a photo</button></div>' +
-      '<div class="snap-type"><input id="snapText" placeholder="Or type anything to log" autocomplete="off" enterkeyhint="send"><button type="button" class="secondary" id="snapSend" aria-label="Log it">Log</button></div>' +
-      '<button type="button" class="snap-x" id="snapCancel">Cancel</button>');
-    $("snapPhoto").onclick = function(){ close(); $("snapFile").click(); };
-    var send = function(){ var t = $("snapText").value.trim(); if(t.length < 2){ $("snapText").focus(); return; } close(); read({text:t}); };
+  /* Dec 22 (Marco): the middle button is a +. One panel, two sides: "Cash I spent" (amount, what for, Save: no AI, no key) and "Everything else" (type or say it, or send a photo). */
+  var PLC = {errands:["#DDB88C",'<path d="M9 4H5.500v17h13V4H15M9 2.500h6v4H9zM8.500 13l2.300 2.300 4.700-4.800"/>',"Errands"], sport:["#CBE35C",'<circle cx="12" cy="12" r="9"/><path d="M5.500 5.700c3.300 3.300 3.300 9.300 0 12.600M18.500 5.700c-3.300 3.300-3.300 9.300 0 12.600"/>',"Tennis"], gas:["#7FB2FF",'<path d="M5 16v2.500M19 16v2.500M3.500 16v-4l2-5.500h13l2 5.500v4zM3.500 12h17M7 14h.01M17 14h.01"/>',"Car"], out:["#FF86AE",'<path d="M4 4h16l-8 9zM12 13v7M8 20.500h8"/>',"Going out"],
+    food:["#FF9F5A",'<path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 12.500V21M17 21v-7c-2 0-3-1.500-3-5 0-3.500 1.300-6 3-6z"/>',"Food"], family:["#FFCB5C",'<path d="M12 20.500S3.500 15.500 3.500 9.300A4.500 4.500 0 0 1 12 7.200a4.500 4.500 0 0 1 8.500 2.100c0 6.200-8.500 11.200-8.500 11.200z"/>',"Family"], gifts:["#FF7D72",'<path d="M4 11.500h16V21H4zM3 7.500h18v4H3zM12 7.500V21M12 7.500S11 3 8.500 3a2.200 2.200 0 0 0 0 4.500zM12 7.500S13 3 15.500 3a2.200 2.200 0 0 1 0 4.500z"/>',"Gifts"], shopping:["#F08FDC",'<path d="M5 8h14l1 13H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/>',"Wants"], needs:["#93C7B0",'<path d="M4 11 12 4l8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',"Essentials"], fees:["#A9B8B1",'<path d="M5 3v18l2.300-1.500L9.700 21l2.300-1.500 2.300 1.500 2.400-1.500L19 21V3zM9 8h6M9 12h6"/>',"Fees"], other:["#8CAAA0",'<path d="M6 12h.01M12 12h.01M18 12h.01"/>',"Other"]};
+  var PLW = {errands:/errand|mandado|colmado|\bpick ?up\b|paperwork/i, sport:/tennis|tenis|club|ball ?boy|court|cancha|padel|gym/i, gas:/\bgas(oline)?\b|gasolina|toll|peaje|parking|parqueo|car ?wash|valet/i, out:/\btips?\b|propina|drinks?|bar\b|night ?club|concert|beer|cerveza/i, food:/food|comida|lunch|dinner|breakfast|snack|coffee|caf[eé]|pizza|burger/i, family:/\b(mom|dad|mama|mami|papa|family|familia)\b/i, gifts:/\bgift|regalo/i};
+  var PLS = "plus-side", plSide = "cash", plAmt = "", plCat = "";
+  function plIco(k){ var c = PLC[k]; return '<span class="ci" style="--cc:' + c[0] + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + c[1] + '</svg></span>'; }
+  function plHead(){ return '<div class="pl-sw" role="tablist"><button type="button" role="tab" data-s="cash" aria-selected="' + (plSide === "cash") + '">Cash I spent</button><button type="button" role="tab" data-s="else" aria-selected="' + (plSide === "else") + '">Everything else</button></div>'; }
+  async function plSaveCash(amt, cat, label){
+    if(!db){ toast("Not ready yet", "Try again in a moment", true); return false; }
+    var ref = await db.collection("spend").add({date:today(), merchant:String(label || CATS[cat] || "Cash").slice(0,80) + " (cash)", amount:amt, currency:"DOP", rd:amt, kind:"manual", status:"Aprobada", cat:cat, source:"manual", excluded:false, ts:Date.now(), quick:true});
+    if(window.PBtn && window.PBtn.ok) await window.PBtn.ok();
+    var id = ref.id;
+    if(window.mpToast) window.mpToast(rd(amt) + " cash", (PLC[cat] ? PLC[cat][2] : CATS[cat]) , false, async function(){ await db.collection("spend").doc(id).delete(); window.mpToast("Removed", rd(amt) + " cash"); });
+    else toast(rd(amt) + " cash", CATS[cat]);
+    return true;
+  }
+  // "300 tennis cash": a number, a plain word for what it was, and the word cash. Read here, no AI.
+  function plQuick(t){
+    t = String(t || ""); if(!/\bcash\b|efectivo/i.test(t)) return null;
+    var m = t.match(/(\d[\d,.]*)\s*(k\b)?/i); if(!m) return null; var n = pnum(m[1]); if(m[2]) n *= 1000; if(!(n > 0) || /usd|us\$|dollar|d[oó]lar/i.test(t)) return null;
+    var cat = Object.keys(PLW).filter(function(k){ return PLW[k].test(t); })[0]; if(!cat) return null;
+    return {amt:n, cat:cat};
+  }
+  function plCash(){
+    var keys = ["1","2","3","4","5","6","7","8","9","","0","del"];
+    var cats = Object.keys(PLC).map(function(k){ return '<button type="button" class="pl-cat" data-k="' + k + '" aria-pressed="' + (plCat === k) + '">' + plIco(k) + '<span>' + PLC[k][2] + '</span></button>'; }).join("");
+    $("snapBody").innerHTML = plHead() +
+      '<h4 class="pl-t">How much</h4><div class="pl-amt" id="plAmt"><small>RD$</small><b>' + (plAmt || "0") + '</b></div>' +
+      '<h4 class="pl-t">What for</h4><div class="pl-cats" id="plCats">' + cats + '</div>' +
+      '<div class="pl-pad">' + keys.map(function(k){ return k === "" ? "<i></i>" : '<button type="button" data-n="' + k + '" aria-label="' + (k === "del" ? "Delete" : k) + '">' + (k === "del" ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z M12.500 9.500l5 5M17.500 9.500l-5 5"/></svg>' : k) + '</button>'; }).join("") + '</div>' +
+      '<button type="button" class="primary pl-save" id="plSave">Save</button>';
+    wirePl(); plState();
+  }
+  function plState(){ var a = Number(plAmt) || 0, b = $("plSave"); if(!b) return; var why = a <= 0 ? "Type the amount" : !plCat ? "Pick what it was for" : ""; if(window.PBtn && window.PBtn.why) window.PBtn.why(b, why, null); else b.disabled = !!why; b.textContent = why || ("Save " + rd(a)); var e = $("plAmt"); if(e) e.querySelector("b").textContent = plAmt ? Number(plAmt).toLocaleString("en-US") : "0"; }
+  function plElse(){
+    $("snapBody").innerHTML = plHead() +
+      '<h4 class="pl-t">Type or say it</h4><div class="snap-type"><input id="snapText" placeholder="Uber 450 popular" autocomplete="off" enterkeyhint="send"><button type="button" class="secondary" id="snapSend" aria-label="Log it">Log</button></div>' +
+      '<h4 class="pl-t">Or send a photo</h4><button type="button" class="pl-photo" id="snapPhoto"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></svg><b>Photo</b><small>Bank screenshot, bet or receipt</small></button>';
+    wirePl();
+    $("snapPhoto").onclick = function(){ if(!(window.mpClaudeKey && window.mpClaudeKey.get())){ keySheet(function(){ $("snapFile").click(); }); return; } close(); $("snapFile").click(); };
+    var send = async function(){ var t = $("snapText").value.trim(); if(t.length < 2){ $("snapText").focus(); return; }
+      var q = plQuick(t); if(q){ try{ if(await plSaveCash(q.amt, q.cat)) close(); }catch(e){ console.error(e); toast("Couldn’t save", "Try again", true); } return; }
+      if(!(window.mpClaudeKey && window.mpClaudeKey.get())){ keySheet(function(){ read({text:t}); }); return; } close(); read({text:t}); };
     $("snapSend").onclick = send; $("snapText").onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); send(); } };
-    $("snapCancel").onclick = close;
+  }
+  function wirePl(){
+    var sb = $("snapBody");
+    sb.querySelectorAll(".pl-sw button").forEach(function(b){ b.onclick = function(){ if(plSide === b.dataset.s) return; plSide = b.dataset.s; plSide === "cash" ? plCash() : plElse(); }; });
+    sb.querySelectorAll(".pl-cat").forEach(function(b){ b.onclick = function(){ plCat = b.dataset.k; sb.querySelectorAll(".pl-cat").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); plState(); }; });
+    sb.querySelectorAll(".pl-pad button").forEach(function(b){ b.onclick = function(){ var k = b.dataset.n; plAmt = k === "del" ? plAmt.slice(0, -1) : (plAmt + k).replace(/^0+/, "").slice(0, 9); plState(); }; });
+    var sv = $("plSave"); if(sv) sv.onclick = async function(){ var a = Number(plAmt) || 0; if(a <= 0 || !plCat) return; sv.disabled = true; try{ if(await plSaveCash(a, plCat)){ plAmt = ""; plCat = ""; close(); } }catch(e){ console.error(e); toast("Couldn’t save", "Try again", true); plState(); } };
+  }
+  function chooser(){
+    usdNote = ""; queue = []; plAmt = ""; plCat = ""; plSide = "cash";
+    open(""); $("snapBody").classList.add("plx"); plCash();
   }
   $("snapBtn").addEventListener("contextmenu", function(e){ e.preventDefault(); });
-  $("snapBtn").onclick = function(){ if(!(window.mpClaudeKey && window.mpClaudeKey.get())){ keySheet(chooser); return; } chooser(); };
+  $("snapBtn").onclick = function(){ chooser(); };
   $("snapFile").addEventListener("change", function(){
     file = $("snapFile").files && $("snapFile").files[0]; $("snapFile").value = ""; if(file) read({file:file});
   });
@@ -12061,6 +12106,30 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)*.38)!important}
   setTimeout(function(){ window.addEventListener("scroll", look, {passive: true}); }, 4000);
 })();
 </script>
+<style id="pato-plus-css">
+/* Dec 22 (Marco): the + panel. Spaces 4/8/12/16/24/32, three text sizes (22 amount-ish, 16, 13). */
+#snapBody.plx{padding:16px}
+#snapBody .pl-sw{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--paper)}
+#snapBody .pl-sw button{all:unset;flex:1;box-sizing:border-box;text-align:center;padding:12px 8px;border-radius:12px;font-size:16px;font-weight:600;color:var(--muted);cursor:pointer}
+#snapBody .pl-sw button[aria-selected=true]{background:linear-gradient(145deg,#2F8F62,#1C6444);color:#fff}
+#snapBody .pl-t{margin:24px 0 8px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+#snapBody .pl-amt{display:flex;align-items:baseline;justify-content:center;gap:8px;min-height:56px}
+#snapBody .pl-amt small{font-size:16px;color:var(--muted);font-weight:600}
+#snapBody .pl-amt b{font-size:48px;line-height:56px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#snapBody .pl-cats{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#snapBody .pl-cats::-webkit-scrollbar{display:none}
+#snapBody .pl-cat{all:unset;box-sizing:border-box;flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;border-radius:16px;background:var(--paper);border:1.5px solid transparent;font-size:13px;cursor:pointer;color:var(--ink)}
+#snapBody .pl-cat[aria-pressed=true]{border-color:#2F8F62}
+#snapBody .pl-cat .ci{--s:40px}
+#snapBody .pl-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+#snapBody .pl-pad button{all:unset;box-sizing:border-box;height:44px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:22px;font-weight:600;cursor:pointer;color:var(--ink)}
+#snapBody .pl-pad button:active{background:color-mix(in srgb,var(--ink) 16%,transparent)}
+#snapBody .pl-save{margin-top:16px;width:100%;height:56px}
+#snapBody .pl-photo{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 16px;border-radius:16px;border:1.5px dashed var(--line);cursor:pointer;color:var(--ink)}
+#snapBody .pl-photo svg{color:#4FBF8A;margin-bottom:4px}
+#snapBody .pl-photo b{font-size:16px}#snapBody .pl-photo small{font-size:13px;color:var(--muted)}
+#snapBody.plx .snap-type{margin-top:0}
+</style>
 <style id="pato-btn2-css">
 /* Dec 22 (Marco, his video about buttons): the space beside the text equals the space above the letters, counting the empty part of the line. Padding in em, so a button grows with its text.
    Safari 17.2+ measures the letters (1lh, 1cap); older ones use the same number worked out for Inter. Full-width buttons keep their size: their text is centered */
