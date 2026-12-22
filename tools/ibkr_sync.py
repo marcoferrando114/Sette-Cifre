@@ -27,9 +27,16 @@ for r in inp["positions"]:
     if abs(p.get("sh", 0) - sh) > 0.00005:
         fee = p.get("comisionPagada", 0)
         log.append(f"{t} shares {p.get('sh')} -> {sh}")
+        sh0 = float(p.get("sh", 0))
         p["sh"] = sh
         if not p.get("regalo"):
+            old = float(p.get("invertido") or 0) + fee
             p["costo"] = round(avg, 2); p["invertido"] = round(sh * avg - fee, 2)
+            if sh > sh0:  # today's buys count from the price paid in the app's "Today" number (usd includes the fee)
+                usd = round(sh * avg - old, 2)
+                p["compras"] = (p.get("compras") or []) + [{"fecha": time.strftime("%Y-%m-%d", time.gmtime(time.time() - 4 * 3600)), "sh": round(sh - sh0, 4), "usd": usd, "precio": round(usd / (sh - sh0), 2), "comisionPagada": 0}]
+        else:
+            p["costo"] = round(avg, 4)  # free shares: average value on the day IBKR gave them
 for t in by:
     if t not in {r["t"] for r in inp["positions"]}: log.append(f"{t} not in IBKR (sold?) - left alone, tell Marco")
 cash = round(float(inp["cash"]), 2)

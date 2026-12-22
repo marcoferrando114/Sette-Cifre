@@ -1265,14 +1265,22 @@ section input,section select{max-width:100%;box-sizing:border-box}
 #stBoxes .st-ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-size:1rem;color:var(--muted)}
 #stBoxes .st-ln b{font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);white-space:nowrap}
 #stBoxes .st-ln b small{font-weight:600;font-size:.8125rem;margin-left:4px}
-.st-spark{margin:12px 0 2px;position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}.st-cur{position:absolute;left:0;top:0;height:64px;width:100%;pointer-events:none}.st-cur[hidden]{display:none}.st-dep{position:absolute;pointer-events:none}.st-dep u{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff}.st-dep span{position:absolute;top:-8px;left:10px;white-space:nowrap;font-size:.6875rem;color:var(--muted)}.st-dep.l span{left:auto;right:10px}.st-cur i{position:absolute;top:0;bottom:0;width:1px;background:var(--muted);opacity:.7}.st-cur u{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}.st-sp-l b{font-weight:700}.st-spark svg{display:block;width:100%;height:64px;overflow:visible}
+.st-spark{margin:10px 0 2px 36px;position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.st-spark svg{display:block;width:100%;height:140px;overflow:visible}
 .st-spark polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.st-spark polyline.up{stroke:#A6E9C2}.st-spark polyline.dn{stroke:#FFB8AA}
-.st-spark .st-base{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4;opacity:.6;vector-effect:non-scaling-stroke}
-.st-vs{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:8px;margin:14px 0 2px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
-.st-vs span{display:block;font-size:.6875rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-.st-vs b{display:block;font-size:1.125rem;font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);white-space:nowrap}
-.st-vs .st-lead{text-align:right}.st-vs .st-lead span{text-transform:none;letter-spacing:0}
+.st-spark polyline.me{stroke:#C9922E;stroke-width:2.5}.st-spark polyline.sp{stroke:#5B9BD5}
+.st-spark line{stroke:var(--ink);stroke-width:1;opacity:.1;vector-effect:non-scaling-stroke}.st-spark line.z{opacity:.35}.st-spark line.dp{opacity:.25}
+.st-spark em{position:absolute;right:100%;margin-right:8px;transform:translateY(-50%);font-style:normal;font-size:.6875rem;line-height:1.2;color:var(--muted);pointer-events:none}
+.st-spark .st-dep{position:absolute;top:0;padding:0 6px;font-size:.6875rem;line-height:1.2;color:var(--muted);white-space:nowrap;pointer-events:none}.st-spark .st-dep.l{transform:translateX(-100%)}
+.st-spark u{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;box-shadow:0 0 0 2px var(--card);pointer-events:none}
+.st-spark u.me,.st-vs i.me{background:#C9922E}.st-spark u.sp,.st-vs i.sp{background:#5B9BD5}
+.st-spark .st-cur{position:absolute;top:0;height:140px;width:1px;background:var(--ink);opacity:.5;pointer-events:none}.st-spark .st-cur[hidden]{display:none}
+.st-vs{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:16px 0 0}
+.st-vs span{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.st-vs i{width:8px;height:8px;border-radius:50%;flex:none}
+.st-vs b{display:block;font-size:1rem;font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);white-space:nowrap}
+#stBoxes .st-ln b.st-pl{color:var(--ink)}
+.st-vs .st-lead{text-align:right}.st-vs .st-lead span{justify-content:flex-end}
 .st-sp-l{display:flex;justify-content:space-between;font-size:.6875rem;color:var(--muted);margin-top:4px}
 .al-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 10px}
 .al-hd{display:flex;align-items:center;gap:8px;margin-bottom:14px}
@@ -1310,7 +1318,7 @@ section input,section select{max-width:100%;box-sizing:border-box}
 .st-row .st-sub{display:flex;justify-content:space-between;gap:10px;margin:6px 0 0;font-size:.8125rem;color:var(--muted)}
 .st-avg{display:block}
 .st-lb{font-style:normal;opacity:.7;font-size:.85em;margin-left:2px}
-.st-row .st-sub b{white-space:nowrap;color:var(--ink);font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);margin-left:4px}
+.st-row .st-sub b small{color:inherit;font-weight:600;font-size:.75rem;margin-left:2px}.st-row .st-sub{flex-wrap:wrap;row-gap:2px}.st-row .st-sub span{white-space:nowrap}.st-row .st-sub b{white-space:nowrap;color:var(--ink);font-weight:700;font-family:var(--sans,Inter,system-ui,sans-serif);margin-left:4px}
 .st-row{display:block;width:100%;box-sizing:border-box;min-width:0;border:0;color:inherit;font:inherit;text-align:left;padding:14px 16px;cursor:pointer}
 .st-row .st-l{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .st-row .st-t{font-weight:700;font-size:1rem}
@@ -1324,7 +1332,7 @@ section input,section select{max-width:100%;box-sizing:border-box}
 .st-logo svg{width:26px;height:26px}
 .st-logo img{width:100%;height:100%;object-fit:contain}
 .st-logo.txt{font-weight:700;font-size:.8125rem;color:#222}
-.st-row .st-mid{flex:1;min-width:0}.st-row .st-mid small{white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+.st-row .st-mid{flex:1;min-width:0}.st-row .st-mid small{white-space:nowrap;display:block}
 .st-row .st-right{text-align:right}.st-row .st-right small{display:block}.st-at{color:var(--muted)!important;font-size:.6875rem!important}
 .st-row .st-p{font-weight:700;font-size:1.125rem;font-family:var(--sans,Inter,system-ui,sans-serif)}
 .st-oc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 6px;margin-top:10px;font-size:.8125rem;color:var(--muted);text-align:center}
@@ -2337,7 +2345,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261221235838";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222001708";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -3110,12 +3118,19 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const inv0 = pos.reduce((t,x)=>t+invOf(x),0), com0 = pos.reduce((t,x)=>t+(Number(x.comision)||0),0);
       const gap = typeof d.cash==="number" ? Math.max(0, dep - cash - inv0 - com0) : 0, base = pos.filter(x=>!x.regalo && !Number(x.comision)).reduce((t,x)=>t+invOf(x),0);
       pos.forEach(x => { const inv = invOf(x); x.inv = inv; x.com = x.regalo ? 0 : (Number(x.comision) || (gap && base ? gap*inv/base : 0)); x.basis = inv + x.com; }); }
+    // one rule everywhere (Marco, Dec 21): free shares are in the total but are not his gain; they count at what they were worth when IBKR gave them (sh x costo), so deposited + free shares + gain = total
+    const r2 = v => Math.round(v*100)/100, free = r2(pos.reduce((t,x)=>t+(x.regalo ? x.sh*(Number(x.costo)||0) : 0),0));
+    pos.forEach(x => { x.paid = x.regalo ? x.sh*(Number(x.costo)||0) : x.basis; });
     const mkt = pos.reduce((t,x)=>t+x.sh*(Number(x.precio)||x.costo),0);
     // a position bought on the same trading day as the latest price counts its day P&L from what was paid (incl. commission), like IBKR
     const pDay = d.at ? new Date(d.at).toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"}) : today(); pos.forEach(x => { x.nuevo = !x.regalo && !!x.fecha && x.fecha >= pDay; });
-    const live = cash + mkt, day = pos.reduce((t,x)=>{ const pr = Number(x.precio)||x.costo; if(x.nuevo) return t + x.sh*pr - x.basis; const b = Number(x.prev); return t + (b ? x.sh*(pr-b) : 0); },0);
+    // shares bought today count from the price paid, the rest from yesterday's close
+    pos.forEach(x => { const pr = Number(x.precio)||x.costo, bt = x.regalo ? [] : (x.compras||[]).filter(k => k.fecha >= pDay); let n = bt.reduce((t,k)=>t+(Number(k.sh)||0),0), paid = bt.reduce((t,k)=>t+(Number(k.usd)||0)+(Number(k.comisionPagada)||0),0);
+      if(x.nuevo){ n = x.sh; paid = x.basis; } else if(n > x.sh) { paid *= x.sh/n; n = x.sh; }
+      x.day = (n ? n*pr - paid : 0) + (Number(x.prev) ? (x.sh-n)*(pr-Number(x.prev)) : 0); });
+    const live = r2(cash + mkt), day = r2(pos.reduce((t,x)=>t+x.day,0));
     const costRd = Number(cfg.rd)||0, liveRd = live*tasa;
-    return {pos, dep, tasa, cash, live, day, gain: live-dep, liveRd, gainRd: tasa ? Math.round(liveRd)-costRd : 0, ord:(d.ordenes||[]), at:d.at};
+    return {pos, dep, tasa, cash, live, day, free, gain: r2(live-dep-free), liveRd, gainRd: tasa ? Math.round(liveRd)-costRd : 0, ord:(d.ordenes||[]), at:d.at};
   }
   const ST_LOGOS = {
     NVDA:`<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#76B900"/><path d="M12.5 11.2v-1.9c.2 0 .4-.0.6-.0 5-.2 8.3 4.3 8.3 4.3s-3.6 5-7.4 5c-.5 0-1-.1-1.5-.3v-5.7c1.9.2 2.3 1.1 3.5 3.1l2.6-2.2s-1.9-2.5-5.1-2.5c-.3 0-.7 0-1 .1m0-6.3v2.8l.6-.0c6.9-.2 11.4 5.7 11.4 5.7s-5.2 6.3-10.6 6.3c-.5 0-1-.0-1.4-.1v1.7c.4.0.8.1 1.2.1 5 0 8.6-2.6 12.1-5.6.6.5 3 1.6 3.5 2.1-3.3 2.8-11 5-15.4 5-.4 0-.8 0-1.3-.1v2.4H31V4.9H12.5zm0 13.1v1.4c-4.6-.8-5.9-5.6-5.9-5.6s2.2-2.4 5.9-2.8v1.6c-1.9-.2-3.4 1.6-3.4 1.6s.8 3 3.4 3.8M4.3 13.6s2.8-4.1 8.2-4.5V7.6C6.4 8.1 1.2 13.2 1.2 13.2s2.9 8.6 11.3 9.4v-1.6c-6.2-.8-8.2-7.4-8.2-7.4" fill="#fff"/></svg>`,
@@ -3127,6 +3142,19 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   const stLogoWeb = t => { const tk = String(t||"").toUpperCase().replace(/[^A-Z0-9.\-]/g,""), tx = spEsc(String(t).slice(0,4));   /* any other ticker: real logo from the web, text badge if none is found */
     return tk ? `<span class="st-logo"><img alt="" loading="lazy" src="https://assets.parqet.com/logos/symbol/${tk}?format=png" onerror="if(!this.dataset.b){this.dataset.b=1;this.src='https://financialmodelingprep.com/image-stock/${tk}.png';}else{this.parentNode.classList.add('txt');this.parentNode.textContent='${tx}';}"></span>` : `<span class="st-logo txt">${tx}</span>`; };
   const mktGain = () => { let g = 0; try{ const c = ibkrCalc(); g = c ? c.gainRd : 0; }catch(e){} try{ g += usdAccRd(); }catch(e){} try{ g += heldGain(); }catch(e){} return g; };
+  /* Stocks chart: gain in US$ (value minus deposits minus free shares) by day, next to the same deposits put into the S&P 500 on the same days.
+     Doc fields: curve [{d, v account value, p SPY}], deps [{d, usd, p}], bonos [{d, usd}] (kept up to date by the price worker and stocksLive) */
+  function stCurve(c){
+    const d = ibkr||{}, cur = (d.curve||[]).filter(q=>q && q.d && q.v>0 && q.p>0).sort((a,b)=>a.d.localeCompare(b.d)), px = Number((d.bench||{}).precio)||0;
+    const deps = (d.deps||[]).filter(q=>q && q.d && q.p>0), bon = (d.bonos||[]).filter(q=>q && q.d); if(!cur.length || !deps.length || !px) return null;
+    const last = c.at ? new Date(c.at).toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"}) : today(), sum = (l,k) => l.reduce((t,q)=>t+(k===undefined||q.d<=k ? Number(q.usd)||0 : 0),0);
+    const D = deps.slice(), B = bon.slice(), dD = c.dep - sum(deps), dB = c.free - sum(bon);   // a deposit the worker hasn't dated yet counts from the latest day
+    if(Math.abs(dD) > 0.5) D.push({d:last, usd:dD, p:px}); if(Math.abs(dB) > 0.005) B.push({d:last, usd:dB});
+    const at = (k,h) => Date.parse(k+"T"+h+":00-04:00"), sp = (k,p) => D.reduce((t,q)=>t+(q.d<=k ? q.usd*(p/q.p-1) : 0),0), d0 = D.map(q=>q.d).sort()[0];
+    const P = [[at(d0,"09:30"), 0, 0]].concat(cur.filter(q=>q.d>=d0 && q.d<last).map(q=>[at(q.d,"17:00"), q.v - sum(D,q.d) - sum(B,q.d), sp(q.d,q.p)]));
+    P.push([Math.max(at(last,"10:00"), c.at ? Date.parse(c.at) : 0), c.gain, Math.round(sp(last,px)*100)/100]);
+    return {P, D: D.filter(q=>q.d!==d0).map(q=>[at(q.d,"12:00"), q.usd])};
+  }
   function renderStocks(){
     const c = ibkrCalc(); if(!c){ $("stVal").textContent = "—"; return; }
     const cl = v => v>0.004 ? "st-up" : v<-0.004 ? "st-dn" : "", bx = v => usd(v, Math.abs(v)>=1000?0:2), sg = v => (v>0.004?"+":"") + bx(v);
@@ -3137,26 +3165,20 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const etDay = ms => new Date(ms).toLocaleDateString("en-CA",{timeZone:"America/New_York"});
     const sess = c.at ? etDay(Date.parse(c.at)) : null, wkEnd = /Sat|Sun/.test(new Date().toLocaleDateString("en-US",{timeZone:"America/New_York",weekday:"short"}));
     const dayLbl = !sess || (sess===etDay(Date.now()) && !wkEnd) ? "Today" : new Date(sess+"T12:00").toLocaleDateString("en-US",{weekday:"long"});
-    // small chart of the account value (doc hist, one point per price update) with the deposit as a dashed line
-    const H = ((ibkr||{}).hist||[]).filter(q=>q && +q.t && Number.isFinite(+q.v)).map(q=>[+q.t*1000, +q.v]);
-    { const atMs = c.at ? Date.parse(c.at) : Date.now(); if(!H.length || atMs > H[H.length-1][0]+60000) H.push([atMs, c.live]); else H[H.length-1][1] = c.live; }
-    /* deposits show as a vertical jump: mark each one with a dot and its amount so the jump is explained */
-    const DEPS = []; for(let i = 1; i < H.length; i++){ const dv = H[i][1]-H[i-1][1]; if(Math.abs(dv) > 0.15*Math.max(H[i][1], H[i-1][1])) DEPS.push([i, dv]); }
-    window.__stH = H;
-    const spark = H.length<2 ? "" : (() => { const W = 300, Ht = 64, ys = H.map(q=>q[1]).concat(c.dep), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const sx = i => i/(H.length-1)*W, sy = v => Ht-3-(v-y0)/((y1-y0)||1)*(Ht-6);
-      return `<div class="st-spark" data-w="${W}" data-y0="${y0}" data-y1="${y1}"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" role="img" aria-label="Account value since ${fmtDate(iso(new Date(H[0][0])),false)}"><line class="st-base" x1="0" x2="${W}" y1="${sy(c.dep).toFixed(1)}" y2="${sy(c.dep).toFixed(1)}"/><polyline class="${c.live>=c.dep?"up":"dn"}" points="${H.map((q,i)=>sx(i).toFixed(1)+","+sy(q[1]).toFixed(1)).join(" ")}"/></svg>${DEPS.map(([i,dv])=>`<div class="st-dep${i/(H.length-1)>.5?" l":""}" style="left:${(i/(H.length-1)*100).toFixed(2)}%;top:${sy(H[i][1]).toFixed(1)}px"><u></u><span>${dv>0?"+":"−"}${usd(Math.abs(Math.round(dv/10)*10),0)} ${dv>0?"deposit":"withdrawal"}</span></div>`).join("")}<div class="st-cur" hidden><i></i><u></u></div><div class="st-sp-l"><span>Since ${fmtDate(iso(new Date(H[0][0])),false)}</span><span>- - ${usd(c.dep,0)} deposit</span></div></div>`; })();
-    $("stBoxes").innerHTML = `<div class="st-ln"><span>Total gain</span><b class="${cl(c.gain)}">${sg(c.gain)}<small>${c.dep ? pc(c.gain/c.dep*100) : ""}</small></b></div><div class="st-ln"><span>${dayLbl}</span><b class="${cl(c.day)}">${sg(c.day)}<small>${c.live-c.day ? pc(c.day/(c.live-c.day)*100) : ""}</small></b></div>` + spark + (() => {
-      // You vs S&P 500, right under the chart: shares vs what they cost (free reward shares at US$0), from the first buy
-      const bs = c.pos.reduce((t,x)=>t+x.basis,0), nw = c.pos.reduce((t,x)=>t+x.sh*(Number(x.precio)||x.costo),0), me = bs ? (nw-bs)/bs*100 : null;
-      const b = (ibkr||{}).bench||{}, sp = b.start && b.precio ? (b.precio/b.start-1)*100 : null;
-      if(me===null || sp===null) return "";
-      const r2 = v => Math.round(v*100)/100, lead = r2(r2(me) - r2(sp)); // from the rounded %s shown, so it always adds up
-      return `<div class="st-vs ${lead>=0?"ahead":"behind"}"><div><span>You</span><b class="${cl(me)}">${pc(me)}</b></div><div><span>S&amp;P 500</span><b class="${cl(sp)}">${pc(sp)}</b></div><div class="st-lead"><b class="${cl(lead)}">${pc(lead)}</b><span>vs S&amp;P 500</span></div></div>`; })();
+    const ch = stCurve(c), us = v => (v>0.004?"+":"") + usd(v);
+    const vs = (you, sp) => { const r2 = v => Math.round(v*100)/100, y = r2(you), q = r2(sp), l = r2(y-q); return `<div><span><i class="me"></i>You</span><b>${us(y)}</b></div><div><span><i class="sp"></i>S&amp;P 500</span><b>${us(q)}</b></div><div class="st-lead"><span>${l>=0?"Ahead by":"Behind by"}</span><b class="${cl(l)}">${usd(Math.abs(l))}</b></div>`; };
+    const spark = !ch ? "" : (() => { const P = ch.P, W = 300, Ht = 140, t0 = P[0][0], t1 = P[P.length-1][0], ys = P.flatMap(q=>[q[1],q[2]]).concat(0), lo = Math.min(...ys), hi = Math.max(...ys);
+      const pad = (hi-lo)*.1||1, y0 = lo-pad, y1 = hi+pad, sx = t => (t-t0)/((t1-t0)||1)*W, sy = v => (y1-v)/(y1-y0)*Ht, pts = k => P.map(q=>sx(q[0]).toFixed(1)+","+sy(q[k]).toFixed(1)).join(" ");
+      const raw = (hi-lo)/4, mag = Math.pow(10, Math.floor(Math.log10(raw||1))), step = [1,2,5,10].map(m=>m*mag).find(m=>m>=raw)||raw||1, tk = []; for(let v = Math.ceil(lo/step)*step; v <= hi; v += step) tk.push(Math.round(v*100)/100);
+      const zero = sy(0).toFixed(1), z = P[P.length-1], short = ms => new Date(ms).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"America/Santo_Domingo"});
+      window.__stH = {P, y0, y1, Ht, vs};
+      return `<div class="st-vs">${vs(z[1],z[2])}</div><div class="st-spark"><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" role="img" aria-label="Your gain since ${short(t0)}: ${us(z[1])}. The same deposits in the S&amp;P 500: ${us(z[2])}"><defs><linearGradient id="stFill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#C9922E" stop-opacity=".04"/><stop offset="1" stop-color="#C9922E" stop-opacity=".3"/></linearGradient></defs>${tk.map(v=>`<line class="${v?"":"z"}" x1="0" x2="${W}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}"/>`).join("")}${ch.D.map(q=>`<line class="dp" x1="${sx(q[0]).toFixed(1)}" x2="${sx(q[0]).toFixed(1)}" y1="0" y2="${Ht}"/>`).join("")}<polygon fill="url(#stFill)" points="0,${zero} ${pts(1)} ${W},${zero}"/><polyline class="sp" points="${pts(2)}"/><polyline class="me" points="${pts(1)}"/></svg>${tk.map(v=>`<em style="top:${sy(v).toFixed(1)}px">${v ? usd(v,0).replace("US$","") : "0"}</em>`).join("")}${ch.D.map(q=>`<span class="st-dep${q[0]-t0 > (t1-t0)/2 ? " l":""}" style="left:${(sx(q[0])/W*100).toFixed(2)}%">${usd(Math.abs(q[1]),0)} ${q[1]>0?"added":"taken out"}</span>`).join("")}<u class="me" style="left:100%;top:${sy(z[1]).toFixed(1)}px"></u><u class="sp" style="left:100%;top:${sy(z[2]).toFixed(1)}px"></u><i class="st-cur" hidden></i><div class="st-sp-l"><span>${short(t0)}</span><span>${short(t1)}</span></div></div>`; })();
+    const ln = (l, v, k, p) => `<div class="st-ln"><span>${l}</span><b class="${k}">${v}${p?`<small>${p}</small>`:""}</b></div>`;
+    $("stBoxes").innerHTML = ln("Deposited", usd(c.dep), "st-pl") + (c.free > 0.004 ? ln("Free IBKR shares", "+"+usd(c.free), "st-pl") : "") + ln("Your gain", us(c.gain), cl(c.gain), c.dep ? pc(c.gain/c.dep*100) : "") + ln(dayLbl, us(c.day), cl(c.day), c.live-c.day ? pc(c.day/(c.live-c.day)*100) : "") + spark;
     const tAt = c.at ? new Date(c.at).toLocaleTimeString("en-US",{hour:"numeric", minute:"2-digit", timeZone:"America/Santo_Domingo"}).toLowerCase() : "";
-    const rows = c.pos.slice().sort((p,q) => q.sh*(Number(q.precio)||q.costo) - p.sh*(Number(p.precio)||p.costo)).map(x => { const pr = Number(x.precio)||x.costo, v = x.sh*pr, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo, d = base ? (pr/base-1)*100 : 0, inv = x.inv, pl = v - x.basis, g = inv ? pl/inv*100 : 0, open = stOpen===x.t;
+    const rows = c.pos.slice().sort((p,q) => q.sh*(Number(q.precio)||q.costo) - p.sh*(Number(p.precio)||p.costo)).map(x => { const pr = Number(x.precio)||x.costo, v = x.sh*pr, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo, d = base ? (pr/base-1)*100 : 0, inv = x.inv, pl = v - x.paid, g = x.paid ? pl/x.paid*100 : 0, open = stOpen===x.t;
       return `<button type="button" class="st-row" data-t="${spEsc(x.t)}"><div class="st-top">${stLogo(x.t)}<div class="st-mid"><div class="st-t">${spEsc(x.t)}</div><small>${(+x.sh).toLocaleString("en-US",{maximumFractionDigits:4})} shares</small>${x.regalo||!x.costo?"":`<small class="st-avg">Avg buy ${usd(+x.costo)}</small>`}</div><div class="st-right"><div class="st-p">${usd(pr)}</div><small class="${cl(d)}">${pc(d)} <i class="st-lb">1D</i></small></div></div>
-        <div class="st-sub"><span>Value<b>${usd(v)}</b></span><span>Gain<b class="${cl(pl)}">${pl>0.004?"+":""}${usd(pl)}${x.basis ? ` (${pc(g)})` : ""}</b></span></div><div class="st-d"${open?"":" hidden"}><div class="gx-cells"><div><span>${dayLbl}</span><b class="${cl(x.sh*(pr-base))}">${sg(x.sh*(pr-base))}</b></div><div><span>Cost</span><b>${x.regalo ? "Free" : usd(inv, inv%1 ? 2 : 0)}</b></div><div><span>Prev close</span><b>${x.prev ? usd(+x.prev) : "–"}</b></div></div></div></button>`; });
+        <div class="st-sub"><span>Value<b>${usd(v)}</b></span><span>Gain<b class="${cl(pl)}">${pl>0.004?"+":""}${usd(pl)}${x.paid ? ` <small>${pc(g)}</small>` : ""}</b></span></div><div class="st-d"${open?"":" hidden"}><div class="gx-cells"><div><span>${dayLbl}</span><b class="${cl(x.day)}">${sg(x.day)}</b></div><div><span>Cost</span><b>${x.regalo ? "Free" : usd(inv, inv%1 ? 2 : 0)}</b></div><div><span>Prev close</span><b>${x.prev ? usd(+x.prev) : "–"}</b></div></div></div></button>`; });
     const waits = c.ord.slice().sort((p,q) => (Number(q.usd)||0) - (Number(p.usd)||0)).map(o => `<div class="st-row wait st-ord"><div class="st-l"><span class="st-t">${spEsc(o.t)}</span><span class="st-v">${usd(Number(o.usd)||0,0)}</span></div><small>Limit ${usd(Number(o.limite)||0)}</small></div>`);
     $("stList").innerHTML = rows.join("") + (waits.length ? `<div class="st-h">Orders</div>` + waits.join("") : "");
     (() => {
@@ -7174,7 +7196,8 @@ Numbers on the receipt may use a comma for decimals (RD$2.000,00 means 2000). If
       const usdH = usdAcc ? ((usdAcc.hist && usdAcc.hist.length) ? usdAcc.hist.slice() : (usdAcc.date ? [{date:usdAcc.date, amount:usdAcc.amount}] : [])).sort((a,b)=>String(a.date).localeCompare(String(b.date))) : [];
       const usdD = usdH.length ? usdH[0].date : null, usdPer = (Number(usdAcc && usdAcc.amount) > 0) ? usdAccRd() / Number(usdAcc.amount) : 0;
       const usdAt = d => { let a = 0; for(const h of usdH){ if(h.date <= d) a = Number(h.amount) || 0; else break; } return d >= today() ? usdAccRd() : Math.round(a * usdPer); };
-      const ibD = {}; ((ibkr && ibkr.hist) || []).forEach(h => { const v = Number(h.v); if(!(v>0) || !h.t) return; ibD[new Date(h.t*1000).toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"})] = v; });
+      const ibD = {}; ((ibkr && ibkr.curve) || []).forEach(q => { const h0 = ((ibkr.hist||[])[0]||{}).t; if(q && q.d && q.v > 0 && (!h0 || Date.parse(q.d+"T23:59:00-04:00") < h0*1000)) ibD[q.d] = Number(q.v); });   /* hist keeps the last 400 points; older days come from curve */
+      ((ibkr && ibkr.hist) || []).forEach(h => { const v = Number(h.v); if(!(v>0) || !h.t) return; ibD[new Date(h.t*1000).toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"})] = v; });
       const ibStart = cfg && cfg.fecha ? cfg.fecha : Object.keys(ibD).sort()[0];
       const starts = [usdD, ibStart].filter(Boolean).sort();
       if(pts.length && starts.length){
@@ -7686,7 +7709,9 @@ TRACKER DATA:
         if(ibkr !== d) return;   // the doc changed while prices loaded (e.g. a new buy): next round uses the new one
         { const fs0 = await db.doc("invest/ibkr").get(), fd = fs0.exists ? fs0.data() : null, fp = (fd && fd.posiciones) || []; /* server copy: if positions differ (a new buy saved elsewhere) leave it alone, never overwrite with an old list */
           if(fp.length !== d.posiciones.length || fp.some((x,i)=>x.t !== d.posiciones[i].t || x.sh !== d.posiciones[i].sh)) return; }
-        await db.doc("invest/ibkr").update({posiciones:pos, bench:b, at, hist:h.slice(-400)}); }catch(e){} finally{ stBusy = false; } };
+        const cd = new Date(latest*1000).toLocaleDateString("en-CA",{timeZone:"America/Santo_Domingo"}), curve = (d.curve||[]).filter(q=>q && q.d !== cd);   // one point per day for the chart
+        if(b.precio > 0) curve.push({d:cd, v, p:b.precio}); curve.sort((x,y)=>x.d.localeCompare(y.d));
+        await db.doc("invest/ibkr").update(Object.assign({posiciones:pos, bench:b, at, hist:h.slice(-400)}, d.curve ? {curve} : {})); }catch(e){} finally{ stBusy = false; } };
     /* Sync button (Dec 18): asks the server to start the IBKR sync; the sync stamps invest/ibkr.syncAt when it finishes */
     { const sb = $("stkSync"); if(sb && !sb.__w){ sb.__w = 1; let busy = false;
       sb.onclick = async () => { if(busy || !(window.MP_ME && window.MP_ME.owner)) return; busy = true; const t0 = (ibkr && ibkr.syncAt) || "", lab = sb.textContent; sb.textContent = "Syncing…"; sb.disabled = true;
@@ -7695,13 +7720,14 @@ TRACKER DATA:
           if(!r.ok){ toast(r.status === 429 ? "Just synced" : r.status === 503 ? "Sync not set up yet" : "Sync failed", "", true); done(); return; }
           const t1 = Date.now(), iv = setInterval(() => { if(ibkr && (ibkr.syncAt||"") !== t0){ clearInterval(iv); toast("Synced", "IBKR"); done(); } else if(Date.now() - t1 > 5*60000){ clearInterval(iv); toast("Still working", "Check back soon", true); done(); } }, 3000);
         }catch(e){ toast("Sync failed", "", true); done(); } }; } }
-    /* touch the Stocks chart: drag to read the account value and time at any point */
+    /* touch the Stocks chart: drag to read your gain and the S&P 500 on any day */
     { const bx = $("stBoxes"); if(bx && !bx.__scrub){ bx.__scrub = 1; let on = null, keep = "";
-      const at = (e, sp) => { const H = window.__stH || []; if(H.length < 2) return; const r = sp.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left)/r.width)), i = Math.round(f*(H.length-1)), q = H[i];
-        const y0 = +sp.dataset.y0, y1 = +sp.dataset.y1, Ht = 64, y = Ht-3-(q[1]-y0)/((y1-y0)||1)*(Ht-6), cur = sp.querySelector(".st-cur"), lab = sp.querySelector(".st-sp-l");
-        cur.hidden = false; cur.firstElementChild.style.left = (i/(H.length-1)*100) + "%"; const dot = cur.lastElementChild; dot.style.left = (i/(H.length-1)*100) + "%"; dot.style.top = y + "px";
-        const d = new Date(q[0]); lab.innerHTML = "<span><b>" + usd(q[1]) + "</b></span><span>" + d.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"America/Santo_Domingo"}) + ", " + d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Santo_Domingo"}).toLowerCase() + "</span>"; };
-      const end = () => { if(!on) return; const lab = on.querySelector(".st-sp-l"), cur = on.querySelector(".st-cur"); if(lab) lab.innerHTML = keep; if(cur) cur.hidden = true; on = null; };
+      const at = (e, sp) => { const S = window.__stH; if(!S || !S.P) return; const P = S.P, r = sp.getBoundingClientRect(), t0 = P[0][0], t1 = P[P.length-1][0], t = t0 + Math.min(1, Math.max(0, (e.clientX - r.left)/r.width))*(t1-t0);
+        const q = P.reduce((a,b) => Math.abs(b[0]-t) < Math.abs(a[0]-t) ? b : a), x = (q[0]-t0)/((t1-t0)||1)*100 + "%", y = v => (S.y1-v)/(S.y1-S.y0)*S.Ht + "px", cur = sp.querySelector(".st-cur"), box = sp.previousElementSibling;
+        cur.hidden = false; cur.style.left = x; [["me",1],["sp",2]].forEach(k => { const u = sp.querySelector("u."+k[0]); u.style.left = x; u.style.top = y(q[k[1]]); });
+        box.innerHTML = S.vs(q[1], q[2]); sp.querySelector(".st-sp-l").innerHTML = "<b>" + new Date(q[0]).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"America/Santo_Domingo"}) + "</b>"; };
+      const end = () => { if(!on) return; const S = window.__stH, z = S && S.P[S.P.length-1], sp = on; on = null; if(!z || !document.body.contains(sp)) return;
+        sp.querySelector(".st-cur").hidden = true; sp.querySelector(".st-sp-l").innerHTML = keep; sp.previousElementSibling.innerHTML = S.vs(z[1], z[2]); [["me",1],["sp",2]].forEach(k => { const u = sp.querySelector("u."+k[0]); u.style.left = "100%"; u.style.top = (S.y1-z[k[1]])/(S.y1-S.y0)*S.Ht + "px"; }); };
       bx.addEventListener("pointerdown", e => { const sp = e.target.closest && e.target.closest(".st-spark"); if(!sp) return; on = sp; keep = sp.querySelector(".st-sp-l").innerHTML; at(e, sp); });
       bx.addEventListener("pointermove", e => { if(on && document.body.contains(on)) at(e, on); });
       ["pointerup","pointercancel","pointerleave"].forEach(n => bx.addEventListener(n, end)); } }
@@ -9683,7 +9709,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
     var val = 0; pos.forEach(function(p){ if(p.precio > 0) val += p.sh*p.precio; });
     var w = val > 0 ? Math.round(b.sh*b.precio/val*100) : 0, sv = b.costo > 0 && !b.regalo ? (b.precio/b.costo-1)*100 : null, dn = null;
     if(nx){ dn = Math.round((Date.parse(nx.fecha + "T12:00:00Z") - Date.parse(new Date(Date.now() - 4*3600e3).toISOString().slice(0, 10) + "T12:00:00Z"))/864e5); if(dn < 0 || dn > 14) dn = null; }
-    var line = b.regalo ? "These are free reward shares, so every cent here is gain." :
+    var line = b.regalo ? "These are free reward shares from IBKR, so they cost you nothing." :
       dn != null ? (nx.txt || "A big event") + (dn === 0 ? " is today" : dn === 1 ? " is tomorrow" : " is in " + dn + " days") + ". Stocks often swing hardest right around events like this. If you want to buy more, pick your price before the move, not during it." :
       w >= 40 && !up ? nm + " is " + w + "% of your stocks, so a day like this hits your whole portfolio. " + (sv != null && sv < 0 ? "Buying lower brings your average cost down. But adding to your biggest stock also makes you more dependent on it." : "Putting your next buys into other companies is the simplest way to soften days like this.") :
       w >= 40 ? nm + " is now " + w + "% of your stocks. Every big jump makes your biggest stock even bigger. That's a good moment to put your next buys somewhere else, instead of chasing it." :
