@@ -111,6 +111,20 @@ async function stocks(env, dry) {
   if (!h.length || latest > h[h.length - 1].t + 600) h.push({ t: latest, v });
   else if (latest >= h[h.length - 1].t) h[h.length - 1] = { t: latest, v };
   const out = { posiciones: pos, bench: b, at, hist: h.slice(-400) };
+  // Stocks chart: one point per day; a new deposit or new free shares are dated here (see stCurve in index.html)
+  if (d.curve && b.precio > 0) {
+    const day = new Date(latest * 1000 - 4 * 3600e3).toISOString().slice(0, 10), r2 = x => Math.round(x * 100) / 100, sum = l => l.reduce((t, x) => t + (Number(x.usd) || 0), 0);
+    const curve = d.curve.filter(x => x && x.d !== day).concat({ d: day, v, p: b.precio }).sort((x, y) => x.d.localeCompare(y.d));
+    const deps = d.deps || [], bonos = d.bonos || [], nd = r2((Number(d.depositoUsd) || 0) - sum(deps));
+    const nb = r2(pos.reduce((t, p) => t + (p.regalo ? p.sh * (p.costo || 0) : 0), 0) - sum(bonos));
+    if (Math.abs(nd) > 0.5) {   // the money may have landed a few days before the deposit was written down: use the day the value jumped
+      let i = curve.length - 1, best = 0.4; const lastDep = deps.map(x => x.d).sort().pop() || "";
+      for (let k = Math.max(1, curve.length - 6); k < curve.length; k++) { const off = Math.abs((curve[k].v - curve[k - 1].v) / nd - 1); if (curve[k].d > lastDep && off < best) { best = off; i = k; } }
+      out.deps = deps.concat({ d: curve[i].d, usd: nd, p: curve[i].p });
+    }
+    if (Math.abs(nb) > 0.05) out.bonos = bonos.concat({ d: day, usd: nb });
+    out.curve = curve;
+  }
   // gold and silver (COMEX futures, US$ per troy ounce) for the Stocks tab; a failure here never blocks the stock update
   try {
     const au = await q("GC=F", false), ag = await q("SI=F", false);
