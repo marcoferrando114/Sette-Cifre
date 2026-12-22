@@ -2399,7 +2399,7 @@ html.mp-locked body>#opn{visibility:visible}
     if(window.__patoLive || shown(el("mpGate")) || shown(el("sfLock")) || (n && n.style.display === "block") || t > 6000) end(); }, 40);
 })();
 </script><!--/pato-open-->
-<script id="stakd-ver">window.STAKD_V = "20261222065813";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222070613";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -11827,11 +11827,11 @@ html #s-goal.hero{padding-bottom:20px!important}
     db.doc("closed/" + day).set(doc).then(function(){ try{ localStorage.removeItem(K(day)); }catch(e){} }).catch(function(e){ console.error(e); delete closed[day]; days(); paint(); if(window.mpToast) window.mpToast("Couldn’t save your day", "Your answers are kept. Try again", true); });
     var kinds = window.__pondArt ? window.__pondArt.kinds : ["reed"], k = kinds[(Object.keys(closed).length - 1) % kinds.length], nk = kinds[Object.keys(closed).length % kinds.length], N = Object.keys(closed).length;
     q(".cd-undo").disabled = true; q(".cd-x").disabled = true; q(".cd-dots").innerHTML = ""; q(".cd-top b").textContent = "";
-    q(".cd-body").innerHTML = '<div class="cd-msg cd-late"><canvas width="540" height="450" aria-hidden="true"></canvas><h2>' + wday(day) + " is closed</h2><p>You added " + NAME[k] + " to your pond.<br>Next: " + NAME[nk] + ".</p></div>";
+    q(".cd-body").innerHTML = '<div class="cd-msg cd-late"><div class="ck cd-card2"><div class="ck-b"></div><div class="ck-f"></div><canvas width="540" height="450" aria-hidden="true"></canvas><h2>' + wday(day) + " is closed</h2><p>You added " + NAME[k] + " to your pond.<br>Next: " + NAME[nk] + '.</p><div class="ck-i"></div></div></div>';
     foot('<button type="button" class="cd-go cd-late">See your pond</button>').firstChild.onclick = function(){ shut(); try{ document.getElementById("tab-savings").click(); }catch(e){} window.scrollTo(0, 0); setTimeout(function(){ if(window.__pondGrow) window.__pondGrow(true); }, RM ? 0 : 320); };
     try{ var g = q("canvas").getContext("2d"); g.translate(270, k === "koi" || k === "dragonfly" ? 260 : 400); window.__pondArt.draw(g, k, k === "cattail" ? 8 : k === "reed" || k === "iris" ? 13 : 12); }catch(e){ console.error(e); }
     dlg.classList.add("set"); try{ window.__patoSound && window.__patoSound("save"); }catch(e){}
-    setTimeout(function(){ if(dlg) dlg.querySelectorAll(".cd-late").forEach(function(e){ e.classList.add("on"); }); }, RM ? 0 : 2300); }
+    setTimeout(function(){ if(dlg) dlg.querySelectorAll(".cd-late").forEach(function(e){ e.classList.add("on"); }); if(dlg) dlg.querySelectorAll(".ck-i,.ck-f").forEach(function(e){ e.classList.add("go"); }); }, RM ? 0 : 2300); }
 
   /* the pond shows days in the order they were closed */
   function days(isNew, hold){ window.__pondDays = Object.keys(closed || {}).sort(function(a, b){ return (closed[a].at || 0) - (closed[b].at || 0) || a.localeCompare(b); }); if(!hold && window.__pondGrow) window.__pondGrow(!!isNew); }
@@ -12016,19 +12016,47 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)*.38)!important}
   setTimeout(function(){ window.addEventListener("scroll", look, {passive: true}); }, 4000);
 })();
 </script>
+<style id="pato-btn2-css">
+/* Dec 22 (Marco, his video about buttons): the space beside the text equals the space above the letters, counting the empty part of the line. Padding in em, so a button grows with its text.
+   Safari 17.2+ measures the letters (1lh, 1cap); older ones use the same number worked out for Inter. Full-width buttons keep their size: their text is centered */
+:root{--bx:.36em}
+html body :is(button.mini,a.mini,.edbtn,.seg button,.quick button,.hist-more button,#spMore button,.loan-actions .lmenu button,#whySheet .wg button,#calcDlg .chips button,#calcDlg .sugg button,.pd-chips button,.toast.on .tundo:not([hidden])):not(#mvOpen){--by:.4em;padding:var(--by) calc(var(--by) + var(--bx))!important}
+html body :is(.seg button,.quick button){--by:.44em!important}
+html body :is(#spMore button,.loan-actions .lmenu button,.toast.on .tundo:not([hidden])){--by:.54em!important}
+html body :is(.hist-more button,#whySheet .wg button,#calcDlg .chips button,.pd-chips button){--by:.56em!important}
+@supports (width:1lh) and (width:1cap){html body :is(button,a.mini){--bx:calc((1lh - 1cap) / 2)}}
+</style>
+<style id="pato-check-css">
+/* Dec 22 (Marco, his video about the corner): a gold check in a cut-out corner means "done". Only on the Paid moment, the Paid off list and a closed day. Drawn as a mask, because corner-shape isn't in Safari.
+   .ck = card, .ck-b = its color with the corner cut out, .ck-f = the whole corner until the check lands, .ck-i = the check */
+.ck{position:relative;isolation:isolate}
+.ck-b,.ck-f{position:absolute;inset:0;z-index:-1;border-radius:24px;background:var(--ckc)}
+.ck-b{border-top-right-radius:0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M0 0H6A10 10 0 0 1 16 10A22 22 0 0 0 38 32A10 10 0 0 1 48 42V48H0z'/%3E%3C/svg%3E") 100% 0/48px 48px no-repeat,linear-gradient(#000,#000) 0 0/calc(100% - 47px) 48px no-repeat,linear-gradient(#000,#000) 0 100%/100% calc(100% - 47px) no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M0 0H6A10 10 0 0 1 16 10A22 22 0 0 0 38 32A10 10 0 0 1 48 42V48H0z'/%3E%3C/svg%3E") 100% 0/48px 48px no-repeat,linear-gradient(#000,#000) 0 0/calc(100% - 47px) 48px no-repeat,linear-gradient(#000,#000) 0 100%/100% calc(100% - 47px) no-repeat}
+.ck-f{opacity:0}
+.ck-i{position:absolute;right:-7px;top:-7px;width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F7DC92'/%3E%3Cstop offset='1' stop-color='%23D9A23C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='17' cy='17' r='17' fill='url%28%23g%29'/%3E%3Cpath d='M10.200 17.600l4.700 4.700 9.200-9.800' fill='none' stroke='%232B1D06' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.ck-i.go{animation:ckI .36s cubic-bezier(.2,1.5,.4,1) var(--ckd,.4s) backwards}
+.ck-f.go{animation:ckF .14s ease-out var(--ckd,.4s) backwards}
+@keyframes ckI{from{opacity:0;transform:scale(.2) rotate(-40deg)}}
+@keyframes ckF{from{opacity:1}}
+#lnPast .person:not(.owes) .avr{-webkit-mask:radial-gradient(circle at 42px 42px,transparent 11.5px,#000 12px);mask:radial-gradient(circle at 42px 42px,transparent 11.5px,#000 12px)}
+#lnPast .person:not(.owes)>summary>div:first-child::after{content:"";position:absolute;left:33px;top:50%;width:18px;height:18px;margin-top:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F7DC92'/%3E%3Cstop offset='1' stop-color='%23D9A23C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='17' cy='17' r='17' fill='url%28%23g%29'/%3E%3Cpath d='M10.200 17.600l4.700 4.700 9.200-9.800' fill='none' stroke='%232B1D06' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+#lnPast .person:not(.owes) .powed .profit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#cdDlg .cd-card2{--ckc:#F6F0E0;padding:24px 16px;filter:drop-shadow(0 16px 24px rgba(8,8,30,.35))}
+#cdDlg .cd-card2 canvas{margin-bottom:8px}
+#cdDlg .cd-card2 h2{color:#16241D}#cdDlg .cd-card2 p{color:#4A5A50}
+@media (prefers-reduced-motion:reduce){.ck-i.go,.ck-f.go{animation:none!important}}
+</style>
 <style id="pato-paid-css">
-/* Dec 22 (Marco): when someone finishes paying him back, their loan gets stamped "Paid" and the money drops into the pond with a splash. Only when they owe nothing at all. Transform and opacity only */
-#lnPast .person:not(.owes) .powed .profit{display:inline-block;padding:2px 8px;border:1.5px solid currentColor;border-radius:4px;font-size:.8125rem;font-weight:800;letter-spacing:.08em;line-height:1.3;text-transform:uppercase;transform:rotate(-6deg);opacity:.9}
+/* Dec 22 (Marco): when someone finishes paying him back, their card gets a gold check and the money drops into the pond with a splash. Only when they owe nothing at all. Transform and opacity only */
 #pdUp{position:fixed;inset:0;z-index:120;overflow:hidden;background:linear-gradient(#07100D,#0A1C15 34%,#143B2C 66%);color:#F8F3E6;--k:1.12s;animation:puO .2s ease-out;-webkit-tap-highlight-color:transparent}
 #pdUp.out{opacity:0;transition:opacity .25s ease-out}
 #pdUp .wt{position:absolute;left:0;right:0;top:66%;bottom:0;background:linear-gradient(rgba(29,88,70,.88),#0F3B2E 22%,#0A241C 70%,#07140F)}
 #pdUp .wt::before{content:"";position:absolute;left:0;right:0;top:0;height:1.5px;background:linear-gradient(90deg,transparent,rgba(214,240,222,.55) 30%,rgba(255,236,190,.75) 50%,rgba(214,240,222,.55) 70%,transparent)}
 #pdUp .dk{position:absolute;left:50%;top:66%;width:84px;margin:-49px 0 0 -158px;animation:puB .7s ease-in-out calc(var(--k) + .5s) 2 alternate}
-#pdUp .cd{position:absolute;left:50%;top:26%;width:272px;margin-left:-136px;padding:24px 16px;box-sizing:border-box;border-radius:24px;background:#F6F0E0;color:#16241D;text-align:center;box-shadow:0 16px 32px rgba(0,0,0,.35);animation:puC .28s cubic-bezier(.2,.9,.3,1) backwards,puH .22s ease-out .56s}
+#pdUp .cd{position:absolute;left:50%;top:26%;width:272px;margin-left:-136px;padding:24px 16px;box-sizing:border-box;border-radius:24px;--ckc:#F6F0E0;--ckd:.42s;color:#16241D;text-align:center;filter:drop-shadow(0 12px 20px rgba(0,0,0,.3));animation:puC .28s cubic-bezier(.2,.9,.3,1) backwards,puH .22s ease-out .56s}
 #pdUp .cd .av{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 8px;border-radius:50%;color:#16241D;font-size:1rem;font-weight:700}
 #pdUp .cd b{display:block;font-size:1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pdUp .cd strong{display:block;margin-top:4px;font-size:1.75rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#pdUp .st{position:absolute;right:-12px;top:-14px;padding:4px 14px;border:3.5px solid #B3372B;border-radius:8px;background:#F6F0E0;color:#B3372B;font-size:1.625rem;font-weight:800;letter-spacing:.1em;line-height:1.2;text-transform:uppercase;transform:rotate(9deg);animation:puS .2s cubic-bezier(.5,0,.9,.6) .38s backwards}
 #pdUp .cn{position:absolute;left:50%;top:66%;width:30px;height:30px;margin:0 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFF0B8,#F0C04E 48%,#B97F1F);box-shadow:inset 0 0 0 2.5px rgba(140,90,16,.45);color:#7A5110;font-size:.8125rem;font-weight:800;line-height:30px;text-align:center;opacity:0;animation:puN .42s cubic-bezier(.5,0,.9,.6) calc(var(--k) - .42s + var(--l)) both}
 #pdUp .rg{position:absolute;left:50%;top:66%;width:250px;height:38px;margin:-16px 0 0 -125px;border:2px solid rgba(226,244,232,.85);border-radius:50%;opacity:0;animation:puR 1s ease-out calc(var(--k) + var(--l)) both}
 #pdUp .dr{position:absolute;left:50%;top:66%}
@@ -12036,7 +12064,6 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)*.38)!important}
 @keyframes puO{from{opacity:0}}
 @keyframes puC{from{opacity:0;transform:translateY(24px) scale(.94)}}
 @keyframes puH{35%{transform:translateY(5px) rotate(-.8deg)}}
-@keyframes puS{from{opacity:0;transform:rotate(18deg) scale(2.6)}}
 @keyframes puB{from{transform:none}to{transform:translateY(-5px) rotate(-3deg)}}
 @keyframes puN{0%{opacity:0;transform:translate(var(--x),-150px)}12%{opacity:1}96%{opacity:1}100%{opacity:0;transform:translate(var(--x),10px) rotate(var(--r))}}
 @keyframes puR{0%{opacity:0;transform:scale(.2)}12%{opacity:.8}100%{opacity:0;transform:scale(1.3)}}
@@ -12082,7 +12109,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)*.38)!important}
   function play(k, w){
     var o = document.createElement("div"); o.id = "pdUp"; o.setAttribute("role", "status"); o.setAttribute("aria-label", w.n + " paid you back in full");
     var cd = el("cd"), av = el("av", String(w.n).trim().split(/\s+/).slice(0, 2).map(function(x){ return x[0] || ""; }).join("").toUpperCase()); av.style.background = w.c;
-    var b = document.createElement("b"), s = document.createElement("strong"); b.textContent = w.n; s.textContent = window.__fmtM(w.t); cd.append(av, b, s, el("st", "Paid"));
+    var b = document.createElement("b"), s = document.createElement("strong"); b.textContent = w.n; s.textContent = window.__fmtM(w.t); cd.className = "cd ck"; cd.append(el("ck-b"), el("ck-f go"), av, b, s, el("ck-i go"));
     var dk = document.createElement("img"); dk.src = "cards/duck.svg"; dk.alt = ""; dk.className = "dk"; o.appendChild(dk);
     [[-20, 0, -90], [16, .1, 80], [-2, .2, 50]].forEach(function(c){ var e = el("cn", "$"); e.style.cssText = "--x:" + c[0] + "px;--l:" + c[1] + "s;--r:" + c[2] + "deg"; o.appendChild(e); });
     o.appendChild(el("wt"));
