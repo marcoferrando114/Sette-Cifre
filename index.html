@@ -4652,7 +4652,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       } else if(l.pagado){
         const d = daysBetween(lastDue, l.cobradoEl||lastDue);
         if(d<=0) onTime++; else late++;
-        pts.push({s:loanPts(d), w:l.monto}); maxPaid = Math.max(maxPaid, l.monto);
+        pts.push({s:Number.isFinite(Number(l.scorePts)) && l.scorePts !== null ? Number(l.scorePts) : loanPts(d), w:l.monto}); maxPaid = Math.max(maxPaid, l.monto);   /* Dec 22 (Marco): a per-loan score set by hand (Pimentel's Dec 15 miss) wins over the day bands */
       } else {
         /* Dec 16 (Marco): any miss counts at once, by the same bands as a late payment (1-7 days 85, 8-30 60, 30+ 35). New dates after a miss still count as late by how far they slip from the ORIGINAL due date (l.fecha). */
         const pc = planChunks(l), chunks = pc ? pc.map(c => ({date:c.date, w:c.amt})) : [{date:dueNow, w:Math.max(1, loanRemaining(l))}], T0 = today();
