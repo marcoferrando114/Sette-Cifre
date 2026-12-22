@@ -2351,7 +2351,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222035155";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222035820";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2749,17 +2749,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   <div class="tabp" role="tabpanel" id="p-loans" aria-labelledby="tab-loans" hidden>
   <section id="s-cobrar">
     <div class="owsplit num" id="owedSplit"></div>
-    <div style="text-align:right;margin:6px 0"><button type="button" class="edbtn" id="debtEditBtn">Edit other owed</button></div>
+    <div id="lnList"><div id="people"></div><div id="debtPeople"></div><div class="empty" id="lnNone" hidden>Nobody owes you right now.</div></div>
+    <button type="button" class="ln-add" id="lnAdd">+ Add</button>
   </section>
   <section id="s-loans">
     <div class="shead"><h2>Loans</h2><span class="num" id="loanHead"></span></div>
-    <div class="stats num lstats" id="loanStats"></div>
-    <h3>Active loans</h3>
-    <div id="people"></div>
-    <details class="past" id="pastWrap" hidden>
-      <summary id="pastSum"></summary>
-      <div id="pastPeople"></div>
-    </details>
     <details class="newloan" id="lNewLoan">
       <summary>+ New loan</summary>
     <div class="grid">
@@ -2777,20 +2771,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="impact" id="lImpact"></div>
     <button class="secondary" id="lSave" disabled>Add loan</button>
     </details>
-    <div class="rset rset-end"><label for="rDays" style="margin:0;font-size:inherit">WhatsApp reminder</label>
-      <select id="rDays"><option value="0">Off</option><option value="1">1 day before</option><option value="2">2 days before</option><option value="3">3 days before</option><option value="5">5 days before</option><option value="7">7 days before</option></select>
-      </div>
   </section>
   <section id="s-debts">
     <div class="shead"><h2>Debts</h2><span class="num" id="debtHead"></span></div>
-    <h3>Open debts</h3>
-    <div id="debtPeople"></div>
-    <details class="past" id="debtPastWrap" hidden>
-      <summary id="debtPastSum"></summary>
-      <div id="debtPastPeople"></div>
-    </details>
-    <details class="newloan">
-      <summary>+ New debt</summary>
+    <details class="newloan" id="dNew">
+      <summary>Someone owes me</summary>
       <div class="hint" style="margin:0 0 12px">Money someone owes you that isn’t a loan: something you covered for them, a favor, a poker debt. No interest and no payment plan; you log payments as they come.</div>
       <div class="grid">
         <div><label for="dName">Who owes you</label><input id="dName" placeholder="Name" autocomplete="off"></div>
@@ -2804,11 +2789,21 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       <button class="secondary" id="dSave" disabled>Add debt</button>
     </details>
   </section>
+  <section id="s-lnmore">
+    <details class="past" id="lnInt" hidden><summary><span>Interest earned</span><b class="num profit" id="lnIntV"></b></summary><div class="stats num lstats" id="loanStats"></div></details>
+    <details class="past" id="lnPast" hidden><summary><span>Paid off</span><small id="lnPastN"></small></summary>
+      <div id="pastWrap"><div id="pastSum" hidden></div><div id="pastPeople"></div></div>
+      <div id="debtPastWrap"><div id="debtPastSum" hidden></div><div id="debtPastPeople"></div></div>
+    </details>
+    <div class="rset" id="lnRem"><label for="rDays" style="margin:0;font-size:inherit">WhatsApp loan reminder</label>
+      <select id="rDays"><option value="0">Off</option><option value="1">1 day before</option><option value="2">2 days before</option><option value="3">3 days before</option><option value="5">5 days before</option><option value="7">7 days before</option></select>
+      </div>
+  </section>
   <section id="s-topay">
     <div class="shead"><h2>I owe</h2><span class="num" id="tpHead"></span></div>
     <div id="tpList"></div>
     <details class="newloan" id="tpNew">
-      <summary>+ Add</summary>
+      <summary>I owe someone</summary>
       <div class="grid">
         <div><label for="tpName">To whom</label><input id="tpName" placeholder="Name" autocomplete="off"></div>
         <div><label for="tpAmt">Amount (RD$)</label><input id="tpAmt" inputmode="decimal" placeholder="5,000" autocomplete="off"></div>
@@ -4855,6 +4850,43 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     return entries.filter(e=>e.source===name && e.type!=="out").reduce((s,e)=>s+(e.raw ?? e.amount),0)
          + pagos.filter(x=>String(x.nombre||"").trim().toLowerCase()===k).reduce((s,x)=>s+x.monto,0);
   }
+  /* Dec 22 (Marco): the top of Loans says when the money comes back, and everyone is in one list by next payment */
+  function lnTop(owedAll){
+    const t = today(), eom = iso(new Date(+t.slice(0,4), +t.slice(5,7), 0)), sch = schedule(), P = {};
+    const get = (k, n) => P[k] = P[k] || {k, n, owe:0, hold:0, it:[]};
+    (config.deudas||[]).forEach(d => { const v = Math.max(0, d.total - paidTo(d.nombre)); if(v <= 0.5) return; const o = get("D:"+norm(d.nombre), d.nombre); o.owe += v; if(d.pausado) o.hold += v; else if(d.vence) o.due = d.vence; const u = Number(((d.pagos_plan||[])[0]||{}).usd); if(u) o.usd = u; });
+    loans.filter(l => !l.pagado).forEach(l => { const v = loanRemaining(l); if(v <= 0.5) return; const o = get("L:"+norm(l.nombre), l.nombre); o.owe += v; if(l.pausado) o.hold += v; o.m = (o.m||0) + l.monto; o.i = (o.i||0) + l.monto*(l.interes||0); });
+    const B = {late:0, soon:0, later:0, none:0, hold:0};
+    Object.values(P).forEach(o => {
+      const L = o.k[0] === "L", nm = norm(o.n);
+      let left = o.owe - o.hold, it = left > 0.5 ? sch.filter(x => { const f = String(x.fuente||""), isL = f.startsWith("Loan · "); return isL === L && norm(isL ? f.slice(7).replace(/ \(\d+\/\d+\)$/, "") : f) === nm; }).map(x => ({d:x.date, v:Number(x.monto)||0})) : [];
+      if(!it.length && o.due) it = [{d:o.due, v:left}];
+      o.b = {late:0, soon:0, later:0, none:0, hold:o.hold};
+      it.sort((a,b) => a.d.localeCompare(b.d)).forEach(x => { const v = Math.min(x.v, left); if(v <= 0.5) return; left -= v; o.it.push({d:x.d, v}); o.b[x.d < t ? "late" : x.d <= eom ? "soon" : "later"] += v; });
+      if(left > 0.5) o.b.none += left;
+      Object.keys(B).forEach(q => B[q] += o.b[q]);
+    });
+    const NM = {late:"Late", soon:"By " + fmtDate(eom,false), later:"After " + fmtDate(eom,false), none:"No date yet", hold:"On hold"}, ks = Object.keys(B).filter(q => B[q] > 0.5);
+    if(!ks.includes(window.__lnF) || ks.length < 2) window.__lnF = "";
+    const F = window.__lnF;
+    $("owedSplit").innerHTML = `<div class="owhero"><span class="k">Owed to you</span><span class="v">${fmt(owedAll)}</span>${ks.length ? `<div class="owb" aria-hidden="true">${ks.map(q => `<i class="b-${q}${F && F!==q ? " off" : ""}" data-b="${q}" style="flex:${B[q].toFixed(2)} 1 0"></i>`).join("")}</div><div class="owk">${ks.map(q => `<button type="button" data-b="${q}" aria-pressed="${F===q}"${F && F!==q ? ' class="off"' : ""}><i class="b-${q}"></i><span>${NM[q]}</span><b>${fmt(B[q])}</b></button>`).join("")}</div>` : ""}</div>`;
+    $("owedSplit").querySelectorAll("[data-b]").forEach(b => b.onclick = () => { window.__lnF = window.__lnF === b.dataset.b ? "" : b.dataset.b; lnTop(owedAll); });
+    // rows: next payment first, then no date, then on hold
+    const ord = Object.values(P).map(o => ({o, key: (o.it.length ? "1" + o.it[0].d : o.owe - o.hold > 0.5 ? "2" : "3") })).sort((a,b) => a.key.localeCompare(b.key) || b.o.owe - a.o.owe).map(x => x.o.k);
+    document.querySelectorAll("#people>.person,#debtPeople>.person").forEach(det => {
+      const o = P[det.dataset.pk]; if(!o) return;
+      det.style.order = ord.indexOf(o.k); det.hidden = !!F && !(o.b[F] > 0.5);
+      const nx = o.it[0], one = nx && Math.abs(nx.v - o.owe) < 1, txt = nx ? (nx.d < t ? "Late, was due " : "") + fmtDate(nx.d,false) + (one ? "" : " · " + Math.round(nx.v).toLocaleString("en-US")) : o.owe - o.hold > 0.5 ? "No date yet" : "On hold";
+      const pw = det.querySelector(".powed"), nm = det.querySelector(".pname"); if(pw.__h == null) pw.__h = pw.innerHTML;
+      pw.innerHTML = F && Math.abs(o.b[F] - o.owe) > 1 ? fmt(o.b[F]) : pw.__h;
+      det.querySelectorAll(".pnote").forEach(x => x.remove());
+      const sm = document.createElement("small"); sm.className = "pnote" + (nx && nx.d < t ? " late" : ""); sm.textContent = txt;
+      if(o.k[0] === "L"){ pw.appendChild(sm); if(o.i > 0 && !nm.querySelector("em")) nm.insertAdjacentHTML("beforeend", ` <em>+${Math.round(o.i/o.m)}%</em>`); } else nm.parentNode.appendChild(sm);
+    });
+    $("lnNone").hidden = !!Object.keys(P).length;
+    const past = new Set([...document.querySelectorAll("#pastPeople>.person,#debtPastPeople>.person")].map(x => x.dataset.pk.slice(2)));
+    $("lnPast").hidden = !past.size; $("lnPastN").textContent = past.size + (past.size > 1 ? " people" : " person");
+  }
   function schedule(){
     const t = today(), all = [];
     const now = new Date();
@@ -5424,13 +5456,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const owedAll = owedDebts+owedLoans;
     const loanPeople = new Set(act.map(l=>norm(l.nombre))).size;
     const openDebts = config.deudas.filter(d=>Math.max(0,d.total-paidTo(d.nombre))>0).length;
-    /* Dec 21: one number, and who owes it */
-    { const by = {}; const add = (n,v) => { if(v>0.5){ const k = norm(n); (by[k] = by[k] || {n, v:0}).v += v; } };
-      config.deudas.forEach(d => add(d.nombre, d.total-paidTo(d.nombre))); act.forEach(l => add(l.nombre, loanRemaining(l)));
-      const ps = Object.values(by).sort((a,b)=>b.v-a.v);
-      $("owedSplit").innerHTML = `<div class="owhero"><span class="k">Owed to you</span><span class="v">${fmt(owedAll)}</span>${ps.length ? `<div class="owb" role="img" aria-label="${spEsc(ps.map(p=>`${cap(p.n)} ${fmt(p.v)}`).join(", "))}">${ps.map(p=>`<i style="flex:${p.v.toFixed(2)} 1 0;--cc:${faceColor(p.n)}"></i>`).join("")}</div>` : ""}</div>`;
-      const sl = $("s-loans"), sd = $("s-debts"), dFirst = !act.length && openDebts>0;   // whatever is active comes first
-      if(sl && sd && dFirst !== !!(sd.compareDocumentPosition(sl) & 4)) sl.parentNode.insertBefore(dFirst ? sd : sl, dFirst ? sl : sd); }
     $("loanHead").textContent = ""; $("debtHead").textContent = "";
     const capAll = loans.reduce((t,l)=>t+l.monto,0);
     const avgRate = capAll ? loans.reduce((t,l)=>t+l.monto*(l.interes||0),0)/capAll : 0;
@@ -5451,9 +5476,9 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     $("loanStats").innerHTML = loans.length ? `
       <div class="stat"><b>${fmt(capAct)}</b><span>Lent out now</span></div>
       <div class="stat"><b>${avgRate.toLocaleString("en-US",{maximumFractionDigits:1})}%</b><span>Average interest</span></div>
-      <div class="stat"><b class="profit">${fmt(earned)}</b><span>Interest earned</span></div>
       <div class="stat"><b class="ipend">${fmt(pending)}</b><span>Interest pending</span></div>
 ` : "";
+    $("lnInt").hidden = !(earned > 0.5); $("lnIntV").textContent = fmt(earned);
 
     // ---- Today brief (top of Savings): what matters today, one line each ----
     try{ (()=>{
@@ -5613,7 +5638,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("pastSum").innerHTML = `<span>Past loans <small>${pastList.length} ${pastList.length>1?"people":"person"} paid up${pastInt>0?` · ${fmt(pastInt)} interest earned`:""}</small></span>`;
     }
     plist.forEach(p => {
-      const det = document.createElement("details"); det.className="person";
+      const det = document.createElement("details"); det.className="person"; det.dataset.pk = p.k;
       if(openSet.has(p.k) || (editingLoan && p.loans.some(l=>l.id===editingLoan)) || (debtEdit && p.deudas.some(d=>d.nombre===debtEdit.nombre))) det.open = true;
       det.addEventListener("toggle", ()=>{ det.open ? openSet.add(p.k) : openSet.delete(p.k); });
       const tr = trustFor(p.name);
@@ -5647,13 +5672,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
             b.onclick=()=>{ debtEdit = (debtEdit && debtEdit.nombre===d.nombre && debtEdit.mode===mode) ? null : {nombre:d.nombre, mode, monto:"", fecha:today(), destino:"ahorro", resto: Math.round(rest).toLocaleString("en-US")}; render(); };
             act.appendChild(b); };
           if(rest>0) mkB("Log payment","pago");
-          mkB("Edit amount owed","editar");
-          const dx=document.createElement("button"); dx.className="mini danger"; dx.type="button"; dx.textContent="Delete";
-          dx.onclick = async () => {
-            if(!await sure(paid>0 ? `Delete ${d.nombre}’s debt? The ${fmt(paid)} they already paid stays in your history.` : `Delete ${d.nombre}’s debt?`)) return;
-            try{ await db.doc("config/main").update({deudas:(config.deudas||[]).filter(x=>x!==d)}); if(debtEdit && debtEdit.nombre===d.nombre) debtEdit=null; }catch(e){ warnMsg("Couldn’t delete."); }
-          };
-          act.appendChild(dx);
+          { const eb=document.createElement("button"); eb.className="mini"; eb.type="button"; eb.textContent="Edit"; eb.onclick=()=>window.__edDebt((config.deudas||[]).indexOf(d)); act.appendChild(eb); }
           el.appendChild(act);
           if(debtEdit && debtEdit.nombre===d.nombre) el.appendChild(debtEditor(d, paid, rest));
           // recent payments
@@ -5695,6 +5714,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     });
     };
     drawGroup("L"); drawGroup("D");
+    try{ lnTop(owedAll); }catch(e){ console.error(e); }
 
     renderCheckin();
     renderRemind();
@@ -6797,24 +6817,24 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       rows.push(edRow("pick", i, d.nombre, fmt(Number(d.total) || 0) + (d.pausado ? " · on hold" : "") + (pl && pl.usd ? " · US$" + Number(pl.usd).toLocaleString("en-US") + " " + fmtDate(pl.fecha, false) : d.vence ? " · due " + fmtDate(d.vence, false) : ""))); });
     edSheet(`<h3>Other owed to me</h3><p>Pick the line to change.</p><div class="el">${rows.join("") || "<p>Nothing here.</p>"}</div><button class="wx" data-a="x">Close</button>`, (a, i) => { if(a === "pick") debtOne(Number(i)); });
   }
-  function debtOne(i){
-    const d = (config.deudas || [])[i]; if(!d) return; const pl = (d.pagos_plan || [])[0] || {};
+  function debtOne(i, solo){
+    const d = (config.deudas || [])[i]; if(!d) return; const pl = (d.pagos_plan || [])[0] || {}, paid = paidTo(d.nombre), left = Math.max(0, Math.round((Number(d.total) - paid) * 100) / 100), back = solo ? edClose : debtList;
     edSheet(`<h3>${spEsc(d.nombre)}</h3>
-      <label>Total they owe (RD$)<input id="edTot" inputmode="decimal" value="${Number(d.total) || ""}"></label>
+      <label>They owe now (RD$)<input id="edTot" inputmode="decimal" value="${left || ""}"></label>
       <label>Due date<input id="edDue" type="date" value="${d.vence || ""}"></label>
       <label>Pays back in US$ (empty = pesos)<input id="edUsd" inputmode="decimal" value="${pl.usd || ""}"></label>
       <label>US$ payment date<input id="edUsdD" type="date" value="${pl.fecha || ""}"></label>
       <label>Note<input id="edNote" value="${spEsc(d.nota || "")}"></label>
       <label class="ck"><input id="edHold" type="checkbox"${d.pausado ? " checked" : ""}> On hold</label>
       <div class="wg"><button type="button" class="k" data-a="save">Save</button><button type="button" data-a="del">Delete</button><button type="button" data-a="back">Back</button></div>`, async (a, ix, w) => {
-      if(a === "back"){ debtList(); return; }
+      if(a === "back"){ back(); return; }
       const list = (config.deudas || []).map(x => Object.assign({}, x)), cur = list[i]; if(!cur) return;
-      if(a === "del"){ if(await sure("Delete " + cur.nombre + "?", "Delete")){ list.splice(i, 1); await db.doc("config/main").update({deudas:list}); toast("Deleted", cur.nombre); debtList(); } return; }
+      if(a === "del"){ if(await sure(paid > 0 ? `Delete ${cur.nombre}’s debt? The ${fmt(paid)} they already paid stays in your history.` : `Delete ${cur.nombre}’s debt?`, "Delete")){ list.splice(i, 1); await db.doc("config/main").update({deudas:list}); toast("Deleted", cur.nombre); back(); } return; }
       const g = id => w.querySelector("#" + id).value, tot = edNum(g("edTot")), u = edNum(g("edUsd")), nd = Object.assign({}, cur);
-      if(tot) nd.total = tot; if(g("edDue")) nd.vence = g("edDue"); else delete nd.vence; nd.nota = g("edNote").trim(); if(!nd.nota) delete nd.nota;
+      if(tot && Math.abs(tot - left) > 0.004) nd.total = Math.round((paid + tot) * 100) / 100; if(g("edDue")) nd.vence = g("edDue"); else delete nd.vence; nd.nota = g("edNote").trim(); if(!nd.nota) delete nd.nota;
       if(u){ const fd = g("edUsdD") || nd.vence || today(); nd.pagos_plan = [{fecha:fd, usd:u}]; if(!g("edDue")) nd.vence = fd; } else delete nd.pagos_plan;
       if(w.querySelector("#edHold").checked) nd.pausado = true; else delete nd.pausado;
-      list[i] = nd; await db.doc("config/main").update({deudas:list}); toast("Saved", cur.nombre); debtList(); });
+      list[i] = nd; await db.doc("config/main").update({deudas:list}); toast("Saved", cur.nombre); back(); });
   }
   function stkList(){
     const P = (ibkr && Array.isArray(ibkr.posiciones)) ? ibkr.posiciones : []; if(!P.length && !(ibkr)){ toast("Stocks not loaded yet", "", true); return; }
@@ -6854,7 +6874,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     }
     if(n) await db.doc("invest/ibkr").update({posiciones:pos, cash:Math.max(0, r2e(cash))}); return n;
   };
-  window.__edDebts = debtList; window.__edStocks = stkList;
+  window.__edDebt = i => debtOne(i, true); window.__edDebts = debtList;
+  { const b = $("lnAdd"); if(b) b.onclick = () => edSheet(`<h3>Add</h3><div id="lnAddL"><button type="button" data-a="lend">I’m lending money</button><button type="button" data-a="debt">Someone owes me</button><button type="button" data-a="owe">I owe someone</button></div><button class="wx" data-a="x">Close</button>`, a => { edClose();
+      if(a === "lend" && window.mpCalc){ window.mpCalc.open({mode:"loan"}); return; }
+      const d = $(a === "debt" ? "dNew" : a === "owe" ? "tpNew" : "lNewLoan"); d.open = true; setTimeout(() => d.closest("section").scrollIntoView({behavior:"smooth", block:"start"}), 60); }); } window.__edStocks = stkList;
   window.__edInc = incList; window.__edSubs = subsList; window.__edGoal = goalEdit;
 
   // ---- automatic categories ----
@@ -10051,7 +10074,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
   var $ = function(id){ return document.getElementById(id); };
   function key(c){
     if(c.classList.contains("sp-hd") || c.classList.contains("sp-list")) return null;
-    if(c.id === "sfToggle") return "faceid"; if(c.id === "alWrap") return "alerts"; if(c.id === "snapKeyRow") return "camera";
+    if(c.id === "sfToggle") return "faceid"; if(c.id === "alWrap" || c.id === "lnRem") return "alerts"; if(c.id === "snapKeyRow") return "camera";
     if(c.id === "curRow") return "currency"; if(c.id === "gmRow" || c.id === "apRow") return "banks"; if(c.id === "sgOwnOut") return "acct"; if(c.id === "pdTopics") return "daily"; if(c.id === "sgTabs") return "tabs";
     if(c.classList.contains("seg") || (c.tagName === "SPAN" && /look/i.test(c.textContent))) return "look";
     return "more";
@@ -10082,7 +10105,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
   }
   function close(){ var sh = $("palSheet"), pb = $("palBtn"); sh.hidden = true; sh.removeAttribute("data-sec"); if(pb) pb.setAttribute("aria-expanded","false"); }
   function start(){
-    var sh = $("palSheet"); if(!sh) return; sh.classList.add("full");
+    var sh = $("palSheet"); if(!sh) return; sh.classList.add("full"); if($("lnRem")) sh.appendChild($("lnRem"));   /* Dec 22: the WhatsApp reminder setting lives with the alerts */
     var raf = 0, sched = function(){ if(raf) return; raf = requestAnimationFrame(function(){ raf = 0; if(!sh.hidden && !sh.hasAttribute("data-sec")) build(); }); };
     new MutationObserver(function(){ if(!sh.hidden){ sched(); } else sh.removeAttribute("data-sec"); }).observe(sh, {attributes:true, attributeFilter:["hidden"]});
     new MutationObserver(sched).observe(sh, {childList:true});
@@ -10737,12 +10760,20 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     var now = a.offsetHeight, r = h.getBoundingClientRect(), v = Math.max(120, Math.min(420, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
     if(Math.abs(v - now) > 2) document.getElementById("playV").style.setProperty("--bh", v + "px");
   }
+  /* Loans: the rows share the height that is left */
+  function fitLn(){
+    var h = document.getElementById("s-cobrar"), l = document.getElementById("lnList"), t = tab(); if(!h || !l || !t || !h.offsetParent || window.scrollY > 40 || l.querySelector(".person[open]") || window.__lnF) return;
+    var n = [].filter.call(l.querySelectorAll(".person"), function(x){ return x.offsetHeight; }).length; if(!n) return;
+    var now = parseFloat(l.style.getPropertyValue("--lp")) || 8, r = h.getBoundingClientRect(), gap = t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY), v = Math.max(5, Math.min(20, Math.round((now + gap / n / 2) * 4) / 4));
+    if(Math.abs(v - now) > .3) l.style.setProperty("--lp", v + "px");
+  }
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-loans")){ setTimeout(fitLn, 0); requestAnimationFrame(fitLn); } });
   window.__fitPl = fitPl;
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-poker")){ setTimeout(fitPl, 0); requestAnimationFrame(fitPl); } });
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-spending")){ setTimeout(fitSp, 0); requestAnimationFrame(fitSp); } });
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-stocks")){ setTimeout(fitSt, 0); requestAnimationFrame(fitSt); } });
-  window.addEventListener("resize", function(){ fit(); fitSt(); fitSp(); fitPl(); }); window.addEventListener("orientationchange", fit);
-  setInterval(function(){ fit(); fitSt(); fitSp(); fitPl(); }, 1200); setTimeout(fit, 300);
+  window.addEventListener("resize", function(){ fit(); fitSt(); fitSp(); fitPl(); fitLn(); }); window.addEventListener("orientationchange", fit);
+  setInterval(function(){ fit(); fitSt(); fitSp(); fitPl(); fitLn(); }, 1200); setTimeout(fit, 300);
 })();
 </script>
 <script id="pato-arr-js">
@@ -11203,6 +11234,39 @@ html[data-palette="goyardl"] .ci{color:color-mix(in srgb,var(--cc) 58%,#1c1206);
 .sp-ledger li.dayh b{font-weight:600;color:var(--muted)}
 .sp-ledger .sp-cattag{border:0!important;padding:0!important;color:var(--muted)!important}
 .sp-ledger .m{font-size:1rem}
+/* Loans (Dec 22): one card with when you get it and who owes you; the forms only show once picked from + Add */
+#lnList{display:flex;flex-direction:column;margin-top:12px}
+#lnList>#people,#lnList>#debtPeople{display:contents}
+#lnList #people>.empty,#lnList #debtPeople>.empty{display:none}
+#lnList .person,#lnPast .person{margin:0!important;padding:0!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--ink) 11%,transparent)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#lnList .person[hidden]{display:none}
+#lnList .person>summary,#lnPast .person>summary{padding:var(--lp,8px) 0!important;min-height:0!important}
+#lnList .person .pbody{padding-bottom:12px}
+#lnList .pnote{white-space:nowrap;color:var(--muted);font-size:.8125rem;font-weight:500}
+#lnList .pnote.late{color:var(--red)}
+#lnList .powed .pnote{margin-left:0}
+#lnList .person>summary>div:first-child:has(>.avr){flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;align-content:center;justify-content:flex-start!important;gap:2px 8px!important;max-width:none}
+#lnList .dsum>summary .pnote{flex:0 0 100%}
+#lnList #people .person>summary .powed{grid-column:1/-1;grid-row:2;padding-left:62px}
+#lnList #people .person>summary .pact{grid-row:1}
+#lnPast .pnote{display:none}
+#lnAddL button{display:block;width:100%;min-height:52px;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;padding:0 2px;cursor:pointer}
+#s-debts>.newloan,#s-loans>.newloan,#s-topay>.newloan{border:0!important;margin:0!important;padding:0!important}
+#lnList .pname em{font-style:normal;font-size:.75rem;font-weight:700;color:#E2B65F;margin-left:4px}
+.owhero .owb i.off,.owk .off{opacity:.35}
+.owhero .b-late{--cc:#F08A7C}.owhero .b-soon{--cc:#8FE3B4}.owhero .b-later{--cc:#8CC8F5}.owhero .b-none{--cc:#C3B6F2}.owhero .b-hold{--cc:#8E95A6}
+.owk{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:8px}
+.owk button{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:6px 0;min-height:44px;cursor:pointer}
+.owk button i{width:10px;height:10px;border-radius:50%;background:var(--cc)}
+.owk button span{font-size:.8125rem;font-weight:600;color:var(--muted)}
+.owk button b{grid-column:2;font-size:1rem;font-weight:700}
+.owk button[aria-pressed="true"] span{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.ln-add{display:block;width:100%;min-height:44px;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 11%,transparent);background:none;color:var(--ink);font:inherit;font-weight:700;text-align:left;padding:10px 0 0;cursor:pointer}
+#s-loans:not(:has(details.newloan[open])),#s-debts:not(:has(#dNew[open])),#s-topay:not(:has(.tp:not(.paid))):not(:has(#tpNew[open])),#tpNew:not([open]),#s-topay .hint,#s-loans>.shead,#s-debts>.shead{display:none!important}
+#s-lnmore:not(:has(>details:not([hidden]))){display:none}
+#s-lnmore>.past{margin:0!important;padding:0!important;border:0}
+#s-lnmore>.past+.past{border-top:1px solid color-mix(in srgb,var(--ink) 11%,transparent)}
+#s-lnmore>.past>summary{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 /* Loans: faces, and a ring that fills as they pay you back */
 .av{--s:40px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:.8125rem;color:#10201a;background:var(--cc);box-shadow:0 0 0 3px var(--avb,#17301f)}
 .avr{--p:0;flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#8FE3B4 calc(var(--p)*1%),rgba(255,255,255,.13) 0)}
