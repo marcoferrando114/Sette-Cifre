@@ -827,7 +827,12 @@ html[data-palette^="goyard"] .sp-lim{font-family:var(--sans)}
 .sp-split > div{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .sp-split b{display:block;font-size:1.125rem;font-weight:700}
 .sp-split span{font-size:.8125rem;color:var(--muted)}
-.sp-pace{margin-top:12px;font-size:1rem;color:var(--muted)}
+.sl-wrap{position:relative}.sl-wrap u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink)}.sl-wrap u[hidden]{display:none}.sp-lim .sl-txt em{font-style:normal;color:var(--red)}
+#p-spending .sp-dtop{display:flex;justify-content:center;margin:14px 0 4px}#p-spending .sp-dtop[hidden]{display:none}#p-spending .sp-dtop .dwrap{width:var(--dn,180px);margin:0}.sp-dtop .dcenter{padding:0 22%!important}
+.sf-bar{display:flex;gap:3px;height:8px;margin:14px 0 6px}.sf-bar i{border-radius:4px;min-width:4px}
+#spFrom .acc-r{width:100%;height:42px;padding:0;border:0;background:none;font:inherit;text-align:left;color:inherit;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}#spFrom .sf-bar+.acc-r{border-top:0}
+.sp-play{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:42px;padding:0;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);background:none;color:var(--muted);font:inherit;font-size:.875rem;text-align:left;cursor:pointer}.sp-play[hidden]{display:none}.sp-play small{opacity:.8;margin-left:4px}
+.sp-pace{margin-top:8px;font-size:.875rem;color:var(--muted)}
 .sp-pace b{color:var(--ink)}
 .sp-cats{display:grid;gap:10px}
 .lsrc{margin:4px 0 12px}
@@ -1870,7 +1875,7 @@ html.mp-guest #alWrap{display:none}
 <style id="stakd-stale">#stStale{display:inline-block;margin:6px 0 2px;padding:3px 10px;border-radius:999px;font-size:.8125rem;color:var(--muted);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}#stStale[hidden]{display:none}</style>
 <style id="stakd-guest">
 #mpGate input{display:block;width:100%}
-html.mp-guest #saGmRow,html.mp-guest #spSrc,html.mp-guest #saKey,html.mp-guest:not(.on-stocks) #tab-stocks,html.mp-guest #p-stocks > :not(#s-gst){display:none!important}
+html.mp-guest #saGmRow,html.mp-guest #saKey,html.mp-guest:not(.on-stocks) #tab-stocks,html.mp-guest #p-stocks > :not(#s-gst){display:none!important}
 #spLedger .m small.dt{display:block;font-weight:400;opacity:.62;font-size:.78em;line-height:1.3;white-space:normal;margin-top:1px}
 html.mp-guest:not(.on-spending) #tab-spending,html.mp-guest:not(.on-poker) #tab-poker,html.mp-guest:not(.on-loans) #tab-loans,html.mp-guest:not(.on-trends) #tab-trends{display:none!important}
 #sgSetup{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 16px 32px;background:var(--paper)}
@@ -2347,7 +2352,7 @@ html .hito:not(.hit){opacity:.78}
 </style>
 </head>
 <body>
-<script id="stakd-ver">window.STAKD_V = "20261222032811";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261222033227";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2668,18 +2673,15 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
   <div id="whyCard" hidden></div>
   <div class="hero" id="s-sptop">
     <div class="sp-top">
-      <div><h1 id="spLbl">Spent in October</h1><div class="src" id="spSrc">Checking account · Popular Visa Débito ••5935</div></div>
+      <div><h1 id="spLbl">Spent in October</h1></div>
       <div class="sp-months" id="spMonths"></div>
     </div>
     <div class="sp-big num" id="spTotal">—</div>
-    <div class="sp-lim num" id="spLim" hidden><div class="sl-txt" id="slTxt"></div><div class="sl-bar"><i id="slBar"></i></div><div class="sl-day" id="slDay"></div></div>
-    <div class="sp-split num" id="spSplit">
-      <div><b id="spCard">—</b><span>On the card</span></div>
-      <div><b id="spCashSpent">—</b><span>Paid in cash</span></div>
-      <div><b id="spCount">—</b><span id="spCountLbl">Transfers</span></div>
-      <div id="spSavBox" hidden><b id="spSavSpent">—</b><span>From savings</span></div>
-    </div>
+    <div class="sp-lim num" id="spLim" hidden><div class="sl-txt" id="slTxt"></div><div class="sl-wrap"><div class="sl-bar"><i id="slBar"></i></div><u id="slMk" hidden></u></div><div class="sl-day" id="slDay"></div></div>
     <div class="sp-pace num" id="spPace"></div>
+    <div class="sp-donut sp-dtop" id="spDnTop" hidden></div>
+    <div class="sp-from num" id="spFrom" hidden></div>
+    <button type="button" class="sp-play num" id="spPlay" hidden></button>
     <div class="sa-gm" id="saGmRow"><div><b>Bank activity</b><small id="saGmT">…</small></div><button type="button" class="mini" id="saGm">Refresh</button></div><!--/saGm-->
               </div>
 
@@ -6286,6 +6288,11 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     inn += landedIn("pop", (d, ts) => (d||"") > last.date || ((d||"") === last.date && (Number(ts)||0) > (last.createdAt||0)));
     return {est: (Number(last.saldo)||0) - out + inn, out, inn, last};
   }
+  /* where the money came from: BHD, Popular or cash (same rule for the split and the Transactions filters) */
+  const spIsBhd = t => (t.fromSav && t.bank!=="usd") || t.bank==="bhd", spIsCash = t => !spIsBhd(t) && t.bank!=="usd" && (spIsManual(t)||spIsCashIn(t));
+  const spAcct = t => spIsBhd(t) ? "sav" : spIsCash(t) ? "cash" : "pop";
+  const PLAY_SRC = ["Rakeback de la liga","Póker jugando","Rakeback como jugador","Póker casino","Póker con amigos","Apuestas","Premio casino"];
+  const playMonth = k => entries.filter(e=>PLAY_SRC.includes(e.source) && String(e.date||"").slice(0,7)===k).reduce((t,e)=>t+(e.type==="out"?-e.amount:e.amount),0) + pokerOtra.filter(x=>PLAY_SRC.includes(x.source) && String(x.fecha||"").slice(0,7)===k).reduce((t,x)=>t+x.monto,0);
   function spSummary(k){
     const inM = spend.filter(t=>spMKey(t.date)===k);
     /* Dec 16 (Marco): t.past = a real expense for something from an earlier month (car repair from the Sept crash): it still leaves the account, but stays out of this month's spending, limit and pace */
@@ -6489,23 +6496,28 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       box.hidden = !(lim>0 && spend.length);
       if(!box.hidden){
         const used = S.total, pct = used/lim*100, left = lim - used;
-        $("slTxt").innerHTML = left>=0 ? `${fmt(left)} left <span>of your ${fmt(lim)} limit</span>` : `<span>Limit</span> ${fmt(lim)}`;
+        $("slTxt").innerHTML = left>=0 ? `${fmt(left)} left <span>of your ${fmt(lim)} limit</span>` : `<em>${fmt(-left)} over</em> <span>your ${fmt(lim)} limit</span>`;
+        /* Dec 21: past the limit the bar is the whole month, with a mark where the limit was */
+        { const at = pct>100 ? 100/pct*100 : 100, mk = $("slMk"); mk.hidden = pct<=100; mk.style.left = at + "%"; $("slBar").style.background = pct>100 ? `linear-gradient(90deg,color-mix(in srgb,var(--ink) 55%,transparent) ${at}%,var(--red) ${at}%)` : ""; }
         $("slBar").style.width = Math.min(100, pct) + "%";
         box.classList.toggle("near", pct>=85 && pct<=100); box.classList.toggle("over", pct>100);
         const td = Number(today().slice(8,10)), dim = lastDay(+spMonth.slice(0,4), +spMonth.slice(5,7)-1), dl = dim - td + 1;
         if(isNow) try{ window.__patoFacts = Object.assign(window.__patoFacts||{}, {spentMonth: Math.round(used), limit: lim, daysLeft: dl, perDayLeft: Math.max(0, Math.floor(left/dl))}); }catch(_){}
-        $("slDay").textContent = left<0 ? `${fmt(-left)} over the limit` : isNow ? `About ${fmt(Math.floor(left/dl))} a day for the rest of ${mName}` : `${fmt(left)} under the limit`;
+        $("slDay").hidden = left<0; $("slDay").textContent = left<0 ? "" : isNow ? `About ${fmt(Math.floor(left/dl))} a day for the rest of ${mName}` : `${fmt(left)} under the limit`;
       } }
-    $("spCard").textContent = fmt(S.sCard); $("spCashSpent").textContent = fmt(S.sCash);
-    // the total also includes purchases paid straight from savings, so they get their own box when there are any
-    $("spSavSpent").textContent = fmt(S.sSav); $("spSavBox").hidden = !(S.sSav>0.5); $("spSplit").classList.toggle("four", S.sSav>0.5);
-    $("spCount").textContent = fmt(S.sTr); $("spCountLbl").textContent = S.tr.length===1 ? "1 transfer" : `${S.tr.length} transfers`;
+    /* Dec 21 (Marco): the four boxes mixed how he paid with where the money came from. One bar and one row per account; a tap shows only those transactions */
+    { const live = [...S.card, ...S.cash, ...S.sav, ...S.tr], A = [["sav","Savings","#17A85C"],["pop","Checking","#3D83EA"],["cash","Cash","#B5E5C6"]].map(([k,n,c])=>({k,n,c,v:live.filter(t=>spAcct(t)===k).reduce((a,t)=>a+spAmt(t),0)})).filter(a=>a.v>0.5).sort((a,b)=>b.v-a.v), box = $("spFrom");
+      box.hidden = !A.length;
+      box.innerHTML = !A.length ? "" : `<div class="sf-bar">${A.map(a=>`<i style="flex:${a.v.toFixed(2)} 1 0;background:${a.c}"></i>`).join("")}</div>` + A.map(a=>`<button type="button" class="acc-r" data-sf="${a.k}">${a.k==="cash" ? `<i class="bk cashb"><svg viewBox="0 0 24 24">${SP_LOOK.cash[1]}</svg></i><span>Cash</span>` : window.__bk(a.n, a.k==="sav" ? "--c-sav" : "--c-cc")}<b>${fmt(a.v)}</b><small>${Math.round(a.v/S.total*100)}%</small></button>`).join("");
+      box.querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { spFilter = b.dataset.sf; renderSpend(); $("s-spledger").scrollIntoView({behavior:"smooth", block:"start"}); });
+      const pl = Math.round(playMonth(spMonth)), pb = $("spPlay"); pb.hidden = Math.abs(pl) < 1;
+      if(pl){ pb.innerHTML = `<span>Play${isNow ? " this month" : ` in ${mName}`} <small>not counted here</small></span><b class="${pl<0?"late":"profit"}">${pl<0?"−":"+"}${fmt(Math.abs(pl))}</b>`; pb.onclick = () => { const t = $("tab-poker"); if(t) t.click(); }; } }
     // pace + link to the checking account balance
     const parts = [];
     if(isNow && spend.length){
       const d = new Date().getDate(), dim = lastDay(+spMonth.slice(0,4), +spMonth.slice(5,7)-1);
       const prevK = ks[ks.indexOf(spMonth)-1];
-      if(prevK){ const P = spSummary(prevK), pd = P.inM.filter(t=>Number(t.date.slice(8,10))<=d && spLive(t) && (spIsCard(t)||spIsManual(t)||spIsTransfer(t))).reduce((a,t)=>a+spAmt(t),0); parts.push(`Same days last month: ${fmt(pd)}.`); }
+      if(prevK){ const P = spSummary(prevK), pd = P.inM.filter(t=>Number(t.date.slice(8,10))<=d && spLive(t) && !t.past && (spIsCard(t)||spIsManual(t)||spIsTransfer(t))).reduce((a,t)=>a+spAmt(t),0); const df = Math.round(S.total) - Math.round(pd), pm = new Date(prevK+"-15T12:00").toLocaleDateString("en-US",{month:"long"}); if(pd>0.5) parts.push(Math.abs(df) < 1 ? `Same as this time in ${pm}` : `<b>${fmt(Math.abs(df))} ${df>0?"more":"less"}</b> than this time in ${pm}`); }
     }
     const ccLast = [...corriente].sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0))[0];
     const g = Number(config.gastosMensuales)||0;
@@ -6525,7 +6537,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       ? [...rows.slice(0,7).map(([k,v],i)=>({name:spCat(k), v, c:colorOf(i), ids:[i]})), {name:`${rows.length-7} smaller categories`, v: rows.slice(7).reduce((a,r)=>a+r[1],0), c:SP_LOOK.other[0], ids: rows.slice(7).map((_,j)=>j+7)}]
       : rows.map(([k,v],i)=>({name:spCat(k), v, c:colorOf(i), ids:[i]}));
     const sliceOfRow = i => slices.findIndex(s=>s.ids.includes(i));
-    const centerDefault = `<b>${fmt(catSum)}</b><span>${isNow ? "spent so far" : "spent"}</span>`;
+    const centerDefault = rows.length ? `<b>${spEsc(spCat(rows[0][0]))}</b><span>${fmt(rows[0][1])}<br>${pctOf(rows[0][1])}%</span>` : "";   /* the total is already on top (Dec 21) */
     let off = 0;
     const gap = slices.length > 1 ? 0.8 : 0;
     const segs = slices.map((s,si) => {
@@ -6533,19 +6545,19 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const el = `<circle class="dseg" data-si="${si}" cx="50" cy="50" r="40" fill="none" stroke="${s.c}" stroke-width="14" pathLength="100" stroke-dasharray="${len.toFixed(3)} ${(100-len).toFixed(3)}" stroke-dashoffset="${(-off).toFixed(3)}"><title>${spEsc(s.name)}: ${fmt(s.v)} (${pctOf(s.v)}%)</title></circle>`;
       off += p; return el;
     }).join("");
+    $("spDnTop").hidden = !rows.length; $("spDnTop").classList.remove("hl"); $("spDnTop").innerHTML = rows.length ? `<div class="dwrap"><svg viewBox="0 0 100 100" role="img" aria-label="Spending by category: ${spEsc(slices.map(s=>`${s.name} ${pctOf(s.v)}%`).join(", "))}"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="14" opacity=".5"/>${segs}</svg><div class="dcenter num" id="spDc">${centerDefault}</div></div>` : "";
     $("spCats").innerHTML = rows.length
       ? `<div class="sp-donut${window.__spAllCats?" all":""}" id="spDonut">
-          <div class="dwrap"><svg viewBox="0 0 100 100" role="img" aria-label="Spending by category: ${spEsc(slices.map(s=>`${s.name} ${pctOf(s.v)}%`).join(", "))}"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="14" opacity=".5"/>${segs}</svg><div class="dcenter num" id="spDc">${centerDefault}</div></div>
-          <div class="sp-cats">${rows.map(([k,v],i)=>`<div class="sp-crow${i>5 && rows.length>7?" xtra":""}" data-ri="${i}">${spIco(k)}<span class="n">${spEsc(spCat(k))}</span><span class="v">${fmt(v)}<small>${pctOf(v)}%</small></span><div class="barx"><i style="width:${(v/max*100).toFixed(1)}%;background:${colorOf(i)}"></i></div></div>`).join("")}</div>
+<div class="sp-cats">${rows.map(([k,v],i)=>`<div class="sp-crow${i>5 && rows.length>7?" xtra":""}" data-ri="${i}">${spIco(k)}<span class="n">${spEsc(spCat(k))}</span><span class="v">${fmt(v)}<small>${pctOf(v)}%</small></span><div class="barx"><i style="width:${(v/max*100).toFixed(1)}%;background:${colorOf(i)}"></i></div></div>`).join("")}</div>
           ${rows.length>7 ? `<button type="button" class="mini sp-allb" id="spAllB">${window.__spAllCats ? "Show less" : `${rows.length-6} more`}</button>` : ""}
         </div>`
       : `<div class="empty">${spend.length ? "Nothing spent this month yet." : "No purchases loaded yet."}</div>`;
     if(rows.length){
-      const dn = $("spDonut"); let pinned = null;
+      const dn = $("spDonut"), dt = $("spDnTop"); let pinned = null;
       { const ab = $("spAllB"); if(ab) ab.onclick = e => { e.stopPropagation(); window.__spAllCats = dn.classList.toggle("all"); ab.textContent = window.__spAllCats ? "Show less" : `${rows.length-6} more`; }; }
       const light = si => {
-        dn.classList.toggle("hl", si!==null);
-        dn.querySelectorAll(".dseg").forEach(c=>c.classList.toggle("on", +c.dataset.si===si));
+        dn.classList.toggle("hl", si!==null); dt.classList.toggle("hl", si!==null);
+        dt.querySelectorAll(".dseg").forEach(c=>c.classList.toggle("on", +c.dataset.si===si));
         dn.querySelectorAll(".sp-crow").forEach(r=>r.classList.toggle("on", si!==null && slices[si].ids.includes(+r.dataset.ri)));
         $("spDc").innerHTML = si===null ? centerDefault : `<b>${pctOf(slices[si].v)}%</b><span>${spEsc(slices[si].name)}<br>${fmt(slices[si].v)}</span>`;
       };
@@ -6554,12 +6566,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         el.addEventListener("pointerleave", e => { if(e.pointerType==="mouse" && pinned===null) light(null); });
         el.addEventListener("click", () => { pinned = pinned===si ? null : si; light(pinned); });
       };
-      dn.querySelectorAll(".dseg").forEach(c => bind(c, +c.dataset.si));
+      dt.querySelectorAll(".dseg").forEach(c => bind(c, +c.dataset.si));
       dn.querySelectorAll(".sp-crow").forEach(r => bind(r, sliceOfRow(+r.dataset.ri)));
       // tap the middle of the donut, or anywhere outside it, to see all categories colored again
-      dn.querySelector(".dwrap").addEventListener("click", e => { if(!e.target.closest(".dseg") && pinned!==null){ pinned = null; light(null); } });
+      dt.querySelector(".dwrap").addEventListener("click", e => { if(!e.target.closest(".dseg") && pinned!==null){ pinned = null; light(null); } });
       if(window.__spDnOut) document.removeEventListener("click", window.__spDnOut, true);
-      window.__spDnOut = e => { const d = $("spDonut"); if(d && pinned!==null && !d.contains(e.target)){ pinned = null; light(null); } };
+      window.__spDnOut = e => { const d = $("spDonut"); if(d && pinned!==null && !d.contains(e.target) && !dt.contains(e.target)){ pinned = null; light(null); } };
       document.addEventListener("click", window.__spDnOut, true);
     }
 
@@ -6604,7 +6616,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
     // ledger
     // Dec 21 (Marco): too many filters. One per place the money sits, so they fit on one row; flagged rows keep their label in All
-    const mine = !(window.MP_ME && !window.MP_ME.owner), isSav = t => (t.fromSav && t.bank!=="usd") || t.bank==="bhd", isCash = t => !isSav(t) && t.bank!=="usd" && (spIsManual(t)||spIsCashIn(t));
+    const mine = !(window.MP_ME && !window.MP_ME.owner), isSav = spIsBhd, isCash = spIsCash;
     const F = [["all","All"],["pop",mine?"Popular":"Checking"],["sav",mine?"BHD":"Savings"],["cash",ask.length?"Cash •":"Cash"]];
     if(!F.some(f=>f[0]===spFilter)) spFilter = "all";
     $("spFilters").innerHTML = F.map(([k,l])=>`<button type="button" class="mini${spFilter===k?" on":""}" data-spf="${k}">${l}</button>`).join("");
@@ -10695,9 +10707,16 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     var now = window.__stHt || 140, r = h.getBoundingClientRect(), v = Math.max(140, Math.min(460, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
     if(Math.abs(v - now) > 2){ window.__stHt = v; try{ window.__stDraw && window.__stDraw(); }catch(e){} }
   }
+  /* Spend: the donut takes the height that is left */
+  function fitSp(){
+    var h = document.getElementById("s-sptop"), d = document.getElementById("spDnTop"), t = tab(); if(!h || !t || !d || d.hidden || !h.offsetParent || window.scrollY > 40) return;
+    var w = d.querySelector(".dwrap"); if(!w) return; var now = w.offsetHeight, r = h.getBoundingClientRect(), v = Math.max(140, Math.min(280, Math.round(now + t.getBoundingClientRect().top - 16 - (r.bottom + window.scrollY))));
+    if(Math.abs(v - now) > 2) d.style.setProperty("--dn", v + "px");
+  }
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-spending")){ setTimeout(fitSp, 0); requestAnimationFrame(fitSp); } });
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-stocks")){ setTimeout(fitSt, 0); requestAnimationFrame(fitSt); } });
-  window.addEventListener("resize", function(){ fit(); fitSt(); }); window.addEventListener("orientationchange", fit);
-  setInterval(function(){ fit(); fitSt(); }, 1200); setTimeout(fit, 300);
+  window.addEventListener("resize", function(){ fit(); fitSt(); fitSp(); }); window.addEventListener("orientationchange", fit);
+  setInterval(function(){ fit(); fitSt(); fitSp(); }, 1200); setTimeout(fit, 300);
 })();
 </script>
 <script id="pato-arr-js">
