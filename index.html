@@ -3187,7 +3187,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const us = v => { const n = Math.round(v); return (n>0?"+":"") + usd(n||0,0); }, moneyIn = Math.round(c.dep+c.free), gainN = Math.round(c.live)-moneyIn;
     $("stRd").innerHTML = `<b class="${cl(Math.round(c.day))}">${us(c.day)}${c.live-c.day ? ` · ${Math.abs(c.day/(c.live-c.day)*100).toFixed(2)}%` : ""}</b> <span>${dayLbl.toLowerCase()==="today" ? "today" : dayLbl}</span>`;
     const ch = stCurve(c);
-    if(window.__stSet) window.__stSet({d: c.live-c.day ? c.day/(c.live-c.day)*100 : 0, g: moneyIn ? gainN/moneyIn*100 : 0, has: true, typ: (() => { try{ const cv = ((ibkr||{}).curve||[]).filter(q=>q && q.d && q.v>0).sort((a,b)=>a.d.localeCompare(b.d)), skip = {}; ((ibkr||{}).deps||[]).concat((ibkr||{}).bonos||[]).forEach(q => { if(q && q.d) skip[q.d] = 1; }); const med = L => { L = L.slice(-30).sort((a,b)=>a-b); return L.length>=8 ? L[Math.floor(L.length/2)] : 0; }, mine = [], spy = []; for(let i=1;i<cv.length;i++){ if(cv[i].p>0 && cv[i-1].p>0){ const y = Math.abs(cv[i].p/cv[i-1].p-1)*100; if(y<12) spy.push(y); } if(skip[cv[i].d] || skip[cv[i-1].d]) continue; const x = Math.abs(cv[i].v/cv[i-1].v-1)*100; if(x<12) mine.push(x); } return med(mine) || med(spy) || 0; }catch(e){ return 0; } })(), birds: c.pos.slice().sort((p,q) => q.sh*(Number(q.precio)||q.costo) - p.sh*(Number(p.precio)||p.costo)).map(x => { const pr = Number(x.precio)||x.costo, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo; return {t: x.t, d: base ? (pr/base-1)*100 : 0}; })});
+    if(window.__stSet) window.__stSet({d: c.live-c.day ? c.day/(c.live-c.day)*100 : 0, g: moneyIn ? gainN/moneyIn*100 : 0, has: true, birds: c.pos.slice().sort((p,q) => q.sh*(Number(q.precio)||q.costo) - p.sh*(Number(p.precio)||p.costo)).map(x => { const pr = Number(x.precio)||x.costo, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo; return {t: x.t, d: base ? (pr/base-1)*100 : 0}; })});
     /* Dec 22 (Marco: too many numbers): the comparison has its own card. He wants only the gap, his amount and the S&P 500 amount; a finger on the chart shows any day */
     const vs = (you, sp) => { const l = Math.round(you)-Math.round(sp); return `<div class="st-lead"><b class="${cl(l)}">${usd(Math.abs(l),0)}</b> ${l>=0?"ahead":"behind"}</div><div class="st-lg"><span><i class="me"></i>You <b class="${cl(you)}">${us(you)}</b></span><span><i class="sp"></i>S&amp;P 500 <b class="${cl(sp)}">${us(sp)}</b></span></div>`; };
     const spark = !ch ? "" : (() => { const P = ch.P, W = 300, Ht = window.__stHt || 140, t0 = P[0][0], t1 = P[P.length-1][0], ys = P.flatMap(q=>[q[1],q[2]]).concat(0), lo = Math.min(...ys), hi = Math.max(...ys);
@@ -11855,9 +11855,9 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
 
   function size(){ var w = card.clientWidth, h = card.clientHeight; if(!w || !h || !space.offsetHeight) return false; if(w === W && h === H && bg) return true;
     W = w; H = h; WY = space.offsetTop + 118; LY = WY + 50; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); bg = null; return true; }
-  var sc = function(){ return ST.typ ? clamp(ST.typ, .3, 3) : .6; };   // full effect = one normal day for this person (median of their last 30 days) (median of their last 30 days); the S&P 500's own typical recent day until they have 8 days of history, 0.6% if neither is known
-  function weather(){ return Math.sqrt(clamp(-ST.d / sc(), 0, 1)); }   // square root, so a quiet day still shows a little and a big day is not missed
-  function moodTarget(){ var v = clamp(ST.d / sc(), -1, 1); return v < 0 ? -Math.sqrt(-v) : Math.sqrt(v); }
+  /* Marco (Dec 23): full effect at a 1% move either way, in proportion below that: 0.31% = 31%, 0.7% = 70% */
+  function weather(){ return clamp(-ST.d, 0, 1); }
+  function moodTarget(){ return clamp(ST.d, -1, 1); }
   try{ mo = parseFloat(localStorage.getItem("pato-st-mo")) || 0; }catch(e){}   // the scene opens as it was when you last looked, then moves to now
   function saveMo(){ try{ localStorage.setItem("pato-st-mo", String(moT)); }catch(e){} }   // a down day of 0.8% or more is the roughest it gets, and even that is only a grey sky and long swells
   function tide(){ return clamp(ST.g * 10, -44, 44); }   // px: below the gold ring when you are down, above it when you are up
@@ -12008,7 +12008,7 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
   card.addEventListener("click", function(e){ var be = e.target.closest(".stb"); if(be){ var bo = birds[be.getAttribute("aria-label")]; if(bo){ var f = (bo.d > 0 ? "+" : bo.d < 0 ? "\u2212" : "") + Math.abs(bo.d).toFixed(1) + "%"; tipEl.innerHTML = bo.t + "<b class=\"" + (bo.d > .04 ? "st-up" : bo.d < -.04 ? "st-dn" : "") + "\">" + f + "</b>"; var tw = tipEl.offsetWidth; tipEl.style.left = clamp(bo.x - tw / 2, 8, W - tw - 8) + "px"; tipEl.style.top = (bo.cy - 56) + "px"; tipEl.classList.add("on"); clearTimeout(tipT); tipT = setTimeout(function(){ tipEl.classList.remove("on"); }, 2600); wake(6); } return; } if(e.target.closest("button,a,#stBoxes")) return; var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if(Math.abs(x - (dkx - 30)) < 48 && y > dky - 54 && y < dky + 16){ play("hop", 760); play("quack", 520); rip.push({x: dkx - 30, y: LY + 5, t: -.3}); if(window.__patoTick) try{ window.__patoTick(); }catch(_){} if(window.__pvNeeds && window.__pvNeeds() && window.__watchOpen) window.__watchOpen(); else if(window.__pdOpen) window.__pdOpen(); } });
   var fakeNow = 1000; window.__stAdvance = function(dt){ fakeNow += dt * 1000; calmAt = fakeNow + 9e3; frame(fakeNow); };
-  window.__stWake = wake; window.__stDbg = function(){ return [ST, wx, wxT, amp, sc()]; };
+  window.__stWake = wake; window.__stDbg = function(){ return [ST, wx, wxT, amp]; };
   size(); wake(10); try{ if(window.__stDraw) window.__stDraw(); }catch(e){}   /* the first draw of Stocks ran before this scene existed */
 })();
 </script>
