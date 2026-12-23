@@ -509,7 +509,9 @@ async function editionHealth(env) {
 // It stays quiet if the day is already closed or the alert is off. The purchase rule is the same as window.__closeApi in index.html.
 const CLOSE_SKIP = ["fees", "gifts", "family", "errands"];
 const closeCounts = t => t.status === "Aprobada" && !t.excluded && !t.own && !t.past && !t.dupe && !t.refundPending && ["consumo", "manual", "transfer"].includes(t.kind) && !CLOSE_SKIP.includes(t.cat) && !/errand/i.test(t.merchant || "") && (Number(t.rd) || Number(t.amount) || 0) > 0;
+const CLOSE_PAUSED = true;   // Dec 23 (Marco): "Close your day" is off for now; set to false (and PAUSED in index.html) to bring it back
 async function closeDay(env, now = Date.now()) {
+  if (CLOSE_PAUSED) return "paused";
   const dr = new Date(now - 4 * 3600e3), day = iso(dr);
   if (dr.getUTCHours() !== 23) return "not 11 PM";
   const key = "cron:close:" + day;
