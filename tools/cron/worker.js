@@ -403,6 +403,21 @@ async function watchAlerts(env) {
     await level("play", Number(w.play.used) || 0, w.play.lim, `${rd(w.play.lim - w.play.used)} left of your Play limit`, `You passed your ${rd(w.play.lim)} Play limit`);
   return "watch: " + (out.join(", ") || "nothing new");
 }
+// Biggest fall of each stock you hold over the last year (peak to low), refreshed once a day. The app uses it to say what a repeat of that fall would cost (invest/dd). Real Yahoo prices, no Claude credit.
+async function ddRefresh(env) {
+  const prev = (await getDoc(env, "invest", "dd")) || {}; if (prev.at && Date.now() - prev.at < 20 * 3600e3) return "dd fresh";
+  const inv = (await getDoc(env, "invest", "ibkr")) || {}, syms = [...new Set((inv.posiciones || []).filter(x => Number(x.sh) > 0 && !x.regalo).map(x => x.t))], dd = { ...(prev.dd || {}) };
+  for (const sym of syms) {
+    try {
+      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1y`, { headers: { "user-agent": "Mozilla/5.0" } }); if (!r.ok) continue;
+      const c = ((await r.json()).chart.result[0].indicators.quote[0].close || []).filter(x => x > 0); if (c.length < 60) continue;
+      let pk = c[0], worst = 0; for (const x of c) { pk = Math.max(pk, x); worst = Math.min(worst, x / pk - 1); }
+      dd[sym] = { dd: Math.round(-worst * 1000) / 1000 };
+    } catch (e) { console.log("dd", sym, String(e).slice(0, 80)); }
+  }
+  await patchDoc(env, "invest", "dd", { at: Date.now(), dd });
+  return "dd refreshed: " + Object.keys(dd).join(",");
+}
 // every morning: earnings coming up and payments you owe (7 days, 2 days, today), once each
 async function watchDaily(env) {
   const day = iso(new Date(Date.now() - 4 * 3600e3)), out = [];
@@ -418,7 +433,7 @@ async function watchDaily(env) {
   if (fresh.length && await push(env, fresh.some(o => o.d <= 0) ? "A payment you owe is due" : "Payments you owe", fresh.map(o => `${cap(String(o.x.nombre || ""))} · ${rd(o.left)} · ${o.d === 0 ? "due today" : o.d < 0 ? "was due " + (-o.d) + " day(s) ago" : "in " + o.d + " days"}`).join("\n"), APP, "watch-owe")) { for (const o of fresh) await env.LIMITS.put(o.k, "1", { expirationTtl: 10 * 86400 }); out.push("owe"); }
   return "watch daily: " + (out.join(", ") || "nothing");
 }
-async function daily(env, dry) { const a = await loans(env, dry).catch(e => "loans ERROR " + String(e)); const b = await lateIncome(env, dry).catch(e => "late ERROR " + String(e)); const c = dry ? "" : await watchAlerts(env).catch(e => "watch ERROR " + String(e)); const d = dry ? "" : await watchDaily(env).catch(e => "watchd ERROR " + String(e)); return a + " | " + b + " | " + c + " | " + d; }
+async function daily(env, dry) { const a = await loans(env, dry).catch(e => "loans ERROR " + String(e)); const b = await lateIncome(env, dry).catch(e => "late ERROR " + String(e)); const c = dry ? "" : await watchAlerts(env).catch(e => "watch ERROR " + String(e)); const d = dry ? "" : await watchDaily(env).catch(e => "watchd ERROR " + String(e)); const e2 = dry ? "" : await ddRefresh(env).catch(e => "dd ERROR " + String(e)); return a + " | " + b + " | " + c + " | " + d + " | " + e2; }
 
 // ---------- Web Push (RFC 8291 aes128gcm + VAPID) ----------
 const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
