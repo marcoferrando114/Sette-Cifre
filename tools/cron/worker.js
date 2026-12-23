@@ -376,7 +376,49 @@ async function lateIncome(env, dry) {
   for (const k of keys) await env.LIMITS.put(k, "1", { expirationTtl: 20 * 86400 });
   return `late income push to ${n} phone(s): ${lines.length}`;
 }
-async function daily(env, dry) { const a = await loans(env, dry).catch(e => "loans ERROR " + String(e)); const b = await lateIncome(env, dry).catch(e => "late ERROR " + String(e)); return a + " | " + b; }
+
+// ---------- "Pato is watching" alerts (Dec 23, Marco): spending limit and Play limit. One push per level per month (80% and over), never at night (10 PM to 7 AM DR; the 8:42 AM run catches up). The app leaves its numbers in prefs/watch (used, limit); for Spend we add the charges logged since the app last saved. Pato never moves money ----------
+const spendCounts = t => t.status === "Aprobada" && !t.excluded && !t.own && !t.past && !t.dupe && !t.refundPending && ["consumo", "manual", "transfer"].includes(t.kind);
+async function watchAlerts(env) {
+  const dr = new Date(Date.now() - 4 * 3600e3), day = iso(dr), mk = day.slice(0, 7), hr = dr.getUTCHours();
+  if (hr >= 22 || hr < 7) return "watch: quiet hours";
+  if (!(await pref(env, "budget"))) return "watch: off";
+  const w = await getDoc(env, "prefs", "watch"); if (!w || w.mk !== mk) return "watch: no snapshot for this month";
+  const out = [];
+  const level = async (area, used, lim, title80, titleOver) => {
+    const r = used / lim, lvl = r >= 1 ? "over" : r >= 0.8 ? "close" : ""; if (!lvl) return;
+    const k = `cron:watch:${area}:${mk}:${lvl}`; if (await env.LIMITS.get(k)) return;
+    const n = await push(env, lvl === "over" ? titleOver : title80, lvl === "over" ? `${rd(used)} of ${rd(lim)}` : `${rd(used)} of ${rd(lim)} so far`, APP, "watch-" + area);
+    if (n) { await env.LIMITS.put(k, "1", { expirationTtl: 40 * 86400 }); if (lvl === "over") await env.LIMITS.put(`cron:watch:${area}:${mk}:close`, "1", { expirationTtl: 40 * 86400 }); out.push(area + " " + lvl); }
+  };
+  if (w.spend && w.spend.lim > 0) {
+    let used = Number(w.spend.used) || 0;
+    if (used / w.spend.lim >= 0.5) {   // only look at the new charges when it matters
+      const since = Number(w.at) || 0;
+      used += (await listCol(env, "spend")).filter(t => spendCounts(t) && Number(t.ts || t.createdAt || 0) > since && (t.date || "").slice(0, 7) === mk).reduce((a, t) => a + (Number(t.rd) || 0), 0);
+      await level("spend", used, w.spend.lim, `${rd(w.spend.lim - used)} left of your spending limit`, `You passed your ${rd(w.spend.lim)} spending limit`);
+    }
+  }
+  if (w.play && w.play.lim > 0 && (w.play.from || "") <= day)
+    await level("play", Number(w.play.used) || 0, w.play.lim, `${rd(w.play.lim - w.play.used)} left of your Play limit`, `You passed your ${rd(w.play.lim)} Play limit`);
+  return "watch: " + (out.join(", ") || "nothing new");
+}
+// every morning: earnings coming up and payments you owe (7 days, 2 days, today), once each
+async function watchDaily(env) {
+  const day = iso(new Date(Date.now() - 4 * 3600e3)), out = [];
+  const inv = (await getDoc(env, "invest", "ibkr")) || {};
+  for (const e of (await pref(env, "move")) ? inv.eventos || [] : []) {
+    if (!/earn/i.test(e.txt || "") || !e.fecha) continue; const d = daysBetween(day, e.fecha); if (![7, 1].includes(d)) continue;
+    const k = `cron:watch:earn:${e.t}:${e.fecha}:${d}`; if (await env.LIMITS.get(k)) continue;
+    if (await push(env, `${e.t} earnings ${d === 1 ? "tomorrow" : "in 7 days"}`, "Prices can move a lot after earnings", APP + "#stocks", "earn-" + e.t)) { await env.LIMITS.put(k, "1", { expirationTtl: 10 * 86400 }); out.push(e.t); }
+  }
+  const owe = [];
+  for (const x of (await pref(env, "loan")) ? await listCol(env, "topay") : []) { const left = (Number(x.total) || 0) - (Number(x.pagado) || 0); if (left < 0.5 || !x.vence) continue; const d = daysBetween(day, x.vence); if ([7, 2, 0].includes(d) || d < 0 && d >= -3) owe.push({ x, d, left }); }
+  const fresh = []; for (const o of owe) { const k = `cron:watch:owe:${o.x.id}:${o.d}`; if (!(await env.LIMITS.get(k))) fresh.push({ ...o, k }); }
+  if (fresh.length && await push(env, fresh.some(o => o.d <= 0) ? "A payment you owe is due" : "Payments you owe", fresh.map(o => `${cap(String(o.x.nombre || ""))} · ${rd(o.left)} · ${o.d === 0 ? "due today" : o.d < 0 ? "was due " + (-o.d) + " day(s) ago" : "in " + o.d + " days"}`).join("\n"), APP, "watch-owe")) { for (const o of fresh) await env.LIMITS.put(o.k, "1", { expirationTtl: 10 * 86400 }); out.push("owe"); }
+  return "watch daily: " + (out.join(", ") || "nothing");
+}
+async function daily(env, dry) { const a = await loans(env, dry).catch(e => "loans ERROR " + String(e)); const b = await lateIncome(env, dry).catch(e => "late ERROR " + String(e)); const c = dry ? "" : await watchAlerts(env).catch(e => "watch ERROR " + String(e)); const d = dry ? "" : await watchDaily(env).catch(e => "watchd ERROR " + String(e)); return a + " | " + b + " | " + c + " | " + d; }
 
 // ---------- Web Push (RFC 8291 aes128gcm + VAPID) ----------
 const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -486,6 +528,7 @@ export default {
         const r = await ingestPay(fsStore(env), { amount, currency: b.currency, merchant, card: b.card || b.pass || b.Card || "" });
         await trace({ result: r.result, body: raw.slice(0, 300) });
         // Nov 30: no "Logged" push for his own Apple Pay taps (he knows he paid); errors below still push
+        await watchAlerts(env).catch(e => console.log("watch", String(e).slice(0, 100)));
         return new Response(JSON.stringify(r), { status: 200, headers: { "content-type": "application/json" } });
       } catch (e) { await env.LIMITS.delete(dk).catch(() => 0); console.log("pay failed", String(e).slice(0, 200)); await trace({ result: "error", err: String(e).slice(0, 200), body: raw.slice(0, 300) }); await push(env, "Couldn't log your Apple Pay tap", merchant + " · " + String(amount), APP + "#spend", "applepay-err").catch(() => 0); return new Response("error", { status: 503 }); }
     }
@@ -515,7 +558,7 @@ export default {
       if (b.alert && b.alert.kind === "receipt") return new Response("ok quiet | " + logged, { status: 200 });   // receipts never push (Nov 24): the bank alert or the Apple Pay tap already told Marco; the receipt only adds details or a row
       // Nov 30 (Marco): no push for payments he makes himself (card charges, transfers out, cash withdrawals); they are still logged. Declined, reversed, deposits and money in still push.
       const al = b.alert || {};
-      if (["card", "transfer", "cash"].includes(al.kind) && !/Declinada|Rechazada|Reversada/i.test(String(al.status || ""))) return new Response("ok quiet own payment" + (logged ? " | " + logged : ""), { status: 200 });
+      if (["card", "transfer", "cash"].includes(al.kind) && !/Declinada|Rechazada|Reversada/i.test(String(al.status || ""))) { await watchAlerts(env).catch(e => console.log("watch", String(e).slice(0, 100))); return new Response("ok quiet own payment" + (logged ? " | " + logged : ""), { status: 200 }); }
       try { return new Response("ok " + await push(env, String(b.title).slice(0, 80), body.slice(0, 160), "./", String(b.tag || "bank").slice(0, 60)) + (logged ? " | " + logged : ""), { status: 200 }); }
       catch (e) { return new Response("error " + String(e).slice(0, 120), { status: 500 }); }
     }
