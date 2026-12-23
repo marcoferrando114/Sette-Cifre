@@ -407,7 +407,7 @@ async function watchAlerts(env) {
 async function ddRefresh(env) {
   const prev = (await getDoc(env, "invest", "dd")) || {};
   const inv = (await getDoc(env, "invest", "ibkr")) || {}, held = (inv.posiciones || []).filter(x => Number(x.sh) > 0), syms = [...new Set(held.map(x => x.t))], free = new Set(held.filter(x => x.regalo).map(x => x.t)), dd = { ...(prev.dd || {}) };
-  if (prev.at && Date.now() - prev.at < 20 * 3600e3 && syms.every(t => dd[t] && dd[t].hi)) return "dd fresh";
+  if (prev.at && Date.now() - prev.at < 20 * 3600e3 && syms.every(t => dd[t] && dd[t].ath)) return "dd fresh";
   for (const sym of syms) {
     try {
       const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1y`, { headers: { "user-agent": "Mozilla/5.0" } }); if (!r.ok) continue;
@@ -416,6 +416,9 @@ async function ddRefresh(env) {
       if (!free.has(sym)) { let pk = c[0], worst = 0; for (const x of c) { pk = Math.max(pk, x); worst = Math.min(worst, x / pk - 1); } o.dd = Math.round(-worst * 1000) / 1000; }
       // highest price of the past year (daily highs, split-adjusted by Yahoo); the app shows how far the price is below it
       const hs = (q.high || []).filter(x => x > 0); o.hi = Math.round(Math.max(...(hs.length ? hs : c)) * 100) / 100;
+      // highest price ever (monthly bars over the whole history, split-adjusted by Yahoo)
+      try { const r2 = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1mo&range=max`, { headers: { "user-agent": "Mozilla/5.0" } });
+        if (r2.ok) { const h2 = ((await r2.json()).chart.result[0].indicators.quote[0].high || []).filter(x => x > 0); if (h2.length) o.ath = Math.round(Math.max(...h2, o.hi) * 100) / 100; } } catch (e) { console.log("ath", sym, String(e).slice(0, 80)); }
       dd[sym] = o;
     } catch (e) { console.log("dd", sym, String(e).slice(0, 80)); }
   }
