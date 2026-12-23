@@ -11870,24 +11870,37 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
     else { var m = q.createRadialGradient(sx, sy, 0, sx, sy, 60); m.addColorStop(0, "rgba(230,240,225," + .26 * S.dark * dim + ")"); m.addColorStop(1, "rgba(230,240,225,0)"); q.fillStyle = m; q.fillRect(0, 0, W, WY);
       var r = 11, k = Math.cos(S.ph * 2 * Math.PI), wax = S.ph < .5; q.save(); q.globalAlpha = (.35 + .65 * S.dark) * (.3 + .7 * dim); q.fillStyle = "rgba(240,238,220,.13)"; q.beginPath(); q.arc(sx, sy, r, 0, 7); q.fill();
       q.fillStyle = "#F4F0DC"; q.beginPath(); q.arc(sx, sy, r, -Math.PI / 2, Math.PI / 2, !wax); q.ellipse(sx, sy, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, wax ? k > 0 : k < 0); q.fill(); q.restore(); }
-    // low far shore, barely there, so the horizon is a place and not a line
-    var hc = C[5], far = mixc(hc, C[2], .6);
-    q.fillStyle = rgba(far, .85); q.beginPath(); q.moveTo(0, WY); for(var x = 0; x <= W; x += 6) q.lineTo(x, WY - 6 - Math.max(0, Math.sin(x / W * 5.1 + 1.2)) * 7 - Math.sin(x / W * 13) * 1.6); q.lineTo(W, WY); q.fill();
-    // the sea
-    var sea = q.createLinearGradient(0, WY, 0, H); sea.addColorStop(0, rgb(C[3])); sea.addColorStop(.55, rgb(mixc(C[3], C[4], .7))); sea.addColorStop(1, rgb(C[4])); q.fillStyle = sea; q.fillRect(0, WY, W, H - WY);
-    var hz = q.createLinearGradient(0, WY, 0, WY + 24); hz.addColorStop(0, rgba(C[2], .55)); hz.addColorStop(1, rgba(C[2], 0)); q.fillStyle = hz; q.fillRect(0, WY, W, 24);
+    // five ridges, far ones pale and cold, near ones dark; each lit on its edge; mist between them. Today's move sets how much mist lies in the valleys.
+    var mt = document.createElement("canvas"); mt.width = cv.width; mt.height = Math.round(WY * dpr); var m = mt.getContext("2d"); m.scale(dpr, dpr);
+    var vn = function(x, sd){ var i0 = Math.floor(x), f = x - i0, u = f * f * (3 - 2 * f); return seed(i0 + sd) * (1 - u) + seed(i0 + 1 + sd) * u; };
+    var rg = function(x, sd, fq){ var h = 0, a = .56, k; for(k = 0; k < 4; k++){ h += (1 - Math.abs(2 * vn(x * fq * Math.pow(2.07, k), sd * 11 + k * 7) - 1)) * a; a *= .48; } return h; };
+    var LY5 = [{b: 46, a: 84, f: 2.5, t: .1}, {b: 36, a: 76, f: 3.2, t: .24}, {b: 25, a: 64, f: 4.1, t: .42}, {b: 15, a: 50, f: 5.3, t: .64}, {b: 6, a: 34, f: 6.8, t: .9}], DK = [5, 30, 34], hz2 = mixc(C[2], C[1], .25), li, hv = S.day ? 1 : .35, fog = .16 + .5 * wxT;
+    LY5.forEach(function(ly, li){ var col = mixc(hz2, DK, ly.t), top = mixc(col, [255, 250, 230], S.day ? .16 : .05), pts = [], x, y, mn = 1e9;
+      for(x = 0; x <= W + 4; x += 3){ y = WY - ly.b - ly.a * rg(x / W, li + 2, ly.f); pts.push([x, y]); if(y < mn) mn = y; }
+      var gr = m.createLinearGradient(0, mn, 0, WY); gr.addColorStop(0, rgb(top)); gr.addColorStop(.35, rgb(col)); gr.addColorStop(1, rgb(mixc(col, DK, .35)));
+      m.fillStyle = gr; m.beginPath(); m.moveTo(0, WY); pts.forEach(function(p){ m.lineTo(p[0], p[1]); }); m.lineTo(W + 4, WY); m.closePath(); m.fill();
+      m.strokeStyle = "rgba(255,244,214," + (.2 * hv * (1 - ly.t * .5)).toFixed(2) + ")"; m.lineWidth = 1; m.beginPath(); pts.forEach(function(p, j){ if(j) m.lineTo(p[0], p[1]); else m.moveTo(p[0], p[1]); }); m.stroke();
+      if(li === 4){ m.fillStyle = rgb(mixc(col, [2, 14, 16], .35)); for(x = 2; x < W; x += 5 + seed(x) * 6){ var py = WY - ly.b - ly.a * rg(x / W, li + 2, ly.f), ph = 8 + seed(x + 3) * 9; m.beginPath(); m.moveTo(x - 3.2, py + 2); m.lineTo(x, py - ph); m.lineTo(x + 3.2, py + 2); m.closePath(); m.fill(); } }
+      if(li < 4){ var fg = m.createLinearGradient(0, WY - ly.b - ly.a * .75, 0, WY); fg.addColorStop(0, rgba(C[2], 0)); fg.addColorStop(.55, rgba(mixc(C[2], [255, 255, 255], .12), fog * (.5 + .1 * li))); fg.addColorStop(1, rgba(C[2], fog * .9)); m.fillStyle = fg; m.fillRect(0, WY - ly.b - ly.a * .75, W, ly.b + ly.a * .75); } });
+    q.drawImage(mt, 0, 0, W, WY);
+    // the lake, with the mountains reflected in it
+    var sea = q.createLinearGradient(0, WY, 0, H); sea.addColorStop(0, rgb(mixc(C[3], C[2], .3))); sea.addColorStop(.5, rgb(C[3])); sea.addColorStop(1, rgb(C[4])); q.fillStyle = sea; q.fillRect(0, WY, W, H - WY);
+    q.save(); q.beginPath(); q.rect(0, WY, W, H - WY); q.clip(); q.translate(0, WY); q.scale(1, -1); q.globalAlpha = .42; q.drawImage(mt, 0, -WY, W, WY); q.restore();
+    var rf = q.createLinearGradient(0, WY, 0, H); rf.addColorStop(0, rgba(C[4], 0)); rf.addColorStop(.45, rgba(C[4], .78)); rf.addColorStop(1, rgba(C[4], .95)); q.fillStyle = rf; q.fillRect(0, WY, W, H - WY);
+    var hz = q.createLinearGradient(0, WY, 0, WY + 16); hz.addColorStop(0, rgba(C[2], .5)); hz.addColorStop(1, rgba(C[2], 0)); q.fillStyle = hz; q.fillRect(0, WY, W, 16);
     // the sea stays dark under the numbers
     var sh = q.createLinearGradient(0, H - 118, 0, H); sh.addColorStop(0, "rgba(3,16,20,0)"); sh.addColorStop(1, "rgba(3,16,20,.5)"); q.fillStyle = sh; q.fillRect(0, H - 118, W, 118);
     S.C = C; bg = o; bgKey = S.key + ":" + wxT.toFixed(2) + ":" + V; }
 
   var spr = null, sprKey = "";
+  function blob(g, x, y, rx, ry, col, a){ g.save(); g.translate(x, y); g.scale(1, ry / rx); var q = g.createRadialGradient(0, 0, 0, 0, 0, rx); q.addColorStop(0, rgba(col, a)); q.addColorStop(.55, rgba(col, a * .5)); q.addColorStop(1, rgba(col, 0)); g.fillStyle = q; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); }
   function sprites(col, sh){ var k = col.join() + sh.join(); if(spr && sprKey === k) return spr; sprKey = k; spr = [];
-    var P = [[[0, 0, 13], [11, -6, 11], [-12, -2, 10], [24, 2, 8], [-24, 3, 7], [4, 2, 12], [-4, -6, 9], [14, 4, 9], [-14, 4, 9]], [[0, 0, 12], [-14, 2, 9], [12, -5, 10], [24, 3, 7], [-5, -8, 8], [8, 4, 10], [-22, 4, 7]]];
-    P.forEach(function(pp){ var o = document.createElement("canvas"); o.width = 200; o.height = 100; var g = o.getContext("2d"); g.translate(100, 56); g.scale(1.6, 1.6); g.filter = "blur(1.6px)";
-      pp.forEach(function(p){ var q = g.createRadialGradient(p[0] - p[2] * .2, p[1] - p[2] * .5, p[2] * .1, p[0], p[1], p[2]); q.addColorStop(0, rgba(mixc(col, [255, 255, 255], .35), 1)); q.addColorStop(.65, rgba(col, .96)); q.addColorStop(1, rgba(sh, 0)); g.fillStyle = q; g.beginPath(); g.arc(p[0], p[1], p[2], 0, 7); g.fill(); });
-      g.globalCompositeOperation = "source-atop"; var u = g.createLinearGradient(0, -2, 0, 16); u.addColorStop(0, rgba(sh, 0)); u.addColorStop(1, rgba(sh, .5)); g.fillStyle = u; g.fillRect(-60, -2, 120, 30); spr.push(o); });
+    [[[0, 0, 56, 13], [30, -6, 40, 11], [-34, 2, 38, 10], [8, 5, 62, 9]], [[0, 0, 50, 12], [-26, -4, 34, 10], [28, 3, 40, 9], [-4, 7, 58, 8]], [[0, 0, 70, 9], [20, -4, 40, 9], [-30, 2, 30, 7]]].forEach(function(pp){
+      var o = document.createElement("canvas"); o.width = 200; o.height = 70; var g = o.getContext("2d"); g.translate(100, 34);
+      pp.forEach(function(p){ blob(g, p[0], p[1] + 5, p[2] * .95, p[3] * 1.05, sh, .5); });
+      pp.forEach(function(p){ blob(g, p[0], p[1] - 1, p[2], p[3], col, .95); }); pp.forEach(function(p){ blob(g, p[0] - 3, p[1] - 4, p[2] * .6, p[3] * .6, mixc(col, [255, 255, 255], .5), .55); }); spr.push(o); });
     return spr; }
-  function cloud(x, y, s, a, j){ var o = spr[j % spr.length]; c.globalAlpha = a; c.drawImage(o, x - 50 * s, y - 28 * s, 100 * s, 50 * s); c.globalAlpha = 1; }
+  function cloud(x, y, s, a, j){ var o = spr[j % spr.length]; c.globalAlpha = a; c.drawImage(o, x - 70 * s, y - 24 * s, 140 * s, 49 * s); c.globalAlpha = 1; }
   function rowY(i){ return WY + 9 + i * 15 + i * i * 1.9; }
   function waveAt(x, i, t){ var a = (.6 + i * .28) * (.8 + 1.9 * wx) * (.25 + .75 * amp), L = 170 - i * 10 - 20 * wx; return Math.sin(x / L * 6.28 - t * (1 + .7 * wx) * (1 + i * .12) + i * 1.7) * a + Math.sin(x / (L * .43) + t * .8 + i) * a * .35; }
 
@@ -11911,7 +11924,7 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
     // wave crests, more and longer when the day is down
     for(i = 0; i < 6; i++){ var ry = rowY(i), al = (.1 + i * .025 + .14 * wx) * (S.day ? 1 : .7) * clamp((H - 104 - ry) / 34, 0, 1); if(al <= .004) continue; c.strokeStyle = "rgba(255,255,255," + al.toFixed(3) + ")"; c.lineWidth = 1 + i * .2 + wx * .7; c.beginPath();
       for(x = -6; x <= W + 6; x += 8){ y = ry + waveAt(x, i, T); if(x < 0) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke(); }
-    life(C, dt); flock(dt);
+    life(C, dt); wisps(C);
     if(V === "B") pier();
     // the duck, drifting a little, riding the swell
     var hx = W * .58 + Math.sin(T * .35) * 14 * (.3 + .7 * amp), ly = LY + waveAt(hx, 3, T), slope = (waveAt(hx + 8, 3, T) - waveAt(hx - 8, 3, T)) / 16;
@@ -11922,6 +11935,10 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
     duck.style.transform = "translate3d(" + hx.toFixed(1) + "px," + (ly + by).toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)"; dkx = hx; dky = ly + by; place();
     if((amp > .02 || Math.abs(wxNow - wx) > .01 || birdsMoving() || Math.abs(tide() - lvl) > .3 || rip.length || now < calmAt) && onScreen && !document.hidden && !RM) raf = requestAnimationFrame(frame); }
 
+  /* moving mist: low wisps drifting between the ridges, more of them when today is down */
+  var wsp = null;
+  function wisps(C){ if(!wsp){ wsp = document.createElement("canvas"); wsp.width = 260; wsp.height = 50; var g = wsp.getContext("2d"); g.translate(130, 25); blob(g, 0, 0, 120, 16, [255, 255, 255], .9); blob(g, -50, 2, 70, 10, [255, 255, 255], .7); blob(g, 55, -2, 66, 9, [255, 255, 255], .7); }
+    var n = 3 + Math.round(wx * 3), i, x, y; for(i = 0; i < n; i++){ x = ((seed(i + 40) * (W + 300) + T * (2.5 + seed(i) * 3)) % (W + 300)) - 150; y = WY - 14 - seed(i + 60) * 62; c.globalAlpha = (.1 + .26 * wx) * (S.day ? 1 : .5); c.drawImage(wsp, x - 130, y - 25 + Math.sin(T * .3 + i) * 2, 260, 50); } c.globalAlpha = 1; }
   /* the flock (Dec 23): every stock he owns is a bird carrying its logo. Today's move sets its height: up flies high, down flies low, flat in the middle. Same size for all, the weights are already in How it's split. */
   var birds = {}, tipEl = document.createElement("div"); tipEl.id = "stTip"; card.appendChild(tipEl); var tipT = 0;
   var WING = '<svg class="w" viewBox="0 0 48 20" aria-hidden="true"><g><path d="M1 15 C8 0 18 2 24 14 C30 2 40 0 47 15 C40 9 30 9 24 17 C18 9 8 9 1 15Z" fill="#F4F1E6" stroke="rgba(30,50,48,.35)" stroke-width=".8" stroke-linejoin="round"/></g></svg>';
@@ -11936,14 +11953,8 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
   /* small things that live on open water: a far sail and gulls by day, a far light and twinkling stars at night, a fish now and then, the duck's wake */
   var fish = null, fishAt = 6;
   function life(C, dt){ var i, x, y;
-    if(S.day && wx < .85){ var gul = wx < .3; var sx = W * .5 + ((T * 2.4 + 60) % (W * .5 + 40)); c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(sx - 5, WY + 1, 12, 1.3);
-      c.fillStyle = "rgba(250,246,232," + (.9 * (1 - wx)).toFixed(2) + ")"; c.beginPath(); c.moveTo(sx - 1, WY - 11); c.lineTo(sx - 1, WY - 1); c.lineTo(sx - 6, WY - 1); c.fill(); c.fillStyle = "rgba(235,228,205," + (.85 * (1 - wx)).toFixed(2) + ")"; c.beginPath(); c.moveTo(sx + 1, WY - 9); c.lineTo(sx + 1, WY - 1); c.lineTo(sx + 5, WY - 1); c.fill();
-      c.fillStyle = "rgba(60,44,32," + (.8 * (1 - wx)).toFixed(2) + ")"; c.fillRect(sx - 6, WY - 1.2, 12, 1.8);
-      c.strokeStyle = "rgba(255,255,255," + (.75 * (1 - wx)).toFixed(2) + ")"; c.lineWidth = 1.2; c.lineCap = "round";
-      for(i = 0; i < 0; i++){ x = W * .72 + ((T * (7 + i * 3) + i * 60) % (W * .28 + 30)); y = 84 + i * 19 + Math.sin(T * .6 + i * 2) * 4; var fl = Math.sin(T * 5 + i * 3) * 2.6; c.beginPath(); c.moveTo(x - 5, y - fl); c.quadraticCurveTo(x - 2, y - 2, x, y); c.quadraticCurveTo(x + 2, y - 2, x + 5, y - fl); c.stroke(); } }
     if(!S.day && S.dark > .3){ for(i = 0; i < 9; i++){ var ta = Math.max(0, Math.sin(T * (.8 + seed(i) * 1.4) + i * 3)) * S.dark * (1 - wx * .8); c.fillStyle = "rgba(255,252,235," + (ta * .7).toFixed(2) + ")"; c.beginPath(); c.arc(seed(i + 90) * W, 10 + seed(i + 91) * (WY - 50), 1.1 + seed(i) * .6, 0, 7); c.fill(); }
-      var lx = W - 30, bl = Math.max(0, Math.sin(T * 1.3)) * S.dark; var gg = c.createRadialGradient(lx, WY - 5, 0, lx, WY - 5, 18); gg.addColorStop(0, "rgba(255,214,130," + (.55 * bl).toFixed(2) + ")"); gg.addColorStop(1, "rgba(255,214,130,0)"); c.fillStyle = gg; c.fillRect(lx - 18, WY - 24, 36, 36);
-      c.fillStyle = "rgba(255,226,160," + (.4 + .6 * bl).toFixed(2) + ")"; c.fillRect(lx - 1, WY - 6, 2.4, 2.4); c.fillStyle = "rgba(255,214,130," + (.22 * bl).toFixed(2) + ")"; for(i = 0; i < 6; i++) c.fillRect(lx - 3 + Math.sin(T * 1.2 + i) * 1.2, WY + 3 + i * 5 + i * i * .5, 6 - i * .4, 1.3); }
+    }
     if(now0() > fishAt && !fish && amp > .3){ fish = {t: 0, x: 40 + Math.random() * (W * .4), y: WY + 22 + Math.random() * 40}; fishAt = now0() + 7000 + Math.random() * 5000; }
     if(fish){ fish.t += dt; var u = fish.t / .7; if(u < 1){ for(i = 0; i < 5; i++){ var vx = (i - 2) * 5, py = fish.y - (Math.sin(u * Math.PI) * 15 - u * 0) * (1 - Math.abs(i - 2) * .18); c.fillStyle = "rgba(255,255,255," + (.7 * (1 - u)).toFixed(2) + ")"; c.beginPath(); c.arc(fish.x + vx * u * 1.6, py, 1.4, 0, 7); c.fill(); }
         c.fillStyle = "rgba(255,158,92," + (.85 * Math.sin(u * Math.PI)).toFixed(2) + ")"; c.beginPath(); c.ellipse(fish.x, fish.y - Math.sin(u * Math.PI) * 15, 4.5, 1.8, -.8 + u * 1.6, 0, 7); c.fill(); }
@@ -11970,7 +11981,7 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
   function play(cl, ms){ duck.classList.remove(cl); void duck.offsetWidth; duck.classList.add(cl); setTimeout(function(){ duck.classList.remove(cl); }, ms); }
   (function blink(){ setTimeout(function(){ if(!document.hidden && !pane.hidden) play("blink", 220); blink(); }, 2800 + Math.random() * 4200); })();
 
-  window.__stSet = function(o){ ST = o; bg = null; setBirds(o.birds || []); space.setAttribute("aria-label", V === "A" ? "Open water. The sky follows today: calm when your stocks are up, cloudy with long swells when they are down." : "Open water with a post. The gold ring is the money you put in; the sea is above it when you are up and below it when you are down."); say(); wake(8); };
+  window.__stSet = function(o){ ST = o; bg = null;  space.setAttribute("aria-label", V === "A" ? "Open water. The sky follows today: calm when your stocks are up, cloudy with long swells when they are down." : "Open water with a post. The gold ring is the money you put in; the sea is above it when you are up and below it when you are down."); say(); wake(8); };
   new MutationObserver(function(){ if(!pane.hidden){ document.body.classList.add("on-stk"); askSize = true; say(); wake(10); } else document.body.classList.remove("on-stk"); }).observe(pane, {attributes: true, attributeFilter: ["hidden"]});
   if(!pane.hidden) document.body.classList.add("on-stk");
   if(window.ResizeObserver){ var ro = new ResizeObserver(function(){ askSize = true; if(size()) wake(4); }); ro.observe(card); }
