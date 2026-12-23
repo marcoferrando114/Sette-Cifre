@@ -3152,7 +3152,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     GOOGL:`<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`
   };
   ST_LOGOS.GOOG = ST_LOGOS.GOOGL;
-  window.ST_LOGOS = ST_LOGOS; window.__stLogo = t => stLogo(t);   // Pato Daily Breaking uses the same logos
+  window.ST_LOGOS = ST_LOGOS;   // Pato Daily Breaking uses the same logos
   const stLogo = t => ST_LOGOS[t] ? `<span class="st-logo">${ST_LOGOS[t]}</span>` : stLogoWeb(t);
   const stLogoWeb = t => { const tk = String(t||"").toUpperCase().replace(/[^A-Z0-9.\-]/g,""), tx = spEsc(String(t).slice(0,4));   /* any other ticker: real logo from the web, text badge if none is found */
     return tk ? `<span class="st-logo"><img alt="" loading="lazy" src="https://assets.parqet.com/logos/symbol/${tk}?format=png" onerror="if(!this.dataset.b){this.dataset.b=1;this.src='https://financialmodelingprep.com/image-stock/${tk}.png';}else{this.parentNode.classList.add('txt');this.parentNode.textContent='${tx}';}"></span>` : `<span class="st-logo txt">${tx}</span>`; };
@@ -3187,7 +3187,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const us = v => { const n = Math.round(v); return (n>0?"+":"") + usd(n||0,0); }, moneyIn = Math.round(c.dep+c.free), gainN = Math.round(c.live)-moneyIn;
     $("stRd").innerHTML = `<b class="${cl(Math.round(c.day))}">${us(c.day)}${c.live-c.day ? ` · ${Math.abs(c.day/(c.live-c.day)*100).toFixed(2)}%` : ""}</b> <span>${dayLbl.toLowerCase()==="today" ? "today" : dayLbl}</span>`;
     const ch = stCurve(c);
-    if(window.__stSet) window.__stSet({d: c.live-c.day ? c.day/(c.live-c.day)*100 : 0, g: moneyIn ? gainN/moneyIn*100 : 0, has: true, birds: c.pos.slice().sort((p,q) => q.sh*(Number(q.precio)||q.costo) - p.sh*(Number(p.precio)||p.costo)).map(x => { const pr = Number(x.precio)||x.costo, base = (x.nuevo ? x.basis/x.sh : Number(x.prev)) || x.costo; return {t: x.t, d: base ? (pr/base-1)*100 : 0}; })});
+    if(window.__stSet) window.__stSet({d: c.live-c.day ? c.day/(c.live-c.day)*100 : 0, g: moneyIn ? gainN/moneyIn*100 : 0, has: true});
     /* Dec 22 (Marco: too many numbers): the comparison has its own card. He wants only the gap, his amount and the S&P 500 amount; a finger on the chart shows any day */
     const vs = (you, sp) => { const l = Math.round(you)-Math.round(sp); return `<div class="st-lead"><b class="${cl(l)}">${usd(Math.abs(l),0)}</b> ${l>=0?"ahead":"behind"}</div><div class="st-lg"><span><i class="me"></i>You <b class="${cl(you)}">${us(you)}</b></span><span><i class="sp"></i>S&amp;P 500 <b class="${cl(sp)}">${us(sp)}</b></span></div>`; };
     const spark = !ch ? "" : (() => { const P = ch.P, W = 300, Ht = window.__stHt || 140, t0 = P[0][0], t1 = P[P.length-1][0], ys = P.flatMap(q=>[q[1],q[2]]).concat(0), lo = Math.min(...ys), hi = Math.max(...ys);
@@ -11819,16 +11819,6 @@ html #s-goal.hero{padding-bottom:20px!important}
 #stDuck.quack .pd-lo{animation:pondQ .5s ease;transform-origin:0 0;transform-box:fill-box}
 #stWatch{position:absolute;left:0;top:0;z-index:4;max-width:236px;padding:9px 13px;border:0;border-radius:15px;background:rgba(246,241,226,.97);color:#1b2a22;font:600 .8125rem/1.25 inherit;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}#stWatch[hidden]{display:none}#stWatch:after{content:"";position:absolute;left:var(--tx,50%);bottom:-6px;width:13px;height:13px;margin-left:-7px;background:inherit;transform:rotate(45deg);border-radius:3px}#stWatch.bad{background:#fbe4de;color:#5a1d12}
 body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
-#s-stocks>.stb{position:absolute;left:0;top:0;z-index:2;width:48px;margin:-20px 0 0 -24px;display:flex;flex-direction:column;align-items:center;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent;pointer-events:auto}
-.stb svg.w{width:48px;height:20px;position:relative;z-index:1;margin-bottom:-6px;overflow:visible;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
-.stb svg.w g{transform-origin:50% 100%;transform-box:fill-box;animation:stFlap 1.15s ease-in-out infinite;animation-delay:var(--dl,0s)}
-.stb .lg{width:24px;height:24px;margin-top:0;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.35);background:#fff}
-.stb .lg .st-logo{width:24px;height:24px;display:block;margin:0}.stb .lg svg{width:100%;height:100%}.stb .lg img{width:100%;height:100%;object-fit:contain}
-.st-rest .stb svg.w g{animation-play-state:paused}
-@keyframes stFlap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.42)}}
-#stTip{position:absolute;left:0;top:0;z-index:5;padding:7px 12px;border-radius:12px;background:rgba(6,24,18,.92);color:#fff;font-size:.8125rem;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .2s,transform .2s}
-#stTip.on{opacity:1;transform:none}#stTip b{margin-left:6px}
-@media (prefers-reduced-motion:reduce){.stb svg.w g{animation:none}}
 @media (prefers-reduced-motion:reduce){#stDuck.hop .pd-b,#stDuck.nod .pd-h,#stDuck.quack .pd-lo{animation:none}}
 </style>
 <script id="pato-stscene-js">
@@ -11836,7 +11826,7 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
   var $ = function(i){ return document.getElementById(i); };
   var card = $("s-stocks"), pane = $("p-stocks"), srcDuck = $("pondDuck"), boxes = $("stBoxes");
   if(!card || !pane || !srcDuck || !boxes || !window.__pondSky) return;
-  var V = /[?&]stscene=b/i.test(location.search) ? "B" : "A";   // A = weather follows today, B = tide follows your gain or loss (Marco picks one)
+  var V = "A";   // A = weather follows today, B = tide follows your gain or loss (Marco picks one)
   var RM = false; try{ RM = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   var cv = document.createElement("canvas"); cv.id = "stCv"; cv.setAttribute("aria-hidden", "true"); card.insertBefore(cv, card.firstChild);
   var space = document.createElement("div"); space.id = "stSpace"; space.setAttribute("role", "img"); boxes.parentNode.insertBefore(space, boxes);
@@ -11915,7 +11905,7 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
   function waveAt(x, i, t){ var a = (.6 + i * .28) * (.8 + 1.9 * wx) * (.25 + .75 * amp), L = 170 - i * 10 - 20 * wx; return Math.sin(x / L * 6.28 - t * (1 + .7 * wx) * (1 + i * .12) + i * 1.7) * a + Math.sin(x / (L * .43) + t * .8 + i) * a * .35; }
 
   function frame(now){
-    raf = 0; if(pane.hidden || !card.offsetHeight) return; if(amp < .02 && now > calmAt) card.classList.add("st-rest");
+    raf = 0; if(pane.hidden || !card.offsetHeight) return; 
     if(now - lastF < 28){ raf = requestAnimationFrame(frame); return; }
     var dt = lastF ? Math.min(.1, (now - lastF) / 1000) : .03; lastF = now; T += dt;
     if(askSize || !W){ if(!size()) return; askSize = false; }
@@ -11950,23 +11940,12 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
     var by = Math.sin(T * 1.9) * 1.1 * (.25 + .75 * amp), rot = slope * 38 * (.3 + .7 * amp) + Math.sin(T * 1.5) * 1.2 * amp;
     duck.style.transform = "translate3d(" + hx.toFixed(1) + "px," + (ly + by).toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)"; dkx = hx; dky = ly + by; place();
     if(window.__stFilm) return;
-    if((amp > .02 || Math.abs(wxNow - wx) > .01 || Math.abs(moT - mo) > .005 || birdsMoving() || Math.abs(tide() - lvl) > .3 || rip.length || now < calmAt) && onScreen && !document.hidden && !RM) raf = requestAnimationFrame(frame); }
+    if((amp > .02 || Math.abs(wxNow - wx) > .01 || Math.abs(moT - mo) > .005 || Math.abs(tide() - lvl) > .3 || rip.length || now < calmAt) && onScreen && !document.hidden && !RM) raf = requestAnimationFrame(frame); }
 
   /* moving mist: low wisps drifting between the ridges, more of them when today is down */
   var wsp = null;
   function wisps(C){ if(!wsp){ wsp = document.createElement("canvas"); wsp.width = 260; wsp.height = 50; var g = wsp.getContext("2d"); g.translate(130, 25); blob(g, 0, 0, 120, 16, [255, 255, 255], .9); blob(g, -50, 2, 70, 10, [255, 255, 255], .7); blob(g, 55, -2, 66, 9, [255, 255, 255], .7); }
     var n = 3 + Math.round(wx * 3), i, x, y; for(i = 0; i < n; i++){ x = ((seed(i + 40) * (W + 300) + T * (2.5 + seed(i) * 3)) % (W + 300)) - 150; y = WY - 14 - seed(i + 60) * 62; c.globalAlpha = (.1 + .26 * wx) * (S.day ? 1 : .5); c.drawImage(wsp, x - 130, y - 25 + Math.sin(T * .3 + i) * 2, 260, 50); } c.globalAlpha = 1; }
-  /* the flock (Dec 23): every stock he owns is a bird carrying its logo. Today's move sets its height: up flies high, down flies low, flat in the middle. Same size for all, the weights are already in How it's split. */
-  var birds = {}, tipEl = document.createElement("div"); tipEl.id = "stTip"; card.appendChild(tipEl); var tipT = 0;
-  var WING = '<svg class="w" viewBox="0 0 48 20" aria-hidden="true"><g><path d="M1 15 C8 0 18 2 24 14 C30 2 40 0 47 15 C40 9 30 9 24 17 C18 9 8 9 1 15Z" fill="#F4F1E6" stroke="rgba(30,50,48,.35)" stroke-width=".8" stroke-linejoin="round"/></g></svg>';
-  function setBirds(list){ var keep = {}, n = list.length; (list || []).forEach(function(b, i){ keep[b.t] = 1; var o = birds[b.t]; if(!o){ var el = document.createElement("div"); el.className = "stb"; el.setAttribute("aria-label", b.t); el.style.setProperty("--dl", (-seed(i + 3) * 1.1).toFixed(2) + "s");
-        el.innerHTML = WING + '<span class="lg">' + (window.__stLogo ? window.__stLogo(b.t) : "") + "</span>"; card.appendChild(el); o = birds[b.t] = {el: el, y: null, i: i, d: 0}; }
-      o.d = b.d; o.i = i; o.n = n; o.t = b.t; });
-    Object.keys(birds).forEach(function(k){ if(!keep[k]){ birds[k].el.remove(); delete birds[k]; } }); }
-  function flock(dt){ var top = space.offsetTop + 10, bot = WY - 26, k;
-    for(k in birds){ var o = birds[k], f = o.n > 1 ? o.i / (o.n - 1) : .5, bx = 36 + f * (W - 96) + Math.sin(T * .22 + o.i * 2.3) * 9 * (.3 + .7 * amp), tgt = top + (bot - top) * (.5 - clamp(o.d / 1.6, -1, 1) * .5);
-      if(o.y == null) o.y = tgt; o.y += (tgt - o.y) * Math.min(1, dt * 1.6); var by = o.y + Math.sin(T * 1.1 + o.i * 1.7) * 3 * (.3 + .7 * amp); o.x = bx; o.cy = by;
-      o.el.style.transform = "translate3d(" + bx.toFixed(1) + "px," + by.toFixed(1) + "px,0)"; } }
   /* small things that live on open water: a far sail and gulls by day, a far light and twinkling stars at night, a fish now and then, the duck's wake */
   var fish = null, fishAt = 6;
   function life(C, dt){ var i, x, y;
@@ -11990,11 +11969,10 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
     c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1.1; c.beginPath(); for(i = -16; i <= 16; i += 4){ var yy = wl + Math.sin((px + i) / 9 - T * 2) * 1.2 * (.3 + .7 * amp); if(i === -16) c.moveTo(px + i, yy); else c.lineTo(px + i, yy); } c.stroke();
     if(lvl > 2){ var h2 = c.createRadialGradient(px, ry, 0, px, ry, 22); h2.addColorStop(0, "rgba(255,214,130," + clamp(lvl / 40, .15, .5) + ")"); h2.addColorStop(1, "rgba(255,214,130,0)"); c.fillStyle = h2; c.fillRect(px - 22, ry - 22, 44, 44); } }
 
-  function birdsMoving(){ for(var k in birds){ var o = birds[k]; if(o.y == null || Math.abs(o.y - (space.offsetTop + 10 + (WY - 26 - space.offsetTop - 10) * (.5 - clamp(o.d / 1.6, -1, 1) * .5))) > .5) return true; } return false; }
   function place(){ var el = wb; if(el.hidden || !W) return; var w = el.offsetWidth, h = el.offsetHeight, hx0 = dkx - 19, left = clamp(hx0 - w / 2, 10, W - w - 10); el.style.left = left + "px"; el.style.top = Math.max(4, dky - 40 - h - 9) + "px"; el.style.setProperty("--tx", clamp(hx0 - left, 14, w - 14) + "px"); }
   function say(){ var x = window.__pvNext ? window.__pvNext("stocks") : null; if(!x){ wb.hidden = true; return; } wb.dataset.tok = x.tok; if(wb.textContent !== x.line) wb.innerHTML = x.line; wb.hidden = false; wb.classList.toggle("bad", !!x.bad); place(); }
   wb.addEventListener("click", function(e){ e.stopPropagation(); var k = wb.dataset.tok; if(k && window.__pvSeen) window.__pvSeen(k); wb.hidden = true; if(window.__watchOpen) window.__watchOpen(); });
-  function wake(s){ card.classList.remove("st-rest"); if(window.__stFilm) return; if(RM){ amp = 0; calmAt = 0; lastF = 0; T = 1; if(!raf) raf = requestAnimationFrame(frame); return; } calmAt = Math.max(calmAt, performance.now() + Math.min(8, s || 6) * 1000); if(!raf && onScreen && !pane.hidden) raf = requestAnimationFrame(frame); }
+  function wake(s){ if(window.__stFilm) return; if(RM){ amp = 0; calmAt = 0; lastF = 0; T = 1; if(!raf) raf = requestAnimationFrame(frame); return; } calmAt = Math.max(calmAt, performance.now() + Math.min(8, s || 6) * 1000); if(!raf && onScreen && !pane.hidden) raf = requestAnimationFrame(frame); }
   function play(cl, ms){ duck.classList.remove(cl); void duck.offsetWidth; duck.classList.add(cl); setTimeout(function(){ duck.classList.remove(cl); }, ms); }
   (function blink(){ setTimeout(function(){ if(!document.hidden && !pane.hidden) play("blink", 220); blink(); }, 2800 + Math.random() * 4200); })();
 
@@ -12005,7 +11983,7 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
   if("IntersectionObserver" in window) new IntersectionObserver(function(es){ onScreen = es[es.length - 1].isIntersecting; if(onScreen) wake(6); }).observe(cv);
   document.addEventListener("visibilitychange", function(){ if(document.hidden) saveMo(); else { bg = null; wake(8); } }); window.addEventListener("pagehide", saveMo);
   card.addEventListener("pointerdown", function(e){ if(e.target.closest("button,a,#stBoxes")) return; var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if(y > WY) rip.push({x: x, y: y, t: 0}); wake(8); }, {passive: true});
-  card.addEventListener("click", function(e){ var be = e.target.closest(".stb"); if(be){ var bo = birds[be.getAttribute("aria-label")]; if(bo){ var f = (bo.d > 0 ? "+" : bo.d < 0 ? "\u2212" : "") + Math.abs(bo.d).toFixed(1) + "%"; tipEl.innerHTML = bo.t + "<b class=\"" + (bo.d > .04 ? "st-up" : bo.d < -.04 ? "st-dn" : "") + "\">" + f + "</b>"; var tw = tipEl.offsetWidth; tipEl.style.left = clamp(bo.x - tw / 2, 8, W - tw - 8) + "px"; tipEl.style.top = (bo.cy - 56) + "px"; tipEl.classList.add("on"); clearTimeout(tipT); tipT = setTimeout(function(){ tipEl.classList.remove("on"); }, 2600); wake(6); } return; } if(e.target.closest("button,a,#stBoxes")) return; var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  card.addEventListener("click", function(e){ if(e.target.closest("button,a,#stBoxes")) return; var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if(Math.abs(x - (dkx - 30)) < 48 && y > dky - 54 && y < dky + 16){ play("hop", 760); play("quack", 520); rip.push({x: dkx - 30, y: LY + 5, t: -.3}); if(window.__patoTick) try{ window.__patoTick(); }catch(_){} if(window.__pvNeeds && window.__pvNeeds() && window.__watchOpen) window.__watchOpen(); else if(window.__pdOpen) window.__pdOpen(); } });
   var fakeNow = 1000; window.__stAdvance = function(dt){ fakeNow += dt * 1000; calmAt = fakeNow + 9e3; frame(fakeNow); };
   window.__stWake = wake; window.__stDbg = function(){ return [ST, wx, wxT, amp]; };
