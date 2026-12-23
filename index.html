@@ -5192,8 +5192,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const amt = Number(t.rd)||Number(t.amount)||0, w = document.createElement("div"); w.id = "whySheet";
     const ls = loans.filter(l => !l.pagado && loanRemaining(l) > 0.5).map(l => ({k:"l:"+l.id, n:l.nombre})), ds = (config.deudas||[]).filter(d => (Number(d.total)||0) - paidTo(d.nombre) > 0.5).map(d => ({k:"d:"+d.nombre, n:d.nombre}));
     const ppl = [...ls, ...ds].filter((x,i,a) => a.findIndex(y=>y.n===x.n)===i).slice(0,8);
+    /* Dec 23 (Marco): cash marked received in the last few days and a deposit of about that size = the same money, so suggest it first */
+    const cashIn = pagos.filter(x => x.destino==="cash" && Math.abs(daysBetween(x.fecha||t.date, t.date)) <= 4 && (Number(x.monto)||0) >= amt*0.8 && (Number(x.monto)||0) <= amt*1.2).sort((a,b)=>Math.abs((Number(a.monto)||0)-amt)-Math.abs((Number(b.monto)||0)-amt))[0];
     w.innerHTML = `<div class="ws" role="dialog" aria-label="Where did it come from?"><div class="rv">${rvTop("Deposit", nearDay(t.date) + " · Popular")}${rvBig("RD$", amt)}
-      <h4>Where did it come from?</h4><div class="rv-g two"><button type="button" data-k="cash">Cash I had</button><button type="button" data-k="inc">Income</button></div>${ppl.length?`<h4>Someone paying you back</h4><div class="rv-g two">${ppl.map(x=>`<button type="button" data-k="${spEsc(x.k)}">${spEsc(x.n)}</button>`).join("")}</div>`:""}<button class="wx" data-k="x">Later</button></div></div>`;
+      <h4>Where did it come from?</h4>${cashIn ? `<p class="rv-hint">Probably the ${fmt(cashIn.monto)} cash from ${spEsc(cashIn.nombre)}.</p>` : ""}<div class="rv-g two"><button type="button" data-k="cash"${cashIn ? ' class="hot"' : ""}>${cashIn ? "Cash from " + spEsc(cashIn.nombre) : "Cash I had"}</button><button type="button" data-k="inc">Income</button></div>${ppl.length?`<h4>Someone paying you back</h4><div class="rv-g two">${ppl.map(x=>`<button type="button" data-k="${spEsc(x.k)}">${spEsc(x.n)}</button>`).join("")}</div>`:""}<button class="wx" data-k="x">Later</button></div></div>`;
     document.body.appendChild(w);
     w.onclick = async ev => { if(ev.target === w){ w.remove(); return; } const k = (ev.target.closest("button")||{}).dataset?.k; if(!k) return; if(k === "x"){ w.remove(); return; }
       try{
@@ -6965,7 +6967,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const bankChip = t => { if(window.MP_ME && !window.MP_ME.owner) return ""; const b = t.bank==="usd" ? "pop" : t.fromSav || t.source==="bhd" || t.bank==="bhd" ? "bhd" : (t.kind==="manual" && !t.fromSav) || t.kind==="cashin" || t.kind==="deposito" ? "" : "pop"; return b==="bhd" ? '<i class="bk bhd t3">BHD</i>' : b ? '<i class="bk pop">P</i>' : ""; };
     $("spLedger").innerHTML = list.length ? list.map(t=>{
       const wallet = spIsCashOut(t)||spIsCashIn(t), inc = spIsIn(t), off = !spLive(t);
-      const tag = t.status!=="Aprobada" ? t.status : t.refundPending ? "Refund pending" : t.past ? "Past expense · not in this month" : t.excluded ? "Not counted" : t.dupe ? "Possible double" : t.pend ? "Charge pending" : spIsManual(t) ? (t.fromSav ? "Paid from savings" : "Paid in cash") : spIsCashOut(t) ? (t.kept ? "ATM · you kept it" : "ATM · not counted as spent") : spIsCashIn(t) ? "Cash count" : spIsDep(t) ? "Cash deposited · not spending" : spIsTransfer(t) ? (t.own ? "To your own account" : "Transfer") : inc ? "Money in" : "";
+      const tag = t.status!=="Aprobada" ? t.status : t.refundPending ? "Refund pending" : t.reimb ? "Paid back in cash · not spending" : t.past ? "Past expense · not in this month" : t.excluded ? "Not counted" : t.dupe ? "Possible double" : t.pend ? "Charge pending" : spIsManual(t) ? (t.fromSav ? "Paid from savings" : "Paid in cash") : spIsCashOut(t) ? (t.kept ? "ATM · you kept it" : "ATM · not counted as spent") : spIsCashIn(t) ? "Cash count" : spIsDep(t) ? "Cash deposited · not spending" : spIsTransfer(t) ? (t.own ? "To your own account" : "Transfer") : inc ? "Money in" : "";
       /* Dec 23 (Marco): two short lines. Name + amount, then bank, category and one note; a transfer shows its label as the name and never repeats it */
       const isTr = spIsTransfer(t), nm = isTr ? (String(t.merchant||"").replace(/^Transfer\s*·\s*/i,"").trim() || "Transfer") : spShow(t.merchant);
       const catN = (spIsCard(t)||spIsManual(t)||isTr) && !(isTr && t.own) ? spCat(spCatOf(t)) : "";
@@ -8052,13 +8054,13 @@ TRACKER DATA:
       renderSoon();
     }, ()=>{});
     db.collection("spend").onSnapshot(snap => {
-      spend = snap.docs.map(d => ({id:d.id, ...d.data()})).filter(t => t.date);
+      spend = snap.docs.map(d => ({id:d.id, ...d.data()})).filter(t => t.date).map(t => t.reimb ? {...t, past:true} : t);   /* Dec 23: reimb = paid by card, money given back in cash: leaves the account, never counts as spending */
       /* Dec 15 (Marco): the Dec 13 Anthropic US$20 charge is being refunded: flag it (shows "Refund pending", never counts as a live subscription). One-time, owner only. */
       try{ if(!(window.MP_ME && !window.MP_ME.owner) && !window.__refFlag){ const r = spend.find(t => t.id === "bhd-1a26fe79766dba29" && !t.refundPending); if(r){ window.__refFlag = 1; db.collection("spend").doc(r.id).update({refundPending:true}).catch(e => { window.__refFlag = 0; console.error(e); }); } } }catch(e){ console.error(e); }
       /* rows that arrive after the first few seconds are "new since you opened the app" */
       { const B = window.__spBase || (window.__spBase = {ids:new Set(), t0:Date.now()}); if(Date.now()-B.t0 < 5000) spend.forEach(t=>B.ids.add(t.id)); }
       try{ window.__patoArr && window.__patoArr("spend", spend); }catch(e){}
-      renderSpendSoon();
+      renderSpendSoon(); renderSoon();   /* Dec 23: a deposit moved from cash must update the Savings accounts (Cash/Popular) right away */
     }, () => { $("spLedger").innerHTML = '<li class="empty">Couldn’t load your spending.</li>'; });
     db.collection("receipts").onSnapshot(snap => { receipts = snap.docs.map(d => ({id:d.id, ...d.data()})); try{ renderReceipts(); }catch(e){} }, ()=>{});
     db.doc("spendMeta/sync").onSnapshot(s => { spMeta = s.exists ? s.data() : null; renderSpendSoon(); }, ()=>{});
