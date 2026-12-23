@@ -405,14 +405,18 @@ async function watchAlerts(env) {
 }
 // Biggest fall of each stock you hold over the last year (peak to low), refreshed once a day. The app uses it to say what a repeat of that fall would cost (invest/dd). Real Yahoo prices, no Claude credit.
 async function ddRefresh(env) {
-  const prev = (await getDoc(env, "invest", "dd")) || {}; if (prev.at && Date.now() - prev.at < 20 * 3600e3) return "dd fresh";
-  const inv = (await getDoc(env, "invest", "ibkr")) || {}, syms = [...new Set((inv.posiciones || []).filter(x => Number(x.sh) > 0 && !x.regalo).map(x => x.t))], dd = { ...(prev.dd || {}) };
+  const prev = (await getDoc(env, "invest", "dd")) || {};
+  const inv = (await getDoc(env, "invest", "ibkr")) || {}, held = (inv.posiciones || []).filter(x => Number(x.sh) > 0), syms = [...new Set(held.map(x => x.t))], free = new Set(held.filter(x => x.regalo).map(x => x.t)), dd = { ...(prev.dd || {}) };
+  if (prev.at && Date.now() - prev.at < 20 * 3600e3 && syms.every(t => dd[t] && dd[t].hi)) return "dd fresh";
   for (const sym of syms) {
     try {
       const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1y`, { headers: { "user-agent": "Mozilla/5.0" } }); if (!r.ok) continue;
-      const c = ((await r.json()).chart.result[0].indicators.quote[0].close || []).filter(x => x > 0); if (c.length < 60) continue;
-      let pk = c[0], worst = 0; for (const x of c) { pk = Math.max(pk, x); worst = Math.min(worst, x / pk - 1); }
-      dd[sym] = { dd: Math.round(-worst * 1000) / 1000 };
+      const q = (await r.json()).chart.result[0].indicators.quote[0], c = (q.close || []).filter(x => x > 0); if (c.length < 60) continue;
+      const o = { ...(dd[sym] || {}) };
+      if (!free.has(sym)) { let pk = c[0], worst = 0; for (const x of c) { pk = Math.max(pk, x); worst = Math.min(worst, x / pk - 1); } o.dd = Math.round(-worst * 1000) / 1000; }
+      // highest price of the past year (daily highs, split-adjusted by Yahoo); the app shows how far the price is below it
+      const hs = (q.high || []).filter(x => x > 0); o.hi = Math.round(Math.max(...(hs.length ? hs : c)) * 100) / 100;
+      dd[sym] = o;
     } catch (e) { console.log("dd", sym, String(e).slice(0, 80)); }
   }
   await patchDoc(env, "invest", "dd", { at: Date.now(), dd });
