@@ -9026,7 +9026,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
     var rate = function(){ var P = window.PCUR, r = P && Number(P.rate); return r > 20 && r < 200 ? r : 60; };
     var toRd = function(d){ if(!d || typeof d !== "object") return d; var r = rate(), k = ["amount", "back", "stake", "cash_left"], usd = Number(d.amount);
       if(d.kind === "multi" && Array.isArray(d.items)){ d.items.forEach(toRd); return d; }
-      if(d.kind === "stocks" || d.kind === "other" || d.kind === "usd_account") return d;
+      if(d.kind === "stocks" || d.kind === "other" || d.kind === "usd_account" || d.kind === "balance" && /^us/i.test(String(d.cur||""))) return d;
       k.forEach(function(f){ if(d[f] != null && isFinite(Number(d[f]))) d[f] = Math.round(Number(d[f]) * r); });
       if(usd > 0) usdNote = usdNote || "US$" + usd.toLocaleString("en-US") + " at RD$" + r.toLocaleString("en-US", {maximumFractionDigits: 2}) + (window.PCUR && Number(window.PCUR.rate) > 20 ? "" : " (estimate)"); return d; };
     var qa = typed ? quickUsdAcct(src.text) : null; if(qa){ show(qa, tab); return true; }
@@ -9045,7 +9045,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
       '{"kind":"usd_account","action":"add"|"sub"|"set","amount":number in dollars}  (the person\'s dollar account at Popular: money in, out, or its new balance, e.g. "my mom passed 1,200 to my popular usd account", "the usd account now holds 2,200")\n' +
       '{"kind":"cash_set","amount":number}  (how much cash the person has in hand now, e.g. "I have 300 in my wallet")\n' +
       '{"kind":"owed","person":string,"amount":number (what was lent),"back":number|null (what they will return, if said),"as":"loan"|"debt"|null (only if the word loan/lent or debt is clear),"due":"YYYY-MM-DD"|null,"note":string|null}  (use when someone owes the person money, or the person lent money: "Miguelito owes me 3000 more", "lent Isaac 5000")\n' : '') +
-      '{"kind":"balance","bank":"bhd"|"popular"|"cash"|null,"amount":number (the available balance of ONE account, RD$),"asOf":"YYYY-MM-DD"|null}  (use for a screenshot of a bank app that shows the current balance of an account, e.g. "Mis Productos" with "Disponible" or "Saldo"; the bank is read from the logo/name in the app; unsure = null; a receipt or a list of transactions is not this)\n' +
+      '{"kind":"balance","bank":"bhd"|"popular"|"cash"|null,"amount":number (the available balance of ONE account, RD$ or US$ as shown),"cur":"USD" only if the balance is in US$ dollars (a Popular \"Cuenta de ahorros\" in US$ is the dollar account; then bank is \"popular\"),"asOf":"YYYY-MM-DD"|null}  (use for a screenshot of a bank app that shows the current balance of an account, e.g. "Mis Productos" with "Disponible" or "Saldo"; the bank is read from the logo/name in the app; unsure = null; a receipt or a list of transactions is not this)\n' +
       '{"kind":"other","summary":string}\n' +
       'Numbers may use a comma for decimals (RD$2.000,00 means 2000). Use null for anything you cannot see. Food includes groceries, restaurants and delivery; car is gas, tolls, parking, car wash; rides is Uber; wants is clothes, electronics and personal purchases; essentials is paperwork, repairs, utilities, insurance.';
     var d;
@@ -9390,6 +9390,7 @@ html[data-palette^="goyard"] #calcDlg .chero b{font-family:var(--serif);letter-s
     if(k === "transfer" && lastTyped && d.direction === "in"){ income({amount:d.amount, from:d.person, to:null, date:d.date, note:d.note}); return; }
     if(k === "move"){ move(d); return; }
     if(k === "usd_account"){ usdAcct(d); return; }
+    if(k === "balance" && /^us/i.test(String(d.cur||""))){ usdAcct({action:"set", amount:d.amount}); return; }   /* Dec 23: a US$ account screenshot sets the Popular dollar account */
     if(k === "balance"){ balanceSheet(d); return; }
     if(k === "cash_set"){ cashSet(d); return; }
     open('<h3>Couldn’t tell what this is</h3><p class="sub">' + esc(d.summary || "Try a clearer photo or screenshot.") + '</p><div class="bt"><button type="button" class="secondary" id="snapOk">OK</button></div>'); $("snapOk").onclick = close;
