@@ -464,10 +464,6 @@ h3{font-size:1rem;margin:16px 0 4px;color:var(--muted);font-weight:600;text-tran
 #remind .rm .acts .rmx{padding:6px 9px;color:var(--muted)}
 body:not(.rm-on) #remind{display:none!important}
 #tab-loans{position:relative}
-.since{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.8125rem;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);white-space:nowrap;line-height:1.35}
-.since.off{visibility:hidden}.since i{font-style:normal}
-.since.neg{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
-.since small{font-weight:600;opacity:.8;font-size:.8125rem}
 
 #tab-loans.dot::after{content:"";position:absolute;top:6px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 2px var(--card)}
 .remind h2{margin-bottom:2px}
@@ -2181,7 +2177,7 @@ html:not([data-palette^="goyard"]) #snapDlg h3{text-transform:none}
 .psc-g>b{display:block;margin:10px 0 2px;font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .psc-i{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:.8125rem;color:var(--ink)}
 .psc-i i{flex:none;width:8px;height:8px;border-radius:50%;background:#E5BE3E}.psc-i i.good{background:#3DBB7E}.psc-i i.bad{background:#E0735A}
-.psc-go{text-wrap:balance;margin:0 0 2px;font-size:1rem;font-weight:500;line-height:1.3;color:var(--ink)}.psc-how{font-size:.6875rem;color:var(--muted);margin:10px 0 0;line-height:1.4}
+.psc-go{margin:0 0 10px;font-size:.8125rem;color:rgba(255,255,255,.62)}   /* same as the "Today" line on Stocks (#stStrip .st-sh) */.psc-how{font-size:.6875rem;color:var(--muted);margin:10px 0 0;line-height:1.4}
 </style>
 <style id="pato-holdmenu">
 #people .pic.pmore{background:transparent;color:var(--muted);width:28px}
@@ -2365,7 +2361,7 @@ html.mp-locked body>#opn{visibility:visible}
     if(window.__patoLive || shown(el("mpGate")) || shown(el("sfLock")) || (n && n.style.display === "block") || t > 6000) end(); }, 40);
 })();
 </script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="plG" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="2"><stop offset="0" stop-color="#FBE3A0"/><stop offset=".55" stop-color="#EBC272"/><stop offset="1" stop-color="#C99A44"/></linearGradient></defs><symbol id="plogo" viewBox="0.5 -37 93 40"><path fill="currentColor" d="M1.5 -32.6Q2.7 -32.5 4.7 -32.5Q6.6 -32.4 8.5 -32.4Q10.8 -32.4 12.8 -32.5Q14.9 -32.5 15.8 -32.5Q22.2 -32.5 25.3 -30Q28.5 -27.5 28.5 -23.5Q28.5 -21.8 27.9 -20Q27.2 -18.2 25.7 -16.6Q24.2 -15.1 21.5 -14.1Q18.8 -13.2 14.7 -13.2H10.1V-14.1H14.3Q17 -14.1 18.4 -15.3Q19.8 -16.6 20.4 -18.6Q20.9 -20.6 20.9 -23Q20.9 -27.3 19.6 -29.5Q18.3 -31.6 15.2 -31.6Q13.4 -31.6 12.8 -30.9Q12.3 -30.1 12.3 -27.7V-5.2Q12.3 -3.4 12.7 -2.5Q13.1 -1.6 14.1 -1.3Q15.2 -1 17.2 -1V0Q15.8 -0.1 13.6 -0.1Q11.3 -0.1 8.8 -0.1Q6.9 -0.1 5 -0.1Q3.1 -0.1 1.5 0V-0.9Q3 -1 3.8 -1.3Q4.5 -1.6 4.7 -2.4Q5 -3.2 5 -4.9V-27.7Q5 -29.4 4.7 -30.2Q4.5 -31 3.7 -31.3Q3 -31.6 1.5 -31.6ZM36.4 0.3Q34.4 0.3 33 -0.5Q31.6 -1.2 31 -2.6Q30.3 -3.9 30.3 -5.4Q30.3 -7.4 31.2 -8.7Q32.1 -9.9 33.5 -10.7Q35 -11.4 36.6 -12Q38.2 -12.5 39.6 -12.9Q41 -13.4 41.9 -14.1Q42.8 -14.7 42.8 -15.8V-19.4Q42.8 -20.6 42.4 -21.5Q42.1 -22.5 41.3 -23Q40.5 -23.5 39.2 -23.5Q38.3 -23.5 37.3 -23.3Q36.4 -23 35.8 -22.4Q37.1 -22 37.8 -21Q38.5 -20.1 38.5 -18.8Q38.5 -17.3 37.4 -16.4Q36.4 -15.5 34.9 -15.5Q33.2 -15.5 32.4 -16.5Q31.5 -17.5 31.5 -19Q31.5 -20.3 32.2 -21.2Q32.8 -22.1 34.1 -22.8Q35.3 -23.6 37.1 -24Q39 -24.4 41.1 -24.4Q43.2 -24.4 44.9 -24Q46.6 -23.6 47.8 -22.4Q48.8 -21.3 49.1 -19.8Q49.4 -18.2 49.4 -15.9V-3.4Q49.4 -2.3 49.7 -1.8Q49.9 -1.4 50.5 -1.4Q50.9 -1.4 51.3 -1.6Q51.7 -1.8 52.1 -2.2L52.6 -1.4Q51.6 -0.6 50.4 -0.1Q49.1 0.3 47.5 0.3Q45.8 0.3 44.8 -0.2Q43.8 -0.6 43.4 -1.5Q42.9 -2.3 42.9 -3.4Q41.8 -1.7 40.3 -0.7Q38.7 0.3 36.4 0.3ZM39.7 -2.6Q40.6 -2.6 41.4 -3.1Q42.2 -3.5 42.8 -4.5V-13.9Q42.4 -13.2 41.7 -12.7Q40.9 -12.1 40.1 -11.6Q39.3 -11 38.5 -10.3Q37.8 -9.6 37.3 -8.6Q36.8 -7.6 36.8 -6.1Q36.8 -4.4 37.6 -3.5Q38.4 -2.6 39.7 -2.6ZM62.8 -31.3V-23.8H68.2V-22.9H62.8V-4.3Q62.8 -2.9 63.3 -2.3Q63.8 -1.7 64.8 -1.7Q65.6 -1.7 66.4 -2.4Q67.3 -3 67.9 -4.5L68.7 -4.1Q67.9 -2 66.4 -0.7Q64.9 0.6 62.4 0.6Q60.9 0.6 59.7 0.3Q58.6 -0.1 57.8 -0.9Q56.8 -1.9 56.5 -3.4Q56.1 -4.9 56.1 -7.3V-22.9H52.3V-23.8H56.1V-29.9Q58.1 -29.9 59.7 -30.2Q61.3 -30.6 62.8 -31.3ZM81 -24.4Q84.3 -24.4 86.9 -23.2Q89.4 -22 90.8 -19.2Q92.3 -16.4 92.3 -11.9Q92.3 -7.3 90.8 -4.6Q89.4 -1.8 86.9 -0.6Q84.3 0.6 81 0.6Q77.7 0.6 75.2 -0.6Q72.6 -1.8 71.2 -4.6Q69.7 -7.3 69.7 -11.9Q69.7 -16.4 71.2 -19.2Q72.6 -22 75.2 -23.2Q77.7 -24.4 81 -24.4ZM81 -23.5Q79.1 -23.5 77.9 -20.8Q76.7 -18 76.7 -11.9Q76.7 -5.7 77.9 -3Q79.1 -0.3 81 -0.3Q82.9 -0.3 84.1 -3Q85.3 -5.7 85.3 -11.9Q85.3 -18 84.1 -20.8Q82.9 -23.5 81 -23.5Z"/></symbol></svg><!--/pato-open-->
-<script id="stakd-ver">window.STAKD_V = "20261224192908";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V&&!window.__opn){var u=location.pathname+"?v="+j.v;try{sessionStorage.setItem("pato-opn",String(Date.now()))}catch(e){}if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();window.addEventListener("pato-opened",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261224215644";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V&&!window.__opn){var u=location.pathname+"?v="+j.v;try{sessionStorage.setItem("pato-opn",String(Date.now()))}catch(e){}if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();window.addEventListener("pato-opened",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2647,7 +2643,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="totals num"><span id="saved">RD$0</span> <small>of <span id="goalTxt">RD$500,000</span></small></div>
     <div class="num sav-split" id="savSplit" hidden></div>
     <div class="left num" id="left">RD$500,000 to go</div>
-    <div class="since num off" id="since"><span>&nbsp;</span></div>
     <div id="needsCard" hidden></div>
     <div class="pot cas-only" id="pot" aria-hidden="true"></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
@@ -5408,34 +5403,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); }
     };
   }
-  /* Dec 7 (Marco, #4): what changed since you last looked. Dec 24 (Marco: "it shakes the screen when it appears"): its place is always kept, it is there from the first frame with what the phone remembers, and only its number changes, in place.
-     Saved: t/at = the total when you last looked, b = the look it compares with. b moves on at most once an hour, and only when the total has changed since, so what the pill says stays true while the new numbers load */
-  let sinceNow = null, sinceDone = false, sinceShown = null, sinceB = null, sinceRaf = 0;
-  /* every account must be in before a total counts as "what you had": a half-loaded one (even RD$0) once became "+RD$676,440 in the last hour" */
-  const sinceReady = () => ["config","entries","pagos","corr","spend","usd","wallet","ibkr"].every(k => loaded[k]);
-  const sinceGet = () => { try{ const p = JSON.parse(localStorage.getItem("pato-since") || "null"); return p && Number.isFinite(p.t) && p.t !== 0 && p.at && (!p.u || p.u === ((window.MP_ME||{}).uid || "")) ? p : null; }catch(e){ return null; } };
-  function sinceSave(){ if(sinceNow == null || !sinceDone || !sinceReady()) return; try{ localStorage.setItem("pato-since", JSON.stringify({u: (window.MP_ME||{}).uid || "", t: sinceNow, at: Date.now(), b: sinceB})); }catch(e){} }
-  function sincePaint(total, roll){
-    const el = $("since"); if(!el) return; const diff = sinceB ? Math.round(total - sinceB.t) : 0;
-    el.classList.toggle("off", Math.abs(diff) < 1); if(Math.abs(diff) < 1){ sinceShown = 0; return; }
-    const h = (Date.now() - sinceB.at) / 36e5, td = new Date(), pd = new Date(sinceB.at), yest = new Date(); yest.setDate(td.getDate()-1);
-    const when = pd.toDateString() === td.toDateString() ? (h < 1.5 ? "in the last hour" : `in the last ${Math.round(h)} h`) : pd.toDateString() === yest.toDateString() ? "since yesterday" : `since ${pd.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"})}`;
-    if(!$("sinceN")) el.innerHTML = `<span><i id="sinceS"></i><span id="sinceN"></span></span><small></small>`;
-    const n = $("sinceN"), put = v => { el.classList.toggle("neg", v < 0); $("sinceS").textContent = v < 0 ? "−" : "+"; n.textContent = fmt(Math.abs(Math.round(v))); }, from = sinceShown || 0; el.querySelector("small").textContent = when;
-    cancelAnimationFrame(sinceRaf); if(from === diff || !roll){ put(diff); sinceShown = diff; return; }
-    const t0 = performance.now(), D = 700; sinceShown = diff;
-    (function f(t){ const k = Math.max(0, Math.min(1, (t - t0) / D)), e = 1 - Math.pow(1 - k, 3); put(from + (diff - from) * e); if(k < 1) sinceRaf = requestAnimationFrame(f); })(t0);
-  }
-  function sinceShow(){
-    if(sinceNow == null || !sinceReady()) return; const prev = sinceGet(), first = !sinceDone; sinceDone = true;
-    if(first && prev){ if(!sinceB || (Date.now() - prev.at > 36e5 - 6e4 && Math.abs(sinceNow - prev.t) >= 1)) sinceB = {t: prev.t, at: prev.at}; }
-    const was = sinceShown; sincePaint(sinceNow, true); if(first && was !== sinceShown && sinceShown){ try{ if(window.__patoTick) window.__patoTick(); }catch(e){} }
-    sinceSave();
-  }
-  function sinceTick(total, n){ sinceNow = total; if(n > 0){ clearTimeout(sinceTick.h); sinceTick.h = setTimeout(sinceShow, sinceDone ? 400 : 2500); } }
-  { const p = sinceGet(); if(p){ sinceB = p.b && Number.isFinite(p.b.t) && p.b.t !== 0 ? p.b : null; try{ if(localStorage.getItem("pato-discreet") !== "1") sincePaint(p.t, false); }catch(e){} } }   /* amounts hidden: wait until they can be covered */
-  document.addEventListener("visibilitychange", () => { if(document.hidden) sinceSave(); else { sinceDone = false; sinceTick(sinceNow, entries.length); } });
-  window.addEventListener("pagehide", sinceSave);
+  /* Dec 24 (Marco: "every time I log into the app, seeing it go up or go down, no, I don't want it"): no "in the last hour" pill, no chip, and the big numbers wait until every account is in, then show once (pato-grow-js) */
+  /* while the accounts are still coming in, Savings keeps the figures from last time (put there by "last-known hero"), so a half-added total is never on screen; 6 s is the most it waits */
+  let heroHeld = false;
+  const heroWait = () => heroHeld && performance.now() < 6000 && !window.__patoReady();
+  window.__patoReady = () => ["config","entries","pagos","corr","spend","usd","wallet","ibkr"].every(k => loaded[k]);
+  try{ Object.keys(localStorage).forEach(k => { if(k === "pato-since" || /^pato-(gd2|ls)-/.test(k)) localStorage.removeItem(k); }); }catch(e){}
   function render(){
     try{ renderSpend(); }catch(e){ console.error(e); }
     try{ whyCard(); }catch(e){ console.error(e); }
@@ -5446,15 +5419,14 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     try{ renderStocks(); }catch(e){ console.error(e); }
     const p = Math.max(0, Math.min(100, total/meta*100));
     const pTxt = (p>=100 ? "100" : (Math.floor(p*10)/10).toFixed(1)) + "%";
-    $("pctBase").textContent = pTxt; $("pctFill").textContent = pTxt;
-    $("pct").style.setProperty("--p", p + "%");
-    animateTotal(total);
+    if(!heroWait()){ $("pctBase").textContent = pTxt; $("pctFill").textContent = pTxt;
+      $("pct").style.setProperty("--p", p + "%");
+      animateTotal(total); }
     $("goalTxt").textContent = fmt(meta); document.querySelectorAll(".goalK").forEach(x=>x.textContent=kfmt(meta));
     $("left").textContent = total>=meta ? "Goal exceeded by " + fmt(total-meta) : fmt(meta-total) + " to go";
     try{ window.__patoFacts = Object.assign(window.__patoFacts||{}, {saved: Math.round(total), goal: meta}); }catch(_){}   // Pato's take reads these
-    try{ sinceTick(total, entries.length); }catch(_){}
     try{ renderPot(total, meta); }catch(e){ console.error(e); }
-    $("barFill").style.width = p + "%";
+    if(!heroWait()) $("barFill").style.width = p + "%";
     $("bar").setAttribute("aria-valuenow", Math.round(p));
     $("done").style.display = total>=meta ? "block" : "none";
     checkCelebrate(total);
@@ -5483,7 +5455,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const needRate = Math.max(0, (meta - total) / daysLeft); // what you need per day from today on
     projCtx = {rate, start: total, meta};
     window.__goalProj = {rate, total, meta, date: (rate>0 && total<meta) ? addDays(today(), (meta-total)/rate) : null};
-    try{ let ib = 0; try{ const k = ibkrCalc(); ib = k ? k.gainRd : 0; }catch(e){} Object.assign(window.__goalProj, {ib: Math.round(ib), usd: usdAccRd(), moves: goalMoves}); }catch(e){}
+    try{ let ib = 0; try{ const k = ibkrCalc(); ib = k ? k.gainRd : 0; }catch(e){} Object.assign(window.__goalProj, {ib: Math.round(ib), usd: usdAccRd()}); }catch(e){}
     const projHit = {};
     [...(config.hitos||[]), meta].forEach(h => { if(h>total && rate>0) projHit[h] = addDays(today(), (h-total)/rate); });
     // Dec 7 (Marco, #6): the next finish line, close enough to push for
@@ -5494,12 +5466,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     const late = d => !!plazo && d > plazo;
     const perDayTxt = n => fmt(n) + "/day";
     if(total>=meta){
-      $("proj").innerHTML = "You made it. Everything from here on is extra.";
+      if(!heroWait()) $("proj").innerHTML = "You made it. Everything from here on is extra.";
     } else {
       let txt = rate>0
         ? !plazo ? `${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b>` : `At your current pace you’ll reach ${kfmt(meta)} on <b>${fmtDate(projHit[meta])}</b>` + (late(projHit[meta]) ? `, after your deadline.` : `, within your deadline.`)
         : `Not enough savings yet to project.`;
-      $("proj").innerHTML = txt;
+      if(!heroWait()) $("proj").innerHTML = txt;
     }
 
     const hw = $("hitos"); hw.innerHTML = "";
@@ -5689,10 +5661,10 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const items = [], add = (pillar, id, label, pts, x, text, lever) => items.push({pillar, id, label, pts, x, v: pts ? pw(x, pts) : x, text, lever});
       // SPEND: spend less than you earn; stay under your monthly limit
       if(incM>0){ const S = [[0.6,100],[0.9,50],[1.1,0]], r = spentM/incM;
-        add("spend","spend","Spend less than you earn", S, r, `Your spending is about ${Math.round(r*100)}% of your income (not counting winnings)`, v => { const t = invScore(S, Math.min(100, Math.max(v+30, 80))); return r > t ? `Spend ${fmt(nice((r-t)*incM))} less a month` : null; }); }
+        add("spend","spend","Spend less than you earn", S, r, `Your spending is about ${Math.round(r*100)}% of your income (not counting winnings)`, v => { const t = invScore(S, Math.min(100, Math.max(v+30, 80))); return r > t ? `Spending ${fmt(nice((r-t)*incM))} less a month` : null; }); }
       const lim = Number(config.limiteMensual)||0;
       if(lim>0 && spend.length){ const L = [[0.85,100],[1,60],[1.2,0]], pace = spSummary(mk).total/day*dim, r = pace/lim;
-        add("spend","limit","Stay under your limit", L, r, `On pace for ${fmt(pace)} of ${fmt(lim)}`, v => { const t = r > 1 ? 1 : invScore(L, Math.min(100, Math.max(v+30, 80))); if(r <= t) return null; items.find(i=>i.id==="limit").nv = pw(t, L); const left = spSummary(mk).total < lim*t, d0 = new Date(+mk.slice(0,4), +mk.slice(5,7)-(left?1:0), 1); return `Stay under ${fmt(nice(lim*t))} in ${d0.toLocaleDateString("en-US",{month:"long"})}`; }); }   // already past it this month: the move is next month
+        add("spend","limit","Stay under your limit", L, r, `On pace for ${fmt(pace)} of ${fmt(lim)}`, v => { const t = r > 1 ? 1 : invScore(L, Math.min(100, Math.max(v+30, 80))); if(r <= t) return null; items.find(i=>i.id==="limit").nv = pw(t, L); const left = spSummary(mk).total < lim*t, d0 = new Date(+mk.slice(0,4), +mk.slice(5,7)-(left?1:0), 1); return `Staying under ${fmt(nice(lim*t))} in ${d0.toLocaleDateString("en-US",{month:"long"})}`; }); }   // already past it this month: the move is next month
       // SAVE: how much of regular income you keep, and months of spending in the bank
       let sav_rate = null;
       { const NOPOKER = new Set([...GAME, ...(typeof POKER_SRC !== "undefined" ? POKER_SRC : []), "Rakeback de la liga"]);
@@ -5712,22 +5684,22 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
           window.__patoSR = {months:fk, saved:st, regular:ri, rate:sr}; sav_rate = sr;
           add("save","srate","Savings rate", R, sr,
             sr>=0 ? `You save about ${Math.round(sr*100)}% of your regular income` + (run>=2 ? ` · up ${run} months in a row` : "") + (early ? " · this month so far" : "") : `From regular income you spent more than came in (${Math.round(sr*100)}%)`,
-            v => { const t = invScore(R, Math.min(100, Math.max(v+30, 80))); return sr < t ? `Save ${fmt(nice((t-sr)*sumI/fk.length))} more a month` : null; }); } }
+            v => { const t = invScore(R, Math.min(100, Math.max(v+30, 80))); return sr < t ? `Saving ${fmt(nice((t-sr)*sumI/fk.length))} more a month` : null; }); } }
       if(spentM>0){ const M = [[0,0],[1.5,60],[3,100]]; add("save","months","Months of spending saved", M, sav/spentM, `${(sav/spentM).toFixed(1)} months of spending saved`, null); }
       // GROW: savings getting bigger, and put to work
       { const rs = keys.map(k=>rateFor(k)), svd = rs.reduce((s,r)=>s+(r.saved||0),0), start = sav - svd;   // growth of the savings balance over 3 months
         if(start>0) add("grow","kept","Growing toward your goal", [[0,0],[0.05,50],[0.15,100]], svd/start, svd>=0 ? `Your savings grew ${fmt(svd)} in 3 months` : `Your savings shrank ${fmt(-svd)} in 3 months`, null); }
       { let iv = 0; try{ const c = ibkrCalc(); if(c) iv += c.liveRd; }catch(e){} (config.inversiones||[]).forEach(x=>{ if(!/ibkr/i.test(x.nombre||"")) iv += Number(x.rd)||0; });
         if(sav>0){ const I = [[0,0],[0.1,50],[0.25,100]], r = iv/sav;
-          add("grow","inv","Money invested", I, r, `${Math.round(r*100)}% of your savings is invested`, v => { const t = invScore(I, Math.min(100, Math.max(v+30, 80))); return r < t ? `Invest ${fmt(nice((t-r)*sav))} more` : null; }); } }
+          add("grow","inv","Money invested", I, r, `${Math.round(r*100)}% of your savings is invested`, v => { const t = invScore(I, Math.min(100, Math.max(v+30, 80))); return r < t ? `Investing ${fmt(nice((t-r)*sav))} more` : null; }); } }
       // LEND: only for people who lend. Loans come back on time; not too much of your savings lent out
       { const lk = loans.filter(l=>!l.pausado && l.fecha && l.fecha >= iso(new Date(Date.now()-180*864e5)) && (l.fecha < t || l.pagado));
         const ok = lk.filter(l=>l.pagado ? (!l.cobradoEl || daysBetween(l.fecha, l.cobradoEl) <= 2) : false).length, late = lk.filter(l=>!l.pagado && l.fecha < t).length, n = ok + late + lk.filter(l=>l.pagado && l.cobradoEl && daysBetween(l.fecha, l.cobradoEl) > 2).length;
-        if(n) add("lend","ontime","Loans paid back on time", null, ok/n*100, `${ok} of ${n} paid back on time${late?` · ${late} late now`:""}`, v => late ? `Collect the ${late} late loan${late>1?"s":""}` : null);
+        if(n) add("lend","ontime","Loans paid back on time", null, ok/n*100, `${ok} of ${n} paid back on time${late?` · ${late} late now`:""}`, v => late ? `Collecting the ${late} late loan${late>1?"s":""}` : null);
         const ext = Math.max(0, owedOutside(config.deudas.filter(d=>!d.liga && !d.pausado)) + loans.filter(l=>!l.pagado).reduce((s,l)=>s+loanRemaining(l),0));
         const lent = ext, all = sav + ext;   // money held for you (e.g. by Dad) counts as savings, not as a loan (Marco's rule)
         if(all>0 && (lent>0 || n)){ const Q = [[0.1,100],[0.3,50],[0.5,0]], r = lent/all;
-          add("lend","lent","Savings lent out", Q, r, `${Math.round(r*100)}% of your money is lent out to people`, v => { const t = invScore(Q, Math.min(100, Math.max(v+30, 80))); return r > t ? `Get ${fmt(nice((r-t)*all))} back from people` : null; }); } }
+          add("lend","lent","Savings lent out", Q, r, `${Math.round(r*100)}% of your money is lent out to people`, v => { const t = invScore(Q, Math.min(100, Math.max(v+30, 80))); return r > t ? `Getting ${fmt(nice((r-t)*all))} back from people` : null; }); } }
       // PLAY: never adds points (its move gets points from the Play limit: a monthly cap of that size against your monthly income). Staking a big share of what you earn takes up to 15 off
       let playDrag = 0, playItem = null;
       { const bw = (bets||[]).filter(b=>inW(b.fecha)), linked = new Set(bw.map(b=>b.entryId).filter(Boolean));
@@ -5736,7 +5708,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         const staked = sportsStake + entries.filter(e=>GAME.includes(e.source) && e.source!=="Apuestas" && e.type==="out" && inW(e.date)).reduce((s,e)=>s+e.amount,0) + poLoss;
         if(staked>0 && earned>0){ const P5 = [[0.05,100],[0.1,60],[0.2,0]], sr = staked/earned, a = pw(sr, P5);
           playDrag = Math.round((100-a)*0.15*10)/10;
-          if(playDrag>0) playItem = {pillar:"play", id:"staked", label:"Staked vs what you earn", x:sr, v:a, text:`You staked ${Math.round(sr*100)}% of what you earned in 90 days`, lever: () => { const pl = ((window.__lim||{}).play||{}).amt, t = pl > 0 ? Math.max(pl/incM, 0) : invScore(P5, 80); if(sr <= t) return null; playItem.nv = pw(t, P5); return pl > 0 ? `Keep Play under ${fmt(pl)} a month` : "Set a Play limit"; }, pts:P5}; } }
+          if(playDrag>0) playItem = {pillar:"play", id:"staked", label:"Staked vs what you earn", x:sr, v:a, text:`You staked ${Math.round(sr*100)}% of what you earned in 90 days`, lever: () => { const pl = ((window.__lim||{}).play||{}).amt, t = pl > 0 ? Math.max(pl/incM, 0) : invScore(P5, 80); if(sr <= t) return null; playItem.nv = pw(t, P5); return pl > 0 ? `Keeping Play under ${fmt(pl)} a month` : "Setting a Play limit"; }, pts:P5}; } }
       const NAMES = {spend:"Spend", save:"Save", grow:"Grow", lend:"Lend"}, W = {spend:25, save:30, grow:20, lend:15};
       const MEAN = {spend:"Spending against what you earn, and your monthly limit", save:"How much of your regular income you keep, and months of spending saved", grow:"Savings getting bigger and put to work", lend:"Loans coming back on time, without too much of your money lent out", play:""};
       const build = ov => { const out = Object.keys(NAMES).map(k=>({k, n:NAMES[k], w:W[k], items:items.filter(i=>i.pillar===k)})).filter(x=>x.items.length)
@@ -5757,7 +5729,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         if(weak && !two.some(l=>l.pillar===weak.k)){ const w1 = lifts.find(l=>l.pillar===weak.k); if(w1) two[1] = w1; }
         lifts.length = 0; two.sort((a,b)=>b.pts-a.pts).forEach(l=>lifts.push(l)); }
       const contrib = {}; pil.forEach(x=>x.items.forEach(i=>{ contrib[i.id] = Math.round(i.v*x.w/x.items.length/tw*10)/10; }));
-      const PHR = {"Sinking": ["Money is slipping away. Stop the biggest leak first.", "You're taking on water. Pick one cost to cut today.", "This month is running you. Take back one decision.", "Pause the extras. Every peso saved now counts double.", "Too much going out, too little staying. Start small: skip one thing this week.", "Rough water. Spend only on what you truly need for 7 days.", "Your cushion is thin. Rebuilding it comes first.", "Hard truth: this pace empties savings. Change one habit today.", "Slow down before you speed up. No new bets until you're back up.", "Even ducks sink when they stop paddling. Make one move today."], "Paddling": ["Working hard but not getting ahead. Cut one habit.", "Lots of effort, little progress. Find what's eating your money.", "You're staying afloat. Now aim to keep 10% of what comes in.", "Close to even. One smart week tips it your way.", "Money comes in and goes right back out. Save first, then spend.", "You're moving, just against the current. Lower one big cost.", "Good effort. Set a weekly spending cap and stick to it.", "Keep going. A small monthly saving changes this fast.", "You're not sinking, but you're not growing. Pick a goal for this month.", "Paddle smarter: fewer bets, more saving."], "Floating": ["Okay, but one bad month would hurt. Build your cushion.", "Steady, not safe yet. Aim for 3 months of spending saved.", "You're holding your own. Next step: invest a little each month.", "Calm water. A good time to set money aside.", "Balanced, but a surprise bill would rock you. Grow your safety net.", "Not bad. Keep spending under your limit and you'll rise.", "You're above water. Now get the money people owe you back.", "Middle of the pond. One better habit moves you up.", "Things are stable. Make saving automatic so it keeps going.", "Solid footing. Keep bets small and you'll climb."], "Cruising": ["Good habits, money growing. Keep it steady.", "Smooth sailing. Stay under your limit and keep cruising.", "You're in control. Keep saving before you spend.", "Strong pace. Don't let a big week undo a good month.", "Money's working for you. Keep investing a little at a time.", "Nice rhythm. Consistency beats big wins.", "You're doing better than most. Protect what you've built.", "On course. Keep your loans small and your savings growing.", "Steady and strong. One more good habit and you're Flying.", "Good flow. Keep betting as fun money, not a plan."], "Flying": ["Top shape, and rare. Protect it.", "You're flying. Keep the habits that got you here.", "Elite money moves. Stay humble with the bets.", "Few people get here. Don't change what works.", "Your money works as hard as you do. Keep it that way.", "Soaring. Now think long-term: invest, don't splurge.", "Peak form. Your cushion has your back.", "Clear skies. Keep spending below your limit.", "You've earned this. Keep risks small to stay up here.", "High and steady. This is how goals get reached."]};   // Marco approved, Nov 9: a new line each day
+      const PHR = {"Sinking": ["Money is leaving faster than it comes in. The biggest leak is a good place to look.", "A lot is going out right now. One cost trimmed could already help.", "This month is pulling hard. Taking back one decision could ease it.", "Pausing the extras for a while could give your savings room.", "Little is staying. Skipping one thing this week might be a start.", "Rough water. Spending only on what you need for 7 days could turn it.", "Your cushion is thin. Rebuilding it could come first.", "At this pace savings shrink. One small habit change could slow that.", "Easing off the bets for a while could help you recover.", "Even a small move today could start to turn it."], "Paddling": ["A lot of effort, not much progress yet. One habit could change that.", "Working hard for little progress. Finding what eats your money could help.", "You're staying afloat. Keeping 10% of what comes in could lift you.", "Close to even. One good week could tip it your way.", "Money comes in and goes straight out. Saving first could change that.", "You're moving, just against the current. One big cost lowered could help.", "Good effort. A weekly spending cap could make it easier.", "A small monthly saving can change this quickly.", "Not sinking, not growing yet. A goal for this month could help.", "Fewer bets and a bit more saving could make the paddling easier."], "Floating": ["Okay for now, though one bad month would hurt. A bigger cushion could help.", "Steady, not safe yet. 3 months of spending saved could be a good target.", "You're holding your own. Investing a little each month could be the next step.", "Calm water. A good time to set some money aside.", "Balanced, but a surprise bill would rock you. A bigger safety net could help.", "Not bad. Spending under your limit could lift you higher.", "You're above water. Getting back what people owe you could help.", "Middle of the pond. One better habit could move you up.", "Things are stable. Making saving automatic could keep it going.", "Solid footing. Keeping bets small could help you climb."], "Cruising": ["Good habits, and your money is growing.", "Smooth sailing. Staying under your limit could keep it that way.", "You're in control. Saving before spending is helping.", "Strong pace. A big week could undo a good month, so it's worth watching.", "Your money is working for you. Investing a little at a time could add to it.", "Nice rhythm. Consistency tends to beat big wins.", "You're doing better than most.", "On course. Small loans and growing savings keep it there.", "Steady and strong. One more good habit could get you to Flying.", "Good flow. Betting as fun money, not a plan, keeps it that way."], "Flying": ["Top shape, and rare.", "You're flying. The habits that got you here are working.", "Elite money moves. Keeping bets modest helps you stay up here.", "Few people get here. What works is worth keeping.", "Your money works as hard as you do.", "Soaring. Long-term thinking could take you even further.", "Peak form. Your cushion has your back.", "Clear skies. Spending below your limit keeps them that way.", "You've earned this. Small risks help you stay up here.", "High and steady. This is how goals get reached."]};   // Marco approved, Nov 9: a new line each day
       const Z = [[20,"Sinking",PHR["Sinking"],"z1"],[40,"Paddling",PHR["Paddling"],"z2"],[60,"Floating",PHR["Floating"],"z3"],[80,"Cruising",PHR["Cruising"],"z4"],[101,"Flying",PHR["Flying"],"z5"]];
       const z = Z.find(x=>score<=x[0]) || Z[4];
       // gauge: 5 zones on a half circle, needle at the score
@@ -5785,7 +5757,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("pscBars").innerHTML = pil.map(x=>`<div class="psc-p"><button type="button" class="psc-b"><span>${x.n}</span><i><em style="width:${Math.max(4,Math.round(x.v))}%" class="${cl(x.v)}"></em></i></button><div class="psc-det" hidden><p class="psc-what">${MEAN[x.k]}</p>${x.items.map(i=>`<div class="psc-i"><i class="${cl(i.v)}"></i><span>${i.text}</span></div>`).join("")}</div></div>`).join("") +
         (playItem ? `<div class="psc-p"><button type="button" class="psc-b psc-pl"><span>Play</span><i><em style="width:${Math.max(4,Math.round(playDrag/15*100))}%" class="bad"></em></i><u>−${Math.round(playDrag)}</u></button><div class="psc-det" hidden><div class="psc-i"><i class="bad"></i><span>${playItem.text}</span></div></div></div>` : "");
       $("pscBars").onclick = e => { const b = e.target.closest(".psc-b"); if(b) window.__fold(b.nextElementSibling); };
-      $("pscUp").innerHTML = `<p class="psc-go">${(()=>{ const ov = {}; lifts.forEach(l=>ov[l.id]=l.nv); const b3 = lifts.length ? build(ov) : null, to = b3 ? Math.min(100, b3.score) : score; return lifts.length > 1 ? `Do these ${lifts.length === 2 ? "two things" : lifts.length + " things"} to go from ${score} to ${to}` : `Do this to go from ${score} to ${to}`; })()}</p>` + lifts.map(l=>`<div class="psc-u"><span>${l.txt}</span><b>+${l.pts} points</b></div>`).join(""); $("pscUp").hidden = !ar; $("pscMean").hidden = ar;
+      $("pscUp").innerHTML = `<p class="psc-go">This could help your score</p>` + lifts.map(l=>`<div class="psc-u"><span>${l.txt}</span><b>up to +${l.pts}</b></div>`).join(""); $("pscUp").hidden = !ar; $("pscMean").hidden = ar;
       $("pscEarly").hidden = !(window.__patoSR && window.__patoSR.months.length===1 && window.__patoSR.months[0]===mk);
       { const n = $("s-prox"), c = $("psc"); if(n && n.nextElementSibling !== c) n.after(c); }   /* Dec 23 (Marco): pond, expected income, score, then net worth */
       $("psc").hidden = false;
@@ -6633,33 +6605,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     inn += landedIn("pop", (d, ts) => (!upTo || (d||"") <= upTo) && ((d||"") > last.date || ((d||"") === last.date && (Number(ts)||0) > (last.createdAt||0))));
     return {est: (Number(last.saldo)||0) - out + inn, out, inn, last};
   }
-  /* Dec 24 (Marco: "say it straight: you spent, you played, you won"): every logged thing of the last days that changes the 1M total, with its signed amount and a plain name, so "your date moved" can say what happened.
-     Money going between his own accounts is left out (k "own"); what a later balance count already covers has no effect (v 0) */
-  function goalMoves(days){
-    const from = addDays(today(), -(days || 12)), out = [], last = [...corriente].sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0))[0], w = spWalletDoc || {};
-    const eff = (acct, d, ts) => { const a = acct==="cash" ? [w.date||"", Number(w.ts)||0] : last ? [last.date||"", Number(last.createdAt)||0] : null; return !!a && ((d||"") > a[0] || ((d||"") === a[0] && (Number(ts)||0) > a[1])); };
-    const byEntry = {}; spend.forEach(t => { if(t.savEntry) byEntry[t.savEntry] = t; });
-    const cat = t => t.cat==="groceries"||t.cat==="delivery" ? "food" : t.cat==="gaming" ? "shopping" : SP_CATS[t.cat] ? t.cat : "other", short = x => String(x||"").split(" · ")[0].slice(0, 34);
-    entries.forEach(e => { if((e.date||"") < from) return; const v = e.type==="out" ? -(Number(e.amount)||0) : (Number(e.amount)||0), t = byEntry[e.id]; let k, n = "", c = "";
-      if(e.motivo==="efectivo" || e.motivo==="corriente" || e.motivo==="traslado") k = "own";
-      else if(e.motivo==="ajuste" || e.source==="Reposición" || e.source==="Saldo inicial") k = "fix";
-      else if(WINDFALL_SRC.includes(e.source) || e.source==="Rakeback de la liga" || e.motivo==="arcade"){ k = "play"; n = /apuestas/i.test(e.source) ? "sports bets" : /casino/i.test(e.source) && !/p.ker/i.test(e.source) || e.motivo==="arcade" ? "the casino" : "poker"; }
-      else if(e.source==="Préstamo"){ k = "loan"; const l = loans.find(x => x.retiroId===e.id); n = l ? l.nombre : short(e.note).replace(/^loan to /i, ""); }
-      else if(e.type==="out"){ k = "spend"; n = short(t ? t.merchant : e.note); c = t ? cat(t) : "other"; }
-      else { k = "in"; n = e.source==="Otro" ? short(e.note) : e.source; }
-      out.push({i: "e" + e.id, t: Number(e.createdAt)||0, v, k, n, c}); });
-    spend.forEach(t => { if((t.date||"") < from || !spLive(t) || t.dupe || (t.savEntry && t.fromSav)) return; const usd = t.bank==="usd", bhd = !usd && (t.fromSav || t.bank==="bhd" || t.source==="bhd"); let v = 0, k = "spend", n = short(t.merchant), c = cat(t);
-      if(bhd || spIsCashOut(t) || spIsDep(t) || spIsCashIn(t) || t.own) return;   /* already in entries, or his own money changing place */
-      if(usd) v = -spAmt(t);
-      else if(spIsManual(t)) v = eff("cash", t.date, t.ts) ? -spAmt(t) : 0;
-      else if(spIsCard(t) || spIsTransfer(t)) v = eff("pop", t.date, t.ts) ? -(spIsTransfer(t) ? Number(t.amount)||0 : spAmt(t)) : 0;
-      else if(spIsIn(t)){ k = "in"; c = ""; v = eff("pop", t.date, t.ts) ? spAmt(t) : 0; }
-      out.push({i: "s" + t.id, t: Number(t.ts)||0, v, k, n, c, usd}); });
-    const land = (id, d, ts, m, dest, who) => { if((d||"") >= from && (dest==="pop" || dest==="cash")) out.push({i: id, t: Number(ts)||0, v: eff(dest, d, ts) ? Number(m)||0 : 0, k: "in", n: who||"", c: ""}); };
-    pagos.forEach(x => { if(!(x.panel && x.destino==="pop" && inByMail(x))) land("p" + x.id, x.fecha, x.createdAt, x.monto, x.destino, x.nombre); });
-    loans.forEach(l => (Array.isArray(l.cuotasPagadas) ? l.cuotasPagadas : []).forEach((q, j) => land("l" + l.id + j, q.fecha, q.ts, q.monto, q.destino, l.nombre)));
-    return out;
-  }
   /* where the money came from: BHD, Popular or cash (same rule for the split and the Transactions filters) */
   const spIsBhd = t => (t.fromSav && t.bank!=="usd") || t.bank==="bhd", spIsCash = t => !spIsBhd(t) && t.bank!=="usd" && (spIsManual(t)||spIsCashIn(t));
   const spAcct = t => spIsBhd(t) ? "sav" : spIsCash(t) ? "cash" : "pop";
@@ -7179,8 +7124,6 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
 
   /* ---- Dec 14 (Marco): one Edit button per area; pick the line, then change it. No more asking Claude to edit plans. ---- */
   const edClose = () => { const o = $("whySheet"); if(o) o.remove(); };
-  /* Dec 23 (Marco): tap "3 days later" to see why. Short sheet, same look as the other panels */
-  window.__dateWhy = (title, sub, lines) => edSheet(`<div class="rv">${rvTop(title, spEsc(sub))}<div class="dw">${lines.map(l => `<p${l[3] ? ' class="tt"' : ""}><b>${spEsc(l[0])}</b><em class="num">${spEsc(l[2]||"")}</em>${l[1] ? `<span>${spEsc(l[1])}</span>` : ""}</p>`).join("")}</div><button class="wx" data-a="x">Close</button></div>`, () => {});
   function edSheet(html, onClick){ edClose(); const w = document.createElement("div"); w.id = "whySheet"; w.innerHTML = `<div class="ws we">${html}</div>`; document.body.appendChild(w);
     w.onclick = async ev => { if(ev.target === w){ w.remove(); return; } const b = ev.target.closest("button"); if(!b || !b.dataset.a) return; if(b.dataset.a === "x"){ w.remove(); return; }
       if(b._busy) return; const sv = b.dataset.a === "save"; if(sv) window.PBtn.go(b);
@@ -7225,7 +7168,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     for(const id of (u.p||[])) await db.collection("pagos").doc(id).delete();
     if(u.usd !== undefined){ if(u.usd === null) await db.doc("spendMeta/usdAccount").delete(); else await db.doc("spendMeta/usdAccount").set(u.usd); }
     if(u.cfg) await db.doc("config/main").update({deudas:u.cfg});
-    rcPut(rcGet().filter(x => x.k !== k)); try{ localStorage.removeItem("pato-gd2-" + ((window.MP_ME||{}).uid || "x")); }catch(e){} try{ render(); }catch(e){ console.error(e); }
+    rcPut(rcGet().filter(x => x.k !== k)); try{ render(); }catch(e){ console.error(e); }
     toast("Undone", rec.n + " · " + rec.a + " is back in Expected income");
   };
   window.__upRecv = (o, li) => { if(!db) return; const who = lbl(o.fuente), isU = Number(o.usd) > 0, def = isU ? Number(o.usd) : Number(o.monto) > 0 ? Math.round(o.monto*100)/100 : "";
@@ -8233,15 +8176,16 @@ TRACKER DATA:
     (() => { try{ const h = JSON.parse(localStorage.getItem(HK) || "null"); if(!h || h.u !== meUid || h.cur !== (PCUR.usd() ? "USD" : "DOP")) return;
       heroIds.forEach(id => { const el = $(id), v = h.h && h.h[id]; if(!el || !(v > 0)) return; el.style.minHeight = v + "px"; if(id === "savSplit") el.hidden = false; });
       if(loaded.entries) return;
-      if(h.saved) $("saved").textContent = h.saved;
+      if(h.saved){ $("saved").textContent = h.saved; heroHeld = !!h.pct; }
+      if(heroHeld && h.pj) $("proj").innerHTML = h.pj;
       if(h.pct){ $("pctBase").textContent = h.pct; $("pctFill").textContent = h.pct; $("pct").style.setProperty("--p", h.p + "%"); $("barFill").style.width = h.p + "%"; }
     }catch(_){} })();
     function heroKeep(){
       if(!(loaded.entries && loaded.config)) return;
       if(!heroLive){ heroLive = true; heroIds.forEach(id => { const el = $(id); if(el) el.style.minHeight = ""; }); }
-      requestAnimationFrame(() => { window.__patoLive = true; try{ const h = {}; heroIds.forEach(id => { const el = $(id); h[id] = el && !el.hidden ? el.offsetHeight : 0; });
+      requestAnimationFrame(() => { window.__patoLive = true; if(!window.__patoReady()) return; try{ const h = {}; heroIds.forEach(id => { const el = $(id); h[id] = el && !el.hidden ? el.offsetHeight : 0; });
         const f = window.__patoFacts || {}, p = parseFloat($("pct").style.getPropertyValue("--p")) || 0;
-        localStorage.setItem(HK, JSON.stringify({u: meUid, cur: PCUR.usd() ? "USD" : "DOP", h, saved: typeof f.saved === "number" ? fmt(f.saved) : "", pct: $("pctBase").textContent, p})); }catch(_){} });
+        localStorage.setItem(HK, JSON.stringify({u: meUid, cur: PCUR.usd() ? "USD" : "DOP", h, saved: typeof f.saved === "number" ? fmt(f.saved) : "", pct: $("pctBase").textContent, p, pj: $("proj").innerHTML})); }catch(_){} });
     }
     const renderSpendSoon = () => { if(sT) return; sT = setTimeout(() => { sT = 0; try{ renderSpend(); }catch(e){ console.error(e); } }, 40); };
     db.doc("prefs/ui").onSnapshot(s => { try{ if(s.exists && s.data().pal) window.__mpSetPal(s.data().pal); }catch(e){} }, ()=>{});
@@ -11171,8 +11115,6 @@ html:root[data-palette="goyards"] .tabs button[aria-selected=true]{box-shadow:0 
 .hito span{display:block;line-height:1.3;margin-top:2px}
 @media (max-width:520px){.hero .hito span{font-size:.6875rem}}
 /* 6. since-yesterday chip: green money chip */
-html:root[data-palette="goyards"] .since{background:rgba(166,233,194,.12);color:#A6E9C2;box-shadow:inset 0 0 0 1px rgba(166,233,194,.18)}
-html:root[data-palette="goyards"] .since.neg{background:rgba(255,184,170,.12);color:#FFB8AA;box-shadow:inset 0 0 0 1px rgba(255,184,170,.18)}
 .num,.stat b,.hito b{font-variant-numeric:lining-nums tabular-nums}
 /* duck tip: narrower so it covers less */
 #pdBub{max-width:min(215px,58vw)}
@@ -11277,117 +11219,44 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
 @media (prefers-reduced-motion:reduce){.pk-arr,.pk-land .lc{transition:opacity .25s}li.pk-newrow,.pk-land.on .ring{animation:none}}
 </style>
 <style id="pato-feel-css">
-.pk-dl{position:absolute;z-index:3;right:12px;padding:3px 10px;border-radius:999px;font-size:.6875rem;font-weight:700;letter-spacing:.01em;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
-.pk-dl.on{opacity:1;transform:none}
-.pk-dl.good{background:rgba(127,209,168,.16);color:#7FD1A8;border:1px solid rgba(127,209,168,.35)}
-.pk-dl.bad{background:rgba(255,184,170,.14);color:#FFB8AA;border:1px solid rgba(255,184,170,.32)}
 </style>
 <style id="pato-gd2-css">
-.pk-gd{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 11px;border-radius:999px;font-size:.8125rem;font-weight:600;letter-spacing:.01em;background:rgba(120,200,140,.14);color:#8fd6a0;border:1px solid rgba(120,200,140,.28);animation:pkGdIn .7s cubic-bezier(.2,.8,.2,1)}
-.pk-gd.late{background:rgba(200,170,110,.12);color:#cdb98a;border-color:rgba(200,170,110,.25)}
-.pk-gd i{font-style:normal;display:inline-block;animation:pkGdNudge 1.1s ease-out .3s 1}
-.pk-gd[data-still],.pk-gd[data-still] i{animation:none}
-#pkGd{cursor:pointer;-webkit-tap-highlight-color:transparent}#pkGd u{text-decoration:none;opacity:.7;font-size:.75rem;margin-left:2px;border-bottom:1px dotted currentColor}
-#whySheet .dw{position:relative;margin:14px 0 6px}#whySheet .dw p{margin:0 0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:baseline;color:var(--ink)}#whySheet .dw em{font-style:normal;font-size:16px;font-weight:600}#whySheet .dw p.tt{border-top:1px solid rgba(255,255,255,.12);padding-top:12px}#whySheet .dw b{font-size:16px;font-weight:700}#whySheet .dw span{font-size:14px;color:var(--muted);line-height:1.4}
-@keyframes pkGdIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
-@keyframes pkGdNudge{0%{transform:translateX(0)}40%{transform:translateX(-5px)}100%{transform:none}}
 .pk-react{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:60;transform:translate(-50%,-12px) scale(.92);opacity:0;pointer-events:none;padding:11px 18px;border-radius:16px;background:rgba(18,26,22,.94);color:#f3efe3;border:1px solid rgba(255,255,255,.14);font-size:1rem;font-weight:600;text-align:center;max-width:86vw;box-shadow:var(--sh2);transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .25s}
 .pk-react small{display:block;font-weight:400;font-size:.8125rem;opacity:.7;margin-top:2px}
 .pk-react.on{opacity:1;transform:translate(-50%,0) scale(1)}
 .pk-react.big{border-color:#d9b867;box-shadow:0 0 0 1px rgba(217,184,103,.5),0 10px 36px rgba(217,184,103,.35)}
 .pk-react.rare{background:linear-gradient(135deg,#2a2412,#171a14);border-color:#e8c872;color:#f7dd9a;box-shadow:0 0 0 1px rgba(232,200,114,.7),0 0 44px rgba(232,200,114,.45)}
-@media (prefers-reduced-motion:reduce){.pk-gd,.pk-gd i{animation:none}.pk-react{transition:opacity .25s}}
+@media (prefers-reduced-motion:reduce){.pk-react{transition:opacity .25s}}
 </style>
 <script id="pato-gd2-js">
 (function(){
   var $ = function(i){ return document.getElementById(i); };
   var proj = $("proj"), pane = $("p-savings"); if(!proj) return;
-  var KK = function(){ return "pato-gd2-" + (((window.MP_ME||{}).uid) || "x"); };
-  var last = null, ld = function(){ try{ return JSON.parse(localStorage.getItem(KK())||"null"); }catch(e){ return null; } };
-  var sv = function(o){ try{ localStorage.setItem(KK(), JSON.stringify(o)); }catch(e){} };
-  var dd = function(a,b){ return Math.round((new Date(b+"T12:00") - new Date(a+"T12:00"))/864e5); };
+  var base = null, since = 0;
   var fm = function(n){ try{ return "RD$" + Math.round(n).toLocaleString("en-US"); }catch(e){ return "RD$" + Math.round(n); } };
   var pick = function(a){ return a[Math.floor(Math.random()*a.length)]; };
-  var tdy = function(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
-  /* Dec 24 (Marco: "more direct: you lost in stocks, you spent, you played, you won"). One sentence with what happened, then the amounts, which add up to the change in the total. No pace arithmetic.
-     Each snapshot keeps the logged things it knew (i), the stocks (ib) and the dollar account (usd); a move is what is new on the other side. A move saved before that is worked out from the logged entries */
-  var ON = {gas: "your car", food: "food", sport: "tennis and the club", out: "going out", subs: "subscriptions", rides: "rides", health: "the pharmacy", family: "family", needs: "essentials", shopping: "things you wanted", gifts: "gifts", errands: "errands", fees: "fees"};
-  function sg(n){ return (n < 0 ? "-" : "+") + fm(Math.abs(n)); }
-  function mv(days){ try{ return window.__goalProj.moves(days) || []; }catch(e){ return []; } }
-  function known(){ var o = {}; mv(12).forEach(function(m){ o[m.i] = Math.round(m.v); }); return o; }
-  function uniq(l, f){ var o = []; l.forEach(function(m){ var x = f(m); if(x && o.indexOf(x) < 0) o.push(x); }); return o; }
-  function list(a){ return a.length > 3 ? a.slice(0, 2).join(", ") + " and " + (a.length - 2) + " more" : a.join(", "); }
-  function causes(st){ var a = st.from, b = st.to || st.p, net = b.t - a.t, its = [], stocks = 0, usd = 0, sure = true;
-    if(a.i && b.i){ mv(14).forEach(function(m){ if(!(m.i in b.i)) return; var v = b.i[m.i] - (a.i[m.i] || 0); if(v && (m.i in a.i ? a.i[m.i] !== 0 : true)) its.push({v: v, k: m.k, n: m.n, c: m.c, usd: m.usd}); });
-      stocks = (b.ib || 0) - (a.ib || 0); usd = (b.usd || 0) - (a.usd || 0);
-      if(stocks * usd < 0 && Math.min(Math.abs(stocks), Math.abs(usd)) > 30000){ stocks += usd; usd = 0; }   /* dollars wired to IBKR: his own money changing place */
-      its.forEach(function(m){ if(m.usd) usd -= m.v; }); }
-    else { var t0 = new Date(a.day + "T00:00").getTime(), c = mv(14).filter(function(m){ return m.v && m.k !== "own" && m.t >= t0 && m.t <= (st.to ? (st.ts || 0) + 6e4 : Date.now()); }).sort(function(x, y){ return y.t - x.t; }), one = c.filter(function(m){ return Math.abs(m.v - net) < 1.5; })[0], sum = 0, k;
-      if(one) its = [one]; else { for(k = 0; k < c.length; k++){ sum += c[k].v; if(Math.abs(sum - net) < 1.5){ its = c.slice(0, k + 1); break; } } if(!its.length) sure = Math.abs(net) < 50; } }
-    var g = {}, rows = []; its.forEach(function(m){ if(m.k === "own" || m.k === "fix") return; (g[m.k] = g[m.k] || []).push(m); });
-    Object.keys(g).forEach(function(k){ var l = g[k].sort(function(x, y){ return Math.abs(y.v) - Math.abs(x.v); }), v = Math.round(l.reduce(function(x, m){ return x + m.v; }, 0)), names = uniq(l, function(m){ return m.n; }), cats = uniq(l, function(m){ return ON[m.c] || "?"; }), m = fm(Math.abs(v)), h;
-      if(!v && k !== "play") return;
-      if(k === "spend") h = "You spent " + m + (cats.length === 1 && cats[0] !== "?" ? " on " + cats[0] : names.length === 1 ? " at " + names[0] : "");
-      else if(k === "play") h = (v < 0 ? "You lost " : "You won ") + m + (names.length === 1 ? (names[0] === "the casino" ? " at " : names[0] === "poker" ? " at " : " on ") + names[0] : " playing");
-      else if(k === "loan") h = v < 0 ? "You lent " + (names.length === 1 ? names[0] + " " : "") + m : (names.length === 1 ? names[0] + " paid you " : "You were paid back ") + m;
-      else h = m + " came in" + (names.length === 1 ? " from " + names[0] : "");
-      rows.push({k: k, v: v, h: h, t: k === "spend" ? "Spending" : k === "play" ? (v < 0 ? "Lost playing" : "Won playing") : k === "loan" ? (v < 0 ? "Lent" : "Paid back to you") : "Came in", s: k === "play" ? list(names).replace(/^./, function(x){ return x.toUpperCase(); }) : list(names)}); });
-    stocks = Math.round(stocks); usd = Math.round(usd);
-    if(Math.abs(stocks) >= 1) rows.push({k: "stocks", v: stocks, h: "Your stocks " + (stocks < 0 ? "fell " : "rose ") + fm(Math.abs(stocks)), t: "Stocks", s: ""});
-    if(Math.abs(usd) >= 1) rows.push({k: "usd", v: usd, h: "Your dollar account went " + (usd < 0 ? "down " : "up ") + fm(Math.abs(usd)), t: "Dollar account", s: ""});
-    var rest = net - rows.reduce(function(x, r){ return x + r.v; }, 0);
-    if(sure && Math.abs(rest) >= 1) rows.push({k: "fix", v: rest, h: "A balance was corrected by " + fm(Math.abs(rest)), t: "Balance correction", s: ""});
-    rows.sort(function(x, y){ return Math.abs(y.v) - Math.abs(x.v); });
-    return {rows: rows, net: net, sure: sure}; }
-  function why(st){ var a = st.from, b = st.to || st.p, n = Math.abs(st.delta), later = st.delta > 0, dl = n + " day" + (n > 1 ? "s" : "") + (later ? " later" : " sooner"), sub = "That moved your date " + dl + ".";
-    if(!a || !b) return {head: "Your date moved " + dl, sub: "Pato has no numbers from before this move.", rows: []};
-    if(a.meta !== b.meta) return {head: "You changed your goal", sub: "From " + fm(a.meta) + " to " + fm(b.meta) + ". " + sub, rows: []};
-    var w = causes(st), r = w.rows, top = r.filter(function(x){ return later ? x.v < 0 : x.v > 0; })[0], out = r.map(function(x){ return [x.t, x.s, sg(x.v)]; }), tot = ["Your total", "", w.net ? sg(w.net) : fm(0), 1];
-    if(r.length > 1) out.push(tot);
-    if(!w.sure) return {head: "Your total went " + (w.net < 0 ? "down " : "up ") + fm(Math.abs(w.net)), sub: sub + " Pato was not keeping the reasons yet.", rows: []};
-    if(Math.abs(w.net) < 50 && (!top || Math.abs(top.v) < 500)) return {head: later ? "No new money came in" : "Almost nothing changed", sub: later ? "The date moves back a little every day you don't save. This time, " + dl + "." : sub, rows: r.length ? out : []};
-    if(later && w.net > 0) return {head: "Only " + fm(w.net) + " more than before", sub: "That is less than you usually save, so your date moved " + dl + ".", rows: out};
-    return {head: (top || r[0]).h, sub: r.length > 1 ? "With everything else below, your date moved " + dl + "." : sub, rows: out}; }
-  window.__whyMove = why;
   var el = document.createElement("div"); el.className = "pk-react"; el.setAttribute("aria-hidden","true"); document.body.appendChild(el);
-  function react(gain, days, rate, total){
+  function react(gain, rate, total){
     /* Dec 21: the gold one used to be a 1 in 10 lottery; now it only shows when a deposit crosses a 50k mark */
     var step = Math.floor(total/50000), gold = step > Math.floor((total - gain)/50000), per = rate > 0 ? gain/rate : 0, tier = per >= 3 || gain >= 25000 ? "big" : per >= 0.7 ? "mid" : "small", cls = "", t = "";
     if(gold){ cls = "rare"; t = step*50 >= 1000 ? (step/20) + "M. You made it." : "You passed " + step*50 + "k"; }
     else if(tier === "big"){ cls = "big"; t = pick(["Big one. The goal just moved.","That's a real chunk","Now we're talking"]); }
     else if(tier === "mid"){ t = pick(["Solid","That adds up","Right on track"]); }
     else { t = pick(["Every peso counts","Small and steady","Noted"]); }
-    var sub = days > 0 ? days + " day" + (days>1?"s":"") + " sooner" : fm(gain) + " in";
+    var sub = fm(gain) + " in";
     el.className = "pk-react " + cls; el.innerHTML = t + "<small>" + sub + "</small>"; void el.offsetWidth; el.classList.add("on");
     try{ if(window.__patoTick) window.__patoTick(); }catch(e){}
     clearTimeout(react.t); react.t = setTimeout(function(){ el.classList.remove("on"); }, rare(cls) ? 3600 : 2600);
   }
   function rare(c){ return c.indexOf("rare") >= 0 || c.indexOf("big") >= 0; }
-  function chip(c){
-    var g = $("pkGd"); if(!c || !c.delta){ if(g) g.remove(); return; }
-    if(!g){ g = document.createElement("div"); g.id = "pkGd"; proj.appendChild(g); setTimeout(function(){ g.setAttribute("data-still", ""); }, 1700); }   /* its entrance plays once, not on every visit to the tab */
-    var n = Math.abs(c.delta), sooner = c.delta < 0;
-    var key = c.delta + ":" + c.d; if(g.dataset.k === key) return; g.dataset.k = key;
-    g.className = "pk-gd num" + (sooner ? "" : " late");
-    g.innerHTML = " &middot; " + n + " day" + (n>1?"s":"") + (sooner ? " sooner" : " later") + " <u>why</u>"; g.setAttribute("role", "button"); g.tabIndex = 0;
-    if(!g._w){ g._w = 1; g.onclick = function(ev){ ev.stopPropagation(); var s = ld() || {}; if(!s.delta || !window.__dateWhy) return; var w = why(s); window.__dateWhy(w.head, w.sub, w.rows); }; }
-  }
-  /* a move is saved only once the numbers have settled: while the app opens, the total is built up piece by piece, and those steps are not moves */
-  var setl = 0, liveAt = 0;
-  function save(){ setl = 0; var gp = window.__goalProj; if(!gp || !(window.MP_ME||{}).uid) return; if(!window.__patoLive || !liveAt || Date.now() - liveAt < 3500){ if(window.__patoLive && !liveAt) liveAt = Date.now(); setl = setTimeout(save, 700); return; }
-    var st = ld() || {}, d = gp.date, delta = st.d && d ? dd(st.d, d) : 0, snap = {t: Math.round(gp.total), r: gp.rate, day: tdy(), meta: gp.meta, ib: gp.ib || 0, usd: gp.usd || 0, i: known()};
-    if(d){ if(delta) st = {d: d, delta: delta, ts: Date.now(), from: st.p || null, to: snap, p: snap}; else { st.d = d; if(!st.p || !st.p.i || st.p.t !== snap.t || st.p.day !== snap.day) st.p = snap; } sv(st); }
-    chip(st.delta ? {delta: st.delta, d: st.d} : null); }
+  /* Dec 24 (Marco: just the expected date, nothing about it moving). This only cheers money that comes in while he is looking: never a stock price moving, never the total being put together as the app opens */
+  document.addEventListener("visibilitychange", function(){ since = 0; });
   function tick(){
-    var gp = window.__goalProj; if(!gp || !(window.MP_ME||{}).uid) return;
-    var st = ld() || {}, d = gp.date;
-    if(st.delta && Date.now() - (st.ts||0) > 36e5*30){ st = {d: st.d, p: st.p}; sv(st); }
-    chip(st.delta ? {delta: st.delta, d: st.d} : null); clearTimeout(setl); setl = setTimeout(save, 1200);
-    if(last != null && gp.total > last + 0.5 && window.__patoLive && liveAt && Date.now() - liveAt >= 3500 &&   /* not for the total being put together as the app opens */ pane && !pane.hidden){
-      var days = st.d && d ? Math.max(0, -dd(st.d, d)) : 0;
-      react(gp.total - last, days, gp.rate, gp.total);
-    }
-    last = gp.total;
+    var gp = window.__goalProj; if(!gp || !(window.MP_ME||{}).uid || !window.__patoLive || !window.__patoReady || !window.__patoReady()) return;
+    if(!since) since = Date.now();
+    var own = gp.total - (gp.ib || 0);
+    if(base != null && own > base + 0.5 && Date.now() - since >= 3500 && pane && !pane.hidden && !document.hidden) react(own - base, gp.rate, gp.total);
+    base = own;
   }
   new MutationObserver(tick).observe(proj, {childList: true, characterData: true, subtree: true});
   tick();
@@ -11474,34 +11343,6 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     warn: function(){ tone(300, 0, .22, .05, "triangle"); tone(240, .12, .28, .045, "triangle"); }
   };
   window.__patoSound = function(n){ try{ if(muted()) return; wake(); if(SOUNDS[n]) SOUNDS[n](); }catch(e){} };
-  // ---------- changed since you last looked: a small chip on the big number when it moved since your last visit ----------
-  var T = [{id: "saved", tab: "savings", good: 1, cur: "RD$", host: "s-goal", top: 14, right: 56}, {id: "spTotal", tab: "spending", good: -1, cur: "RD$", mid: 1}, {id: "stVal", tab: "stocks", good: 1, cur: "US$", mid: 1}];
-  var numOf = function(s){ s = String(s || ""); if(/\d\s*[kKmMbB]\b/.test(s)) return null; var m = s.replace(/[−–]/g, "-").match(/-?\d[\d,]*(\.\d+)?/); return m ? parseFloat(m[0].replace(/,/g, "")) : null; };
-  var K = function(id){ return "pato-ls-" + uid() + "-" + id; };
-  var short = function(n, cur){ var a = Math.abs(n); return cur + (a >= 10000 ? (a / 1000).toFixed(a >= 100000 ? 0 : 1).replace(/\.0$/, "") + "k" : Math.round(a).toLocaleString("en-US")); };
-  function look(t, tries){
-    var el = $(t.id), pane = $("p-" + t.tab); if(!el || !pane || pane.hidden || !uid()) return;
-    if(!window.__patoLive || !el.offsetParent){ if((tries || 0) < 12) setTimeout(function(){ look(t, (tries || 0) + 1); }, 700); return; }
-    var n = numOf(el.textContent); if(n == null || (n === 0 && el.textContent.indexOf("—") >= 0)) { if((tries || 0) < 12) setTimeout(function(){ look(t, (tries || 0) + 1); }, 700); return; }
-    var st = null; try{ st = JSON.parse(localStorage.getItem(K(t.id)) || "null"); }catch(e){}
-    var now = Date.now();
-    if(!st){ try{ localStorage.setItem(K(t.id), JSON.stringify({v: n, at: now})); }catch(e){} return; }
-    if(now - st.at < 20 * 60e3) return;   // same visit: keep the old baseline
-    var d = n - st.v; try{ localStorage.setItem(K(t.id), JSON.stringify({v: n, at: now})); }catch(e){}
-    if(Math.abs(d) < Math.max(1, Math.abs(st.v) * 0.002)) return;
-    var host = (t.host && $(t.host)) || el.offsetParent || el.parentNode, old = host.querySelector(".pk-dl[data-for='" + t.id + "']"); if(old) old.remove();
-    if(getComputedStyle(host).position === "static") host.style.position = "relative";
-    var c = document.createElement("span"); c.className = "pk-dl " + ((d > 0) === (t.good > 0) ? "good" : "bad"); c.dataset.for = t.id;
-    c.textContent = (d > 0 ? "▲ " : "▼ ") + short(d, t.cur) + (t.mid ? "" : " since last look"); c.title = "Since you last looked"; if(t.host){ c.style.top = t.top + "px"; c.style.right = t.right + "px"; } else c.style.top = t.mid ? (c.style.right = "36px", el.offsetTop + Math.max(0, (el.offsetHeight - 24) / 2)) + "px" : Math.max(2, el.offsetTop - 24) + "px";
-    host.appendChild(c); requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.classList.add("on"); }); });
-    setTimeout(function(){ c.classList.remove("on"); setTimeout(function(){ c.remove(); }, 600); }, 6000);
-  }
-  function lookAll(tab){ T.forEach(function(t){ if(t.tab === tab) look(t, 0); }); }
-  window.__patoLookAll = lookAll;
-  var nav = document.querySelector(".tabs"), last = null;
-  function curTab(){ var s = nav && nav.querySelector('[data-tab][aria-selected="true"]'); return s ? s.dataset.tab : null; }
-  if(nav) new MutationObserver(function(){ var t = curTab(); if(t && t !== last){ last = t; setTimeout(function(){ lookAll(t); }, 500); } }).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]});
-  setTimeout(function(){ last = curTab(); if(last) lookAll(last); }, 1200);
 })();
 </script>
 <script id="pato-drag-js">
@@ -11954,7 +11795,6 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
 #pondTx i.o{color:rgba(255,255,255,.66)}#pondTx i.b{color:rgba(255,255,255,.82)}#pondTx i.l{transform:none}#pondTx i.pnf{font-weight:700;font-size:10px;color:#1A1405}#pondTx i.pnf.s{font-size:8.5px}
 #s-goal>#pondCv,#s-goal>#pondBg{position:absolute;z-index:0;left:0;top:0;width:100%;display:block;pointer-events:none}
 #s-goal>#palBtn.in-card{position:absolute!important;background:rgba(0,0,0,.2)!important;color:#fff!important}
-#s-goal>.pk-dl{position:absolute}
 #s-goal>h1{order:0;color:rgba(255,255,255,.86)!important;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 #s-goal>.pct{order:1;align-self:flex-start;color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.28)}
 #s-goal>.pct .fill{display:none!important}
@@ -11973,14 +11813,11 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
 .acc-r:active{opacity:.6}.acc-r .bk{width:24px;height:24px;border-radius:50%;margin:0}.acc-r>i:not(.bk){width:9px;height:9px;border-radius:50%;justify-self:center}
 .acc-r .cashb{background:#2E7D4F;display:inline-flex;align-items:center;justify-content:center}.acc-r .cashb svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .acc-r span{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acc-r b{color:var(--ink);font-weight:700}.acc-r>small{color:var(--muted);font-size:.8125rem;text-align:right}
-#proj #pkGd{display:inline;margin:0;padding:0;border:0;background:none;font-size:inherit;color:#7FD6A0;font-weight:600}#proj #pkGd.late{color:#cdb98a}
 #netSplit .nw-tap{cursor:pointer}#netSplit .nw-tap:active{opacity:.6}
-#s-goal>.since{order:3;align-self:flex-start;background:rgba(4,20,15,.5)!important}
 #s-goal>#pond{order:4;height:198px;margin:0 -22px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #s-goal>#left{order:5;margin-top:6px;font-size:1rem}
 #s-goal>#proj{order:6;background:none!important;border:0!important;padding:0!important;margin:2px 0 0!important;font-size:.875rem;color:var(--muted)}
 #s-goal>#proj b{color:var(--ink);font-weight:600}
-#s-goal>#pkGd{order:7;align-self:flex-start}
 #s-goal>#watchLine{order:7}#s-goal:has(>#watchLine:not([hidden]))>#pond{min-height:170px}#s-goal>#needsCard{order:8}
 #s-goal>#savSplit{order:9;margin:16px 0 0!important}
 html #s-goal.hero{padding-bottom:20px!important}
@@ -12009,7 +11846,6 @@ html #s-goal.hero{padding-bottom:20px!important}
 #pondTip.on{opacity:1;transform:none;pointer-events:auto}
 #pondTip small{font-weight:500;opacity:.75;margin-left:6px;font-size:.8125rem}
 @media (prefers-reduced-motion:reduce){#pondDuck.hop .pd-b,#pondDuck.nod .pd-h,#pondDuck.quack .pd-lo{animation:none}#pondTip{transition:none}}
-@media (max-height:830px){#s-goal>#pond{flex-basis:194px;min-height:194px}#s-goal>#accList{margin-top:0}}   /* the pill keeps its place, so shorter screens give it the room from the gap above the accounts */
 </style>
 <script id="pato-pace-js">
 /* Dec 24 (Marco: "if you have a change that will make it smoother, do it"): the three scenes move at 60 pictures a second instead of 30.
@@ -12912,7 +12748,7 @@ body.on-stk #pdPeek,body.on-stk #pdBub{display:none!important}
 </script>
 <style id="pato-digits-css">
 /* Dec 24 (Marco's reel): amounts that change under his finger or stand in a list have digits of one width, so nothing shifts when a 1 becomes an 8 and columns line up. Inter has these figures; Playfair as served does not, so the serif totals keep rolling in fixed slots (pato-grow-js). Dates and sentences keep normal spacing. */
-html :is(#trS,#since,#since *,#stCashAmt,.pl-head small,.powed small,.powed .phold,#p-loans .lc>.l1 .a,.cr-p *,.acc-r>*,#stList .cash,.st-dn,#p-trends .num *){font-variant-numeric:lining-nums tabular-nums}
+html :is(#trS,#stCashAmt,.pl-head small,.powed small,.powed .phold,#p-loans .lc>.l1 .a,.cr-p *,.acc-r>*,#stList .cash,.st-dn,#p-trends .num *){font-variant-numeric:lining-nums tabular-nums}
 </style>
 <style id="pato-life-css">
 /* Dec 24: Pato's own movement and expressions are posed by pato-life-js (one set of numbers, springs), not by separate CSS moves. His place on the scene never changes. */
@@ -13141,13 +12977,20 @@ html :is(#trS,#since,#since *,#stCashAmt,.pl-head small,.powed small,.powed .pho
     if(window.__patoTick && n && o.tick) try{ window.__patoTick(); }catch(e){}
     o.t = setTimeout(function(){ off(o); }, end + 40);
   }
+  var openAt = Date.now(), readyAt = 0;
+  function ready(){ return !!window.__patoLive && (!window.__patoReady || window.__patoReady()); }
+  function quiet(){ if(!readyAt && ready()) readyAt = Date.now(); return !readyAt || Date.now() - readyAt < 6000 || Date.now() - openAt < 6000; }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) openAt = Date.now(); });
   function changed(o){
     var el = o.el, now = el.textContent; if(now === o.base){ if(o.held){ off(o); o.held = 0; } return; }
     var a = val(o.base), b = val(now), hid = document.documentElement.classList.contains("pato-discreet");
     if(!a || b == null || a === b || shape(o.base) !== shape(now) || hid || RM() || !el.isConnected || !el.getClientRects().length || document.hidden || (o.skip && o.skip())){ off(o); o.held = 0; o.base = now; return; }
     off(o); try{ build(o, o.base, now); }catch(e){ off(o); o.base = now; return; }
     /* figures arrive in pieces when the app opens: hold the old number until they settle, then roll once */
-    if(!o.held) o.held = Date.now(); (function wait(){ o.t = setTimeout(function(){ if(!window.__patoLive && Date.now() - o.held < 4000) return wait(); run(o); }, window.__patoLive ? 40 : 240); })();   /* once the app is live a changed number starts rolling at once, not a quarter second later */
+    if(!o.held) o.held = Date.now();
+    /* Dec 24 (Marco): on opening or coming back, no number is seen running up or down: the last one stays until every account is in, then the real one is simply there */
+    if(quiet()){ (function wait(){ o.t = setTimeout(function(){ if(!ready() && Date.now() - o.held < 6000) return wait(); off(o); o.held = 0; o.base = o.el.textContent; }, 240); })(); return; }
+    o.t = setTimeout(function(){ run(o); }, 40);   /* once the app is live a changed number starts rolling at once */
   }
   function watch(host, pick, opt){ if(!host) return; var o = opt || {}; o.el = pick(); o.base = o.el ? o.el.textContent : ""; live.push(o);
     new MutationObserver(function(){ var e = pick(); if(!e) return; if(e !== o.el){ if(o.el) off(o); o.el = e; } changed(o); }).observe(host, {childList: true}); }
