@@ -48,7 +48,7 @@
       await db.doc("invest/ibkr").update({ posiciones: pos, bench: bench, hist: h.slice(-400), at: new Date(latest * 1000).toISOString().replace(/\.\d+Z$/, "Z") });
       if (!silent) toast("Stock prices updated");
     } catch (e) {
-      console.warn("refresh", e);
+      console.warn("refresh", e); if (!silent) window.__syncOk = false;
       if (silent && String(e.message) !== "key") return;
       if (String(e.message) === "key") { key = null; toast("That stock key didn’t work", "Paste it again", true); }
       else toast("Couldn’t refresh prices", "Try again in a minute", true);
@@ -89,10 +89,10 @@
     if (working) { $("saGmT").textContent = "Reading bank emails…"; $("saGm").disabled = true; return; }
     if (watchAt) { $("saGmT").textContent = "Last updated " + tm(watchAt); $("saGm").disabled = false; } };
   $("saGm").onclick = async function(){
-    if (working) return; working = true; paint();
-    try { var j = await mail("/refresh"); working = false; stamp(j.watchAt || Date.now());
+    if (working) return; working = true; window.__syncOk = null; paint();
+    try { var j = await mail("/refresh"); working = false; window.__syncOk = !/not connected/.test(j.result || ""); stamp(j.watchAt || Date.now()); paint();
       toast(/^[1-9]\d* alert/.test(j.result || "") ? "New bank activity logged" : j.result === "gmail not connected" ? "Gmail isn’t connected" : "Bank activity up to date", "", /not connected/.test(j.result || "")); }
-    catch (e) { working = false; paint(); toast("Couldn’t refresh", "Try again in a minute", true); }
+    catch (e) { working = false; window.__syncOk = false; paint(); toast("Couldn’t refresh", "Try again in a minute", true); }
   };
   setTimeout(function(){ mail("/status").then(function(j){ if (j && j.watchAt) stamp(j.watchAt); }).catch(function(){}); }, 2500);
   (async function(){
