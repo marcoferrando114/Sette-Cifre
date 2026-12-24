@@ -11,6 +11,8 @@
   var tt = null, toast = function(t, s, warn){ var el = $("toast"); if (!el) return;
     $("toastT").textContent = t; $("toastS").textContent = s || ""; $("toastUndo").hidden = true; el.classList.toggle("warn", !!warn);
     el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(function(){ el.classList.remove("on"); }, 3200); };
+  /* while he pulls to refresh the result goes in that same pill, not in a second one */
+  var say = function(t, s, warn, short, good){ if (window.__patoWorking) window.__patoMsg = { t: short || t, warn: !!warn, good: !!good }; else toast(t, s, warn); };
   var paint = function(){
     var a = ibkr && ibkr.at ? Date.parse(ibkr.at) : 0;
     $("saStT").textContent = a ? "Updated " + tm(a) : "Not updated yet";
@@ -41,18 +43,18 @@
       latest = Math.min(latest, Math.floor(Date.now() / 1000));
       // market closed: the saved prices (which include after-hours trades) are already newer than these quotes
       var have = d.at ? Date.parse(d.at) / 1000 : 0;
-      if (latest <= have) { if (!silent) toast("Prices are up to date", "Market is closed"); return; }
+      if (latest <= have) { if (!silent) say("Prices are up to date", "Market is closed", false, "Prices up to date"); return; }
       var v = Math.round(((d.cash || 0) + pos.reduce(function(t, p){ return t + (p.sh || 0) * p.precio; }, 0)) * 100) / 100;
       var h = (d.hist || []).filter(function(x){ return x && x.t != null && x.v != null; });
       if (!h.length || latest > h[h.length - 1].t + 600) h.push({ t: latest, v: v });
       else if (latest >= h[h.length - 1].t) h[h.length - 1] = { t: latest, v: v };
       await db.doc("invest/ibkr").update({ posiciones: pos, bench: bench, hist: h.slice(-400), at: new Date(latest * 1000).toISOString().replace(/\.\d+Z$/, "Z") });
-      if (!silent) toast("Stock prices updated");
+      if (!silent) say("Stock prices updated", "", false, "Prices updated", true);
     } catch (e) {
       console.warn("refresh", e); if (!silent) window.__syncOk = false;
       if (silent && String(e.message) !== "key") return;
-      if (String(e.message) === "key") { key = null; toast("That stock key didn’t work", "Paste it again", true); }
-      else toast("Couldn’t refresh prices", "Try again in a minute", true);
+      if (String(e.message) === "key") { key = null; say("That stock key didn’t work", "Paste it again", true, "Stock key didn’t work"); }
+      else say("Couldn’t refresh prices", "Try again in a minute", true, "Couldn’t update prices");
     } finally {
       busy = false; b.disabled = false; b.textContent = "Refresh"; paint();
     }
@@ -92,8 +94,9 @@
   $("saGm").onclick = async function(){
     if (working) return; working = true; window.__syncOk = null; paint();
     try { var j = await mail("/refresh"); working = false; window.__syncOk = !/not connected/.test(j.result || ""); stamp(j.watchAt || Date.now()); paint();
-      toast(/^[1-9]\d* alert/.test(j.result || "") ? "New bank activity logged" : j.result === "gmail not connected" ? "Gmail isn’t connected" : "Bank activity up to date", "", /not connected/.test(j.result || "")); }
-    catch (e) { working = false; window.__syncOk = false; paint(); toast("Couldn’t refresh", "Try again in a minute", true); }
+      var got = /^[1-9]\d* alert/.test(j.result || ""), off = /not connected/.test(j.result || "");
+      say(got ? "New bank activity logged" : off ? "Gmail isn’t connected" : "Bank activity up to date", "", off, got ? "New bank activity" : off ? "" : "Bank up to date", got); }
+    catch (e) { working = false; window.__syncOk = false; paint(); say("Couldn’t refresh", "Try again in a minute", true, "Couldn’t check your bank"); }
   };
   setTimeout(function(){ mail("/status").then(function(j){ if (j && j.watchAt) stamp(j.watchAt); }).catch(function(){}); }, 2500);
   (async function(){
