@@ -3868,6 +3868,8 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       const patch={nombre, monto, interes, fecha, cuotas: Math.max(paidList(l).length||1, Math.round(parseAmt(loanDraft.cuotas))||1), frecuencia: loanDraft.frecuencia||"mensual"};
       if(patch.cuotas>1 && paidList(l).length < patch.cuotas && l.pagado && nCuotas(l)>1) patch.pagado = false;
       if(l.pagado && loanDraft.cobradoEl) patch.cobradoEl = loanDraft.cobradoEl;
+      /* Dec 24 (Marco): renaming a loan made from a bank transfer teaches Pato that full bank name, so the next transfer to it goes straight to this person */
+      if(l.retiroId && nombre !== l.nombre){ try{ const r0 = entries.find(e=>e.id===l.retiroId), bn = r0 && /transfer to (.+?) ·/i.exec(r0.bhdInfo||""); if(bn && norm(bn[1]).split(/\s+/).length > 1){ const al = Object.assign({}, config.alias||{}); al[norm(bn[1])] = nombre; await db.doc("config/main").update({alias: al}); } }catch(e){ console.error(e); } }
       if(l.retiroId && !l.pagado){
         const r = entries.find(e=>e.id===l.retiroId);
         const cur = r ? r.amount : l.monto;
@@ -4938,17 +4940,19 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       if(!it.length && o.due) it = [{d:o.due, v:left}];
       it.sort((a,b) => a.d.localeCompare(b.d)).forEach(x => { const v = Math.min(x.v, left); if(v <= 0.5) return; left -= v; o.it.push({d:x.d, v}); });
     });
+    /* Dec 24 (Marco): one person = one row. A loan and an older debt with the same name join on the loan row; the debt's card moves inside it, totals add up */
+    Object.keys(P).filter(k => k[0] === "D" && P["L:" + k.slice(2)]).forEach(k => { const o = P["L:" + k.slice(2)], d = P[k]; o.owe += d.owe; o.hold += d.hold; o.it = o.it.concat(d.it).sort((a,b) => a.d.localeCompare(b.d)); o.both = true; delete P[k]; o.dk = k; });
     /* Marco Dec 22: no split by date up here, the list says it */
     $("owedSplit").innerHTML = `<div class="owhero"><span class="k">Owed to you</span><span class="v">${fmt(owedAll)}</span></div>`;
     // rows: next payment first, then no date, then on hold
     const ord = Object.values(P).map(o => ({o, key: (o.it.length ? "1" + o.it[0].d : o.owe - o.hold > 0.5 ? "2" : "3") })).sort((a,b) => a.key.localeCompare(b.key) || b.o.owe - a.o.owe).map(x => x.o.k);
     document.querySelectorAll("#people>.person,#debtPeople>.person").forEach(det => {
-      const o = P[det.dataset.pk]; if(!o) return;
+      const o = P[det.dataset.pk]; if(!o){ const L = P["L:" + det.dataset.pk.slice(2)]; if(det.dataset.pk[0] === "D" && L && L.dk === det.dataset.pk){ det.hidden = true; const lr = [...document.querySelectorAll("#people>.person")].find(x => x.dataset.pk === L.k), lb = lr && lr.querySelector(".pbody"), db0 = det.querySelector(".pbody"); if(lb && db0) [...db0.children].forEach(c => lb.appendChild(c)); } return; }
       det.style.order = ord.indexOf(o.k); det.hidden = false; det.classList.toggle("hold", !o.it.length && o.owe - o.hold <= 0.5);
       const nx = o.it[0], one = nx && Math.abs(nx.v - o.owe) < 1, txt = nx ? (nx.d < t ? "Late, was due " + fmtDate(nx.d,false) : nearDay(nx.d)) + (one ? "" : " · RD$" + Math.round(nx.v).toLocaleString("en-US")) : o.owe - o.hold > 0.5 ? "" : "On hold";
       const pw = det.querySelector(".powed"), nm = det.querySelector(".pname"); if(pw.__h == null) pw.__h = pw.innerHTML;
-      pw.innerHTML = pw.__h;
-      det.querySelectorAll(".pnote").forEach(x => x.remove()); if(o.k[0] === "L" && o.i > 0 && !nm.querySelector("em")) nm.insertAdjacentHTML("beforeend", ` <em>+${Math.round(o.i/o.m)}%</em>`);
+      pw.innerHTML = o.both ? fmt(o.owe) : pw.__h;
+      det.querySelectorAll(".pnote").forEach(x => x.remove()); if(o.k[0] === "L" && o.i > 0 && !o.both && !nm.querySelector("em")) nm.insertAdjacentHTML("beforeend", ` <em>+${Math.round(o.i/o.m)}%</em>`);
       if(!txt) return;
       const sm = document.createElement("small"); sm.className = "pnote" + (nx && nx.d < t ? " late" : ""); sm.textContent = txt;
       if(o.k[0] === "L")pw.appendChild(sm); else nm.parentNode.appendChild(sm);
@@ -5323,7 +5327,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         if(k === "loanok"){
           const back = parseAmt($("whyBack").value) || Number(e.amount), dv = $("whyDue").value || due, pct = back > e.amount ? (back - e.amount) / e.amount * 100 : 0;
           await db.collection("entries").doc(e.id).update({source:"Préstamo", motivo:null, note:"Loan to " + who});
-          await db.collection("prestamos").add({nombre:(()=>{ const ws = norm(who).split(/\s+/), known = [...loans.map(l=>l.nombre), ...(config.deudas||[]).map(d=>d.nombre)].find(n => n && ws.includes(norm(n).split(/\s+/)[0])); return known || first.charAt(0).toUpperCase()+first.slice(1).toLowerCase(); })(), monto:Number(e.amount), interes:pct, fecha:dv, pagado:false, retiroId:e.id, cuotas:1, frecuencia:"mensual", cuotasPagadas:[], createdAt:Date.now()});
+          await db.collection("prestamos").add({nombre:(()=>{ const ws = norm(who).split(/\s+/), known = (config.alias||{})[norm(who)] || [...loans.map(l=>l.nombre), ...(config.deudas||[]).map(d=>d.nombre)].find(n => n && ws.includes(norm(n).split(/\s+/)[0])); return known || first.charAt(0).toUpperCase()+first.slice(1).toLowerCase(); })(), monto:Number(e.amount), interes:pct, fecha:dv, pagado:false, retiroId:e.id, cuotas:1, frecuencia:"mensual", cuotasPagadas:[], createdAt:Date.now()});
           close(); toast("Loan saved", fmt(back) + " back by " + fmtDate(dv,false)); return;
         }
         if(k === "repago"){
