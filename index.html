@@ -7074,12 +7074,13 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     // top places
     const pl = {};
     /* Dec 23 (Marco): every account counts, BHD and cash purchases too; transfers are not places */
-    [...S.card, ...S.cash, ...S.sav].filter(t=>t.cat!=="fees" && t.cat!=="errands" && t.cat!=="gifts" && String(t.merchant||"").trim()).forEach(t=>{ const m=spShow(t.merchant), p=pl[m]||(pl[m]={v:0,n:0,k:spCatOf(t),m:t.merchant}); p.v+=spAmt(t); p.n++; });
+    [...S.card, ...S.cash, ...S.sav].filter(t=>t.cat!=="fees" && t.cat!=="errands" && t.cat!=="gifts" && String(t.merchant||"").trim()).forEach(t=>{ const gs = t.cat==="gas" && /texaco|totalenerg|\btotal\b|\bshell\b|sigma|\besso\b|sunix|\bnext\b|gasopolis|gasolin/i.test(t.merchant), m = gs ? "Gas stations" : spShow(t.merchant), p=pl[m]||(pl[m]={v:0,n:0,k:spCatOf(t),m:gs ? "Gas stations" : t.merchant,st:[]}); p.v+=spAmt(t); p.n++; if(gs){ const sn = spShow(t.merchant); if(!p.st.includes(sn)) p.st.push(sn); } });   /* Dec 24 (Marco): any two gas stations are one place; tap the row to see which */
     const top = Object.entries(pl).sort((a,b)=>b[1].v-a[1].v).slice(0,6);
     $("s-spplaces").hidden = !top.length;
     /* Dec 24 (Marco): top 3 always, "N more" opens the rest; opening glides the list to the middle of the screen, closing glides back to where he was */
     { const open = !!window.__spAllPl, shown = open ? top : top.slice(0,3);
-      $("spPlaces").innerHTML = shown.map(([m,p],i)=>`<li>${spLogo(p.m, p.k)}<span class="t"><span class="tn">${spEsc(m)}</span><span class="c">${p.n}×</span></span><b>${fmt(p.v)}</b></li>`).join("");
+      $("spPlaces").innerHTML = shown.map(([m,p],i)=>`<li${p.st && p.st.length ? ' class="gs" data-gs="1"' : ""}>${spLogo(p.m, p.k)}<span class="t"><span class="tn">${spEsc(m)}</span><span class="c">${p.n}×</span></span><b>${fmt(p.v)}</b>${p.st && p.st.length ? `<small class="gsn" hidden>${spEsc(p.st.join(" · "))}</small>` : ""}</li>`).join("");
+      $("spPlaces").querySelectorAll("li.gs").forEach(li => li.onclick = () => { const n = li.querySelector(".gsn"); if(n) n.hidden = !n.hidden; });
       const mb = $("spPlMore"); mb.innerHTML = top.length > 3 ? `<button type="button" class="mini sp-allb" id="spPlB">${open ? "Show less" : `${top.length-3} more`}</button>` : "";
       const bt = $("spPlB"); if(bt) bt.onclick = () => { const was = !!window.__spAllPl; if(!was) window.__plY = window.scrollY; window.__spAllPl = !was; renderSpend();
         const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -13800,6 +13801,8 @@ html:root :is(#whySheet,#acPane) .rv-go.sp{margin-top:24px}
 #s-spplaces .sp-places .tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #s-spplaces .sp-places .c{flex:0 0 auto}
 #s-spplaces .sp-allb{display:block;margin:12px auto 0}
+#s-spplaces li.gs{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#s-spplaces .gsn{grid-column:2/-1;margin-top:-6px;color:var(--muted);font-size:.8125rem;line-height:1.3}
 </style>
 <script id="pato-corner-js">(function(){
   var NS = "http://www.w3.org/2000/svg", RO = window.ResizeObserver ? new ResizeObserver(function(l){ l.forEach(function(e){ draw(e.target); }); }) : null;
