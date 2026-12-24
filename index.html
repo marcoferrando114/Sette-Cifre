@@ -812,6 +812,8 @@ html[data-palette^="goyard"] .sp-lim{font-family:var(--sans)}
 .sea-flag[hidden]{display:none}
 .sea-flag span{position:absolute;left:0;top:0;padding:0 5px 0 4px;height:11px;line-height:11px;font-size:8.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:#4a3410;background:linear-gradient(#ffd77a,#f0a93a);border-radius:0 3px 3px 0;white-space:nowrap}
 .sea-duck{position:absolute;z-index:3;top:0;left:0;width:40px;height:37px;overflow:hidden;transition:left 1.1s cubic-bezier(.3,.7,.2,1)}
+.sea-duck{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sea-n{position:absolute;z-index:4;top:0;left:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#FF5A4A;color:#fff;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--card,#3d2830);pointer-events:none;transition:left 1.1s cubic-bezier(.3,.7,.2,1)}.sea-n[hidden]{display:none}
 .sea-duck>span{display:block;transform-origin:50% 80%;animation:seaBob 2.8s ease-in-out infinite}
 .sea-duck svg{display:block;width:40px;height:47px;overflow:visible}
 .sea-rip{position:absolute;z-index:2;top:33px;left:0;width:40px;height:8px;pointer-events:none;transition:left 1.1s cubic-bezier(.3,.7,.2,1)}
@@ -1586,7 +1588,7 @@ html.mp-guest #p-stocks > #pnTick:not([hidden]){display:flex!important}
 .pd-cover .pc-cta{margin:auto 22px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;gap:10px;padding-top:16px}
 .pd-cover .pc-cta button{all:unset;cursor:pointer;flex:1;text-align:center;padding:14px;border-radius:14px;font-weight:800}
 .pd-cover .pc-cta .go{background:#E8C06A;color:#13241B}.pd-cover .pc-cta .no{flex:.5;background:rgba(255,255,255,.08);color:#CFE0D6}
-body.on-sav #pdPeek,body.on-sav #pdBub{display:none!important}
+body.on-sav #pdPeek,body.on-sav #pdBub,body.on-sp #pdPeek,body.on-sp #pdBub{display:none!important}
 #pdPeek{position:fixed;right:8px;bottom:96px;width:96px;height:118px;overflow:hidden;overflow:clip;z-index:40;pointer-events:none}
 #pdPeek .pd-fab{position:absolute;left:0;top:0;right:auto;bottom:auto;width:96px;height:112px;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none;pointer-events:auto;touch-action:manipulation;transform:translateY(60px) rotate(-5deg);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
 #pdPeek .pd-fab svg{width:100%;height:100%;display:block;pointer-events:none}
@@ -1885,7 +1887,7 @@ html.mp-guest #pkSeg [data-v="league"],html.mp-guest:not(.tr-casino) #pkSeg [dat
 .pd-cover .pc-cta{margin:auto 22px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;gap:10px;padding-top:16px}
 .pd-cover .pc-cta button{all:unset;cursor:pointer;flex:1;text-align:center;padding:14px;border-radius:12px;font-weight:700}
 .pd-cover .pc-cta .go{background:#E8C06A;color:#13241B}.pd-cover .pc-cta .no{flex:.5;background:rgba(255,255,255,.08);color:#CFE0D6}
-body.on-sav #pdPeek,body.on-sav #pdBub{display:none!important}
+body.on-sav #pdPeek,body.on-sav #pdBub,body.on-sp #pdPeek,body.on-sp #pdBub{display:none!important}
 #pdPeek{position:fixed;right:8px;bottom:96px;width:96px;height:118px;overflow:hidden;overflow:clip;z-index:40;pointer-events:none}
 #pdPeek .pd-fab{position:absolute;left:0;top:0;right:auto;bottom:auto;width:96px;height:112px;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none;pointer-events:auto;touch-action:manipulation;transform:translateY(60px) rotate(-5deg);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
 #pdPeek .pd-fab svg{width:100%;height:100%;display:block;pointer-events:none}
@@ -2368,7 +2370,7 @@ html.mp-locked body>#opn{visibility:visible}
     if(window.__patoLive || shown(el("mpGate")) || shown(el("sfLock")) || (n && n.style.display === "block") || t > 6000) end(); }, 40);
 })();
 </script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="plG" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="2"><stop offset="0" stop-color="#FBE3A0"/><stop offset=".55" stop-color="#EBC272"/><stop offset="1" stop-color="#C99A44"/></linearGradient></defs><symbol id="plogo" viewBox="-1 -37 150 40"><path fill="currentColor" d="M1.5 -32.6Q2.7 -32.5 4.7 -32.5Q6.6 -32.4 8.5 -32.4Q10.8 -32.4 12.8 -32.5Q14.9 -32.5 15.8 -32.5Q22.2 -32.5 25.3 -30Q28.5 -27.5 28.5 -23.5Q28.5 -21.8 27.9 -20Q27.2 -18.2 25.7 -16.6Q24.2 -15.1 21.5 -14.1Q18.8 -13.2 14.7 -13.2H10.1V-14.1H14.3Q17 -14.1 18.4 -15.3Q19.8 -16.6 20.4 -18.6Q20.9 -20.6 20.9 -23Q20.9 -27.3 19.6 -29.5Q18.3 -31.6 15.2 -31.6Q13.4 -31.6 12.8 -30.9Q12.3 -30.1 12.3 -27.7V-5.2Q12.3 -3.4 12.7 -2.5Q13.1 -1.6 14.1 -1.3Q15.2 -1 17.2 -1V0Q15.8 -0.1 13.6 -0.1Q11.3 -0.1 8.8 -0.1Q6.9 -0.1 5 -0.1Q3.1 -0.1 1.5 0V-0.9Q3 -1 3.8 -1.3Q4.5 -1.6 4.7 -2.4Q5 -3.2 5 -4.9V-27.7Q5 -29.4 4.7 -30.2Q4.5 -31 3.7 -31.3Q3 -31.6 1.5 -31.6ZM36.4 0.3Q34.4 0.3 33 -0.5Q31.6 -1.2 31 -2.6Q30.3 -3.9 30.3 -5.4Q30.3 -7.4 31.2 -8.7Q32.1 -9.9 33.5 -10.7Q35 -11.4 36.6 -12Q38.2 -12.5 39.6 -12.9Q41 -13.4 41.9 -14.1Q42.8 -14.7 42.8 -15.8V-19.4Q42.8 -20.6 42.4 -21.5Q42.1 -22.5 41.3 -23Q40.5 -23.5 39.2 -23.5Q38.3 -23.5 37.3 -23.3Q36.4 -23 35.8 -22.4Q37.1 -22 37.8 -21Q38.5 -20.1 38.5 -18.8Q38.5 -17.3 37.4 -16.4Q36.4 -15.5 34.9 -15.5Q33.2 -15.5 32.4 -16.5Q31.5 -17.5 31.5 -19Q31.5 -20.3 32.2 -21.2Q32.8 -22.1 34.1 -22.8Q35.3 -23.6 37.1 -24Q39 -24.4 41.1 -24.4Q43.2 -24.4 44.9 -24Q46.6 -23.6 47.8 -22.4Q48.8 -21.3 49.1 -19.8Q49.4 -18.2 49.4 -15.9V-3.4Q49.4 -2.3 49.7 -1.8Q49.9 -1.4 50.5 -1.4Q50.9 -1.4 51.3 -1.6Q51.7 -1.8 52.1 -2.2L52.6 -1.4Q51.6 -0.6 50.4 -0.1Q49.1 0.3 47.5 0.3Q45.8 0.3 44.8 -0.2Q43.8 -0.6 43.4 -1.5Q42.9 -2.3 42.9 -3.4Q41.8 -1.7 40.3 -0.7Q38.7 0.3 36.4 0.3ZM39.7 -2.6Q40.6 -2.6 41.4 -3.1Q42.2 -3.5 42.8 -4.5V-13.9Q42.4 -13.2 41.7 -12.7Q40.9 -12.1 40.1 -11.6Q39.3 -11 38.5 -10.3Q37.8 -9.6 37.3 -8.6Q36.8 -7.6 36.8 -6.1Q36.8 -4.4 37.6 -3.5Q38.4 -2.6 39.7 -2.6ZM62.8 -31.3V-23.8H68.2V-22.9H62.8V-4.3Q62.8 -2.9 63.3 -2.3Q63.8 -1.7 64.8 -1.7Q65.6 -1.7 66.4 -2.4Q67.3 -3 67.9 -4.5L68.7 -4.1Q67.9 -2 66.4 -0.7Q64.9 0.6 62.4 0.6Q60.9 0.6 59.7 0.3Q58.6 -0.1 57.8 -0.9Q56.8 -1.9 56.5 -3.4Q56.1 -4.9 56.1 -7.3V-22.9H52.3V-23.8H56.1V-29.9Q58.1 -29.9 59.7 -30.2Q61.3 -30.6 62.8 -31.3ZM81 -24.4Q84.3 -24.4 86.9 -23.2Q89.4 -22 90.8 -19.2Q92.3 -16.4 92.3 -11.9Q92.3 -7.3 90.8 -4.6Q89.4 -1.8 86.9 -0.6Q84.3 0.6 81 0.6Q77.7 0.6 75.2 -0.6Q72.6 -1.8 71.2 -4.6Q69.7 -7.3 69.7 -11.9Q69.7 -16.4 71.2 -19.2Q72.6 -22 75.2 -23.2Q77.7 -24.4 81 -24.4ZM81 -23.5Q79.1 -23.5 77.9 -20.8Q76.7 -18 76.7 -11.9Q76.7 -5.7 77.9 -3Q79.1 -0.3 81 -0.3Q82.9 -0.3 84.1 -3Q85.3 -5.7 85.3 -11.9Q85.3 -18 84.1 -20.8Q82.9 -23.5 81 -23.5Z"/><path fill="url(#plG)" d="M116.9 -32.8 128.1 -3.9Q128.8 -2.1 129.6 -1.5Q130.5 -1 131.3 -0.9V0Q130.3 -0.1 129 -0.1Q127.7 -0.1 126.3 -0.1Q124.5 -0.1 123 -0.1Q121.4 -0.1 120.4 0V-0.9Q122.8 -1 123.4 -1.7Q124.1 -2.4 123.2 -4.8L114.6 -27.6L115.3 -28.2L107.3 -7.5Q106.6 -5.6 106.5 -4.3Q106.3 -3.1 106.7 -2.3Q107.1 -1.6 108 -1.3Q109 -1 110.4 -0.9V0Q109.1 -0.1 107.7 -0.1Q106.3 -0.1 105.1 -0.1Q104 -0.1 103.2 -0.1Q102.4 -0.1 101.7 0V-0.9Q102.6 -1.1 103.6 -2Q104.5 -2.9 105.3 -4.9L116.1 -32.8Q116.3 -32.8 116.5 -32.8Q116.7 -32.8 116.9 -32.8ZM122.5 -13.2V-12.3H108.8L109.2 -13.2ZM145.5 -32.6V-31.6Q144 -31.6 143.2 -31.3Q142.4 -31 142.1 -30.2Q141.8 -29.4 141.8 -27.7V-4.9Q141.8 -3.2 142.1 -2.4Q142.4 -1.6 143.2 -1.3Q144 -1 145.5 -0.9V0Q144.5 -0.1 142.9 -0.1Q141.3 -0.1 139.7 -0.1Q137.9 -0.1 136.3 -0.1Q134.8 -0.1 133.8 0V-0.9Q135.4 -1 136.2 -1.3Q137 -1.6 137.3 -2.4Q137.5 -3.2 137.5 -4.9V-27.7Q137.5 -29.4 137.3 -30.2Q137 -31 136.2 -31.3Q135.4 -31.6 133.8 -31.6V-32.6Q134.8 -32.5 136.3 -32.5Q137.9 -32.4 139.7 -32.4Q141.3 -32.4 142.9 -32.5Q144.5 -32.5 145.5 -32.6Z"/></symbol></svg><!--/pato-open-->
-<script id="stakd-ver">window.STAKD_V = "20261224051240";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261224052142";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V){var u=location.pathname+"?v="+j.v;if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2737,7 +2739,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       <div class="sp-months" id="spMonths"></div>
     </div>
     <div class="sp-big num" id="spTotal">—</div>
-    <div class="sp-lim num" id="spLim" hidden><div class="sl-txt" id="slTxt"></div><div class="sl-wrap"><div class="sl-bar"><i id="slBar"></i></div><u id="slMk" hidden></u><div class="sea" id="slSea" role="img" aria-label=""><div class="sea-w"><i class="sea-f" id="seaF"><b></b><b></b><i style="left:18%;top:3px"></i><i style="left:47%;top:8px;animation-delay:1s"></i><i style="left:76%;top:4px;animation-delay:2s"></i></i></div><u class="sea-dock" id="seaDock"></u><span class="sea-flag" id="seaBuoy" hidden><span>Today</span></span><span class="sea-rip" id="seaRip"><i></i><i></i></span><span class="sea-duck" id="seaDuck"></span></div></div><div class="sl-day" id="slDay"></div></div>
+    <div class="sp-lim num" id="spLim" hidden><div class="sl-txt" id="slTxt"></div><div class="sl-wrap"><div class="sl-bar"><i id="slBar"></i></div><u id="slMk" hidden></u><div class="sea" id="slSea" role="img" aria-label=""><div class="sea-w"><i class="sea-f" id="seaF"><b></b><b></b><i style="left:18%;top:3px"></i><i style="left:47%;top:8px;animation-delay:1s"></i><i style="left:76%;top:4px;animation-delay:2s"></i></i></div><u class="sea-dock" id="seaDock"></u><span class="sea-flag" id="seaBuoy" hidden><span>Today</span></span><span class="sea-rip" id="seaRip"><i></i><i></i></span><span class="sea-duck" id="seaDuck"></span><b class="sea-n" id="seaN" hidden></b></div></div><div class="sl-day" id="slDay"></div></div>
     <div class="sp-pace num" id="spPace"></div>
     <div class="sp-from num" id="spFrom" hidden></div>
     <div class="sp-donut sp-dtop" id="spDnTop" hidden></div>
@@ -3801,6 +3803,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     });
     if(window.__mood) window.__mood();   /* the tab's colors go in the same pass as the page, or the whole screen is styled twice per tap */
     document.body.classList.toggle("rm-on", t==="savings" || t==="loans");   // Dec 7: reminder line only here (a class, not a body-wide :has(), which made iPhone repaint glitch)
+    document.body.classList.toggle("on-sp", t==="spending");   // Dec 24: on Spend Pato is the one on the strip (tap = Pato Daily); the corner duck stays away
     document.body.classList.toggle("on-sav", t==="savings");   // one Pato: on Savings he is the pond duck, the corner duck stays away
     try{ localStorage.setItem("mp-tab", t); }catch(e){}
     if(t==="trends" && window.__trOld){ window.__trOld = false; try{ renderChart(); renderBars(); }catch(e){} }
@@ -6860,9 +6863,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         /* Dec 24: the water strip. Scale = the limit, or the whole month once over (dock = where the limit was) */
         { const sea = $("slSea"), sc = Math.max(pct, 100), at = 100/sc*100, f = Math.min(100, pct/sc*100), td0 = Number(today().slice(8,10)), dim0 = lastDay(+spMonth.slice(0,4), +spMonth.slice(5,7)-1), pace = isNow ? td0/dim0*100/sc*100 : -1;
           const go = () => { $("seaF").style.setProperty("--at", at + "%"); $("seaF").style.width = f + "%"; $("seaDock").style.left = at + "%";
-            const dl = `calc(${f}% - ${(14 + f*.2).toFixed(1)}px)`; $("seaDuck").style.left = dl; $("seaRip").style.left = dl;
+            const dl = `calc(${f}% - ${(14 + f*.2).toFixed(1)}px)`; $("seaDuck").style.left = dl; $("seaRip").style.left = dl; $("seaN").style.left = `calc(${f}% + ${(10 - f*.2).toFixed(1)}px)`;
             const bu = $("seaBuoy"); bu.hidden = !(pace > 0 && pace < 100); bu.style.left = pace + "%"; };
           const duck = (k) => { const dk = $("seaDuck"); if(dk.firstChild) return; if(window.PatoDuck){ const d = window.PatoDuck.make({flip: true}), w = document.createElement("span"); w.appendChild(d); dk.appendChild(w); } else if(k < 20) setTimeout(() => duck(k + 1), 300); }; duck(0);
+          if(!sea._tap){ sea._tap = 1; const dk0 = $("seaDuck"), sy = () => { const n0 = $("pdN"), t = n0 ? n0.textContent.trim() : ""; $("seaN").hidden = !t; $("seaN").textContent = t; };
+            dk0.addEventListener("click", () => { const d = dk0.querySelector(".pduck"); if(window.PatoDuck && d){ window.PatoDuck.play(d, "hop", 760); window.PatoDuck.play(d, "quack", 520); } try{ if(window.__patoTick) window.__patoTick(); }catch(_){} if(window.__pdOpen) window.__pdOpen(); });
+            sy(); setInterval(() => { if(!document.hidden) sy(); }, 1500); }
           sea.setAttribute("aria-label", left>=0 ? `${fmt(left)} left of your ${fmt(lim)} limit` : `${fmt(-left)} over your ${fmt(lim)} limit`);
           if(!sea._on){ sea._on = 1; requestAnimationFrame(() => requestAnimationFrame(go)); } else go(); }
         box.classList.toggle("near", pct>=85 && pct<=100); box.classList.toggle("over", pct>100);
@@ -6925,7 +6931,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
         dn.classList.toggle("hl", si!==null); dt.classList.toggle("hl", si!==null);
         dt.querySelectorAll(".dseg").forEach(c=>c.classList.toggle("on", +c.dataset.si===si));
         dn.querySelectorAll(".sp-crow").forEach(r=>r.classList.toggle("on", si!==null && slices[si].ids.includes(+r.dataset.ri)));
-        $("spDc").innerHTML = si===null ? centerDefault : `<b>${pctOf(slices[si].v)}%</b><span>${spEsc(slices[si].name)}<br>${fmt(slices[si].v)}</span>`;
+        $("spDc").innerHTML = si===null ? centerDefault : `<b>${pctOf(slices[si].v)}%</b><span>${spEsc(slices[si].name)}</span>`;
       };
       const bind = (el, si) => {
         el.addEventListener("pointerenter", e => { if(e.pointerType==="mouse" && pinned===null) light(si); });
@@ -13056,6 +13062,7 @@ html.sg-on #tabScrim{display:none}@media print{#tabScrim{display:none}}
 /* Dec 24: chart and categories live in the top card */
 #s-sptop .sp-dtop{margin:8px 0 8px!important}#s-sptop .sp-cats{gap:6px}#s-sptop #spCats .sp-allb{margin-top:8px}#s-sptop .sp-crow{padding:0;align-items:center!important}#s-sptop .sp-crow .ci{grid-row:auto}#s-sptop .sp-crow .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#s-sptop .sp-crow .v small{display:inline-block;width:36px;text-align:right}
 #p-spending #s-sptop{--dn:140px;min-height:var(--hh,0);display:flex;flex-direction:column}#s-sptop>.sp-top,#s-sptop>.sp-lim{flex:none}#s-sptop #spCats{flex:none}#s-spcats .past{margin-top:0;border-top:0;padding-top:0}
+#s-sptop .sp-dtop .dcenter{padding:0 18%!important}#s-sptop .dcenter b{font-size:clamp(12px,calc(var(--dn,140px)*.125),17px)!important}#s-sptop .dcenter span{font-size:clamp(9px,calc(var(--dn,140px)*.082),12px);line-height:1.1;margin-top:1px;overflow-wrap:anywhere}
 #s-sptop #spCats{margin-top:4px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
 #s-spcats:not(:has(>#s-spwatch:not([hidden]),>#s-spplaces:not([hidden]))){display:none}
 #s-stmix :is(#stCashAmt,#stUpEst){float:right;font-weight:400}#s-stup{margin-top:20px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--ink) 11%,transparent)}
