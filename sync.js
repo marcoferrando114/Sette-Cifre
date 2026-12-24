@@ -30,6 +30,7 @@
     return { precio: Math.round(q.c * 10000) / 10000, prev: q.pc || null, open: q.o || null, time: q.t || Math.floor(Date.now() / 1000) };
   }
   async function refresh(silent){
+    if (window.MP_ME && window.MP_ME.owner) return;   /* Marco: prices come from the Yahoo refresh (after-hours aware) and the server job; this Finnhub copy wrote closing prices over them */
     if (busy || !ibkr || !key) return; busy = true; var b = $("saSt"); if (!silent) { b.disabled = true; b.textContent = "Refreshing…"; }
     try {
       var d = ibkr, latest = 0, pos = [];
