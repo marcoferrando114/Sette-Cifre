@@ -464,11 +464,11 @@ h3{font-size:1rem;margin:16px 0 4px;color:var(--muted);font-weight:600;text-tran
 #remind .rm .acts .rmx{padding:6px 9px;color:var(--muted)}
 body:not(.rm-on) #remind{display:none!important}
 #tab-loans{position:relative}
-.since{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.8125rem;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);animation:sinceIn .5s cubic-bezier(.2,.8,.2,1)}
-.since[hidden]{display:none!important}
+.since{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.8125rem;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);white-space:nowrap;line-height:1.35}
+.since.off{visibility:hidden}.since i{font-style:normal}
 .since.neg{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 .since small{font-weight:600;opacity:.8;font-size:.8125rem}
-@keyframes sinceIn{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+
 #tab-loans.dot::after{content:"";position:absolute;top:6px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 2px var(--card)}
 .remind h2{margin-bottom:2px}
 .remind p{margin:0 0 10px}
@@ -2365,7 +2365,7 @@ html.mp-locked body>#opn{visibility:visible}
     if(window.__patoLive || shown(el("mpGate")) || shown(el("sfLock")) || (n && n.style.display === "block") || t > 6000) end(); }, 40);
 })();
 </script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="plG" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="2"><stop offset="0" stop-color="#FBE3A0"/><stop offset=".55" stop-color="#EBC272"/><stop offset="1" stop-color="#C99A44"/></linearGradient></defs><symbol id="plogo" viewBox="0.5 -37 93 40"><path fill="currentColor" d="M1.5 -32.6Q2.7 -32.5 4.7 -32.5Q6.6 -32.4 8.5 -32.4Q10.8 -32.4 12.8 -32.5Q14.9 -32.5 15.8 -32.5Q22.2 -32.5 25.3 -30Q28.5 -27.5 28.5 -23.5Q28.5 -21.8 27.9 -20Q27.2 -18.2 25.7 -16.6Q24.2 -15.1 21.5 -14.1Q18.8 -13.2 14.7 -13.2H10.1V-14.1H14.3Q17 -14.1 18.4 -15.3Q19.8 -16.6 20.4 -18.6Q20.9 -20.6 20.9 -23Q20.9 -27.3 19.6 -29.5Q18.3 -31.6 15.2 -31.6Q13.4 -31.6 12.8 -30.9Q12.3 -30.1 12.3 -27.7V-5.2Q12.3 -3.4 12.7 -2.5Q13.1 -1.6 14.1 -1.3Q15.2 -1 17.2 -1V0Q15.8 -0.1 13.6 -0.1Q11.3 -0.1 8.8 -0.1Q6.9 -0.1 5 -0.1Q3.1 -0.1 1.5 0V-0.9Q3 -1 3.8 -1.3Q4.5 -1.6 4.7 -2.4Q5 -3.2 5 -4.9V-27.7Q5 -29.4 4.7 -30.2Q4.5 -31 3.7 -31.3Q3 -31.6 1.5 -31.6ZM36.4 0.3Q34.4 0.3 33 -0.5Q31.6 -1.2 31 -2.6Q30.3 -3.9 30.3 -5.4Q30.3 -7.4 31.2 -8.7Q32.1 -9.9 33.5 -10.7Q35 -11.4 36.6 -12Q38.2 -12.5 39.6 -12.9Q41 -13.4 41.9 -14.1Q42.8 -14.7 42.8 -15.8V-19.4Q42.8 -20.6 42.4 -21.5Q42.1 -22.5 41.3 -23Q40.5 -23.5 39.2 -23.5Q38.3 -23.5 37.3 -23.3Q36.4 -23 35.8 -22.4Q37.1 -22 37.8 -21Q38.5 -20.1 38.5 -18.8Q38.5 -17.3 37.4 -16.4Q36.4 -15.5 34.9 -15.5Q33.2 -15.5 32.4 -16.5Q31.5 -17.5 31.5 -19Q31.5 -20.3 32.2 -21.2Q32.8 -22.1 34.1 -22.8Q35.3 -23.6 37.1 -24Q39 -24.4 41.1 -24.4Q43.2 -24.4 44.9 -24Q46.6 -23.6 47.8 -22.4Q48.8 -21.3 49.1 -19.8Q49.4 -18.2 49.4 -15.9V-3.4Q49.4 -2.3 49.7 -1.8Q49.9 -1.4 50.5 -1.4Q50.9 -1.4 51.3 -1.6Q51.7 -1.8 52.1 -2.2L52.6 -1.4Q51.6 -0.6 50.4 -0.1Q49.1 0.3 47.5 0.3Q45.8 0.3 44.8 -0.2Q43.8 -0.6 43.4 -1.5Q42.9 -2.3 42.9 -3.4Q41.8 -1.7 40.3 -0.7Q38.7 0.3 36.4 0.3ZM39.7 -2.6Q40.6 -2.6 41.4 -3.1Q42.2 -3.5 42.8 -4.5V-13.9Q42.4 -13.2 41.7 -12.7Q40.9 -12.1 40.1 -11.6Q39.3 -11 38.5 -10.3Q37.8 -9.6 37.3 -8.6Q36.8 -7.6 36.8 -6.1Q36.8 -4.4 37.6 -3.5Q38.4 -2.6 39.7 -2.6ZM62.8 -31.3V-23.8H68.2V-22.9H62.8V-4.3Q62.8 -2.9 63.3 -2.3Q63.8 -1.7 64.8 -1.7Q65.6 -1.7 66.4 -2.4Q67.3 -3 67.9 -4.5L68.7 -4.1Q67.9 -2 66.4 -0.7Q64.9 0.6 62.4 0.6Q60.9 0.6 59.7 0.3Q58.6 -0.1 57.8 -0.9Q56.8 -1.9 56.5 -3.4Q56.1 -4.9 56.1 -7.3V-22.9H52.3V-23.8H56.1V-29.9Q58.1 -29.9 59.7 -30.2Q61.3 -30.6 62.8 -31.3ZM81 -24.4Q84.3 -24.4 86.9 -23.2Q89.4 -22 90.8 -19.2Q92.3 -16.4 92.3 -11.9Q92.3 -7.3 90.8 -4.6Q89.4 -1.8 86.9 -0.6Q84.3 0.6 81 0.6Q77.7 0.6 75.2 -0.6Q72.6 -1.8 71.2 -4.6Q69.7 -7.3 69.7 -11.9Q69.7 -16.4 71.2 -19.2Q72.6 -22 75.2 -23.2Q77.7 -24.4 81 -24.4ZM81 -23.5Q79.1 -23.5 77.9 -20.8Q76.7 -18 76.7 -11.9Q76.7 -5.7 77.9 -3Q79.1 -0.3 81 -0.3Q82.9 -0.3 84.1 -3Q85.3 -5.7 85.3 -11.9Q85.3 -18 84.1 -20.8Q82.9 -23.5 81 -23.5Z"/></symbol></svg><!--/pato-open-->
-<script id="stakd-ver">window.STAKD_V = "20261224183241";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V&&!window.__opn){var u=location.pathname+"?v="+j.v;try{sessionStorage.setItem("pato-opn",String(Date.now()))}catch(e){}if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();window.addEventListener("pato-opened",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261224184958";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V&&!window.__opn){var u=location.pathname+"?v="+j.v;try{sessionStorage.setItem("pato-opn",String(Date.now()))}catch(e){}if(location.search!=="?v="+j.v)location.replace(u+location.hash);}}).catch(function(){});}chk();window.addEventListener("pato-opened",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -2647,7 +2647,7 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
     <div class="totals num"><span id="saved">RD$0</span> <small>of <span id="goalTxt">RD$500,000</span></small></div>
     <div class="num sav-split" id="savSplit" hidden></div>
     <div class="left num" id="left">RD$500,000 to go</div>
-    <div class="since num" id="since" hidden></div>
+    <div class="since num off" id="since"><span>&nbsp;</span></div>
     <div id="needsCard" hidden></div>
     <div class="pot cas-only" id="pot" aria-hidden="true"></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
@@ -5407,23 +5407,31 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       }catch(err){ console.error(err); toast("Couldn’t save", "Try again", true); }
     };
   }
-  // Dec 7 (Marco, #4): on open, what changed since you last looked, counting up
-  let sinceNow = null, sinceDone = false, sinceT = null;
-  function sinceSave(){ if(sinceNow == null) return; try{ localStorage.setItem("pato-since", JSON.stringify({t: sinceNow, at: Date.now()})); }catch(e){} }
-  function sinceShow(){
-    const el = $("since"); if(!el || sinceNow == null) return; let prev = null; try{ prev = JSON.parse(localStorage.getItem("pato-since") || "null"); }catch(e){}
-    sinceDone = true; if(!prev || !(Date.now() - prev.at > 10*60e3)){ if(!prev) sinceSave(); return; }
-    const diff = Math.round(sinceNow - prev.t); if(Math.abs(diff) < 1){ el.hidden = true; sinceSave(); return; }
-    const h = (Date.now() - prev.at) / 36e5, td = new Date(), pd = new Date(prev.at), yest = new Date(); yest.setDate(td.getDate()-1);
-    const when = pd.toDateString() === td.toDateString() ? (h < 1 ? "in the last hour" : `in the last ${Math.round(h)} h`) : pd.toDateString() === yest.toDateString() ? "since yesterday" : `since ${pd.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"})}`;
-    el.hidden = false; el.classList.toggle("neg", diff < 0); el.innerHTML = `<span>${diff > 0 ? "+" : "−"}<span id="sinceN">${fmt(0)}</span></span><small>${when}</small>`;
-    const n = $("sinceN"), t0 = performance.now(), D = 900, A = Math.abs(diff);
-    (function f(t){ const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); n.textContent = fmt(Math.round(A * e)); if(k < 1) requestAnimationFrame(f); })(t0);
-    try{ if(window.__patoTick) window.__patoTick(); }catch(e){}
-    sinceSave(); clearTimeout(sinceT); sinceT = setTimeout(() => { el.hidden = true; }, 60e3);
+  /* Dec 7 (Marco, #4): what changed since you last looked. Dec 24 (Marco: "it shakes the screen when it appears"): its place is always kept, it is there from the first frame with what the phone remembers, and only its number changes, in place.
+     Saved: t/at = the total when you last looked, b = the look it compares with. b moves on at most once an hour, and only when the total has changed since, so what the pill says stays true while the new numbers load */
+  let sinceNow = null, sinceDone = false, sinceShown = null, sinceB = null, sinceRaf = 0;
+  const sinceGet = () => { try{ const p = JSON.parse(localStorage.getItem("pato-since") || "null"); return p && Number.isFinite(p.t) && p.at && (!p.u || p.u === ((window.MP_ME||{}).uid || "")) ? p : null; }catch(e){ return null; } };
+  function sinceSave(){ if(sinceNow == null || !sinceDone) return; try{ localStorage.setItem("pato-since", JSON.stringify({u: (window.MP_ME||{}).uid || "", t: sinceNow, at: Date.now(), b: sinceB})); }catch(e){} }
+  function sincePaint(total, roll){
+    const el = $("since"); if(!el) return; const diff = sinceB ? Math.round(total - sinceB.t) : 0;
+    el.classList.toggle("off", Math.abs(diff) < 1); if(Math.abs(diff) < 1){ sinceShown = 0; return; }
+    const h = (Date.now() - sinceB.at) / 36e5, td = new Date(), pd = new Date(sinceB.at), yest = new Date(); yest.setDate(td.getDate()-1);
+    const when = pd.toDateString() === td.toDateString() ? (h < 1.5 ? "in the last hour" : `in the last ${Math.round(h)} h`) : pd.toDateString() === yest.toDateString() ? "since yesterday" : `since ${pd.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"})}`;
+    if(!$("sinceN")) el.innerHTML = `<span><i id="sinceS"></i><span id="sinceN"></span></span><small></small>`;
+    const n = $("sinceN"), put = v => { el.classList.toggle("neg", v < 0); $("sinceS").textContent = v < 0 ? "−" : "+"; n.textContent = fmt(Math.abs(Math.round(v))); }, from = sinceShown || 0; el.querySelector("small").textContent = when;
+    cancelAnimationFrame(sinceRaf); if(from === diff || !roll){ put(diff); sinceShown = diff; return; }
+    const t0 = performance.now(), D = 700; sinceShown = diff;
+    (function f(t){ const k = Math.max(0, Math.min(1, (t - t0) / D)), e = 1 - Math.pow(1 - k, 3); put(from + (diff - from) * e); if(k < 1) sinceRaf = requestAnimationFrame(f); })(t0);
   }
-  function sinceTick(total, n){ sinceNow = total; if(!sinceDone && n > 0){ clearTimeout(sinceTick.h); sinceTick.h = setTimeout(sinceShow, 2500); } }
-  document.addEventListener("visibilitychange", () => { if(document.hidden) sinceSave(); else { sinceDone = false; sinceTick(sinceNow, 1); } });
+  function sinceShow(){
+    if(sinceNow == null) return; const prev = sinceGet(), first = !sinceDone; sinceDone = true;
+    if(first && prev){ if(!sinceB || (Date.now() - prev.at > 36e5 - 6e4 && Math.abs(sinceNow - prev.t) >= 1)) sinceB = {t: prev.t, at: prev.at}; }
+    const was = sinceShown; sincePaint(sinceNow, true); if(first && was !== sinceShown && sinceShown){ try{ if(window.__patoTick) window.__patoTick(); }catch(e){} }
+    sinceSave();
+  }
+  function sinceTick(total, n){ sinceNow = total; if(n > 0){ clearTimeout(sinceTick.h); sinceTick.h = setTimeout(sinceShow, sinceDone ? 400 : 2500); } }
+  { const p = sinceGet(); if(p){ sinceB = p.b && Number.isFinite(p.b.t) ? p.b : null; try{ if(localStorage.getItem("pato-discreet") !== "1") sincePaint(p.t, false); }catch(e){} } }   /* amounts hidden: wait until they can be covered */
+  document.addEventListener("visibilitychange", () => { if(document.hidden) sinceSave(); else { sinceDone = false; sinceTick(sinceNow, sinceNow == null ? 0 : 1); } });
   window.addEventListener("pagehide", sinceSave);
   function render(){
     try{ renderSpend(); }catch(e){ console.error(e); }
@@ -6702,8 +6710,12 @@ html.tabh-sc #pkScr>main{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
       $("netBar").innerHTML = all>0 ? two.map(([,v,c])=>v>0?`<i style="width:${v/all*100}%;background:var(${c})"></i>`:"").join("") : "";
       $("netSplit").className = "nw-split num"; 
       /* Dec 21 (Marco): the accounts live inside the pond card and fill the first screen; Net worth keeps one line for them */
-      $("accList").hidden = mineP.length < 2;
-      $("accList").innerHTML = mineP.map(a=>`<div class="acc-r"${a.k?` data-acc="${a.k}" role="button" tabindex="0"`:""}>${a.k==="cash" ? `<i class="bk cashb"><svg viewBox="0 0 24 24">${SP_LOOK.cash[1]}</svg></i><span>Cash</span>` : window.__bk(a.k==="popular"?"Checking":a.k==="bhd"?"Savings":a.n,a.c,a.x)}<b>${fmt(a.v)}</b><small>${pc(a.v)}%</small></div>`).join("");
+      /* Dec 24 (Marco: nothing may move on open): the accounts load one by one, so until all are in, the list keeps the rows from last time */
+      const accH = mineP.map(a=>`<div class="acc-r"${a.k?` data-acc="${a.k}" role="button" tabindex="0"`:""}>${a.k==="cash" ? `<i class="bk cashb"><svg viewBox="0 0 24 24">${SP_LOOK.cash[1]}</svg></i><span>Cash</span>` : window.__bk(a.k==="popular"?"Checking":a.k==="bhd"?"Savings":a.n,a.c,a.x)}<b>${fmt(a.v)}</b><small>${pc(a.v)}%</small></div>`).join("");
+      { const AK = "pato-acc-rows", who = ((window.MP_ME||{}).uid || "") + (PCUR.usd() ? "$" : ""), opening = performance.now() < 6000; let keep = null;
+        if(opening){ try{ const o = JSON.parse(localStorage.getItem(AK) || "null"); if(o && o.u === who && o.n > mineP.length) keep = o; }catch(_){} if(!window.__accT) window.__accT = setTimeout(() => { try{ render(); }catch(_){} }, 6100 - performance.now()); }
+        else if(loaded.entries && loaded.config){ try{ localStorage.setItem(AK, JSON.stringify({u: who, n: mineP.length, h: accH})); }catch(_){} }
+        $("accList").hidden = !keep && mineP.length < 2; $("accList").innerHTML = keep ? keep.h : accH; }
       $("netSplit").innerHTML = two.map(([n,v,c])=>`<div class="nw-i"><span><i style="background:var(${c})"></i>${n}</span><b>${fmt(v)}</b></div>`).join(""); }
   }
   /* Dec 22 (Marco): tap an account -> it opens as a card in its bank's color. Swipe for the others; Fix balance and Move money use the same saving code as before */
@@ -11370,7 +11382,7 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
     var st = ld() || {}, d = gp.date;
     if(st.delta && Date.now() - (st.ts||0) > 36e5*30){ st = {d: st.d, p: st.p}; sv(st); }
     chip(st.delta ? {delta: st.delta, d: st.d} : null); clearTimeout(setl); setl = setTimeout(save, 1200);
-    if(last != null && gp.total > last + 0.5 && window.__patoLive && pane && !pane.hidden){
+    if(last != null && gp.total > last + 0.5 && window.__patoLive && liveAt && Date.now() - liveAt >= 3500 &&   /* not for the total being put together as the app opens */ pane && !pane.hidden){
       var days = st.d && d ? Math.max(0, -dd(st.d, d)) : 0;
       react(gp.total - last, days, gp.rate, gp.total);
     }
@@ -11397,6 +11409,8 @@ li.pk-newrow{animation:pkNewRow 1.8s ease-out}
   /* the other tabs keep their natural height (Marco, Dec 22: full screen is only for Savings) */
   window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit);
   document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#tab-savings")) setTimeout(fit, 0); });
+  /* Dec 24 (Marco: the screen shakes on open): when something above the card appears, the card is measured again in the same frame, not up to a second later */
+  if("ResizeObserver" in window) new ResizeObserver(function(){ if(!document.hidden) fit(); }).observe(document.body);
   setInterval(function(){ if(!document.hidden) fit(); }, 1200); setTimeout(fit, 300); window.__fit = fit;
 })();
 </script>
@@ -11994,6 +12008,7 @@ html #s-goal.hero{padding-bottom:20px!important}
 #pondTip.on{opacity:1;transform:none;pointer-events:auto}
 #pondTip small{font-weight:500;opacity:.75;margin-left:6px;font-size:.8125rem}
 @media (prefers-reduced-motion:reduce){#pondDuck.hop .pd-b,#pondDuck.nod .pd-h,#pondDuck.quack .pd-lo{animation:none}#pondTip{transition:none}}
+@media (max-height:830px){#s-goal>#pond{flex-basis:194px;min-height:194px}#s-goal>#accList{margin-top:0}}   /* the pill keeps its place, so shorter screens give it the room from the gap above the accounts */
 </style>
 <script id="pato-pace-js">
 /* Dec 24 (Marco: "if you have a change that will make it smoother, do it"): the three scenes move at 60 pictures a second instead of 30.
@@ -12138,7 +12153,7 @@ html #s-goal.hero{padding-bottom:20px!important}
     q = g.createLinearGradient(0, fy0, 0, WY); q.addColorStop(0, S.day ? "rgba(255,255,255,.95)" : "rgba(206,240,230,.8)"); q.addColorStop(1, S.day ? "rgba(236,252,246,.8)" : "rgba(170,222,208,.6)"); g.fillStyle = q; g.beginPath(); g.moveTo(fx0 - 1.8, fy0); g.quadraticCurveTo(fx0, fy0 - 1.6, fx0 + 2, fy0); g.lineTo(fx0 + 2.6, fy0 + 16); g.lineTo(fx0 + 4.6, fy0 + 18); g.lineTo(fx0 + 5.2, WY); g.lineTo(fx0 - 4.4, WY); g.lineTo(fx0 - 3.4, fy0 + 18); g.lineTo(fx0 - 2, fy0 + 16); g.closePath(); g.fill();
     g.strokeStyle = css(mx(hc, C[2], .5), .5); g.lineWidth = .6; [-1.6, .4, 2.4].forEach(function(o, k){ g.beginPath(); g.moveTo(fx0 + o * .6, fy0 + 3 + k * 2); g.lineTo(fx0 + o * 1.4, WY - 4); g.stroke(); });
     q = g.createRadialGradient(fx0, WY - 1, 0, fx0, WY - 1, 21); q.addColorStop(0, S.day ? "rgba(255,255,255,.6)" : "rgba(190,235,222,.42)"); q.addColorStop(1, "rgba(190,235,222,0)"); g.fillStyle = q; g.fillRect(fx0 - 21, WY - 22, 42, 23);
-    var pk = css(mx(hc, dkk, .72)); [[W * .345 - 24, 37, .26, -1], [W * .345 + 26, 38, .24, 1], [W * .345 - 8, 50, .22, -1], [W * .615, 17, .26, 1], [W * .86 - 7, 19, .24, -1], [W * .86 + 4, 20, .18, 1]].forEach(function(p){ palm(g, p[0], WY - p[1], p[2], pk, p[3]); });
+    var pk = css(mx(hc, dkk, .72)); [[W * .345 - 34, 25, .26, -1], [W * .345 + 34, 25, .24, 1], [W * .615, 17, .26, 1], [W * .86 - 7, 19, .24, -1], [W * .86 + 4, 20, .18, 1]].forEach(function(p){ palm(g, p[0], WY - p[1], p[2], pk, p[3]); });
     // water
     q = g.createLinearGradient(0, WY, 0, H); q.addColorStop(0, css(C[3])); q.addColorStop(1, css(C[4])); g.fillStyle = q; g.fillRect(0, WY, W, H - WY);
     q = g.createLinearGradient(0, WY, 0, WY + 26); q.addColorStop(0, css(C[2], .5)); q.addColorStop(1, css(C[2], 0)); g.fillStyle = q; g.fillRect(0, WY, W, 26);
