@@ -80,7 +80,8 @@ async function ingestCore(S, a) {
     if (a.kind === "card") {
       const merchant = a.detail || "Bank charge", cat = catOf(merchant, await learnedCats(S));
       if (!bad) { const pre = await findPre(S, date, rdAmt, cur !== "DOP");   // Apple Pay tap or email receipt already logged this one: attach the bank id, no second row
-        if (pre) { await S.put("spend", pre.row.id, { bhdIds: [...(pre.row.bhdIds || []), a.id], preOpen: pre.rest, bank: "pop" }); return "matched " + pre.row.source + " row " + pre.row.id; } }
+        if (pre) { const fix = pre.row.est && cur === "DOP" ? { amount: a.amount, currency: cur, rd: rdAmt, est: false } : {};   /* Dec 25: a row logged as an estimate (e.g. MOSCOT US$ order) takes the bank's own peso figure; a US$ alert keeps the estimate (FX here is a flat 60) */
+          await S.put("spend", pre.row.id, { bhdIds: [...(pre.row.bhdIds || []), a.id], preOpen: pre.rest, bank: "pop", ...fix }); return "matched " + pre.row.source + " row " + pre.row.id; } }
       if (!bad) { const same = false && (await S.eq("spend", "date", date)).find(t => t.kind === "consumo" && t.source === "email" && t.status === "Aprobada" && !t.excluded && spMerch(t.merchant) === spMerch(merchant));
         if (same) {   // COMBINE RULE: same day, same place = one row
           const parts = same.note && /\+/.test(same.note) ? same.note + " + " + rd(a.amount) : rd(Number(same.amount) || 0) + " + " + rd(a.amount);
@@ -295,7 +296,7 @@ const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h
 const tolOf = (rdAmt, foreign) => foreign ? Math.max(30, rdAmt * 0.06) : Math.max(1, rdAmt * 0.005);
 async function findPre(S, date, rdAmt, foreign) {
   const t = tolOf(rdAmt, foreign);
-  for (const r of await S.range("spend", "date", addDays(date, -1), addDays(date, 1)))
+  for (const r of await S.range("spend", "date", addDays(date, foreign ? -4 : -1), addDays(date, 1)))   /* Dec 25: foreign online orders can post a few days after the store's receipt */
     if (Array.isArray(r.preOpen)) { const i = r.preOpen.findIndex(x => Math.abs(Number(x) - rdAmt) <= t); if (i >= 0) return { row: r, rest: r.preOpen.filter((_, k) => k !== i) }; }
   return null;
 }
