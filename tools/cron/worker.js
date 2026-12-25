@@ -98,13 +98,13 @@ async function stocks(env, dry) {
   if (!dry) await env.LIMITS.put("cron:ibkr-backup", JSON.stringify(d), { expirationTtl: 7 * 86400 });   // last copy before each write
   let latest = 0; const pos = [];
   for (const p of d.posiciones) { const x = await q(p.t); latest = Math.max(latest, x.time); pos.push({ ...p, precio: x.precio, prev: x.prev, open: x.open }); }
-  const b = { ...(d.bench || { t: "SPY" }) }, s = await q(b.t || "SPY"); latest = Math.max(latest, s.time);
+  const b = { ...(d.bench || { t: "QQQ" }) }, s = await q(b.t || "SPY"); latest = Math.max(latest, s.time);
   if (!b.start && b.desde) {
     const t0 = Date.parse(b.desde) / 1000, c = s.ts.map((t, i) => [t, s.close[i]]).filter(([t, cl]) => t <= t0 && cl);
     b.start = c.length ? Math.round(c[c.length - 1][1] * 1e4) / 1e4 : s.precio;
   }
   b.precio = s.precio;
-  const g = await q("^GSPC", false); b.idx = g.precio; b.idxPrev = g.prev;
+  const g = await q("^NDX", false); b.idx = g.precio; b.idxPrev = g.prev;
   const at = new Date(latest * 1000).toISOString().replace(/\.\d+Z$/, "Z");
   const v = Math.round(((d.cash || 0) + pos.reduce((t, p) => t + (p.sh || 0) * p.precio, 0)) * 100) / 100;
   let h = (d.hist || []).filter(x => x && typeof x === "object" && "t" in x && "v" in x);
@@ -123,7 +123,7 @@ async function stocks(env, dry) {
       out.deps = deps.concat({ d: curve[i].d, usd: nd, p: curve[i].p });
     }
     if (Math.abs(nb) > 0.05) out.bonos = bonos.concat({ d: day, usd: nb });
-    // money put into stocks (or taken out by a sale), with the S&P 500 price at that moment: splits the gap into "Your picks" and "Cash waiting"
+    // money put into stocks (or taken out by a sale), with the index price (bench.t) at that moment: splits the gap into "Your picks" and "Cash waiting"
     if (d.buys) {
       const paid = r2(pos.reduce((t, p) => t + (p.regalo ? 0 : (Number(p.invertido) || p.sh * p.costo || 0) + (Number(p.comisionPagada) || 0)), 0) - sum(d.buys));
       if (Math.abs(paid) > 0.5) out.buys = d.buys.concat({ d: day, usd: paid, p: b.precio });
