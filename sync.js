@@ -38,7 +38,7 @@
       var d = ibkr, latest = 0, pos = [];
       var qs = await Promise.all((d.posiciones || []).map(function(p){ return quote(p.t); }));
       (d.posiciones || []).forEach(function(p, i){ var x = qs[i]; latest = Math.max(latest, x.time); pos.push(Object.assign({}, p, { precio: x.precio, prev: x.prev, open: x.open })); });
-      var bench = Object.assign({ t: "SPY" }, d.bench || {}); var s = await quote(bench.t || "SPY"); latest = Math.max(latest, s.time);
+      var bench = Object.assign({}, d.bench || { t: "QQQ" }); var s = await quote(bench.t || "SPY"); latest = Math.max(latest, s.time);
       if (!bench.start) bench.start = s.precio; bench.precio = s.precio;
       latest = Math.min(latest, Math.floor(Date.now() / 1000));
       // market closed: the saved prices (which include after-hours trades) are already newer than these quotes
