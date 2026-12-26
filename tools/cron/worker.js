@@ -536,7 +536,8 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === "/pay" && (req.method === "POST" || req.method === "GET")) {   // Apple Pay tap from the iPhone Shortcut (Nov 24): ?t=<token from Pato > Settings > Apple Pay>, body {amount, merchant, card}
       // Nov 28: every hit leaves a trace in spendMeta/applepay (when, what came in, what happened) so a missing tap can be told apart from a failed one
-      const trace = async o => { try { await patchDoc(env, "spendMeta", "applepay", { at: new Date().toISOString(), ...o }); } catch (e) { console.log("trace", String(e).slice(0, 100)); } };
+      /* Dec 26: keep the last 60 hits (not only the latest), so a tap that never arrived can be told apart from one that was refused */
+      const trace = async o => { try { const at = new Date().toISOString(), cur = (await getDoc(env, "spendMeta", "applepay").catch(() => null)) || {}, hits = [{ at, ...o }].concat(Array.isArray(cur.hits) ? cur.hits : []).slice(0, 60); await patchDoc(env, "spendMeta", "applepay", { at, ...o, hits }); } catch (e) { console.log("trace", String(e).slice(0, 100)); } };
       const tok = await env.LIMITS.get("pay:token"), t = u.searchParams.get("t") || "";
       if (!tok || t.length !== tok.length || [...t].reduce((x, c, i) => x | (c.charCodeAt(0) ^ tok.charCodeAt(i)), 0) !== 0) { if (!(await env.LIMITS.get("cron:paybad"))) { await env.LIMITS.put("cron:paybad", "1", { expirationTtl: 60 }); await trace({ result: "bad token", tokenLen: t.length }); } return new Response("no", { status: 403 }); }
       let b = {}, raw = "";
