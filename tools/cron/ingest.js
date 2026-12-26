@@ -368,13 +368,17 @@ async function ingest(S, a) {
   if (a && (a.kind === "receipt" || a.kind === "sub")) return ingestReceipt(S, a);
   if (a && a.kind === "in" && a.amount > 0 && a.cur !== "USD" && a.cur !== "EUR" && !/Declinada|Rechazada|Reversada/i.test(a.status || "") && !(await alreadyLogged(S, a.id))) {   // a repayment from someone with an open loan comes first; otherwise it is plain income
     try { if (await paidBefore(S, a.id)) return "already logged"; } catch (e) { /* ignore */ }
-    try { const m = await collectLoan(S, a, a.bank); if (m) return "loan payment | " + m; } catch (e) { /* falls through to plain income */ }
-    try { const m = await collectExpected(S, a, a.bank); if (m) return "expected payment | " + m; } catch (e) { /* falls through to plain income */ }
+    if (!atmDep(a)) {
+      try { const m = await collectLoan(S, a, a.bank); if (m) return "loan payment | " + m; } catch (e) { /* falls through to plain income */ }
+      try { const m = await collectExpected(S, a, a.bank); if (m) return "expected payment | " + m; } catch (e) { /* falls through to plain income */ }
+    }
   }
   const r = await ingestCore(S, a);
   if (r === "already logged" || r === "skipped" || !a || !(a.amount > 0) || a.cur === "USD" || a.cur === "EUR" || !/^(deposit|in)$/.test(a.kind) || /Declinada|Rechazada|Reversada/i.test(a.status || "")) return r;
+  if (atmDep(a)) return r;   /* Dec 26 (Marco): an ATM deposit has no sender, so it is never guessed as a loan payment; the app asks where it came from */
   try { const m = await collectLoan(S, a, a.bank); return m ? r + " | " + m : r; } catch (e) { return r + " | loan match error"; }
 }
+const atmDep = a => /\bATM\b|cajero/i.test([a.raw, a.detail, a.merchant].join(" "));
 async function spendFor(S, a, entryId, name, date, ts, rdAmt, cur) {
   await S.put("spend", "bhd-" + a.id, { date, merchant: name, raw: a.raw || name, amount: a.amount, currency: cur, rd: rdAmt, kind: "manual", fromSav: true, savEntry: entryId, status: "Aprobada", cat: catOf(name, await learnedCats(S)), source: "bhd", excluded: false, ts, note: "Paid with the BHD savings card" });
 }
