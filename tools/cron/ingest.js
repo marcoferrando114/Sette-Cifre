@@ -91,8 +91,12 @@ async function ingestCore(S, a) {
       return "spend row";
     }
     if (a.kind === "cash") {
-      await S.put("spend", a.id, { date, merchant: "Código Cash · ATM", raw: "Código Cash", amount: a.amount, currency: "DOP", rd: a.amount, kind: "retiro", status: /Reversada/i.test(a.status) ? "Reversada" : bad ? "Declinada" : "Aprobada", cat: "cash", source: "email", excluded: false, ts });
-      return "cash withdrawal row";
+      /* Dec 28 (Marco): a Código Cash he already logged in Pato as money from Popular to someone (a checking move of the same amount in the last 3 days) is the same money: keep the row for the record, not counted again */
+      const moved = !bad && (await S.range("corriente", "date", addDays(date, -3), addDays(date, 1))).some(c => Math.abs(Math.abs(Number(c.move) || 0) - a.amount) < 0.5 && Number(c.move) < 0);
+      await S.put("spend", a.id, { date, merchant: "Código Cash · ATM", raw: "Código Cash", amount: a.amount, currency: "DOP", rd: a.amount, kind: "retiro", status: /Reversada/i.test(a.status) ? "Reversada" : bad ? "Declinada" : "Aprobada", cat: "cash", source: "email", excluded: moved, ...(moved ? { note: "Already logged in Pato as a transfer from Popular" } : {}), ts });
+      /* Popular charges RD$30 for each Código Cash (seen Dec 28); it has no email of its own */
+      if (!bad) await S.put("spend", "fee-" + a.id, { date, merchant: "Código Cash fee", raw: "comision codigo cash", amount: 30, currency: "DOP", rd: 30, kind: "consumo", status: "Aprobada", cat: "fees", source: "email", excluded: false, ts: ts + 1 });
+      return moved ? "cash withdrawal row (already logged as a transfer)" : "cash withdrawal row";
     }
     if (a.kind === "deposit") {   // Marco may have logged "Cash → Popular" by hand already: attach this alert to that row, no income row
       const mine = (await S.range("spend", "date", addDays(date, -1), addDays(date, 1))).find(t => t.kind === "deposito" && t.source === "manual" && !(t.bhdIds || []).length && Math.abs((Number(t.rd) || 0) - a.amount) < 0.5);
