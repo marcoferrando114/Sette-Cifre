@@ -1793,9 +1793,9 @@ html:root[data-palette="goyards"] .seg button[aria-pressed="true"],html:root[dat
 </style>
 <style id="stakd-gear">
 .gear-host{position:relative}
-#palBtn.in-card{position:absolute!important;top:10px!important;right:10px!important;width:32px;height:32px;z-index:4;
+:is(#palBtn,.gearc).in-card{position:absolute!important;top:10px!important;right:10px!important;width:32px;height:32px;z-index:4;
  background:rgba(255,255,255,.06)!important;border:0!important;box-shadow:none!important;color:var(--muted)!important}
-#palBtn.in-card:active{transform:scale(.96)}
+:is(#palBtn,.gearc).in-card:active{transform:scale(.96)}
 #s-liga .pk-head{justify-content:flex-start;gap:10px}
 #s-liga .pk-chip{width:30px;height:30px}
 #s-liga .pk-chip circle:nth-of-type(2){stroke:#E3BC6A}
@@ -2013,8 +2013,8 @@ html.sg-on #snapBtn,#mpGate:not([hidden])~#snapUi #snapBtn{display:none}
 :where(button.mini,.edbtn,button.pic,#discBtn,#pscMore,#sfNo,button.del){position:relative}
 #discBtn,#pscMore,#sfNo{position:relative}
 /* 44pt tap area without changing how it looks: an invisible layer around small controls */
-:where(button.mini,.edbtn,button.pic,#discBtn,#palBtn,#pscMore,#sfNo,button.del,.pato-pill)::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
-:where(button.pic,button.rmx,button.del,#discBtn,#palBtn)::after{left:-8px;right:-8px}
+:where(button.mini,.edbtn,button.pic,#discBtn,:is(#palBtn,.gearc),#pscMore,#sfNo,button.del,.pato-pill)::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+:where(button.pic,button.rmx,button.del,#discBtn,:is(#palBtn,.gearc))::after{left:-8px;right:-8px}
 .edh{display:flex;justify-content:space-between;align-items:center}.edbtn{all:unset;position:relative;cursor:pointer;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.4);opacity:.85}
 #whySheet .we label{display:grid;gap:4px;margin:0 0 12px;font-size:13px;opacity:.9}#whySheet .we input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}#whySheet .we label.ck{display:flex;align-items:center;gap:8px}#whySheet .we label.ck input{width:auto}
 #whySheet .er{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid rgba(127,127,127,.25);width:calc(100% - 8px)}#whySheet .er b{display:block;font-size:16px}#whySheet .er small{opacity:.65}#whySheet .el{margin:0 0 12px}
@@ -2389,7 +2389,7 @@ html.mp-locked body>#opn{visibility:visible}
     if(window.__patoLive || shown(el("mpGate")) || shown(el("sfLock")) || (n && n.style.display === "block") || t > 6000) end(); }, 40);
 })();
 </script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="plG" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="2"><stop offset="0" stop-color="#FBE3A0"/><stop offset=".55" stop-color="#EBC272"/><stop offset="1" stop-color="#C99A44"/></linearGradient></defs><symbol id="plogo" viewBox="0.5 -37 93 40"><path fill="currentColor" d="M1.5 -32.6Q2.7 -32.5 4.7 -32.5Q6.6 -32.4 8.5 -32.4Q10.8 -32.4 12.8 -32.5Q14.9 -32.5 15.8 -32.5Q22.2 -32.5 25.3 -30Q28.5 -27.5 28.5 -23.5Q28.5 -21.8 27.9 -20Q27.2 -18.2 25.7 -16.6Q24.2 -15.1 21.5 -14.1Q18.8 -13.2 14.7 -13.2H10.1V-14.1H14.3Q17 -14.1 18.4 -15.3Q19.8 -16.6 20.4 -18.6Q20.9 -20.6 20.9 -23Q20.9 -27.3 19.6 -29.5Q18.3 -31.6 15.2 -31.6Q13.4 -31.6 12.8 -30.9Q12.3 -30.1 12.3 -27.7V-5.2Q12.3 -3.4 12.7 -2.5Q13.1 -1.6 14.1 -1.3Q15.2 -1 17.2 -1V0Q15.8 -0.1 13.6 -0.1Q11.3 -0.1 8.8 -0.1Q6.9 -0.1 5 -0.1Q3.1 -0.1 1.5 0V-0.9Q3 -1 3.8 -1.3Q4.5 -1.6 4.7 -2.4Q5 -3.2 5 -4.9V-27.7Q5 -29.4 4.7 -30.2Q4.5 -31 3.7 -31.3Q3 -31.6 1.5 -31.6ZM36.4 0.3Q34.4 0.3 33 -0.5Q31.6 -1.2 31 -2.6Q30.3 -3.9 30.3 -5.4Q30.3 -7.4 31.2 -8.7Q32.1 -9.9 33.5 -10.7Q35 -11.4 36.6 -12Q38.2 -12.5 39.6 -12.9Q41 -13.4 41.9 -14.1Q42.8 -14.7 42.8 -15.8V-19.4Q42.8 -20.6 42.4 -21.5Q42.1 -22.5 41.3 -23Q40.5 -23.5 39.2 -23.5Q38.3 -23.5 37.3 -23.3Q36.4 -23 35.8 -22.4Q37.1 -22 37.8 -21Q38.5 -20.1 38.5 -18.8Q38.5 -17.3 37.4 -16.4Q36.4 -15.5 34.9 -15.5Q33.2 -15.5 32.4 -16.5Q31.5 -17.5 31.5 -19Q31.5 -20.3 32.2 -21.2Q32.8 -22.1 34.1 -22.8Q35.3 -23.6 37.1 -24Q39 -24.4 41.1 -24.4Q43.2 -24.4 44.9 -24Q46.6 -23.6 47.8 -22.4Q48.8 -21.3 49.1 -19.8Q49.4 -18.2 49.4 -15.9V-3.4Q49.4 -2.3 49.7 -1.8Q49.9 -1.4 50.5 -1.4Q50.9 -1.4 51.3 -1.6Q51.7 -1.8 52.1 -2.2L52.6 -1.4Q51.6 -0.6 50.4 -0.1Q49.1 0.3 47.5 0.3Q45.8 0.3 44.8 -0.2Q43.8 -0.6 43.4 -1.5Q42.9 -2.3 42.9 -3.4Q41.8 -1.7 40.3 -0.7Q38.7 0.3 36.4 0.3ZM39.7 -2.6Q40.6 -2.6 41.4 -3.1Q42.2 -3.5 42.8 -4.5V-13.9Q42.4 -13.2 41.7 -12.7Q40.9 -12.1 40.1 -11.6Q39.3 -11 38.5 -10.3Q37.8 -9.6 37.3 -8.6Q36.8 -7.6 36.8 -6.1Q36.8 -4.4 37.6 -3.5Q38.4 -2.6 39.7 -2.6ZM62.8 -31.3V-23.8H68.2V-22.9H62.8V-4.3Q62.8 -2.9 63.3 -2.3Q63.8 -1.7 64.8 -1.7Q65.6 -1.7 66.4 -2.4Q67.3 -3 67.9 -4.5L68.7 -4.1Q67.9 -2 66.4 -0.7Q64.9 0.6 62.4 0.6Q60.9 0.6 59.7 0.3Q58.6 -0.1 57.8 -0.9Q56.8 -1.9 56.5 -3.4Q56.1 -4.9 56.1 -7.3V-22.9H52.3V-23.8H56.1V-29.9Q58.1 -29.9 59.7 -30.2Q61.3 -30.6 62.8 -31.3ZM81 -24.4Q84.3 -24.4 86.9 -23.2Q89.4 -22 90.8 -19.2Q92.3 -16.4 92.3 -11.9Q92.3 -7.3 90.8 -4.6Q89.4 -1.8 86.9 -0.6Q84.3 0.6 81 0.6Q77.7 0.6 75.2 -0.6Q72.6 -1.8 71.2 -4.6Q69.7 -7.3 69.7 -11.9Q69.7 -16.4 71.2 -19.2Q72.6 -22 75.2 -23.2Q77.7 -24.4 81 -24.4ZM81 -23.5Q79.1 -23.5 77.9 -20.8Q76.7 -18 76.7 -11.9Q76.7 -5.7 77.9 -3Q79.1 -0.3 81 -0.3Q82.9 -0.3 84.1 -3Q85.3 -5.7 85.3 -11.9Q85.3 -18 84.1 -20.8Q82.9 -23.5 81 -23.5Z"/></symbol></svg><!--/pato-open-->
-<script id="stakd-ver">window.STAKD_V = "20261230082604";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V&&!window.__opn&&location.search!=="?v="+j.v){var t=Date.now();window.__pgGet(j.v).then(function(ok){if(!ok||document.hidden||Date.now()-t>2500)return;try{sessionStorage.setItem("pato-opn",String(Date.now()))}catch(e){}location.replace(location.pathname+"?v="+j.v+location.hash);});}}).catch(function(){});}chk();window.addEventListener("pato-opened",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
+<script id="stakd-ver">window.STAKD_V = "20261230083500";try{ if("serviceWorker" in navigator) window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }catch(e){}window.NW=function(s){ s = String(s || "").replace(/\s*·?\s*Wikipedia/i, "").trim(); return s || "Pato"; };(function(){function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.STAKD_V&&!window.__opn&&location.search!=="?v="+j.v){var t=Date.now();window.__pgGet(j.v).then(function(ok){if(!ok||document.hidden||Date.now()-t>2500)return;try{sessionStorage.setItem("pato-opn",String(Date.now()))}catch(e){}location.replace(location.pathname+"?v="+j.v+location.hash);});}}).catch(function(){});}chk();window.addEventListener("pato-opened",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk();});})();</script>
 
 
 
@@ -11290,7 +11290,9 @@ html.mp-guest .pk-ended,html.mp-guest:not(.tr-casino) #pkSum [data-v="ar"],html.
   window.PatoDuck = {svg: svg, make: make, play: play, img: imgURL};
 
   // the duck looks toward where you tap
-  document.addEventListener("pointerdown", function(e){ if(RM()) return; LIVE.forEach(function(s){ if(!seen(s)) return; var r = s.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, f = s.closest(".pk-flip") ? -1 : 1;
+  /* Dec 30 (his 4:29 AM recording): only on a tap. On every touch it measured and redrew all the ducks in the very first moment of a swipe */
+  var pdx = 0, pdy = 0; document.addEventListener("pointerdown", function(e){ pdx = e.clientX; pdy = e.clientY; }, {passive: true, capture: true});
+  document.addEventListener("pointerup", function(e){ if(RM() || window.__tabDrag || window.__hallMove || Math.abs(e.clientX - pdx) + Math.abs(e.clientY - pdy) > 10) return; LIVE.map(function(s){ return seen(s) ? [s, s.getBoundingClientRect(), s.closest(".pk-flip") ? -1 : 1] : null; }).forEach(function(q){ if(!q) return; var s = q[0], r = q[1], f = q[2], dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
     s.style.setProperty("--lx", (f * dx / d * 2.2).toFixed(2) + "px"); s.style.setProperty("--ly", (dy / d * 1.6).toFixed(2) + "px"); clearTimeout(s._lk); s._lk = setTimeout(function(){ s.style.removeProperty("--lx"); s.style.removeProperty("--ly"); }, 1400); }); }, {passive: true, capture: true});
 
   // every other duck picture in the app (sign-in, Pato Daily header, Pato's take, cover) becomes the sharp one
@@ -12041,7 +12043,7 @@ li.sw-l .sw-d{visibility:hidden}
 <style id="pato-mood-css">
 /* Moods (Dec 21): every tab has its own light. The layers only fade, so switching stays cheap. */
 #amb{position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;contain:strict}
-#amb i{position:absolute;inset:0;opacity:0;transition:opacity .12s ease}#amb.cut i{transition:none}
+#amb i{position:absolute;inset:0;opacity:0;transition:opacity .12s ease;will-change:opacity}#amb.cut i{transition:none}
 @property --nl{syntax:"*";inherits:false}@property --nt{syntax:"*";inherits:false}@property --nw{syntax:"*";inherits:false}@property --nx{syntax:"*";inherits:false}
 html:root .tabp[hidden].near{display:block!important;opacity:0;position:fixed;left:var(--nl);top:var(--nt);width:var(--nw);transform:translate3d(var(--nx),0,0);pointer-events:none}
 /* Dec 30 (Marco: "Go"): the iPhone moves the tabs itself. main scrolls sideways, every tab has its own place in it (pato-tabswipe-js writes the places in #npgS), the two neighbours are laid out ahead (.npx) */
@@ -12050,7 +12052,7 @@ html.npg #pkScr>main{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandat
 html.npg #pkScr>main>.sn{position:absolute;top:0;bottom:0;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
 html.npg:root .tabp.npx{display:block!important;position:absolute;overflow-y:clip;pointer-events:none;animation:none!important}
 html.npg :is(.bwrap,#s-goal>#pond){touch-action:pan-x pan-y!important}
-.mx-bot{position:fixed;left:0;right:0;bottom:0;height:calc(max(env(safe-area-inset-bottom,0px)*.38 + 3px,10px) + 46px);z-index:29;pointer-events:none;opacity:0}
+.mx-bot{position:fixed;left:0;right:0;bottom:0;height:calc(max(env(safe-area-inset-bottom,0px)*.38 + 3px,10px) + 46px);z-index:29;pointer-events:none;opacity:0;will-change:opacity}
 #amb i.on{opacity:1}
 #amb i{background:radial-gradient(120% 70% at 85% 0%,var(--a) 0%,var(--b) 52%,var(--z) 100%)}
 #amb [data-t=savings]{--a:#24503D;--b:#132B21;--z:#08160F}#amb [data-t=poker]{--a:#4A331E;--b:#2A1C12;--z:#120C07}
@@ -12170,11 +12172,12 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
   function tone(){ return "#0B0E12"; }
   /* Dec 30 (Marco: "it takes like a second to switch to the color that belongs to that tab"): while a page is swiped in, its light lies over the old one and gets stronger as the page comes closer, with the same timing as the page. Only see-through layers change, nothing is painted again */
   var mx = null, FOOT = {savings: "#08160F", stocks: "#07151B", spending: "#170B10", loans: "#0B1020", trends: "#120C1C", poker: "#120C07"};
-  function clear(){ if(!mx) return; clearTimeout(mx.tm); mx.L[0].style.cssText = ""; mx.L[1].remove(); a.classList.remove("cut"); mx = null; }
+  function clear(){ if(!mx) return; clearTimeout(mx.tm); mx.L[0].style.cssText = ""; mx.L[1].style.cssText = mx.L[1]._bg; a.classList.remove("cut"); mx = null; }
+  var FT = {}; function foot(t){ if(FT[t]) return FT[t]; var b = FT[t] = document.createElement("div"), scr = document.getElementById("tabScrim"); b.className = "mx-bot"; b._bg = b.style.cssText = "background:linear-gradient(to top," + FOOT[t] + " 0," + FOOT[t] + " 42%,transparent)"; if(scr) scr.parentNode.insertBefore(b, scr.nextSibling); return b; }
   window.__moodMix = {
-    lay: function(t){ clear(); if(document.documentElement.getAttribute("data-palette") !== "goyards") return; var n = a.querySelector('[data-t="' + t + '"]'), bot = document.createElement("div"), scr = document.getElementById("tabScrim"); if(!n) return;
-      bot.className = "mx-bot"; bot.style.background = "linear-gradient(to top," + FOOT[t] + " 0," + FOOT[t] + " 42%,transparent)"; if(scr) scr.parentNode.insertBefore(bot, scr.nextSibling);
-      a.classList.add("cut"); n.style.zIndex = 1; n.style.willChange = bot.style.willChange = "opacity"; mx = {L: [n, bot]}; this.to(0); },
+    ready: function(t){ if(document.documentElement.getAttribute("data-palette") === "goyards" && FOOT[t]) foot(t); },
+    lay: function(t){ clear(); if(document.documentElement.getAttribute("data-palette") !== "goyards") return; var n = a.querySelector('[data-t="' + t + '"]'), bot = foot(t); if(!n) return;
+      a.classList.add("cut"); n.style.zIndex = 1;  mx = {L: [n, bot]}; this.to(0); },
     to: function(k, tr){ if(mx) mx.L.forEach(function(e){ e.style.transition = tr ? "opacity " + tr : "none"; e.style.opacity = k; }); },
     end: function(go){ if(!mx) return; if(!go) return clear(); this.to(1); mx.tm = setTimeout(clear, 260); } };
   new MutationObserver(set).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]}); set();
@@ -12188,7 +12191,7 @@ html[data-palette="goyardl"] .avr{background:conic-gradient(#2F8F62 calc(var(--p
 #pondTx i{position:absolute;font-style:normal;white-space:nowrap;font:600 11px/13px Inter,-apple-system,system-ui,sans-serif;transform:translateX(-50%);color:rgba(255,255,255,.92);text-align:center}
 #pondTx i.o{color:rgba(255,255,255,.66)}#pondTx i.b{color:rgba(255,255,255,.82)}#pondTx i.l{transform:none}#pondTx i.pnf{font-weight:700;font-size:10px;color:#1A1405}#pondTx i.pnf.s{font-size:8.5px}
 #s-goal>#pondCv,#s-goal>#pondBg{position:absolute;z-index:0;left:0;top:0;width:100%;display:block;pointer-events:none}
-#s-goal>#palBtn.in-card{position:absolute!important;background:rgba(0,0,0,.2)!important;color:#fff!important}
+#s-goal>:is(#palBtn,.gearc).in-card{position:absolute!important;background:rgba(0,0,0,.2)!important;color:#fff!important}
 #s-goal>h1{order:0;color:rgba(255,255,255,.86)!important;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 #s-goal>.pct{order:1;align-self:flex-start;color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.28)}
 #s-goal>.pct .fill{display:none!important}
@@ -13444,7 +13447,7 @@ html:root[data-palette="goyards"][data-ptab=poker]{--mb:#2A1E14}
 html:root[data-palette="goyards"][data-ptab=poker][data-room="1"]{--mb:#2C1511}html:root[data-palette="goyards"][data-ptab=poker][data-room="2"]{--mb:#1E2417}
 
 
-#amb b,#plTint b{position:absolute;inset:0;opacity:0}
+#amb b,#plTint b{position:absolute;inset:0;opacity:0}html[data-ptab=poker] :is(#amb b,#plTint b){will-change:opacity}
 #amb b{background:radial-gradient(120% 70% at 85% 0%,var(--a) 0%,var(--b) 52%,var(--z) 100%)}
 #amb b.r0{--a:#4C3420;--b:#2A1C12;--z:#120C07}#amb b.r1{--a:#5E2118;--b:#2F120E;--z:#150706}#amb b.r2{--a:#414C2E;--b:#1F2618;--z:#0C0F09}
 #amb [data-t=poker]{--a:#5E2118;--b:#2F120E;--z:#150706}[data-room="0"] #amb [data-t=poker]{--a:#4C3420;--b:#2A1C12;--z:#120C07}[data-room="2"] #amb [data-t=poker]{--a:#414C2E;--b:#1F2618;--z:#0C0F09}
@@ -13970,7 +13973,7 @@ html:root[data-palette="goyards"][data-ptab] #p-poker #s-liga{background:#150E09
   /* the light of the room falls on him and on the whole screen */
   var LIT = [["#F2E6CF", "#A08C6C", "#E2D3B6", "#8C7756"], ["#F2E8DB", "#A89486", "#E3D2C8", "#937A73"], ["#EAF0E0", "#93A48E", "#D3DDCB", "#7A8C77"]], TOPC = ["#3B2917", "#481B14", "#2D3522"], roomN = -1, layers = [];
   function tint(){ var a = document.querySelector("#amb [data-t=poker]"); if(a && !a.firstChild) a.innerHTML = "<b></b><b></b><b></b>"; if(!$("plTint")){ var q = document.createElement("div"); q.id = "plTint"; q.innerHTML = "<b></b><b></b><b></b>"; card.insertBefore(q, card.firstChild); } layers = [a, $("plTint")]; }
-  function mood(all){ if(!layers.length) tint(); var mv = !!all || Math.abs(cam - Math.round(cam)) > .001, i, n = Math.round(cl(cam, 0, RI.length - 1)), r = RI[n]; layers.forEach(function(L){ if(L) for(i = 0; i < 3; i++){ var b = L.children[i], o = i >= RI.length ? 0 : i ? cl(cam - i + 1, 0, 1) : 1, key = o.toFixed(3) + RI[i] + (cam - i >= 1) + mv + !!all; if(b.kk !== key){ b.kk = key; b.style.opacity = o; b.style.display = all || mv && o && !(i + 1 < RI.length && cam - i >= 1) ? "" : "none"; b.className = "r" + RI[i]; } } });
+  function mood(all){ if(!layers.length) tint(); var mv = !!all || Math.abs(cam - Math.round(cam)) > .001, i, n = Math.round(cl(cam, 0, RI.length - 1)), r = RI[n]; layers.forEach(function(L){ if(L) for(i = 0; i < 3; i++){ var b = L.children[i], o = i >= RI.length ? 0 : i ? cl(cam - i + 1, 0, 1) : 1, key = o.toFixed(3) + RI[i] + (cam - i >= 1) + mv + !!all; if(b.kk !== key){ b.kk = key; b.style.opacity = all || mv && !(i + 1 < RI.length && cam - i >= 1) ? o : 0; b.className = "r" + RI[i]; } } });
     if(r === roomN || mv && roomN >= 0) return; roomN = r; document.documentElement.setAttribute("data-room", r);   /* once the hall stands still: it restyles the whole page, and the coloured layers already show the room */
     [["ppdB", 0], ["ppdW", 2]].forEach(function(q){ var gr = $(q[0]); if(gr) [0, 1].forEach(function(j){ gr.children[j].style.stopColor = LIT[r][q[1] + j]; }); }); }
 
@@ -14011,7 +14014,7 @@ html:root[data-palette="goyards"][data-ptab] #p-poker #s-liga{background:#150E09
     cam = to; DK.x = rest(); DK.l = 0; tr.style.transform = sh.style.transform = "translate3d(" + (-cam * W).toFixed(2) + "px,0,0)"; mShow(Math.min(from, to), Math.max(from, to)); if(SKID >= 0){ KID.style.display = "block"; KID.style.translate = ((SKID - cam) * W).toFixed(2) + "px"; } mood(1); mDuckTo(); mDotsAt();
     E.forEach(function(e, n){ var z = o0[n], F = {}, G = {}, any = false; [["transform", 0], ["opacity", 1], ["translate", 2]].forEach(function(w){ var v = e.style[w[0]]; if(v !== z[w[1]] && (v || z[w[1]])){ F[w[0]] = z[w[1]] || (w[1] === 2 ? "0px" : w[1] ? "1" : "none"); G[w[0]] = v || (w[1] === 2 ? "0px" : w[1] ? "1" : "none"); any = true; } }); if(!any) return;
       var K = [F, G]; if((e === duck || e === fx) && Math.abs(to - from) > .2){ var H = e === duck ? "translate3d(" + (DK.x + dir * 20).toFixed(2) + "px," + (TY + (WL - 6) * k + Math.sin(P * 2.1) * 1.3).toFixed(2) + "px,0) rotate(" + dir * 4 + "deg)" : "translate3d(" + (DK.x + dir * 20 - DX0).toFixed(2) + "px,0,0)"; K = [F, {transform: H, offset: .45, easing: "ease-in-out"}, G]; F.easing = "ease-out"; A.push(e.animate(K, {duration: ms + 160})); return; } A.push(e.animate(K, {duration: ms, easing: ease})); });   /* he swims ahead a little and lets the hall catch up */
-    GL = {a: A, to: to, t: setTimeout(done, ms + 170)}; function done(){ if(!GL || GL.a !== A) return; GL = null; vel = 0; SLI = false; cam = goal === to ? to : cam; draw(); wake(8); } }
+    A.forEach(function(q){ try{ q.currentTime = 14; }catch(e){} }); GL = {a: A, to: to, t: setTimeout(done, ms + 170)}; function done(){ if(!GL || GL.a !== A) return; GL = null; vel = 0; SLI = false; cam = goal === to ? to : cam; draw(); wake(8); } }
   function draw(){ var i, j, a; if(SLI) return mSlide(); if(MOVING) mLand(); bakeNeed(); tr.style.transform = sh.style.transform = "translate3d(" + (-cam * W).toFixed(2) + "px,0,0)"; for(i = 0; i < RI.length; i++){ var vis = Math.abs(i - cam) < .999 ? "visible" : "hidden"; if(RC[i].vs !== vis){ RC[i].vs = vis; RC[i].style.visibility = sh.children[i].style.visibility = vis; } }   /* rooms out of view cost nothing */
     c.setTransform(dF * k, 0, 0, dF * k, 0, -FT * dF * k); c.clearRect(0, FT, U, FH);
     for(i = 0; i < RI.length; i++){ var ox = (i - cam) * U; if(ox <= -U + 1 || ox >= U - 1) continue; c.save(); c.translate(ox, 0); c.beginPath(); c.rect(17, FT, U - 34, QY - FT); c.clip(); c.globalAlpha = 1; ROOM[RI[i]].now(c, LV[RI[i]]); c.restore(); }
@@ -14054,7 +14057,7 @@ html:root[data-palette="goyards"][data-ptab] #p-poker #s-liga{background:#150E09
   /* past the first or the last room the finger goes on to the next tab (pato-tabswipe-js) */
   window.__hallEdge = function(d){ return RI.length < 2 || (d < 0 ? goal <= 0 : goal >= RI.length - 1); };
   window.__hallEnter = function(i, q){ var was = goal; goal = cam = cl(i, 0, RI.length - 1); vel = 0; DKW = 0; tell(); if(!q) paint(); return was; };   /* coming from Spend you arrive at the first room, coming from Loans at the last */
-  function up(x, y){ if(!drag) return; var d = drag, q; drag = null; if(d.m){ noTap = performance.now(); vel = performance.now() - d.lt > 120 ? 0 : cl(d.v, -5, 5); q = cam - d.c; go(d.c + (Math.abs(vel) > .45 && vel * q > -.02 ? (vel > 0 ? 1 : -1) : q > .11 ? 1 : q < -.11 ? -1 : 0)); setTimeout(tell, 50); } else if(Math.abs(cam - goal) > .02) wake(8); else if(d.w && x != null){ var r = box.getBoundingClientRect(), yy = (y - r.top - TY) / k; if(yy < WL && RI.length > 1 && (x - r.left < 64 || r.right - x < 64)){ go(d.c + (x - r.left < 64 ? -1 : 1)); tell(); return; }   if(yy > WL) rip.push({x: (x - r.left) / k, y: Math.min(yy, WL + 48), t: 0, s: 1, c: cam}); wake(8); } }
+  function up(x, y){ if(!drag) return; var d = drag, q; drag = null; if(d.m){ noTap = performance.now(); vel = performance.now() - d.lt > 120 ? 0 : cl(d.v, -5, 5); q = cam - d.c; go(d.c + (Math.abs(vel) > .45 && vel * q > -.02 ? (vel > 0 ? 1 : -1) : q > .11 ? 1 : q < -.11 ? -1 : 0)); cancelAnimationFrame(raf); raf = 0; lastF = 0; frame(performance.now()); setTimeout(tell, 50); } else if(Math.abs(cam - goal) > .02) wake(8); else if(d.w && x != null){ var r = box.getBoundingClientRect(), yy = (y - r.top - TY) / k; if(yy < WL && RI.length > 1 && (x - r.left < 64 || r.right - x < 64)){ go(d.c + (x - r.left < 64 ? -1 : 1)); tell(); return; }   if(yy > WL) rip.push({x: (x - r.left) / k, y: Math.min(yy, WL + 48), t: 0, s: 1, c: cam}); wake(8); } }
   var noTap = -1e4;
   pane.addEventListener("touchstart", function(e){ if(e.touches.length > 1){ if(drag) up(); return; } var t = e.touches[0]; down(t.clientX, t.clientY, e.target); }, {passive: true});
   pane.addEventListener("touchmove", function(e){ var t = e.touches[0]; moveTo(t.clientX, t.clientY, e); }, {passive: false});
@@ -15144,10 +15147,12 @@ html:root :is(#whySheet,#acPane) .rv-go.sp{margin-top:24px}
     if(NAT){ var ready = n.classList.contains("npx"); n.style.cssText = ""; n._ny = null; join(n); deep(); } else n.style.cssText = "position:fixed;left:" + r.left + "px;top:" + (r.top + Math.max(0, window.scrollY || 0)) + "px;width:" + r.width + "px;pointer-events:none;will-change:transform"; if(!nat) put(n, NAT ? 0 : d * m.w);
     var rd = NAT ? ready : n.classList.contains("near") && n._nk && Math.abs(n._nk.split(",")[1] - r.top - Math.max(0, window.scrollY || 0)) < 1; n.hidden = false; n.classList.remove("near"); if(!NAT) n.removeAttribute("aria-hidden"); try{ if(!rd && window.__fit) window.__fit(); }catch(e){} if(t === "trends" && window.__trNow) window.__trNow(); if(t === "poker" && window.__hallEnter){ if(rd && n._bk != null) m.back = n._bk; else m.back = window.__hallEnter(d > 0 ? 0 : 9); n._bk = null; } if(window.__moodMix) window.__moodMix.lay(t);
     /* there is one settings button and it lives on the page you are on; the page coming in shows a copy, so it does not pop up on arrival */
-    var gb = document.getElementById("palBtn"), gc = n.querySelector(":scope > .hero, :scope > section:not([hidden])"); if(gb && gc && !gc.contains(gb)){ m.gear = gb.cloneNode(true); gc.classList.add("gear-host"); gc.appendChild(m.gear); } }
+    gear(n); }
+  function gear(n){ var gb = document.getElementById("palBtn"), gc = n.querySelector(":scope > .hero, :scope > section:not([hidden])"); if(n._gear && n._gear.parentNode === gc) return; ungear(n); if(gb && gc && !gc.contains(gb)){ n._gear = gb.cloneNode(true); n._gear.removeAttribute("id"); n._gear.classList.add("gearc"); gc.classList.add("gear-host"); gc.appendChild(n._gear); } }
+  function ungear(n){ if(n && n._gear){ n._gear.remove(); n._gear = null; } }
   /* Dec 30 (Marco: "make it even smoother"): the first move of a swipe froze for a few frames while the next page was being laid out. The two neighbours are now laid out ahead, out of sight, in a quiet moment; they stay "hidden" for the rest of the app */
   var busy = 0, nr = 0, RZ = 1, RW = innerWidth;
-  function drop(p){ p.classList.remove("near"); if(p.classList.contains("npx")){ p.classList.remove("npx"); p.style.removeProperty("--ny"); p._ny = null; } p.removeAttribute("aria-hidden"); if(p._bk != null){ var b = p._bk; p._bk = null; window.__hallEnter(b, 1); } }   /* Play goes back to the room it was in: a tap still opens it there */
+  function drop(p){ ungear(p); p.classList.remove("near"); if(p.classList.contains("npx")){ p.classList.remove("npx"); p.style.removeProperty("--ny"); p._ny = null; } p.removeAttribute("aria-hidden"); if(p._bk != null){ var b = p._bk; p._bk = null; window.__hallEnter(b, 1); } }   /* Play goes back to the room it was in: a tap still opens it there */
   function near(){ clearTimeout(nr); nr = setTimeout(prep, 350); }
   function prep(){ if(document.hidden) return; if(m || g || window.__warming || window.__tabDrag || window.__opn || !window.__patoLive || document.querySelector("dialog[open]") || performance.now() - busy < 300) return near();
     var o = order(), i = o.indexOf(now()), c = i < 0 ? null : pane(o[i]); if(!c || c.hidden) return; if(!NAT) native(); if(NAT) return ahead(o, i); if(c.getAnimations && c.getAnimations().length) return near(); var r = c.getBoundingClientRect(), top = r.top + Math.max(0, window.scrollY || 0), want = [o[i + 1], o[i - 1]], todo = null;
@@ -15159,12 +15164,13 @@ html:root :is(#whySheet,#acPane) .rv-go.sp{margin-top:24px}
     [].forEach.call(document.querySelectorAll(".tabp.npx"), function(p){ if(want.indexOf(p.id.slice(2)) < 0) drop(p); });
     want.forEach(function(t, k){ var n = t && pane(t); if(!n || todo || !n.hidden || n.classList.contains("npx") && (t !== "poker" || n._bk != null && n._k === k)) return; if(n._bk != null) drop(n); todo = n; n._k = k; join(n); }); deep();
     /* Dec 30 (his 4:06 AM recording): after turning the phone, Stocks came in without its scene. The canvases are emptied when the size changes, so each neighbour is drawn once again while it waits */
+    if(!todo) want.forEach(function(t){ var n = t && pane(t); if(n && n.hidden && n.classList.contains("npx")){ gear(n); if(window.__moodMix) window.__moodMix.ready(t); } });
     if(!todo) for(var q = 0; q < 2; q++){ var pn = want[q] && pane(want[q]), sc = want[q] && window.__scene && window.__scene[want[q]]; if(pn && sc && sc.pic && pn.hidden && pn._pic !== RZ){ pn._pic = RZ; requestAnimationFrame(function(){ if(!m && pn.hidden) try{ sc.pic(); }catch(e){} }); clearTimeout(nr); nr = setTimeout(prep, 160); break; } }
     if(todo){ requestAnimationFrame(function(){ if(!m) try{ if(window.__fit) window.__fit(); if(todo.id === "p-poker" && todo._bk == null && todo.classList.contains("npx") && todo.hidden && window.__hallEnter) todo._bk = window.__hallEnter(todo._k ? 9 : 0); }catch(e){} }); clearTimeout(nr); nr = setTimeout(prep, 120); } }
   ["touchstart", "touchmove", "touchend"].forEach(function(k){ document.addEventListener(k, function(){ busy = performance.now(); }, {passive: true, capture: true}); });
   new MutationObserver(function(){ var p = pane(now()); if(p) drop(p); if(NAT) sync(); near(); }).observe(nav, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]}); addEventListener("resize", function(){ if(innerWidth !== RW){ RW = innerWidth; RZ++; } if(NAT && !m) places(); near(); }); document.addEventListener("visibilitychange", near); near();
   setInterval(function(){ if(!m && !g) prep(); }, 1500);   /* a place measured while the app was still opening made Stocks arrive too short and then jump */
-  function off(){ var q = m; m = null; window.__tabIn = null; clearTimeout(q.tm); if(q.gear) q.gear.remove(); if(q.n && window.__moodMix) window.__moodMix.end(q.go); if(q.done) q.c.removeEventListener("transitionend", q.done); q.c.style.transform = q.c.style.transition = q.c.style.willChange = ""; if(q.n){ q.n.style.cssText = ""; q.n._ny = null; } near(); return q; }
+  function off(){ var q = m; m = null; window.__tabIn = null; clearTimeout(q.tm); if(q.go) ungear(q.n); if(q.n && window.__moodMix) window.__moodMix.end(q.go); if(q.done) q.c.removeEventListener("transitionend", q.done); q.c.style.transform = q.c.style.transition = q.c.style.willChange = ""; if(q.n){ q.n.style.cssText = ""; q.n._ny = null; } near(); return q; }
   function stay(){ var q = off(); if(q.n){ q.n.hidden = true; if(q.back != null && window.__hallEnter) window.__hallEnter(q.back, 1); } window.__tabTo = null; window.__warming = window.__tabDrag = false; }
   function arrive(){ var q = m; q.go = true; off(); if(NAT){ drop(q.n); join(q.c); } q.n.hidden = true; window.__warming = window.__tabDrag = false; window.__tabCame = q.t; document.getElementById("tab-" + q.t).click(); window.__tabTo = null; }
   function finish(){ if(!m) return; if(m.nat){ stay(); return sync(true); } m.go ? arrive() : stay(); }
