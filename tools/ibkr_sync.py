@@ -6,7 +6,7 @@ Input (stdin JSON, copied from the IBKR connector's get_account_positions + get_
 Only changes shares, cost, invested and cash. Prices stay with the cron. Never deletes a position
 (sold ones are only reported). Saves a copy first in invest/ibkrBackup. Prints what changed.
 Needs STAKD_BOT_PASSWORD in the environment."""
-import json, os, sys, time
+import json, os, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("STAKD_EMAIL", "sync-1f6e51ca@stakd-bot.app")
 os.environ["STAKD_PASSWORD"] = os.environ["STAKD_BOT_PASSWORD"]
@@ -17,12 +17,20 @@ d = s.get("invest", "ibkr")
 if not d: sys.exit("no invest/ibkr doc")
 d.pop("hist", None)
 pos, log = d.get("posiciones", []), []
+def quote(t):   # a new stock gets its market price right away; without it the app shows the price paid until the next price round
+    try:
+        u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?interval=1d&range=1d"
+        m = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=10))["chart"]["result"][0]
+        q = m["indicators"]["quote"][0].get("open") or [None]; m = m["meta"]
+        return {"precio": round(m["regularMarketPrice"], 4), "prev": m.get("chartPreviousClose"), "open": round(q[-1], 4) if q[-1] else None}
+    except Exception as e:
+        print("no price yet for", t, e); return {}
 by = {p["t"]: p for p in pos}
 for r in inp["positions"]:
     t, sh, avg = r["t"], round(float(r["sh"]), 4), float(r["avg"])
     p = by.get(t)
     if not p:
-        pos.append({"t": t, "sh": sh, "costo": round(avg, 2), "invertido": round(sh * avg, 2), "fecha": time.strftime("%Y-%m-%d"), "comisionPagada": 0})
+        pos.append({"t": t, "sh": sh, "costo": round(avg, 2), "invertido": round(sh * avg, 2), "fecha": time.strftime("%Y-%m-%d"), "comisionPagada": 0, **quote(t)})
         log.append(f"added {t} {sh} @ {avg:.2f}"); continue
     if abs(p.get("sh", 0) - sh) > 0.00005:
         fee = p.get("comisionPagada", 0)
