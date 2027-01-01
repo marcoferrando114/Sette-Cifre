@@ -126,6 +126,8 @@ async function ingestCore(S, a) {
     const name = a.kind === "card" ? (a.detail || "Bank charge") : a.kind === "transfer" ? natural(a.bene) : "";
     if (a.kind === "transfer" && /interactive|ibkr/i.test(a.bene || "")) return "not logged (IBKR wire)";   // wires follow their own rule: fees only + config inversiones
     const info = (a.kind === "card" ? "BHD card · " + name : "BHD transfer to " + name) + " · " + rd(A.amount) + " · " + mon(date);
+    /* Jan 1: BHD sometimes sends the same card alert twice in the same second (Uber RD$253.79, Dec 31): same charge, same time = one entry */
+    if (a.kind === "card" && (await S.range("entries", "date", date, date)).some(e => e.bhd && e.bhd !== a.id && e.bhdInfo === info && Number(e.createdAt) === Number(ts))) return "duplicate BHD alert (same charge, same second)";
     // B4: Marco often logs these by hand first: attach the bank id to ONE matching hand-logged entry instead of creating another
     const near = (await S.range("entries", "date", addDays(date, -2), addDays(date, 1))).filter(e => e.type === "out" && !e.bhd && !e.popular && !e.auto && !/^fee-/.test(e.id || "") && !/\b(tax|fee)\b|comisi|impuesto/i.test(e.note || "") && Math.abs((Number(e.bankAmt != null ? e.bankAmt : e.amount) || 0) - A.amount) <= tol(a.amount));   // bankAmt: a hand-logged split part that carries the whole bank amount (Dec 6, Oller 29,100 = casino 20k + favor)
     const mine = a.kind === "transfer" && isSelf(a.bene);
