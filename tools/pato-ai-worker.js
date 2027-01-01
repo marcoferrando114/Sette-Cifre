@@ -83,7 +83,7 @@ async function unzipEntry(buf, want) {   // minimal zip reader: finds one file b
   throw new Error("no " + want);
 }
 async function bcrdRate() {
-  const cache = caches.default, key = new Request("https://pato.cache/bcrd-fx-v1"); const hit = await cache.match(key); if (hit) return await hit.json();
+  const cache = caches.default, key = new Request("https://pato.cache/bcrd-fx-v2"); const hit = await cache.match(key); if (hit) return await hit.json();
   const f = await fetch(BCRD_XLSX + "?v=" + Math.floor(Date.now() / 3600000), { headers: { "user-agent": "Mozilla/5.0 (compatible; PatoDaily/1.0)" } });
   if (!f.ok) throw new Error("bcrd " + f.status);
   const buf = await f.arrayBuffer(), xml = await unzipEntry(buf, /^xl\/worksheets\/sheet1\.xml$/);
@@ -91,7 +91,7 @@ async function bcrdRate() {
   const rows = xml.split("<row").slice(1); let out = null;
   for (let i = rows.length - 1; i >= 0 && !out; i--) {
     const cells = [...rows[i].matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)].map(m => { const val = ((m[2] || "").match(/<v>([^<]*)<\/v>/) || [])[1]; if (val == null) return null; return /t="s"/.test(m[1]) ? ss[+val] : Number(val); });
-    const nums = cells.filter(x => typeof x === "number" && x > 30 && x < 150);
+    const nums = cells.filter(x => typeof x === "number" && x > 30 && x < 150 && !(Number.isInteger(x) && x <= 31));   /* Dec 31 2026: the DAY cell (31) passed as the rate and Pato showed US$1 = RD$31; a rate is never a whole number up to 31 */
     if (nums.length >= 2) { const yr = cells.find(x => typeof x === "number" && x > 1990 && x < 2100), mon = cells.find(x => typeof x === "string" && x.trim()), day = cells.find(x => typeof x === "number" && x >= 1 && x <= 31 && x !== yr);
       out = { compra: Math.round(nums[0] * 1e4) / 1e4, venta: Math.round(nums[1] * 1e4) / 1e4, fecha: [yr, mon, day].filter(x => x != null).join(" "), src: "BCRD", at: new Date().toISOString() }; }
   }
